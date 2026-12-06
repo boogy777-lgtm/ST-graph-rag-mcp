@@ -10,6 +10,13 @@
 - LLM applies a rule by matching its `paths:` marker against the file being edited
 - Full list: see `@.opencode/rules/` below
 
+## Primary Migration Direction
+
+- Rust is the selected backend migration target. Follow [RUST-MIGRATION-PLAN.md](docs/RUST-MIGRATION-PLAN.md), [RUST-BACKEND-ARCHITECTURE.md](docs/RUST-BACKEND-ARCHITECTURE.md), [RUST-DEPENDENCIES.md](docs/RUST-DEPENDENCIES.md) and [RUST-PARITY-MATRIX.md](docs/RUST-PARITY-MATRIX.md).
+- The Go plan and architecture are superseded historical alternatives. Do not start a parallel Go implementation from those documents.
+- The current production backend remains TypeScript/Bun until the Rust acceptance and cutover stages are complete. Existing Bun/ESM rules continue to govern existing TypeScript code and the UI build. Rust-specific code follows the primary Rust architecture when implementation begins.
+- Full functional coverage and the explicit D-* correction register are release requirements. A registered tool, placeholder result or fallback into the old backend does not complete a migrated function. Do not remove behavior or weaken verification to reduce binary size.
+
 ## MCP Handlers
 @.opencode/rules/mcp-tool-definition.md
 @.opencode/rules/mcp-input-validation.md
@@ -103,7 +110,7 @@ Surviving POU/TYPE rows are upserted; only removed definitions are deleted. Symb
 2. `src/obsidian/exporter.ts` queries `st_pous`/`st_types`/`st_variables`/`st_relationships`
 3. Renders POU/TYPE/index templates, builds `[[wikilinks]]`, adds YAML frontmatter
 4. SHA256 incremental cache skips unchanged entities
-5. Atomic write: temp file + `fs.renameSync` to final path
+5. Current pages/cache use direct file writes. The Rust plan requires tested publication/recovery; do not assume the Bun exporter already provides atomic file replacement.
 
 ## Cognitive Asymmetry (Когнитивная асимметрия)
 

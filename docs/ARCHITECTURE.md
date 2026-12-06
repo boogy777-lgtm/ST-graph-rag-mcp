@@ -2,6 +2,8 @@
 
 This document outlines the internal architecture of **ST-Graph-RAG-MCP** (v3.0).
 
+The primary migration target is defined in the [Rust migration plan](RUST-MIGRATION-PLAN.md), [Rust architecture](RUST-BACKEND-ARCHITECTURE.md), [dependency catalog](RUST-DEPENDENCIES.md) and [parity matrix](RUST-PARITY-MATRIX.md). Those documents describe planned Rust behavior; the current implementation described here remains TypeScript/Bun.
+
 ## System Context
 
 The server builds a local graph of IEC 61131-3 Structured Text definitions and relationships. Trust LSP supplies document symbols and call targets; source extraction adds declaration facts and unresolved reference candidates. MCP tools, the dashboard and the Obsidian exporter query the persisted SQLite graph.

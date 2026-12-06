@@ -92,6 +92,8 @@ The root build generates the frontend assets and compiles one `st-graph-rag-mcp.
 
 ## Architecture
 
+The current release uses TypeScript/Bun. **Rust is the primary backend migration direction**: see the [Rust migration plan](docs/RUST-MIGRATION-PLAN.md), [target architecture](docs/RUST-BACKEND-ARCHITECTURE.md), [selected libraries](docs/RUST-DEPENDENCIES.md) and [functional parity matrix](docs/RUST-PARITY-MATRIX.md). Rust implementation is planned; the earlier Go proposal is retained as a historical alternative.
+
 ```mermaid
 flowchart LR
     ST["ST / POU sources"] --> LSP["Trust LSP (Rust)"]
@@ -117,7 +119,7 @@ The server exposes 21 granular tools for the LLM to explore your codebase:
 |----------|-------|-------------|
 | **Core** | `index`, `search`, `references`, `call_hierarchy`, `batch_index`, `health` | Build the graph and find exact usages. |
 | **Analysis** | `variable_flow`, `fb_instances`, `call_chain`, `global_vars`, `impact_analysis`, `metrics` | Trace IO variables, depth analysis, and complexity. |
-| **Advanced** | `state_machine`, `data_flow_graph` | Detect CASE-based state machines and structural data flow. |
+| **Advanced** | `state_machine`, `data_flow_graph` | List state-machine candidates and structural data-flow projections; see the [analysis limits](docs/BACKEND-INCREMENTAL-AUDIT.md). |
 | **SQL Graph**| `list_file_entities`, `get_graph`, `get_entity_source`, `detect_code_clones` | Graph and source queries, code duplication detection. |
 | **Utility** | `get_version`, `reset_graph` | Server metadata and DB wipe. |
 | **Export** | `obsidian_export` | Render the SQLite graph to Markdown. |
@@ -150,8 +152,11 @@ The exporter generates:
 | [Dashboard UI/UX audit](docs/DASHBOARD-UX-AUDIT.md) | Findings, design decisions and verification |
 | [Architecture](docs/ARCHITECTURE.md) | Indexing, storage and MCP layers |
 | [Backend incremental audit](docs/BACKEND-INCREMENTAL-AUDIT.md) | Legacy cleanup, incremental persistence, correctness checks and scoped benchmarks |
-| [Go migration plan](docs/GO-MIGRATION-PLAN.md) | Delivery stages, compatibility gates, measurements and rollout |
-| [Go backend architecture](docs/GO-BACKEND-ARCHITECTURE.md) | Target package boundaries, typed operations and resource ownership |
+| [Primary Rust migration plan](docs/RUST-MIGRATION-PLAN.md) | Delivery stages, complete feature coverage, acceptance and rollout |
+| [Rust backend architecture](docs/RUST-BACKEND-ARCHITECTURE.md) | Ownership, typed operations, SQLite/LSP lifecycle and standard mechanisms |
+| [Rust dependencies](docs/RUST-DEPENDENCIES.md) | Selected crates, release/API research, features and compatibility gates |
+| [Rust parity matrix](docs/RUST-PARITY-MATRIX.md) | Observable contracts, required corrections and verification inventory |
+| [Historical Go proposal](docs/GO-MIGRATION-PLAN.md) | Superseded alternative; not the implementation roadmap |
 | [Obsidian integration](docs/OBSIDIAN_INTEGRATION.md) | Knowledge-base export |
 | [Release pipeline](docs/release-pipeline.md) | Distribution and release process |
 | [Contributing](CONTRIBUTING.md) | Development conventions and contribution workflow |
