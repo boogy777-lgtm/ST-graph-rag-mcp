@@ -13,6 +13,7 @@
  * - Export (1, P5): obsidian_export
  */
 
+import path from "node:path";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
@@ -29,10 +30,9 @@ import {
 	setTelemetrySink,
 	workspaceManager,
 } from "./mcp/index.js";
+import { exportObsidianVault } from "./obsidian/exporter.js";
 import { buildCompositeReporter } from "./reporters/index.js";
 import { BatchIndexer } from "./st/batch-indexer.js";
-import { exportObsidianVault } from "./obsidian/exporter.js";
-import path from "node:path";
 import { STIndexer } from "./st/indexer.js";
 import {
 	type IndexerHooks,
@@ -128,7 +128,8 @@ async function main() {
 			const wsDir = workspaceManager.getActiveWorkspace();
 			if (!wsDir) throw new Error("No active workspace to index");
 			const sqliteManager = workspaceManager.getSQLiteManager(wsDir);
-			if (!sqliteManager) throw new Error("SQLite DB not initialized for workspace");
+			if (!sqliteManager)
+				throw new Error("SQLite DB not initialized for workspace");
 
 			if (mode === "wipe") {
 				sqliteManager.resetGraph();
@@ -138,8 +139,14 @@ async function main() {
 			if (!indexer) {
 				// We don't have an indexer yet, let's create one.
 				// This assumes TRUST_LSP_PATH is set or 'bin/trust-lsp.exe' exists relative to cwd.
-				const lspPathResolved = process.env.TRUST_LSP_PATH || "bin/trust-lsp.exe";
-				indexer = new STIndexer(lspPathResolved, wsDir, undefined, telemetry?.hooks);
+				const lspPathResolved =
+					process.env.TRUST_LSP_PATH || "bin/trust-lsp.exe";
+				indexer = new STIndexer(
+					lspPathResolved,
+					wsDir,
+					undefined,
+					telemetry?.hooks,
+				);
 				await indexer.start();
 				workspaceManager.setIndexer(indexer, wsDir);
 			}
@@ -151,7 +158,7 @@ async function main() {
 				directory: wsDir,
 				incremental: mode === "incremental",
 				fullScan: mode === "full",
-				reset: mode === "wipe"
+				reset: mode === "wipe",
 			});
 		},
 		onObsidianExport: async () => {
@@ -166,7 +173,7 @@ async function main() {
 				mode: "incremental",
 				includeMermaid: true,
 			});
-		}
+		},
 	});
 
 	// Wire the telemetry sink for the AI-Radar middleware.

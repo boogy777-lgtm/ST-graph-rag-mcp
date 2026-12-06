@@ -10,10 +10,10 @@
  * EXTENDS/IMPLEMENTS clauses are extracted from FB declarations.
  */
 
+import { pathToFileURL } from "node:url";
 import { createHash } from "crypto";
 import { existsSync, readdirSync, readFileSync } from "fs";
 import { join, relative } from "path";
-import { pathToFileURL } from "node:url";
 import { buildEdges, type Edge } from "../graph/builder";
 import { LSPCallHierarchyItem, LSPClient } from "../lsp/client";
 import { LSPReadyPoller, LSPTimeoutError } from "../lsp/poller";
