@@ -34,14 +34,14 @@
 | TypeCheck | `tsc --noEmit` (`bun run typecheck`) |
 | Lint/Format | `biome` (`bun run lint`, `bun run format`) |
 | Smoke | `bun run scripts/smoke.js` (`bun run smoke`) |
-| Output | `bin/st-graph-rag-mcp.exe` (~95 MB) + `bin/obsidian-export.exe` |
+| Output | One `bin/st-graph-rag-mcp.exe` for MCP serving and Obsidian export; Rust LSP is built separately |
 | Driver | `bun:sqlite` (built-in, native, ~3× faster than `better-sqlite3`) |
 
 ```bash
-bun run build      # Builds React UI and compiles to bin/*.exe
+bun run build      # Builds React UI and compiles bin/st-graph-rag-mcp.exe
 bun run typecheck  # tsc --noEmit
 bun run lint       # biome check .
-bun run smoke      # validates binary size and basic execution
+bun run smoke      # validates MCP serving and CLI/export behavior
 bun test           # bun test via scripts/run-tests.js
 ```
 
@@ -50,6 +50,7 @@ bun test           # bun test via scripts/run-tests.js
 | Field | Value |
 |-------|-------|
 | Entry | `bin/st-graph-rag-mcp.exe` (Standalone Bun binary) |
+| Modes | No arguments or `serve`: MCP server; `export-obsidian <workspace> <vault> [--full] [--no-mermaid]`: export and exit |
 | Transport | stdio |
 | Dashboard | `http://127.0.0.1:61131` (Live telemetry, graph, analytics) |
 | Config | `opencode.json` → `mcp.code-graph-rag-st` |
@@ -98,7 +99,7 @@ Surviving POU/TYPE rows are upserted; only removed definitions are deleted. Symb
 
 ## Obsidian Export
 
-1. `obsidian_export` MCP tool OR `bun run obsidian:export` CLI
+1. `obsidian_export` MCP tool OR `st-graph-rag-mcp.exe export-obsidian <workspace> <vault> [--full] [--no-mermaid]` (source alias: `bun run obsidian:export`)
 2. `src/obsidian/exporter.ts` queries `st_pous`/`st_types`/`st_variables`/`st_relationships`
 3. Renders POU/TYPE/index templates, builds `[[wikilinks]]`, adds YAML frontmatter
 4. SHA256 incremental cache skips unchanged entities
@@ -140,8 +141,9 @@ Surviving POU/TYPE rows are upserted; only removed definitions are deleted. Symb
 
 | File | Role |
 |------|-----|
-| `src/index.ts` | MCP server entry, stdio transport and dashboard integration |
-| `src/cli/obsidian-export.ts` | Standalone CLI for vault export |
+| `src/index.ts` | Unified executable entry: MCP serve or Obsidian export |
+| `src/cli/serve.ts` | MCP stdio server and dashboard startup |
+| `src/cli/obsidian-export.ts` | Obsidian export command adapter |
 | `src/mcp/workspace-manager.ts` | Shared DB/indexer lifecycle, multi-workspace context |
 | `src/mcp/st-tools.ts` | Registers all 21 MCP tools |
 | `src/mcp/handlers/core.ts` | index, search, references, call_hierarchy, batch_index, health |
@@ -162,7 +164,7 @@ Surviving POU/TYPE rows are upserted; only removed definitions are deleted. Symb
 | `src/storage/graph-repository.ts` | Graph projections and structural queries |
 | `src/storage/relationship-repository.ts` | Edges and traversals (CALLS, USES_TYPE, EXTENDS, IMPLEMENTS) |
 | `src/storage/metrics-repository.ts` | POU metrics, hotspots |
-| `scripts/build.ts` | Bun bundler entry (2 outputs) |
+| `scripts/build.ts` | Bun bundler entry (one MCP/export executable) |
 | `scripts/smoke.js` | Validates 21 tools registered in bundle |
 | `scripts/run-tests.js` | `bun test` wrapper (empty `test/` = success) |
 | `scripts/clean.ts` | `rm -rf dist/` cross-platform |

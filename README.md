@@ -42,7 +42,7 @@ Both light and dark themes are available. On narrow screens the graph defaults t
 
 ### 1. Get the Windows binaries
 
-Open [GitHub Actions](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml), select a successful CI run for the revision you want, and download its Windows artifact (when available; artifacts expire). The archive contains four executables and `BUILD.txt`, which records the tested revisions.
+Open [GitHub Actions](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml), select a successful CI run for the revision you want, and download its Windows artifact (when available; artifacts expire). The archive contains the unified `st-graph-rag-mcp.exe`, `trust-lsp.exe`, the supplementary `trust-hir-cli.exe`, and `BUILD.txt`, which records the tested revisions. The server and Obsidian export share one Bun executable; `trust-lsp.exe` supplies ST parsing. The HIR CLI is included as a separate development utility and is not launched by the server.
 
 Extract the executable files together into a directory such as `D:\ST-graph-rag-mcp\bin`. Bun and Cargo are needed for building from source, not for running the precompiled executables.
 
@@ -88,7 +88,7 @@ bun run build
 bun run smoke
 ```
 
-The root build generates the frontend assets, embeds them into the MCP executable and compiles the Obsidian CLI. The CI-verified distribution is Windows; other platforms are not claimed as tested here.
+The root build generates the frontend assets and compiles one `st-graph-rag-mcp.exe` containing the MCP server, dashboard and Obsidian export command. Rust binaries are built separately. The CI-verified distribution is Windows; other platforms are not claimed as tested here.
 
 ## Architecture
 
@@ -126,10 +126,14 @@ The server exposes 21 granular tools for the LLM to explore your codebase:
 
 Turn your PLC codebase into a navigable knowledge base. You can trigger this via the MCP client (using the `obsidian_export` tool) or directly from your terminal:
 
-```bash
+```powershell
 # Export the indexed workspace to a local vault folder
-.\bin\obsidian-export.exe "D:\My_PLC_Project" "D:\Obsidian\My_Vault"
+.\bin\st-graph-rag-mcp.exe export-obsidian "D:\My_PLC_Project" "D:\Obsidian\My_Vault"
 ```
+
+Export defaults to incremental mode. Add `--full` to rewrite all exported entities, or `--no-mermaid` to omit Mermaid diagrams. The command uses the existing workspace database and exits after export; it does not start the MCP server, dashboard or LSP. Running the executable without arguments starts the MCP server as before; `serve` is an explicit equivalent.
+
+When upgrading, replace the old `obsidian-export.exe` or npm `obsidian-export` invocation with this subcommand; see the [export CLI migration note](docs/OBSIDIAN_INTEGRATION.md#2-via-cli).
 
 The exporter generates:
 - Individual `.md` files for every `PROGRAM`, `FUNCTION_BLOCK`, `METHOD`, and `TYPE`.
@@ -146,6 +150,8 @@ The exporter generates:
 | [Dashboard UI/UX audit](docs/DASHBOARD-UX-AUDIT.md) | Findings, design decisions and verification |
 | [Architecture](docs/ARCHITECTURE.md) | Indexing, storage and MCP layers |
 | [Backend incremental audit](docs/BACKEND-INCREMENTAL-AUDIT.md) | Legacy cleanup, incremental persistence, correctness checks and scoped benchmarks |
+| [Go migration plan](docs/GO-MIGRATION-PLAN.md) | Delivery stages, compatibility gates, measurements and rollout |
+| [Go backend architecture](docs/GO-BACKEND-ARCHITECTURE.md) | Target package boundaries, typed operations and resource ownership |
 | [Obsidian integration](docs/OBSIDIAN_INTEGRATION.md) | Knowledge-base export |
 | [Release pipeline](docs/release-pipeline.md) | Distribution and release process |
 | [Contributing](CONTRIBUTING.md) | Development conventions and contribution workflow |

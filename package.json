@@ -32,11 +32,10 @@
 	"type": "module",
 	"main": "bin/st-graph-rag-mcp.exe",
 	"bin": {
-		"st-graph-rag-mcp": "bin/st-graph-rag-mcp.exe",
-		"obsidian-export": "bin/obsidian-export.exe"
+		"st-graph-rag-mcp": "bin/st-graph-rag-mcp.exe"
 	},
 	"files": [
-		"dist",
+		"bin/st-graph-rag-mcp.exe",
 		"README.md",
 		"LICENSE",
 		"CHANGELOG.md"
@@ -51,9 +50,9 @@
 		"format": "biome format --write src/ scripts/",
 		"test": "bun run scripts/run-tests.js",
 		"smoke": "bun run scripts/smoke.js",
-		"obsidian:export": "bun run src/cli/obsidian-export.ts",
-		"obsidian:export:build": "bun run src/cli/obsidian-export.ts",
-		"obsidian:export:force": "bun run src/cli/obsidian-export.ts -- --full",
+		"obsidian:export": "bun run src/index.ts export-obsidian",
+		"obsidian:export:build": "bun run src/index.ts export-obsidian",
+		"obsidian:export:force": "bun run src/index.ts export-obsidian --full",
 		"clean": "bun run scripts/clean.ts",
 		"prepublishOnly": "bun run build && bun run smoke",
 		"publish:npm": "bun publish",

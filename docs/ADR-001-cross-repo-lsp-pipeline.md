@@ -8,6 +8,8 @@ deciders: maintainers
 context: release pipeline design for ST-graph-rag-mcp v3.0.0
 ```
 
+The original decision below records the packaging at adoption. See the [2026-12-06 amendment](#amendment-2026-12-06-unified-mcpexport-executable) for the current executable layout and the distinction between release and test workflows.
+
 ## Context
 
 `ST-graph-rag-mcp` (this repo) is a TypeScript MCP server that shells out to `trust-lsp.exe` — a Rust LSP implementation living in a sibling repository (`boogy777-lgtm/trust-platform`). The release pipeline must produce a self-contained zip containing:
@@ -60,6 +62,18 @@ The submodule `.gitmodules` remains for local iteration; CI explicitly does NOT 
 - `bun run build` output (`bin/st-graph-rag-mcp.exe` + `bin/obsidian-export.exe`) is gitignored to prevent 200 MB blobs in repo history (enforced since commit 9e0f1a9).
 - Release zip is `st-graph-rag-mcp-<version>-win-x64.zip`. Filename pattern is stable for downstream tooling (e.g. `gh release download`).
 - Tag pattern is `v*` — both repos use identical naming to avoid confusion.
+
+## Amendment 2026-12-06: unified MCP/export executable
+
+The separate Bun-compiled exporter is superseded by a command in the main executable:
+
+```powershell
+.\bin\st-graph-rag-mcp.exe export-obsidian "D:\Workspace" "D:\Vault" --full
+```
+
+`bun run build` now produces one `st-graph-rag-mcp.exe`. Running it without arguments or with `serve` starts MCP and the dashboard; `export-obsidian <workspace> <vault> [--full] [--no-mermaid]` exports the existing graph and exits without starting those services or the LSP. Both modes share one embedded Bun runtime. Compiled output remains gitignored.
+
+The release archive now contains two executables, `st-graph-rag-mcp.exe` and the separate Rust `trust-lsp.exe`. The cross-repository release dependency remains unchanged: `release.yml` downloads the published LSP and does not initialize the submodule. The regular `ci.yml` test workflow does initialize the pinned submodule, builds `trust-lsp` and the supplementary `trust-hir-cli`, and packages all three executables with `BUILD.txt`. The backend does not launch the HIR CLI.
 
 ## References
 
