@@ -93,3 +93,39 @@ jobs:
           path: dist-ci/
           if-no-files-found: error
           retention-days: 14
+
+  dashboard-checks:
+    name: Dashboard interaction & accessibility
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/ui
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install UI dependencies
+        run: bun install --frozen-lockfile
+      - name: UI state regression tests
+        run: bun run test:unit
+      - name: Build dashboard
+        run: bun run build
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+      - name: Browser interaction and accessibility tests
+        run: bun run test:e2e
+      - name: Upload dashboard review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-review-${{ github.sha }}
+          path: |
+            src/ui/playwright-report/
+            src/ui/test-results/
+          if-no-files-found: warn
+          retention-days: 14

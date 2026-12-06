@@ -1,92 +1,127 @@
-/**
- * Top-level shell: Sidebar + MainPanel + WS connection.
- *
- * Uses `useSyncExternalStore` to subscribe to the WsClient — gives us
- * tear-free concurrent rendering and minimal re-renders for free.
- *
- * Phase 3.0: adds an `EventFilter` chip row above the EventStream and
- * wires Sidebar badges to live event counters.
- */
-
 import {
+	type ReactElement,
+	useCallback,
 	useEffect,
+	useLayoutEffect,
 	useMemo,
+	useRef,
 	useState,
 	useSyncExternalStore,
-	type ReactElement,
 } from "react";
-import {
-	type SectionId,
-	type TelemetryEvent,
-	type TelemetryEventKind,
-	type WsConnectionState,
-} from "./types.js";
 import { MainPanel } from "./MainPanel.js";
 import { Sidebar } from "./Sidebar.js";
 import { StatusBar } from "./StatusBar.js";
+import type { SectionId, TelemetryEvent, WsConnectionState } from "./types.js";
 import { WsClient } from "./ws-client.js";
 
+export type Theme = "light" | "dark";
+
+function readSection(): SectionId {
+	const section = window.location.hash.slice(1);
+	return section === "graph" ||
+		section === "analytics" ||
+		section === "settings"
+		? section
+		: "radar";
+}
+
+function readTheme(): Theme {
+	try {
+		const saved = localStorage.getItem("st-graph-theme");
+		if (saved === "light" || saved === "dark") return saved;
+	} catch {}
+	return window.matchMedia("(prefers-color-scheme: light)").matches
+		? "light"
+		: "dark";
+}
+
 export function App(): ReactElement {
-	const [active, setActive] = useState<SectionId>("radar");
+	const [active, setActive] = useState<SectionId>(readSection);
+	const [theme, setTheme] = useState<Theme>(readTheme);
 	const [client] = useState(() => new WsClient());
-	const [visibleKinds, setVisibleKinds] = useState<ReadonlySet<TelemetryEventKind>>(
-		() => new Set(),
-	);
+	const previousSection = useRef(active);
+	const state = useWsState(client);
+	const events = useWsEvents(client);
+	const workspace = useMemo(() => observedWorkspace(events), [events]);
 
 	useEffect(() => {
 		client.connect();
 		return () => client.close();
 	}, [client]);
 
-	const state = useWsState(client);
-	const events = useWsEvents(client);
+	useEffect(() => {
+		const navigate = () => setActive(readSection());
+		window.addEventListener("hashchange", navigate);
+		window.addEventListener("popstate", navigate);
+		return () => {
+			window.removeEventListener("hashchange", navigate);
+			window.removeEventListener("popstate", navigate);
+		};
+	}, []);
 
-	const sections = useMemo<readonly SectionId[]>(
-		() => ["radar", "graph", "analytics", "settings"],
-		[],
-	);
+	useEffect(() => {
+		if (previousSection.current !== active) {
+			document.getElementById("page-heading")?.focus({ preventScroll: true });
+			previousSection.current = active;
+		}
+	}, [active]);
 
-	const toggleKind = (kind: TelemetryEventKind): void => {
-		setVisibleKinds((prev) => {
-			const next = new Set(prev);
-			if (next.has(kind)) next.delete(kind);
-			else next.add(kind);
-			return next;
-		});
-	};
-
-	const clearFilter = (): void => {
-		setVisibleKinds(new Set());
-	};
+	useLayoutEffect(() => {
+		document.documentElement.dataset.theme = theme;
+		document
+			.querySelector('meta[name="theme-color"]')
+			?.setAttribute("content", theme === "dark" ? "#111b29" : "#f3f6fa");
+		try {
+			localStorage.setItem("st-graph-theme", theme);
+		} catch {}
+	}, [theme]);
 
 	return (
-		<div className="flex h-full w-full overflow-hidden bg-bg text-fg">
-			<Sidebar
-				active={active}
-				onSelect={setActive}
-				sections={sections}
-				eventCount={events.length}
-				visibleKinds={visibleKinds}
-			/>
-			<div className="flex min-w-0 flex-1 flex-col">
+		<div className="app-shell">
+			<button
+				type="button"
+				className="skip-link"
+				onClick={() => {
+					document.getElementById("main-content")?.focus();
+				}}
+			>
+				Skip to content
+			</button>
+			<Sidebar active={active} workspace={workspace} />
+			<div className="workspace-region">
 				<MainPanel
 					active={active}
 					events={events}
-					visibleKinds={visibleKinds}
-					onToggleKind={toggleKind}
-					onClearFilter={clearFilter}
+					connectionState={state}
+					workspace={workspace}
+					theme={theme}
+					onToggleTheme={() => setTheme(theme === "dark" ? "light" : "dark")}
+					onReconnect={() => client.reconnect()}
 				/>
-				<StatusBar state={state} eventCount={events.length} />
+				<StatusBar
+					state={state}
+					eventCount={events.length}
+					lastEventAt={events.at(-1)?.ts ?? null}
+				/>
 			</div>
 		</div>
 	);
 }
 
-// ─── Hooks ────────────────────────────────────────────────────────────────
+function observedWorkspace(events: readonly TelemetryEvent[]): string | null {
+	for (let i = events.length - 1; i >= 0; i--) {
+		const workspace = events[i]?.workspace;
+		if (typeof workspace === "string" && workspace.trim()) return workspace;
+	}
+	return null;
+}
 
 function useWsState(client: WsClient): WsConnectionState {
 	return useSyncExternalStore(
-		(listener: () => void) => client.subscribeState(listener),
+		useCallback(
+			(listener: () => void) => client.subscribeState(listener),
+			[client],
+		),
 		() => client.state,
 		() => client.state,
 	);
@@ -94,7 +129,10 @@ function useWsState(client: WsClient): WsConnectionState {
 
 function useWsEvents(client: WsClient): readonly TelemetryEvent[] {
 	return useSyncExternalStore(
-		(listener: () => void) => client.subscribeEvents(listener),
+		useCallback(
+			(listener: () => void) => client.subscribeEvents(listener),
+			[client],
+		),
 		() => client.events,
 		() => client.events,
 	);

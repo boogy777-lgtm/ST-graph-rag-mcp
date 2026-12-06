@@ -47,6 +47,7 @@ export class WsClient {
 	#lastEventId = 0;
 	#retryTimer: ReturnType<typeof setTimeout> | null = null;
 	#closedByUser = false;
+	#awaitingSnapshot = true;
 
 	#state: WsConnectionState = { status: "connecting" };
 	#events: TelemetryEvent[] = [];
@@ -89,8 +90,20 @@ export class WsClient {
 	// ─── Lifecycle ───────────────────────────────────────────────────────
 
 	connect(): void {
+		if (this.#socket !== null && this.#socket.readyState <= WebSocket.OPEN)
+			return;
 		this.#closedByUser = false;
+		if (this.#retryTimer !== null) {
+			clearTimeout(this.#retryTimer);
+			this.#retryTimer = null;
+		}
 		this.#openSocket();
+	}
+
+	reconnect(): void {
+		this.close();
+		this.#attempt = 0;
+		this.connect();
 	}
 
 	close(): void {
@@ -99,8 +112,14 @@ export class WsClient {
 			clearTimeout(this.#retryTimer);
 			this.#retryTimer = null;
 		}
-		this.#socket?.close();
+		const socket = this.#socket;
 		this.#socket = null;
+		socket?.close();
+		this.#setState({
+			status: "closed",
+			code: 1000,
+			reason: "Connection closed",
+		});
 	}
 
 	clearEvents(): void {
@@ -112,6 +131,7 @@ export class WsClient {
 	// ─── Internals ───────────────────────────────────────────────────────
 
 	#openSocket(): void {
+		if (this.#closedByUser) return;
 		this.#setState({ status: "connecting" });
 
 		let socket: WebSocket;
@@ -127,8 +147,10 @@ export class WsClient {
 		}
 
 		this.#socket = socket;
+		this.#awaitingSnapshot = true;
 
 		socket.addEventListener("open", () => {
+			if (this.#socket !== socket || this.#closedByUser) return;
 			this.#attempt = 0;
 			this.#setState({ status: "open", since: Date.now() });
 			if (this.#replayOnReconnect && this.#lastEventId > 0) {
@@ -137,10 +159,13 @@ export class WsClient {
 		});
 
 		socket.addEventListener("message", (ev) => {
+			if (this.#socket !== socket || this.#closedByUser) return;
 			this.#handleRaw(ev.data);
 		});
 
 		socket.addEventListener("close", (ev) => {
+			if (this.#socket !== socket || this.#closedByUser) return;
+			this.#socket = null;
 			this.#setState({
 				status: "closed",
 				code: ev.code,
@@ -172,19 +197,21 @@ export class WsClient {
 	}
 
 	#ingestEvents(batch: readonly TelemetryEvent[]): void {
-		if (batch.length === 0) return;
-		const merged = [...this.#events];
-		let maxId = this.#lastEventId;
+		const merged = new Map<number, TelemetryEvent>(
+			this.#awaitingSnapshot
+				? []
+				: this.#events.map((event) => [event.id, event]),
+		);
+		this.#awaitingSnapshot = false;
 		for (const ev of batch) {
-			if (ev.id > maxId) maxId = ev.id;
-			merged.push(ev);
+			merged.set(ev.id, ev);
 		}
 		// Cap memory: keep last 1000 events on the UI side too.
 		const MAX_EVENTS = 1000;
-		const trimmed =
-			merged.length > MAX_EVENTS ? merged.slice(-MAX_EVENTS) : merged;
-		this.#events = trimmed;
-		this.#lastEventId = maxId;
+		this.#events = [...merged.values()]
+			.sort((a, b) => a.id - b.id)
+			.slice(-MAX_EVENTS);
+		this.#lastEventId = this.#events.at(-1)?.id ?? 0;
 		this.#emitEvents();
 	}
 
@@ -199,7 +226,7 @@ export class WsClient {
 	}
 
 	#scheduleReconnect(): void {
-		if (this.#closedByUser) return;
+		if (this.#closedByUser || this.#retryTimer !== null) return;
 		this.#attempt++;
 		const base = Math.min(1000 * 2 ** this.#attempt, this.#maxBackoffMs);
 		const jittered = Math.floor(Math.random() * base);

@@ -1,204 +1,236 @@
-/**
- * EventStream — live tail of the telemetry event stream.
- *
- * Features (Phase 3.0):
- *   - Auto-stick to bottom while user hasn't scrolled up.
- *   - Color + icon per kind, fallback for unknown kinds.
- *   - Optional filter chips (via EventFilter component).
- *   - Empty-state placeholder.
- *
- * Events arrive newest-last; this component receives them in the order
- * the parent renders. The parent (`MainPanel`) is responsible for any
- * reverse-to-newest-first transformation if desired.
- */
-
-import { useEffect, useMemo, useRef, type ReactElement } from "react";
 import {
-	countByKind,
-	type TelemetryEvent,
-	type TelemetryEventKind,
+	AlertCircle,
+	ChevronDown,
+	ChevronLeft,
+	ChevronRight,
+	CircleCheck,
+	CircleDot,
+	Radio,
+	Search,
+} from "lucide-react";
+import { type ReactElement, useEffect, useMemo, useRef, useState } from "react";
+import type {
+	TelemetryEvent,
+	TelemetryEventKind,
+	WsConnectionState,
 } from "./types.js";
 
 interface EventStreamProps {
 	readonly events: readonly TelemetryEvent[];
-	/**
-	 * If non-empty, only events whose `kind` is in this set are rendered.
-	 * Default: render everything.
-	 */
 	readonly visibleKinds?: ReadonlySet<TelemetryEventKind>;
+	readonly hasEvents?: boolean;
+	readonly filterKey?: string;
+	readonly connectionState?: WsConnectionState;
+	readonly paused?: boolean;
+	readonly onInspectHistory?: () => void;
+	readonly onResetFilters?: () => void;
 }
 
-const KIND_COLOR: Readonly<Record<TelemetryEventKind, string>> = {
-	// ─── Backend Phase 2.x ────────────────────────────────────────────
-	lsp_progress: "text-fg",
-	lsp_diagnostic: "text-warning",
-	sqlite_stats: "text-accent",
-	index_started: "text-accent",
-	index_file_started: "text-fg-muted",
-	index_file_done: "text-success",
-	index_file_failed: "text-danger",
-	index_done: "text-success",
-	server_started: "text-success",
-	server_stopped: "text-danger",
-	ws_client_connected: "text-accent",
-	ws_client_disconnected: "text-fg-dim",
-	bus_overflow: "text-warning",
-	// ─── AI-Radar (Phase 3.0 middleware) ──────────────────────────────
-	tool_started: "text-warning",
-	tool_completed: "text-success",
-	tool_failed: "text-danger",
-	// ─── Legacy Phase 1.x ─────────────────────────────────────────────
-	index_progress: "text-fg",
-	index_completed: "text-success",
-	index_failed: "text-danger",
-	lsp_spawned: "text-accent",
-	lsp_exited: "text-warning",
-	file_indexed: "text-fg-muted",
-	diagnostic: "text-warning",
-};
-
-const KIND_ICON: Readonly<Record<TelemetryEventKind, string>> = {
-	// ─── Backend Phase 2.x ────────────────────────────────────────────
-	lsp_progress: "·",
-	lsp_diagnostic: "⚠",
-	sqlite_stats: "Σ",
-	index_started: "⟶",
-	index_file_started: "▸",
-	index_file_done: "✓",
-	index_file_failed: "✗",
-	index_done: "■",
-	server_started: "▶",
-	server_stopped: "■",
-	ws_client_connected: "⇆",
-	ws_client_disconnected: "⇄",
-	bus_overflow: "!",
-	// ─── AI-Radar (Phase 3.0 middleware) ──────────────────────────────
-	tool_started: "●",
-	tool_completed: "✓",
-	tool_failed: "✗",
-	// ─── Legacy Phase 1.x ─────────────────────────────────────────────
-	index_progress: "·",
-	index_completed: "✓",
-	index_failed: "✗",
-	lsp_spawned: "⟴",
-	lsp_exited: "⟵",
-	file_indexed: "·",
-	diagnostic: "⚠",
-};
+const PAGE_SIZE = 100;
 
 export function EventStream({
 	events,
 	visibleKinds,
+	hasEvents = events.length > 0,
+	filterKey = "",
+	connectionState,
+	paused = false,
+	onInspectHistory,
+	onResetFilters,
 }: EventStreamProps): ReactElement {
-	const containerRef = useRef<HTMLDivElement | null>(null);
-	const stickToBottom = useRef(true);
-
-	useEffect(() => {
-		const el = containerRef.current;
-		if (el === null) return;
-		const onScroll = (): void => {
-			const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-			stickToBottom.current = distanceFromBottom < 32;
-		};
-		el.addEventListener("scroll", onScroll, { passive: true });
-		return () => el.removeEventListener("scroll", onScroll);
-	}, []);
-
+	const [page, setPage] = useState(0);
+	const scrollRef = useRef<HTMLElement>(null);
+	const nearTop = useRef(true);
+	const previousFilter = useRef(filterKey);
 	const visible = useMemo(() => {
-		if (visibleKinds === undefined || visibleKinds.size === 0) return events;
-		return events.filter((ev) => visibleKinds.has(ev.kind));
+		const matching =
+			visibleKinds && visibleKinds.size > 0
+				? events.filter((event) => visibleKinds.has(event.kind))
+				: events;
+		return [...matching].sort((a, b) => b.ts - a.ts || b.id - a.id);
 	}, [events, visibleKinds]);
+	const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+	const currentPage = Math.min(page, pageCount - 1);
+	const rows = visible.slice(
+		currentPage * PAGE_SIZE,
+		(currentPage + 1) * PAGE_SIZE,
+	);
+	const firstRowKey = rows[0] ? `${rows[0].id}:${rows[0].ts}` : null;
+	const previousFirstRow = useRef(firstRowKey);
 
 	useEffect(() => {
-		const el = containerRef.current;
-		if (el === null || !stickToBottom.current) return;
-		el.scrollTop = el.scrollHeight;
-	}, [visible.length]);
+		if (previousFilter.current === filterKey) return;
+		previousFilter.current = filterKey;
+		setPage(0);
+		nearTop.current = true;
+		if (scrollRef.current) scrollRef.current.scrollTop = 0;
+	}, [filterKey]);
 
-	if (events.length === 0) {
-		return (
-			<div className="flex h-full items-center justify-center text-xs text-fg-dim">
-				Waiting for telemetry events…
-			</div>
-		);
+	useEffect(() => {
+		if (previousFirstRow.current === firstRowKey) return;
+		previousFirstRow.current = firstRowKey;
+		if (nearTop.current && scrollRef.current) scrollRef.current.scrollTop = 0;
+	}, [firstRowKey]);
+
+	useEffect(() => {
+		setPage((current) => Math.min(current, pageCount - 1));
+	}, [pageCount]);
+
+	function changePage(next: number): void {
+		if (!paused) onInspectHistory?.();
+		setPage(next);
+		nearTop.current = true;
+		if (scrollRef.current) scrollRef.current.scrollTop = 0;
 	}
 
-	if (visible.length === 0) {
+	if (visible.length === 0)
 		return (
-			<div className="flex h-full items-center justify-center text-xs text-fg-dim">
-				No events match the current filter.
+			<div className="empty-state flex min-h-64 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+				{hasEvents ? (
+					<Search size={28} aria-hidden="true" className="text-fg-muted" />
+				) : (
+					<Radio size={28} aria-hidden="true" className="text-accent" />
+				)}
+				<h3 className="text-base font-semibold text-fg">
+					{hasEvents ? "No matching events" : "No telemetry yet"}
+				</h3>
+				<p className="max-w-md text-sm text-fg-muted">
+					{hasEvents
+						? "Try a different search or include more event types."
+						: connectionState?.status === "open"
+							? "Run an MCP tool or start indexing. Events will appear here as the server reports them."
+							: "Connect to the running MCP server to receive indexing, diagnostic and tool events."}
+				</p>
+				{hasEvents && onResetFilters && (
+					<button
+						type="button"
+						className="button button-secondary"
+						onClick={onResetFilters}
+					>
+						Clear filters
+					</button>
+				)}
 			</div>
 		);
-	}
-
-	const counts = countByKind(events);
 
 	return (
-		<div className="flex h-full flex-col">
-			<div className="flex shrink-0 items-center justify-between border-b border-border/60 bg-panel px-6 py-1.5 text-[11px] text-fg-dim">
+		<div className="surface flex min-h-0 flex-1 flex-col overflow-hidden">
+			<div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3 text-xs text-fg-muted sm:px-5">
 				<span>
-					showing{" "}
-					<span className="font-mono text-fg">{visible.length}</span>
-					{visible.length !== events.length && (
-						<>
-							{" of "}
-							<span className="font-mono text-fg">{events.length}</span>
-						</>
-					)}{" "}
-					event{events.length === 1 ? "" : "s"}
+					{visible.length.toLocaleString()} matching event
+					{visible.length === 1 ? "" : "s"}
 				</span>
-				<span className="font-mono">{counts.size} kind{counts.size === 1 ? "" : "s"}</span>
+				<span>Newest first · expand for full payload</span>
 			</div>
-			<div
-				ref={containerRef}
-				className="min-h-0 flex-1 overflow-y-auto px-6 py-3 font-mono text-[12px] leading-relaxed"
+			<section
+				ref={scrollRef}
+				onScroll={(event) => {
+					nearTop.current = event.currentTarget.scrollTop < 24;
+				}}
+				className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+				aria-label="Telemetry events"
 			>
-				{visible.map((ev) => (
-					<Row key={ev.id} ev={ev} />
+				{rows.map((event) => (
+					<EventRow key={`${event.id}:${event.ts}`} event={event} />
 				))}
-			</div>
+			</section>
+			{pageCount > 1 && (
+				<div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-xs text-fg-muted">
+					<span>
+						Page {currentPage + 1} of {pageCount} · up to {PAGE_SIZE} events per
+						page
+					</span>
+					<div className="flex gap-2">
+						<button
+							type="button"
+							className="button button-secondary"
+							disabled={currentPage === 0}
+							onClick={() => changePage(currentPage - 1)}
+							aria-label="Newer events"
+						>
+							<ChevronLeft size={16} aria-hidden="true" />
+							Newer
+						</button>
+						<button
+							type="button"
+							className="button button-secondary"
+							disabled={currentPage === pageCount - 1}
+							onClick={() => changePage(currentPage + 1)}
+							aria-label="Older events"
+						>
+							Older
+							<ChevronRight size={16} aria-hidden="true" />
+						</button>
+					</div>
+				</div>
+			)}
 		</div>
 	);
 }
 
-function Row({ ev }: { ev: TelemetryEvent }): ReactElement {
-	const colorClass = KIND_COLOR[ev.kind] ?? "text-fg";
-	const icon = KIND_ICON[ev.kind] ?? "·";
-	const time = formatTime(ev.ts);
-	const payload = stringifyPayload(ev);
-
+function EventRow({ event }: { readonly event: TelemetryEvent }): ReactElement {
+	const isError =
+		event.kind.includes("failed") || event.kind === "server_stopped";
+	const isWarning =
+		event.kind.includes("diagnostic") || event.kind === "bus_overflow";
+	const isComplete =
+		event.kind.includes("done") || event.kind.includes("completed");
+	const Icon =
+		isError || isWarning ? AlertCircle : isComplete ? CircleCheck : CircleDot;
+	const tone = isError
+		? "text-danger"
+		: isWarning
+			? "text-warning"
+			: isComplete
+				? "text-success"
+				: "text-accent";
+	const date = new Date(event.ts);
+	const validDate = !Number.isNaN(date.getTime());
+	const summary = Object.entries(event)
+		.filter(([key]) => !["id", "ts", "kind"].includes(key))
+		.map(
+			([key, value]) =>
+				`${key}: ${typeof value === "string" ? value : JSON.stringify(value)}`,
+		)
+		.join(" · ");
 	return (
-		<div className="flex gap-3 border-b border-border/40 py-1 hover:bg-panel-2/40">
-			<span className="w-20 shrink-0 text-fg-dim">{time}</span>
-			<span className={`w-4 shrink-0 text-center ${colorClass}`}>{icon}</span>
-			<span className={`w-44 shrink-0 ${colorClass}`}>{ev.kind}</span>
-			<span className="min-w-0 flex-1 truncate text-fg-muted">{payload}</span>
-		</div>
+		<details className="group border-b border-border/70 last:border-0 open:bg-panel-2/40">
+			<summary className="grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 px-4 py-4 transition-colors hover:bg-panel-2/50 sm:px-5 [&::-webkit-details-marker]:hidden">
+				<Icon size={16} aria-hidden="true" className={`mt-0.5 ${tone}`} />
+				<div className="min-w-0 space-y-1">
+					<div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+						<span className="break-all font-mono text-xs font-medium text-fg">
+							{event.kind}
+						</span>
+						<time
+							className="font-mono text-xs tabular-nums text-fg-muted"
+							dateTime={validDate ? date.toISOString() : undefined}
+							title={
+								validDate ? date.toLocaleString() : "Timestamp unavailable"
+							}
+						>
+							{validDate ? date.toLocaleTimeString() : "Time unavailable"}
+						</time>
+					</div>
+					<p className="truncate text-xs text-fg-muted">
+						{summary || "No additional payload"}
+					</p>
+				</div>
+				<ChevronDown
+					size={16}
+					aria-hidden="true"
+					className="text-fg-muted transition-transform group-open:rotate-180"
+				/>
+			</summary>
+			<div className="px-4 pb-4 sm:px-5">
+				<textarea
+					readOnly
+					rows={10}
+					className="max-h-80 w-full resize-y overflow-auto rounded-lg border border-border bg-bg p-3 font-mono text-xs leading-relaxed text-fg-muted"
+					aria-label={`Full payload for ${event.kind} event ${event.id}`}
+					value={JSON.stringify(event, null, 2)}
+				/>
+			</div>
+		</details>
 	);
-}
-
-function formatTime(ts: number): string {
-	const d = new Date(ts);
-	const hh = String(d.getHours()).padStart(2, "0");
-	const mm = String(d.getMinutes()).padStart(2, "0");
-	const ss = String(d.getSeconds()).padStart(2, "0");
-	const ms = String(d.getMilliseconds()).padStart(3, "0");
-	return `${hh}:${mm}:${ss}.${ms}`;
-}
-
-function stringifyPayload(ev: TelemetryEvent): string {
-	const skip = new Set(["id", "ts", "kind"]);
-	const entries: string[] = [];
-	for (const [k, v] of Object.entries(ev)) {
-		if (skip.has(k)) continue;
-		entries.push(`${k}=${formatValue(v)}`);
-	}
-	return entries.length === 0 ? "—" : entries.join(" ");
-}
-
-function formatValue(v: unknown): string {
-	if (typeof v === "string") return JSON.stringify(v);
-	if (typeof v === "number" || typeof v === "boolean") return String(v);
-	if (v === null) return "null";
-	return JSON.stringify(v);
 }
