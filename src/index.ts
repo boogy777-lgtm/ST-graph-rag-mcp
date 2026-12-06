@@ -22,6 +22,7 @@ import {
 	ListToolsRequestSchema,
 	ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+import { version } from "../package.json";
 import {
 	getResourceCount,
 	getSTToolDefinitions,
@@ -32,8 +33,7 @@ import {
 } from "./mcp/index.js";
 import { exportObsidianVault } from "./obsidian/exporter.js";
 import { buildCompositeReporter } from "./reporters/index.js";
-import { BatchIndexer } from "./st/batch-indexer.js";
-import { STIndexer } from "./st/indexer.js";
+import { BatchIndexer } from "./st/index.js";
 import {
 	type IndexerHooks,
 	startTelemetry,
@@ -45,7 +45,7 @@ import {
 const server = new Server(
 	{
 		name: "st-only-mcp-server",
-		version: "1.0.0",
+		version,
 	},
 	{
 		capabilities: {
@@ -140,19 +140,14 @@ async function main() {
 					throw new Error("SQLite DB not initialized for workspace");
 				let batchIndexer = workspaceManager.getBatchIndexer(wsDir);
 				if (!batchIndexer) {
-					let indexer = await workspaceManager.getIndexer(wsDir);
-					if (!indexer) {
-						const lspPathResolved =
-							process.env.TRUST_LSP_PATH || "bin/trust-lsp.exe";
-						indexer = new STIndexer(
-							lspPathResolved,
-							wsDir,
-							undefined,
-							telemetry?.hooks,
-						);
-						await indexer.start();
-						workspaceManager.setIndexer(indexer, wsDir);
-					}
+					const lspPathResolved = process.env.TRUST_LSP_PATH;
+					const indexer = await workspaceManager.getOrCreateIndexer(
+						wsDir,
+						lspPathResolved,
+						"bin/trust-lsp.exe",
+					);
+					if (!indexer)
+						throw new Error("Unable to initialize workspace indexer");
 					batchIndexer = workspaceManager.getBatchIndexer(wsDir);
 					if (!batchIndexer) {
 						batchIndexer = new BatchIndexer(wsDir, indexer);

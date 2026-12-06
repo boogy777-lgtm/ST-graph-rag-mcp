@@ -1,7 +1,9 @@
 import type {
+	STDiagnostic,
 	STPOU,
 	STRelationship,
 	STSQLiteManager,
+	STSymbolicReference,
 	STType,
 	STVariable,
 } from "../sqlite-manager";
@@ -13,6 +15,8 @@ export interface PersistInput {
 	variables: STVariable[];
 	types: STType[];
 	relationships: STRelationship[];
+	references?: STSymbolicReference[];
+	diagnostics?: STDiagnostic[];
 }
 
 export interface PersistResult {
@@ -25,38 +29,36 @@ export function persistStage(
 	input: PersistInput,
 	sqliteManager: STSQLiteManager,
 ): PersistResult {
-	console.error(
-		`[ST Index] ${input.filePath}: ${input.relationships.length} relationships to save`,
-	);
-	if (input.relationships.length > 0) {
-		input.relationships
-			.slice(0, 5)
-			.forEach((r) =>
-				console.error(`  REL: ${r.from_id} --[${r.type}]--> ${r.to_id}`),
-			);
-	}
-
-	const skipped = sqliteManager.bulkInsertFileData(
-		input.filePath,
-		input.hash,
-		input.pous,
-		[],
-		input.variables,
-		input.types,
-		input.relationships,
-		[],
-	);
-
-	if (skipped.skippedRels > 0) {
-		console.error(
-			`[ST Index] ${input.filePath}: FK violations — ${skipped.skippedRels} relationships skipped (cross-file refs will resolve on next index)`,
+	let skippedRels = 0;
+	sqliteManager.transaction(() => {
+		const skipped = sqliteManager.bulkInsertFileData(
+			input.filePath,
+			input.hash,
+			input.pous,
+			[],
+			input.variables,
+			input.types,
+			input.relationships,
+			[],
+			input.references,
 		);
-	}
-
+		if (
+			skipped.skippedVars > 0 ||
+			skipped.skippedRels > 0 ||
+			skipped.skippedFields > 0
+		) {
+			throw new Error(
+				`Invalid file snapshot: ${skipped.skippedVars} variables, ${skipped.skippedRels} relationships, ${skipped.skippedFields} fields rejected`,
+			);
+		}
+		skippedRels = skipped.skippedRels;
+		if (input.diagnostics !== undefined)
+			sqliteManager.replaceDiagnostics(input.filePath, input.diagnostics);
+	});
 	return {
 		entityCount:
 			input.pous.length + input.variables.length + input.types.length,
-		edgeCount: input.relationships.length,
-		skippedRels: skipped.skippedRels,
+		edgeCount: sqliteManager.countRelationshipsByFile(input.filePath),
+		skippedRels,
 	};
 }

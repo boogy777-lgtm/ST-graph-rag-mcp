@@ -93,6 +93,16 @@ interface PendingRequest {
 	timer: ReturnType<typeof setTimeout>;
 }
 
+class LSPResponseError extends Error {
+	constructor(
+		message: string,
+		readonly code: number,
+	) {
+		super(message);
+		this.name = "LSPResponseError";
+	}
+}
+
 /** Type guard: is this a ReadableStream? */
 function isReadableStream(
 	x: ReadableStream<Uint8Array> | number | undefined,
@@ -117,6 +127,8 @@ export class LSPClient extends EventEmitter {
 	private messageId = 0;
 	private pendingRequests = new Map<number, PendingRequest>();
 	private diagnostics = new Map<string, LSPDiagnostic[]>();
+	private documentVersions = new Map<string, number>();
+	private nextDocumentVersion = 0;
 	private _isRunning = false;
 
 	constructor(
@@ -145,10 +157,13 @@ export class LSPClient extends EventEmitter {
 		this.readStderr();
 
 		// Bun.spawn uses `proc.exited` (Promise) instead of "exit" event.
-		this.process.exited.then((code) => {
-			this._isRunning = false;
-			this.rejectAllPending(`LSP process exited with code ${code}`);
-			this.emit("exit", code);
+		const child = this.process;
+		child.exited.then((code) => {
+			if (this.process === child) {
+				this._isRunning = false;
+				this.rejectAllPending(`LSP process exited with code ${code}`);
+				this.emit("exit", code);
+			}
 		});
 	}
 
@@ -192,23 +207,22 @@ export class LSPClient extends EventEmitter {
 
 	async stop(): Promise<void> {
 		if (!this.process) return;
-
-		this._isRunning = false;
-
-		for (const [, req] of this.pendingRequests) {
-			clearTimeout(req.timer);
-		}
-		this.pendingRequests.clear();
+		const process = this.process;
 
 		try {
-			await this.sendRequest("shutdown", {});
+			await this.sendRequest("shutdown", {}, 1000);
 		} catch {
 			// Ignore shutdown errors
 		}
 
 		this.sendNotification("exit", {});
-		this.process.kill();
+		this._isRunning = false;
+		this.rejectAllPending("LSP client stopped");
 		this.process = null;
+		process.kill();
+		this.diagnostics.clear();
+		this.documentVersions.clear();
+		this.emit("closed");
 	}
 
 	private rejectAllPending(message: string): void {
@@ -222,13 +236,16 @@ export class LSPClient extends EventEmitter {
 	async initialize(rootUri: string): Promise<any> {
 		return this.sendRequest("initialize", {
 			processId: process.pid,
-			clientInfo: { name: "code-graph-rag-mcp", version: "3.0.0" },
+			clientInfo: { name: "st-graph-rag-mcp", version: "3.0.0" },
 			rootUri,
 			workspaceFolders: [{ uri: rootUri, name: "st-workspace" }],
 			capabilities: {
 				textDocument: {
 					documentSymbol: { dynamicRegistration: false },
-					publishDiagnostics: { relatedInformation: false },
+					publishDiagnostics: {
+						relatedInformation: false,
+						versionSupport: true,
+					},
 					callHierarchy: { dynamicRegistration: false },
 					typeHierarchy: { dynamicRegistration: false },
 				},
@@ -238,11 +255,14 @@ export class LSPClient extends EventEmitter {
 	}
 
 	async openDocument(uri: string, text: string): Promise<void> {
+		const version = ++this.nextDocumentVersion;
+		this.documentVersions.set(uri, version);
+		this.diagnostics.delete(uri);
 		this.sendNotification("textDocument/didOpen", {
 			textDocument: {
 				uri,
 				languageId: "st",
-				version: 1,
+				version,
 				text,
 			},
 		});
@@ -252,16 +272,26 @@ export class LSPClient extends EventEmitter {
 		this.sendNotification("textDocument/didClose", {
 			textDocument: { uri },
 		});
+		this.documentVersions.delete(uri);
+		this.diagnostics.delete(uri);
+		this.emit("documentClosed", uri);
 	}
 
 	async getWorkspaceSymbols(query: string): Promise<LSPSymbol[]> {
 		return this.sendRequest("workspace/symbol", { query });
 	}
 
-	async getDocumentSymbols(uri: string): Promise<LSPSymbol[]> {
-		return this.sendRequest("textDocument/documentSymbol", {
-			textDocument: { uri },
-		});
+	async getDocumentSymbols(
+		uri: string,
+		timeoutMs?: number,
+	): Promise<LSPSymbol[]> {
+		return this.sendRequest(
+			"textDocument/documentSymbol",
+			{
+				textDocument: { uri },
+			},
+			timeoutMs,
+		).then((symbols) => symbols ?? []);
 	}
 
 	async getReferences(
@@ -285,11 +315,19 @@ export class LSPClient extends EventEmitter {
 	async prepareCallHierarchy(
 		uri: string,
 		position: LSPPosition,
+		timeoutMs?: number,
 	): Promise<LSPCallHierarchyItem[]> {
-		return this.sendRequest("textDocument/prepareCallHierarchy", {
-			textDocument: { uri },
-			position,
-		}).catch(() => []);
+		return this.sendRequest(
+			"textDocument/prepareCallHierarchy",
+			{
+				textDocument: { uri },
+				position,
+			},
+			timeoutMs,
+		).catch((error: unknown) => {
+			if (error instanceof LSPResponseError && error.code === -32601) return [];
+			throw error;
+		});
 	}
 
 	async getCallHierarchyIncomingCalls(
@@ -302,10 +340,16 @@ export class LSPClient extends EventEmitter {
 
 	async getCallHierarchyOutgoingCalls(
 		item: LSPCallHierarchyItem,
+		timeoutMs?: number,
 	): Promise<LSPCallHierarchyOutgoingCall[]> {
-		return this.sendRequest("callHierarchy/outgoingCalls", { item }).catch(
-			() => [],
-		);
+		return this.sendRequest(
+			"callHierarchy/outgoingCalls",
+			{ item },
+			timeoutMs,
+		).catch((error: unknown) => {
+			if (error instanceof LSPResponseError && error.code === -32601) return [];
+			throw error;
+		});
 	}
 
 	async prepareTypeHierarchy(
@@ -336,6 +380,48 @@ export class LSPClient extends EventEmitter {
 		return this.diagnostics.get(uri) || [];
 	}
 
+	hasReceivedDiagnostics(uri: string): boolean {
+		return this.diagnostics.has(uri);
+	}
+
+	waitForDiagnostics(
+		uri: string,
+		timeoutMs = 1000,
+	): Promise<LSPDiagnostic[] | undefined> {
+		if (this.diagnostics.has(uri))
+			return Promise.resolve(this.diagnostics.get(uri));
+		const version = this.documentVersions.get(uri);
+		if (version === undefined) return Promise.resolve(undefined);
+		return new Promise((resolve) => {
+			const finish = (diagnostics?: LSPDiagnostic[]) => {
+				clearTimeout(timer);
+				this.off("diagnostics", received);
+				this.off("documentClosed", documentClosed);
+				this.off("closed", closed);
+				this.off("exit", closed);
+				resolve(diagnostics);
+			};
+			const received = (receivedUri: string) => {
+				if (receivedUri === uri) {
+					finish(
+						this.documentVersions.get(uri) === version
+							? this.diagnostics.get(uri)
+							: undefined,
+					);
+				}
+			};
+			const closed = () => finish();
+			const documentClosed = (closedUri: string) => {
+				if (closedUri === uri) finish();
+			};
+			const timer = setTimeout(closed, timeoutMs);
+			this.on("diagnostics", received);
+			this.on("documentClosed", documentClosed);
+			this.on("closed", closed);
+			this.on("exit", closed);
+		});
+	}
+
 	private handleData(data: Buffer): void {
 		this.buffer = Buffer.concat([this.buffer, data]);
 
@@ -364,6 +450,13 @@ export class LSPClient extends EventEmitter {
 					response.params
 				) {
 					const uri = response.params.uri;
+					const version = this.documentVersions.get(uri);
+					if (
+						version === undefined ||
+						(response.params.version !== undefined &&
+							response.params.version !== version)
+					)
+						continue;
 					this.diagnostics.set(uri, response.params.diagnostics || []);
 					this.emit("diagnostics", uri, response.params.diagnostics);
 				} else if (response.id && this.pendingRequests.has(response.id)) {
@@ -372,7 +465,9 @@ export class LSPClient extends EventEmitter {
 					this.pendingRequests.delete(response.id);
 
 					if (response.error) {
-						req.reject(new Error(response.error.message));
+						req.reject(
+							new LSPResponseError(response.error.message, response.error.code),
+						);
 					} else {
 						req.resolve(response.result);
 					}
@@ -383,20 +478,23 @@ export class LSPClient extends EventEmitter {
 		}
 	}
 
-	private sendRequest(method: string, params: any): Promise<any> {
+	private sendRequest(
+		method: string,
+		params: any,
+		timeoutMs = this.requestTimeoutMs,
+	): Promise<any> {
 		return new Promise((resolve, reject) => {
 			const id = ++this.messageId;
 
 			const timer = setTimeout(() => {
 				if (this.pendingRequests.has(id)) {
 					this.pendingRequests.delete(id);
+					this.sendNotification("$/cancelRequest", { id });
 					reject(
-						new Error(
-							`LSP request '${method}' timed out after ${this.requestTimeoutMs}ms`,
-						),
+						new Error(`LSP request '${method}' timed out after ${timeoutMs}ms`),
 					);
 				}
-			}, this.requestTimeoutMs);
+			}, timeoutMs);
 
 			this.pendingRequests.set(id, { resolve, reject, method, timer });
 
@@ -446,7 +544,8 @@ export class LSPClient extends EventEmitter {
 		const stdin = this.process.stdin;
 		if (!isFileSink(stdin)) return;
 		try {
-			stdin.write(header + content);
+			const written = stdin.write(header + content);
+			if (written instanceof Promise) void written.catch(() => {});
 		} catch {
 			// Best-effort notification; ignore write errors
 		}

@@ -41,7 +41,6 @@ import {
 	handleReferences,
 	handleSearch,
 	setActiveWorkspace,
-	setIndexer,
 } from "./handlers/core";
 import { handleObsidianExport } from "./handlers/obsidian-export";
 // Import all schemas
@@ -93,7 +92,6 @@ export {
 	getLastStats,
 	getSQLiteManager,
 	setActiveWorkspace,
-	setIndexer,
 } from "./handlers/core";
 // Re-export schemas for external use
 export {
@@ -246,13 +244,16 @@ function registerAllTools(registry: ToolRegistry): void {
 		name: "get_version",
 		description: "Version() → server version, features list.",
 		inputSchema: GetVersionSchema,
-		handler: () => handleGetVersion(),
+		handler: () => handleGetVersion(registry.keys()),
 	});
 	register({
 		name: "reset_graph",
 		description: "Reset(force?) → clear all. DESTRUCTIVE.",
 		inputSchema: ResetGraphSchema,
-		handler: (args, h) => handleResetGraph(args, h.getSQLiteManager),
+		handler: (args, h) =>
+			handleResetGraph(args, h.getSQLiteManager, (manager) =>
+				h.workspaceManager.resetGraphForManager(manager),
+			),
 	});
 
 	// === SQL-Graph Tools ===

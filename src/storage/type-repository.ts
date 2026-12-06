@@ -5,11 +5,15 @@
  */
 
 import type { Statement } from "bun:sqlite";
-import type { STType } from "../st/sqlite-manager";
+import type { STType } from "../st/index.js";
 import type { IDatabase, ITypeRepository } from "./interfaces";
 
 export class TypeRepository implements ITypeRepository {
 	private insertStmt: Statement;
+	private upsertStmt: Statement;
+	private deleteByIdStmt: Statement;
+	private existsStmt: Statement;
+	private getIdentitiesByFileStmt: Statement;
 	private deleteByFileStmt: Statement;
 	private searchByNameStmt: Statement;
 	private getByIdStmt: Statement;
@@ -23,6 +27,21 @@ export class TypeRepository implements ITypeRepository {
 			INSERT INTO st_types (id, name, type_kind, file_path, start_line, end_line, definition, created_at)
 			VALUES ($id, $name, $type_kind, $file_path, $start_line, $end_line, $definition, $created_at)
 		`);
+		this.upsertStmt = db.raw.query(`
+			INSERT INTO st_types (id, name, type_kind, file_path, start_line, end_line, definition, created_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+			ON CONFLICT(id) DO UPDATE SET
+				name = excluded.name, type_kind = excluded.type_kind,
+				start_line = excluded.start_line, end_line = excluded.end_line,
+				definition = excluded.definition
+			WHERE st_types.file_path = excluded.file_path
+			RETURNING id
+		`);
+		this.deleteByIdStmt = db.raw.query(`DELETE FROM st_types WHERE id = ?`);
+		this.existsStmt = db.raw.query(`SELECT 1 FROM st_types WHERE id = ?`);
+		this.getIdentitiesByFileStmt = db.raw.query(
+			`SELECT id, name FROM st_types WHERE file_path = ?`,
+		);
 		this.deleteByFileStmt = db.raw.query(
 			`DELETE FROM st_types WHERE file_path = ?`,
 		);
@@ -55,6 +74,35 @@ export class TypeRepository implements ITypeRepository {
 			type.definition ?? null,
 			type.created_at,
 		);
+	}
+
+	upsert(type: STType): void {
+		const row = this.upsertStmt.get(
+			type.id,
+			type.name,
+			type.type_kind,
+			type.file_path,
+			type.start_line,
+			type.end_line ?? null,
+			type.definition ?? null,
+			type.created_at,
+		);
+		if (!row) throw new Error(`Type ID belongs to another file: ${type.id}`);
+	}
+
+	deleteById(id: string): void {
+		this.deleteByIdStmt.run(id);
+	}
+
+	getIdentitiesByFile(filePath: string): { id: string; name: string }[] {
+		return this.getIdentitiesByFileStmt.all(filePath) as {
+			id: string;
+			name: string;
+		}[];
+	}
+
+	exists(id: string): boolean {
+		return this.existsStmt.get(id) !== null;
 	}
 
 	deleteByFile(filePath: string): void {

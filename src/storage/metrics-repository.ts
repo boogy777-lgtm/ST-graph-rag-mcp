@@ -26,6 +26,7 @@ export class MetricsRepository {
 	private readonly getMetricsTypesStmt;
 	private readonly getMetricsVariablesStmt;
 	private readonly getMetricsRelationshipsStmt;
+	private readonly getCallEdgesStmt;
 	private readonly getGraphStatsEntityTypesStmt;
 	private readonly getGraphStatsRelationshipTypesStmt;
 	private readonly getGraphStatsMostConnectedStmt;
@@ -52,6 +53,10 @@ export class MetricsRepository {
 		this.getMetricsRelationshipsStmt = db.raw.query(
 			`SELECT COUNT(*) as count FROM st_relationships`,
 		);
+		this.getCallEdgesStmt = db.raw.query<
+			{ from_id: string; to_id: string },
+			[]
+		>(`SELECT from_id, to_id FROM st_relationships WHERE type = 'CALLS'`);
 
 		this.getGraphStatsEntityTypesStmt = db.raw.query(`
 			SELECT pou_type as type, COUNT(*) as count FROM st_pous GROUP BY pou_type
@@ -266,38 +271,15 @@ export class MetricsRepository {
 				cnt: number;
 			}
 		).cnt;
-		const totalCalls = (
-			this.db.raw
-				.prepare(
-					`SELECT COUNT(*) as cnt FROM st_relationships WHERE type = 'CALLS'`,
-				)
-				.get() as { cnt: number }
-		).cnt;
+		const callEdges = this.getCallEdgesStmt.all();
+		const totalCalls = callEdges.length;
 
 		const avgVarsPerPOU =
 			totalPOUs > 0 ? Math.round((totalVars / totalPOUs) * 100) / 100 : 0;
 		const avgCallsPerPOU =
 			totalPOUs > 0 ? Math.round((totalCalls / totalPOUs) * 100) / 100 : 0;
 
-		const maxDepthResult = this.db.raw
-			.prepare(
-				`
-				WITH RECURSIVE call_depth AS (
-					SELECT from_id, to_id, 1 as depth
-					FROM st_relationships
-					WHERE type = 'CALLS'
-					UNION ALL
-					SELECT cd.from_id, r.to_id, cd.depth + 1
-					FROM call_depth cd
-					INNER JOIN st_relationships r ON r.from_id = cd.to_id AND r.type = 'CALLS'
-					WHERE cd.depth < 50
-				)
-				SELECT MAX(depth) as maxDepth FROM call_depth
-			`,
-			)
-			.get() as { maxDepth: number | null } | undefined;
-
-		const maxCallDepth = maxDepthResult?.maxDepth ?? 0;
+		const maxCallDepth = this.getMaxCallDepth(callEdges);
 
 		return {
 			...baseHealth,
@@ -309,6 +291,49 @@ export class MetricsRepository {
 				maxCallDepth,
 			},
 		};
+	}
+
+	private getMaxCallDepth(
+		edges: Array<{ from_id: string; to_id: string }>,
+	): number {
+		const nodes = new Map<
+			string,
+			{ incoming: number; outgoing: string[]; depth: number }
+		>();
+		for (const { from_id, to_id } of edges) {
+			let from = nodes.get(from_id);
+			if (!from) {
+				from = { incoming: 0, outgoing: [], depth: 0 };
+				nodes.set(from_id, from);
+			}
+			let to = nodes.get(to_id);
+			if (!to) {
+				to = { incoming: 0, outgoing: [], depth: 0 };
+				nodes.set(to_id, to);
+			}
+			from.outgoing.push(to_id);
+			to.incoming++;
+		}
+
+		const queue: string[] = [];
+		for (const [id, node] of nodes) {
+			if (node.incoming === 0) queue.push(id);
+		}
+
+		let maxDepth = 0;
+		for (let i = 0; i < queue.length; i++) {
+			const node = nodes.get(queue[i])!;
+			for (const target of node.outgoing) {
+				const next = nodes.get(target)!;
+				next.depth = Math.max(next.depth, node.depth + 1);
+				maxDepth = Math.max(maxDepth, next.depth);
+				if (maxDepth >= 50) return 50;
+				next.incoming--;
+				if (next.incoming === 0) queue.push(target);
+			}
+		}
+
+		return queue.length < nodes.size ? 50 : maxDepth;
 	}
 
 	// === Code metrics ===

@@ -145,6 +145,7 @@ The exporter generates:
 | [Dashboard guide & screenshots](src/ui/README.md) | Usage, screenshots, development and UI tests |
 | [Dashboard UI/UX audit](docs/DASHBOARD-UX-AUDIT.md) | Findings, design decisions and verification |
 | [Architecture](docs/ARCHITECTURE.md) | Indexing, storage and MCP layers |
+| [Backend incremental audit](docs/BACKEND-INCREMENTAL-AUDIT.md) | Legacy cleanup, incremental persistence, correctness checks and scoped benchmarks |
 | [Obsidian integration](docs/OBSIDIAN_INTEGRATION.md) | Knowledge-base export |
 | [Release pipeline](docs/release-pipeline.md) | Distribution and release process |
 | [Contributing](CONTRIBUTING.md) | Development conventions and contribution workflow |
