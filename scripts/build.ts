@@ -47,7 +47,7 @@ function collectFilesRecursive(dir: string): string[] {
 
 function buildUi() {
 	console.log(`[build] Building UI in ${relative(projectRoot, uiDir)}...`);
-	const installRes = spawnSync("bun", ["install"], {
+	const installRes = spawnSync("bun", ["install", "--frozen-lockfile"], {
 		cwd: uiDir,
 		stdio: "inherit",
 	});

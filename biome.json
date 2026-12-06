@@ -1,7 +1,11 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.5.0/schema.json",
 	"files": {
-		"includes": ["**/src/**/*.ts", "**/scripts/**/*.ts"]
+		"includes": [
+			"**/src/**/*.ts",
+			"**/scripts/**/*.ts",
+			"!**/src/ui-embed.gen.ts"
+		]
 	},
 	"formatter": {
 		"enabled": true,

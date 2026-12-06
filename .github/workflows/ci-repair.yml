@@ -1,0 +1,53 @@
+name: CI repair (one-time safe formatting)
+
+on:
+  push:
+    branches: [ "fix/ci-repair" ]
+
+permissions:
+  contents: read
+
+jobs:
+  safe-format:
+    if: github.ref == 'refs/heads/fix/ci-repair'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      source_sha: ${{ steps.repair.outputs.source_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      - name: Apply safe Biome fixes on repair branch
+        id: repair
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! bun run lint:fix; then
+            echo "Biome reported remaining diagnostics; strict check follows."
+          fi
+          git add -u -- src/ scripts/
+          git diff --cached --stat
+          if ! git diff --cached --quiet; then
+            git diff --cached --check
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'style: apply safe Biome fixes'
+            git push origin HEAD:refs/heads/fix/ci-repair
+          fi
+          echo "source_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Check remaining diagnostics without suppressions
+        run: bun run lint --max-diagnostics=none
+
+  verify-and-build:
+    needs: safe-format
+    uses: ./.github/workflows/ci.yml
+    with:
+      source_sha: ${{ needs.safe-format.outputs.source_sha }}
