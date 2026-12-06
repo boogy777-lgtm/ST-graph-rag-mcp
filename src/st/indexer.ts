@@ -10,6 +10,7 @@
  * EXTENDS/IMPLEMENTS clauses are extracted from FB declarations.
  */
 
+import { pathToFileURL } from "node:url";
 import { createHash } from "crypto";
 import { existsSync, readdirSync, readFileSync } from "fs";
 import { join, relative } from "path";
@@ -819,7 +820,7 @@ export class STIndexer {
 		this.lspClient = new LSPClient(this.lspPath);
 		await this.lspClient.start();
 		console.log("[STIndexer] initialize called");
-		await this.lspClient.initialize(`file://${this.workspaceDir}`);
+		await this.lspClient.initialize(pathToFileURL(this.workspaceDir).href);
 		console.log("[STIndexer] initialize finished, sending initialized");
 		this.lspClient.sendNotification("initialized", {});
 		console.log("[STIndexer] start finished");

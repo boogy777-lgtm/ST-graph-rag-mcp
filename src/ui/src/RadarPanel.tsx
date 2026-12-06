@@ -1,165 +1,284 @@
-/**
- * RadarPanel — "AI Radar": live feed of MCP tool calls.
- *
- * Subscribes to the same event stream as EventStream, but groups events by
- * `callId` so the user sees a logical "one row per AI call" view, with the
- * current status surfaced visually:
- *
- *   🟡 Running   — `tool_started` seen, no terminal event yet
- *   🟢 Completed — `tool_completed` seen, with `durationMs`
- *   🔴 Failed    — `tool_failed` seen, with `durationMs` + error message
- *
- * Keeps the last 50 calls (configurable via prop). Renders above the
- * generic EventStream so the user always sees the live AI activity first;
- * the raw event log is still available for forensic drilling.
- */
-
-import { useMemo, type ReactElement } from "react";
+import {
+	Activity,
+	ChevronDown,
+	ChevronLeft,
+	ChevronRight,
+	CircleCheck,
+	CircleX,
+	Clock3,
+	Search,
+} from "lucide-react";
+import { type ReactElement, useEffect, useMemo, useRef, useState } from "react";
 import {
 	deriveToolCalls,
+	type TelemetryEvent,
 	type ToolCallRow,
-	type ToolCallStatus,
+	type WsConnectionState,
 } from "./types.js";
 
 interface RadarPanelProps {
-	readonly events: readonly import("./types.js").TelemetryEvent[];
+	readonly events: readonly TelemetryEvent[];
 	readonly limit?: number;
+	readonly query?: string;
+	readonly connectionState?: WsConnectionState;
+	readonly onResetFilters?: () => void;
 }
 
-export function RadarPanel({ events, limit = 50 }: RadarPanelProps): ReactElement {
-	const rows = useMemo(() => deriveToolCalls(events, limit), [events, limit]);
+export function RadarPanel({
+	events,
+	limit = 50,
+	query = "",
+	connectionState,
+	onResetFilters,
+}: RadarPanelProps): ReactElement {
+	const calls = useMemo(() => deriveToolCalls(events, events.length), [events]);
+	const rows = useMemo(() => {
+		const search = query.trim().toLocaleLowerCase();
+		return search
+			? calls.filter((row) =>
+					[
+						row.tool,
+						row.callId,
+						row.argsPreview,
+						row.error ?? "",
+						row.status,
+						row.status === "running" && connectionState?.status !== "open"
+							? "awaiting confirmation unconfirmed"
+							: "",
+					].some((value) => value.toLocaleLowerCase().includes(search)),
+				)
+			: calls;
+	}, [calls, query, connectionState?.status]);
+	const [page, setPage] = useState(0);
+	const pageSize = Math.max(1, Math.min(100, limit));
+	const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+	const currentPage = Math.min(page, pageCount - 1);
+	const scrollRef = useRef<HTMLElement>(null);
+	const previousQuery = useRef(query);
+	const summary = useMemo(
+		() => ({
+			running: rows.filter((row) => row.status === "running").length,
+			completed: rows.filter((row) => row.status === "completed").length,
+			failed: rows.filter((row) => row.status === "failed").length,
+		}),
+		[rows],
+	);
 
-	const summary = useMemo(() => summarize(rows), [rows]);
+	useEffect(() => {
+		if (previousQuery.current === query) return;
+		previousQuery.current = query;
+		setPage(0);
+		if (scrollRef.current) scrollRef.current.scrollTop = 0;
+	}, [query]);
 
-	if (rows.length === 0) {
-		return (
-			<div className="flex h-full items-center justify-center px-6 text-center text-xs text-fg-dim">
-				Waiting for AI tool calls… the radar will light up as soon as the
-				MCP client invokes its first tool.
-			</div>
-		);
+	useEffect(() => {
+		setPage((current) => Math.min(current, pageCount - 1));
+	}, [pageCount]);
+
+	function changePage(next: number): void {
+		setPage(next);
+		if (scrollRef.current) scrollRef.current.scrollTop = 0;
 	}
 
-	return (
-		<div className="flex h-full flex-col">
-			<div className="flex shrink-0 items-center justify-between border-b border-border/60 bg-panel px-6 py-2 text-[11px] text-fg-dim">
-				<span>
-					<span className="font-mono text-fg">{rows.length}</span> call
-					{rows.length === 1 ? "" : "s"} tracked
-				</span>
-				<span className="flex items-center gap-3 font-mono">
-					<Legend tone="running" label={`${summary.running} running`} />
-					<Legend tone="completed" label={`${summary.completed} ok`} />
-					<Legend tone="failed" label={`${summary.failed} failed`} />
-				</span>
+	if (rows.length === 0)
+		return (
+			<div className="empty-state flex min-h-64 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+				{calls.length > 0 ? (
+					<Search size={28} aria-hidden="true" className="text-fg-muted" />
+				) : (
+					<Activity size={28} aria-hidden="true" className="text-accent" />
+				)}
+				<h3 className="text-base font-semibold text-fg">
+					{calls.length > 0
+						? "No matching tool calls"
+						: "Ready for the next tool call"}
+				</h3>
+				<p className="max-w-md text-sm text-fg-muted">
+					{calls.length > 0
+						? "Search by tool name, arguments, status or error message."
+						: connectionState?.status === "open"
+							? "Ask your MCP client to search, index or analyse ST code. Each call will appear here with its outcome and duration."
+							: "Tool activity will appear when the MCP server reconnects and your client invokes a tool."}
+				</p>
+				{calls.length > 0 && onResetFilters && (
+					<button
+						type="button"
+						className="button button-secondary"
+						onClick={onResetFilters}
+					>
+						Clear search
+					</button>
+				)}
 			</div>
-			<div className="min-h-0 flex-1 overflow-y-auto px-6 py-3 font-mono text-[12px]">
-				{rows.map((row) => (
-					<CallRow key={row.callId} row={row} />
-				))}
-			</div>
-		</div>
-	);
-}
-
-function Legend({
-	tone,
-	label,
-}: {
-	readonly tone: ToolCallStatus;
-	readonly label: string;
-}): ReactElement {
-	const color =
-		tone === "running"
-			? "text-warning"
-			: tone === "completed"
-				? "text-success"
-				: "text-danger";
-	return (
-		<span className="flex items-center gap-1">
-			<span className={color}>{iconFor(tone)}</span>
-			<span className="text-fg-muted">{label}</span>
-		</span>
-	);
-}
-
-function CallRow({ row }: { row: ToolCallRow }): ReactElement {
-	const time = formatTime(row.startedAt || 0);
-	const tone = row.status;
+		);
 
 	return (
-		<div
-			className="flex flex-col gap-1 border-b border-border/40 py-2 hover:bg-panel-2/40"
-			title={String(row.callId)}
-		>
-			<div className="flex items-baseline gap-3">
-				<span className="w-20 shrink-0 text-fg-dim">{time}</span>
-				<span
-					className={[
-						"w-4 shrink-0 text-center",
-						tone === "running"
-							? "text-warning"
-							: tone === "completed"
-								? "text-success"
-								: "text-danger",
-					].join(" ")}
-				>
-					{iconFor(tone)}
+		<div className="surface flex min-h-0 flex-1 flex-col overflow-hidden">
+			<div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 text-xs sm:px-5">
+				<span className="text-fg-muted">
+					{rows.length.toLocaleString()}
+					{rows.length !== calls.length
+						? ` of ${calls.length.toLocaleString()}`
+						: ""}{" "}
+					call{calls.length === 1 ? "" : "s"} · newest first
 				</span>
-				<span className="w-40 shrink-0 truncate text-fg" title={String(row.tool)}>
-					{String(row.tool)}
-				</span>
-				<span className="min-w-0 flex-1 truncate text-fg-muted">
-					{String(row.argsPreview || "")}
-				</span>
-				<span className="shrink-0 text-fg-dim">{formatDuration(row)}</span>
+				<div className="flex flex-wrap gap-x-4 gap-y-2">
+					<span className="flex items-center gap-1.5 text-warning">
+						<Clock3 size={13} aria-hidden="true" />
+						{summary.running}{" "}
+						{connectionState?.status === "open" ? "running" : "unconfirmed"}
+					</span>
+					<span className="flex items-center gap-1.5 text-success">
+						<CircleCheck size={13} aria-hidden="true" />
+						{summary.completed} completed
+					</span>
+					<span className="flex items-center gap-1.5 text-danger">
+						<CircleX size={13} aria-hidden="true" />
+						{summary.failed} failed
+					</span>
+				</div>
 			</div>
-			{row.status === "failed" && row.error !== null && (
-				<div className="ml-24 truncate text-[11px] text-danger" title={String(row.error)}>
-					{String(row.error)}
+			<section
+				ref={scrollRef}
+				className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+				aria-label="MCP tool calls"
+			>
+				{rows
+					.slice(currentPage * pageSize, (currentPage + 1) * pageSize)
+					.map((row) => (
+						<CallRow
+							key={row.callId}
+							row={row}
+							connected={connectionState?.status === "open"}
+						/>
+					))}
+			</section>
+			{pageCount > 1 && (
+				<div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-xs text-fg-muted">
+					<span>
+						Page {currentPage + 1} of {pageCount} · {pageSize} calls per page
+					</span>
+					<div className="flex gap-2">
+						<button
+							type="button"
+							className="button button-secondary"
+							disabled={currentPage === 0}
+							onClick={() => changePage(currentPage - 1)}
+							aria-label="Newer tool calls"
+						>
+							<ChevronLeft size={16} aria-hidden="true" />
+							Newer
+						</button>
+						<button
+							type="button"
+							className="button button-secondary"
+							disabled={currentPage === pageCount - 1}
+							onClick={() => changePage(currentPage + 1)}
+							aria-label="Older tool calls"
+						>
+							Older
+							<ChevronRight size={16} aria-hidden="true" />
+						</button>
+					</div>
 				</div>
 			)}
 		</div>
 	);
 }
 
-function iconFor(status: ToolCallStatus): string {
-	switch (status) {
-		case "running":
-			return "●";
-		case "completed":
-			return "✓";
-		case "failed":
-			return "✗";
-	}
+function CallRow({
+	row,
+	connected,
+}: {
+	readonly row: ToolCallRow;
+	readonly connected: boolean;
+}): ReactElement {
+	const Icon =
+		row.status === "failed"
+			? CircleX
+			: row.status === "completed"
+				? CircleCheck
+				: Clock3;
+	const tone =
+		row.status === "failed"
+			? "text-danger"
+			: row.status === "completed"
+				? "text-success"
+				: "text-warning";
+	const status =
+		row.status === "running"
+			? connected
+				? "Running"
+				: "Awaiting confirmation"
+			: row.status === "completed"
+				? "Completed"
+				: "Failed";
+	const date = new Date(row.startedAt);
+	const validDate = !Number.isNaN(date.getTime());
+	return (
+		<details className="group border-b border-border/70 last:border-0 open:bg-panel-2/40">
+			<summary className="grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 px-4 py-4 transition-colors hover:bg-panel-2/50 sm:px-5 [&::-webkit-details-marker]:hidden">
+				<Icon size={18} aria-hidden="true" className={`mt-0.5 ${tone}`} />
+				<div className="min-w-0 space-y-2">
+					<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+						<span className="break-all font-mono text-sm font-medium text-fg">
+							{row.tool}
+						</span>
+						<span className={`text-xs font-medium ${tone}`}>{status}</span>
+					</div>
+					<p className="truncate text-xs text-fg-muted">
+						{row.error ||
+							row.argsPreview ||
+							"Arguments not included in the available telemetry"}
+					</p>
+					<div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg-muted">
+						<time
+							dateTime={validDate ? date.toISOString() : undefined}
+							title={validDate ? date.toLocaleString() : undefined}
+							className="font-mono tabular-nums"
+						>
+							{validDate ? date.toLocaleTimeString() : "Time unavailable"}
+						</time>
+						<span className="tabular-nums">{formatDuration(row)}</span>
+					</div>
+				</div>
+				<ChevronDown
+					size={16}
+					aria-hidden="true"
+					className="text-fg-muted transition-transform group-open:rotate-180"
+				/>
+			</summary>
+			<div className="space-y-3 px-4 pb-4 sm:px-5">
+				<dl className="grid gap-1 rounded-lg border border-border bg-bg p-3 text-xs">
+					<dt className="text-fg-muted">Call ID</dt>
+					<dd className="break-all font-mono text-fg">{row.callId}</dd>
+					<dt className="mt-2 text-fg-muted">Arguments preview</dt>
+					<dd className="whitespace-pre-wrap break-all font-mono text-fg">
+						{row.argsPreview || "Not available in retained telemetry."}
+					</dd>
+					{row.error && (
+						<>
+							<dt className="mt-2 text-danger">Error</dt>
+							<dd className="whitespace-pre-wrap break-words font-mono text-danger">
+								{row.error}
+							</dd>
+						</>
+					)}
+				</dl>
+				{row.status === "running" && !connected && (
+					<p className="text-xs text-warning">
+						The connection was interrupted before a completion event was
+						received. The current call status is unknown.
+					</p>
+				)}
+			</div>
+		</details>
+	);
 }
 
 function formatDuration(row: ToolCallRow): string {
-	if (row.status === "running") return "…";
-	const ms = row.durationMs ?? 0;
-	if (ms < 1000) return `${ms} ms`;
-	return `${(ms / 1000).toFixed(2)} s`;
-}
-
-function formatTime(ts: number): string {
-	const d = new Date(ts);
-	const hh = String(d.getHours()).padStart(2, "0");
-	const mm = String(d.getMinutes()).padStart(2, "0");
-	const ss = String(d.getSeconds()).padStart(2, "0");
-	const ms = String(d.getMilliseconds()).padStart(3, "0");
-	return `${hh}:${mm}:${ss}.${ms}`;
-}
-
-function summarize(
-	rows: readonly ToolCallRow[],
-): { running: number; completed: number; failed: number } {
-	let running = 0;
-	let completed = 0;
-	let failed = 0;
-	for (const r of rows) {
-		if (r.status === "running") running++;
-		else if (r.status === "completed") completed++;
-		else failed++;
-	}
-	return { running, completed, failed };
+	if (row.status === "running") return "Duration pending";
+	if (row.durationMs === null) return "Duration not reported";
+	if (row.durationMs < 1000) return `${Math.round(row.durationMs)} ms`;
+	return `${(row.durationMs / 1000).toFixed(2)} s`;
 }

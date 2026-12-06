@@ -125,7 +125,11 @@ export function isTelemetryEvent(value: unknown): value is TelemetryEvent {
 	const v = value as Record<string, unknown>;
 	return (
 		typeof v.id === "number" &&
+		Number.isSafeInteger(v.id) &&
+		v.id >= 0 &&
 		typeof v.ts === "number" &&
+		Number.isFinite(v.ts) &&
+		Math.abs(v.ts) <= 8.64e15 &&
 		typeof v.kind === "string"
 	);
 }
@@ -207,18 +211,6 @@ export interface ToolCallRow {
 	readonly error: string | null;
 }
 
-/**
- * Build a per-call aggregation of all `tool_*` events seen so far.
- *
- * Algorithm:
- *   1. Walk events in arrival order (oldest → newest).
- *   2. On `tool_started` create a new row in `running` state.
- *   3. On `tool_completed`/`tool_failed` promote the matching row.
- *   4. Keep only the last `limit` rows (newest-first in the returned array).
- *
- * Unmatched completion/failure events (e.g. arrived via replay before the
- * matching start) are surfaced as a synthetic row with durationMs = 0.
- */
 export function deriveToolCalls(
 	events: readonly TelemetryEvent[],
 	limit = 50,
@@ -229,14 +221,15 @@ export function deriveToolCalls(
 			const callId = stringField(ev, "callId");
 			const tool = stringField(ev, "tool");
 			if (callId === null || tool === null) continue;
+			const existing = rows.get(callId);
 			rows.set(callId, {
 				callId,
 				tool,
 				startedAt: ev.ts,
 				argsPreview: stringField(ev, "argsPreview") ?? "",
-				durationMs: null,
-				status: "running",
-				error: null,
+				durationMs: existing?.durationMs ?? null,
+				status: existing?.status ?? "running",
+				error: existing?.error ?? null,
 			});
 			continue;
 		}
@@ -245,12 +238,16 @@ export function deriveToolCalls(
 			const tool = stringField(ev, "tool");
 			if (callId === null || tool === null) continue;
 			const existing = rows.get(callId);
-			const durationMs = numberField(ev, "durationMs") ?? 0;
+			const reportedDuration = numberField(ev, "durationMs");
+			const durationMs =
+				reportedDuration !== null && reportedDuration >= 0
+					? reportedDuration
+					: null;
 			if (ev.kind === "tool_completed") {
 				rows.set(callId, {
 					callId,
 					tool,
-					startedAt: existing?.startedAt ?? ev.ts - durationMs,
+					startedAt: existing?.startedAt ?? ev.ts - (durationMs ?? 0),
 					argsPreview: existing?.argsPreview ?? "",
 					durationMs,
 					status: "completed",
@@ -260,7 +257,7 @@ export function deriveToolCalls(
 				rows.set(callId, {
 					callId,
 					tool,
-					startedAt: existing?.startedAt ?? ev.ts - durationMs,
+					startedAt: existing?.startedAt ?? ev.ts - (durationMs ?? 0),
 					argsPreview: existing?.argsPreview ?? "",
 					durationMs,
 					status: "failed",
@@ -282,5 +279,5 @@ function stringField(ev: TelemetryEvent, key: string): string | null {
 
 function numberField(ev: TelemetryEvent, key: string): number | null {
 	const v = ev[key];
-	return typeof v === "number" ? v : null;
+	return typeof v === "number" && Number.isFinite(v) ? v : null;
 }

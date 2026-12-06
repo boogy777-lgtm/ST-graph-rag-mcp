@@ -43,7 +43,9 @@ export interface StartTelemetryOptions {
 	readonly now?: () => number;
 	readonly getDb?: () => any;
 	readonly getActiveWorkspace?: () => string | null;
-	readonly onIndexAction?: (mode: "incremental" | "full" | "wipe") => Promise<void>;
+	readonly onIndexAction?: (
+		mode: "incremental" | "full" | "wipe",
+	) => Promise<void>;
 	readonly onObsidianExport?: () => Promise<any>;
 }
 

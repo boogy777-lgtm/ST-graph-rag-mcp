@@ -13,6 +13,7 @@
  * - Export (1, P5): obsidian_export
  */
 
+import path from "node:path";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
@@ -29,10 +30,9 @@ import {
 	setTelemetrySink,
 	workspaceManager,
 } from "./mcp/index.js";
+import { exportObsidianVault } from "./obsidian/exporter.js";
 import { buildCompositeReporter } from "./reporters/index.js";
 import { BatchIndexer } from "./st/batch-indexer.js";
-import { exportObsidianVault } from "./obsidian/exporter.js";
-import path from "node:path";
 import { STIndexer } from "./st/indexer.js";
 import {
 	type IndexerHooks,
@@ -107,6 +107,7 @@ let telemetry: TelemetryHandle | null = null;
 async function main() {
 	const toolCount = toolDefinitions.length;
 	const resourceCount = getResourceCount();
+	const startingIndexWorkspaces = new Set<string>();
 	console.error(`Starting ST MCP Server...`);
 	console.error(`Tools available: ${toolCount} total`);
 	console.error(
@@ -127,32 +128,64 @@ async function main() {
 		onIndexAction: async (mode) => {
 			const wsDir = workspaceManager.getActiveWorkspace();
 			if (!wsDir) throw new Error("No active workspace to index");
-			const sqliteManager = workspaceManager.getSQLiteManager(wsDir);
-			if (!sqliteManager) throw new Error("SQLite DB not initialized for workspace");
-
-			if (mode === "wipe") {
-				sqliteManager.resetGraph();
+			if (mode !== "incremental" && mode !== "full" && mode !== "wipe")
+				throw new Error("Unsupported indexing mode");
+			if (startingIndexWorkspaces.has(wsDir))
+				throw new Error(
+					"Indexing is already starting. Wait for its progress before retrying.",
+				);
+			startingIndexWorkspaces.add(wsDir);
+			try {
+				if (!workspaceManager.getSQLiteManager(wsDir))
+					throw new Error("SQLite DB not initialized for workspace");
+				let batchIndexer = workspaceManager.getBatchIndexer(wsDir);
+				if (!batchIndexer) {
+					let indexer = await workspaceManager.getIndexer(wsDir);
+					if (!indexer) {
+						const lspPathResolved =
+							process.env.TRUST_LSP_PATH || "bin/trust-lsp.exe";
+						indexer = new STIndexer(
+							lspPathResolved,
+							wsDir,
+							undefined,
+							telemetry?.hooks,
+						);
+						await indexer.start();
+						workspaceManager.setIndexer(indexer, wsDir);
+					}
+					batchIndexer = workspaceManager.getBatchIndexer(wsDir);
+					if (!batchIndexer) {
+						batchIndexer = new BatchIndexer(wsDir, indexer);
+						workspaceManager.setBatchIndexer(batchIndexer, wsDir);
+					}
+				}
+				if (
+					batchIndexer
+						.listSessions()
+						.some(
+							(session) =>
+								session.status === "running" || session.status === "idle",
+						)
+				)
+					throw new Error(
+						"Indexing is already running for this workspace. Wait until it finishes.",
+					);
+				const result = await batchIndexer.startSession({
+					directory: wsDir,
+					incremental: mode === "incremental",
+					fullScan: mode === "full",
+					reset: mode === "wipe",
+				});
+				if (
+					result.error ||
+					(result.status !== "running" && result.status !== "completed")
+				)
+					throw new Error(
+						result.error || `Indexing did not start (${result.status}).`,
+					);
+			} finally {
+				startingIndexWorkspaces.delete(wsDir);
 			}
-
-			let indexer = await workspaceManager.getIndexer(wsDir);
-			if (!indexer) {
-				// We don't have an indexer yet, let's create one.
-				// This assumes TRUST_LSP_PATH is set or 'bin/trust-lsp.exe' exists relative to cwd.
-				const lspPathResolved = process.env.TRUST_LSP_PATH || "bin/trust-lsp.exe";
-				indexer = new STIndexer(lspPathResolved, wsDir, undefined, telemetry?.hooks);
-				await indexer.start();
-				workspaceManager.setIndexer(indexer, wsDir);
-			}
-
-			const batchIndexer = new BatchIndexer(wsDir, indexer);
-			workspaceManager.setBatchIndexer(batchIndexer, wsDir);
-
-			await batchIndexer.startSession({
-				directory: wsDir,
-				incremental: mode === "incremental",
-				fullScan: mode === "full",
-				reset: mode === "wipe"
-			});
 		},
 		onObsidianExport: async () => {
 			const wsDir = workspaceManager.getActiveWorkspace();
@@ -166,7 +199,7 @@ async function main() {
 				mode: "incremental",
 				includeMermaid: true,
 			});
-		}
+		},
 	});
 
 	// Wire the telemetry sink for the AI-Radar middleware.

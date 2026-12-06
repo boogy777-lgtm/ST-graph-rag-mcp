@@ -1,46 +1,46 @@
-import { expect, test, describe, beforeAll } from "bun:test";
-import { STSQLiteManager } from "../src/st/sqlite-manager.js";
-import { STIndexer } from "../src/st/indexer.js";
+import { expect, test } from "bun:test";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { exportObsidianVault } from "../src/obsidian/exporter.js";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { STIndexer } from "../src/st/indexer.js";
 
-const workspaceDir = process.cwd();
-const fixtureDir = join(workspaceDir, "test/fixtures/simple");
-const dbPath = join(workspaceDir, ".code-graph-rag/st-graph.db");
-const vaultPath = join(workspaceDir, "obsidian-vault");
-
-beforeAll(() => {
-	if (!existsSync(fixtureDir)) mkdirSync(fixtureDir, { recursive: true });
-	// Recreate a simple fixture
-	writeFileSync(
-		join(fixtureDir, "FB_BaseController.st"),
-		"FUNCTION_BLOCK FB_BaseController\nEND_FUNCTION_BLOCK"
+test("indexes a real ST file and exports it to Obsidian", async () => {
+	const lspPath = resolve(
+		"bin",
+		process.platform === "win32" ? "trust-lsp.exe" : "trust-lsp",
 	);
-});
+	expect(existsSync(lspPath)).toBe(true);
+	const workspaceDir = mkdtempSync(join(tmpdir(), "st-graph-rag-e2e-"));
+	const fixturePath = join(workspaceDir, "FB_BaseController.st");
+	const vaultPath = join(workspaceDir, "vault");
+	const indexer = new STIndexer(lspPath, workspaceDir);
 
-describe("End-to-End Pipeline", () => {
-	test("should index and export to Obsidian", async () => {
-		const indexer = new STIndexer("bin/trust-lsp.exe", workspaceDir, dbPath);
+	try {
+		writeFileSync(
+			fixturePath,
+			"FUNCTION_BLOCK FB_BaseController\nEND_FUNCTION_BLOCK\n",
+		);
 		await indexer.start();
+		const result = await indexer.indexFiles([fixturePath]);
+		expect(result.indexedFiles).toBe(1);
 
+		const manager = indexer.getSQLiteManager();
+		if (!manager) throw new Error("Missing SQLite manager");
+		expect(manager.getAllPOUs().some((pou) => pou.name === "FB_BaseController")).toBe(true);
+
+		const stats = await exportObsidianVault(manager, {
+			vaultPath,
+			mode: "full",
+			includeMermaid: true,
+		});
+		expect(stats.pousExported).toBe(1);
+		expect(existsSync(join(vaultPath, "pous", "FB_BaseController.md"))).toBe(true);
+	} finally {
 		try {
-			// 1. Index
-			await indexer.indexFiles([join(fixtureDir, "FB_BaseController.st")]);
-			const db = indexer.getSQLiteManager()!.getDb();
-			const pous = db.prepare("SELECT * FROM st_pous").all();
-			expect(pous.length).toBeGreaterThan(0);
-
-			// 2. Export
-			const stats = await exportObsidianVault(indexer.getSQLiteManager()!, {
-				vaultPath,
-				mode: "full",
-				includeMermaid: true,
-			});
-			expect(stats.filesWritten).toBeGreaterThan(0);
-			expect(existsSync(join(vaultPath, "pous", "FB_BaseController.md"))).toBe(true);
-		} finally {
 			await indexer.stop();
+		} finally {
+			rmSync(workspaceDir, { recursive: true, force: true });
 		}
-	}, 15000); // Increase timeout to 15s for indexing overhead
-});
+	}
+}, 60_000);

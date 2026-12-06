@@ -1,106 +1,144 @@
-import { useEffect, useState, type ReactElement } from "react";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
+import { Network, RefreshCw } from "lucide-react";
+import type { ReactElement } from "react";
 
-interface HealthData {
-	score: number;
-	fbCount: number;
-	prgCount: number;
-	totalNodes: number;
-	isolatedNodes: number;
+export interface ConnectivityData {
+	readonly totalNodes: number;
+	readonly isolatedNodes: number;
+	readonly fbCount: number;
+	readonly prgCount: number;
 }
 
-export function HealthScore(): ReactElement {
-	const [data, setData] = useState<HealthData | null>(null);
-	const [error, setError] = useState<string | null>(null);
+interface HealthScoreProps {
+	readonly data: ConnectivityData | null;
+	readonly error: string | null;
+	readonly loading: boolean;
+	readonly online: boolean;
+	readonly updatedAt: number | null;
+	readonly onRetry: () => void;
+}
 
-	useEffect(() => {
-		const fetchHealth = async () => {
-			try {
-				const res = await fetch("/api/analytics/health");
-				if (!res.ok) {
-					throw new Error(await res.text());
-				}
-				const json = await res.json();
-				if (json.error) throw new Error(json.error);
-				setData(json);
-				setError(null);
-			} catch (err: any) {
-				setError(err.message);
-			}
-		};
-
-		fetchHealth();
-		const interval = setInterval(fetchHealth, 10000); // 10s
-		return () => clearInterval(interval);
-	}, []);
-
-	const pieData = data ? [
-		{ name: "Connected Nodes", value: data.totalNodes - data.isolatedNodes },
-		{ name: "Isolated Nodes", value: data.isolatedNodes },
-	] : [];
-
-	const COLORS = ["#10b981", "#ef4444"]; // Emerald for connected, Red for isolated
-
+export function HealthScore({
+	data,
+	error,
+	loading,
+	online,
+	updatedAt,
+	onRetry,
+}: HealthScoreProps): ReactElement {
+	const connected = data
+		? Math.max(0, data.totalNodes - data.isolatedNodes)
+		: 0;
+	const percentage =
+		data && data.totalNodes > 0
+			? Math.round((connected / data.totalNodes) * 100)
+			: null;
 	return (
-		<div className="rounded-lg border border-border bg-panel p-4 h-80 flex flex-col">
-			<div className="mb-2 text-[11px] uppercase tracking-wider text-fg-dim">
-				Code Health Score
-			</div>
-			{error ? (
-				<div className="flex-1 flex items-center justify-center text-xs text-red-500">
-					{error}
+		<section
+			className="surface min-w-0 p-5 sm:p-6"
+			aria-labelledby="connectivity-heading"
+			aria-busy={loading}
+		>
+			<div className="flex items-start justify-between gap-3">
+				<div>
+					<h2
+						id="connectivity-heading"
+						className="flex items-center gap-2 text-base font-semibold"
+					>
+						<Network size={18} aria-hidden="true" />
+						Graph connectivity
+					</h2>
+					<p className="mt-1 text-sm text-fg-muted">
+						POUs with at least one recorded relationship.
+					</p>
 				</div>
-			) : !data ? (
-				<div className="flex-1 flex items-center justify-center text-xs text-fg-muted">
-					Loading...
+				<button
+					type="button"
+					className="icon-button shrink-0"
+					aria-label="Refresh graph connectivity"
+					onClick={onRetry}
+					disabled={loading || !online}
+				>
+					<RefreshCw size={16} aria-hidden="true" />
+				</button>
+			</div>
+			{error && (
+				<p className="notice notice-error mt-4 text-sm" role="status">
+					{data ? "Showing the last snapshot. " : ""}
+					{error}{" "}
+					{online ? "Use refresh to try again." : "Reconnect to refresh."}
+				</p>
+			)}
+			{!data ? (
+				<div className="empty-state min-h-44" role="status">
+					{loading
+						? "Loading graph connectivity…"
+						: online
+							? "No connectivity snapshot available."
+							: "Connect to the server to load graph connectivity."}
+				</div>
+			) : percentage === null ? (
+				<div className="empty-state min-h-44">
+					<p className="font-medium text-fg">No POUs indexed</p>
+					<p className="mt-2 text-sm text-fg-muted">
+						Index the workspace to see how its program units are connected.
+					</p>
 				</div>
 			) : (
-				<div className="flex-1 flex flex-row items-center gap-4 min-h-0">
-					<div className="flex-1 h-full">
-						<ResponsiveContainer width="100%" height="100%">
-							<PieChart>
-								<Pie
-									data={pieData}
-									innerRadius={60}
-									outerRadius={80}
-									paddingAngle={5}
-									dataKey="value"
-									stroke="none"
-								>
-									{pieData.map((_, index) => (
-										<Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-									))}
-								</Pie>
-								<Tooltip 
-									contentStyle={{ backgroundColor: '#1e1e1e', borderColor: '#333', fontSize: '12px', color: '#fff' }}
-									itemStyle={{ color: '#fff' }}
-								/>
-							</PieChart>
-						</ResponsiveContainer>
+				<div className="mt-6">
+					<p>
+						<span className="text-4xl font-semibold tabular-nums text-fg">
+							{percentage}%
+						</span>
+						<span className="ml-2 text-sm text-fg-muted">connected</span>
+					</p>
+					<div
+						className="mt-4 flex h-2 overflow-hidden rounded-full bg-panel-2"
+						aria-hidden="true"
+					>
+						<div
+							className="h-full rounded-full bg-accent"
+							style={{ width: `${percentage}%` }}
+						/>
 					</div>
-					<div className="flex-1 flex flex-col justify-center gap-2 text-xs">
-						<div className="text-4xl font-bold mb-2">
-							<span className={data.score > 80 ? "text-emerald-500" : data.score > 50 ? "text-yellow-500" : "text-red-500"}>
-								{data.score}
-							</span>
-							<span className="text-fg-dim text-lg">/100</span>
-						</div>
-						<div className="grid grid-cols-2 gap-2 text-fg-muted">
-							<span>Total POU:</span>
-							<span className="text-fg font-mono">{data.totalNodes}</span>
-							
-							<span>Function Blocks:</span>
-							<span className="text-fg font-mono">{data.fbCount}</span>
-							
-							<span>Programs:</span>
-							<span className="text-fg font-mono">{data.prgCount}</span>
-
-							<span>Isolated:</span>
-							<span className="text-fg font-mono">{data.isolatedNodes}</span>
-						</div>
-					</div>
+					<dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
+						<Metric label="Connected POUs" value={connected} />
+						<Metric label="Without relationships" value={data.isolatedNodes} />
+						<Metric label="Function blocks" value={data.fbCount} />
+						<Metric label="Programs" value={data.prgCount} />
+					</dl>
+					<p className="mt-5 text-xs leading-relaxed text-fg-muted">
+						A POU without recorded relationships can be intentional.
+						Connectivity alone does not establish code quality.
+					</p>
 				</div>
 			)}
+			{updatedAt !== null && (
+				<p className="mt-4 text-xs text-fg-dim">
+					{online ? "Updated" : "Offline · last snapshot"}{" "}
+					{new Intl.DateTimeFormat(undefined, {
+						hour: "2-digit",
+						minute: "2-digit",
+						second: "2-digit",
+					}).format(updatedAt)}
+				</p>
+			)}
+		</section>
+	);
+}
+
+function Metric({
+	label,
+	value,
+}: {
+	readonly label: string;
+	readonly value: number;
+}): ReactElement {
+	return (
+		<div>
+			<dt className="text-fg-muted">{label}</dt>
+			<dd className="mt-1 text-lg font-semibold tabular-nums">
+				{new Intl.NumberFormat().format(value)}
+			</dd>
 		</div>
 	);
 }

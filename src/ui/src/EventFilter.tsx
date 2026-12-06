@@ -1,16 +1,5 @@
-/**
- * EventFilter — chip row to toggle visibility of event kinds.
- *
- * Each chip shows the kind name + count. Clicking a chip toggles it in
- * the `visibleKinds` set. An "All" chip clears the filter (empty set
- * means "show everything").
- *
- * State is fully controlled by the parent — this component is purely
- * presentational.
- */
-
 import type { ReactElement } from "react";
-import { type TelemetryEventKind } from "./types.js";
+import type { TelemetryEventKind } from "./types.js";
 
 interface EventFilterProps {
 	readonly counts: ReadonlyMap<TelemetryEventKind, number>;
@@ -25,49 +14,41 @@ export function EventFilter({
 	onToggle,
 	onClear,
 }: EventFilterProps): ReactElement {
-	const total = Array.from(counts?.values() || []).reduce((s, n) => s + (n || 0), 0);
-	const isActive = visibleKinds?.size > 0;
-
-	if (!counts || counts.size === 0) {
-		return <div className="h-9" aria-hidden />;
-	}
-
+	const total = Array.from(counts.values()).reduce(
+		(sum, count) => sum + count,
+		0,
+	);
+	const kinds = Array.from(new Set([...counts.keys(), ...visibleKinds])).sort();
 	return (
-		<div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-border/60 bg-panel/50 px-6 py-2">
-			<button
-				type="button"
-				onClick={onClear}
-				className={[
-					"rounded-full border px-2.5 py-0.5 text-[11px] transition-colors",
-					isActive
-						? "border-border text-fg-muted hover:border-fg-muted"
-						: "border-accent bg-accent/15 text-accent",
-				].join(" ")}
-			>
-				All <span className="ml-1 font-mono text-fg-dim">{total}</span>
-			</button>
-			{Array.from(counts.entries() || [])
-				.sort((a, b) => (b[1] || 0) - (a[1] || 0))
-				.map(([kind, n]) => {
-					const active = visibleKinds?.has(kind);
-					return (
-						<button
-							key={String(kind)}
-							type="button"
-							onClick={() => onToggle(kind)}
-							className={[
-								"rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition-colors",
-								active
-									? "border-accent bg-accent/15 text-accent"
-									: "border-border text-fg-muted hover:border-fg-muted hover:text-fg",
-							].join(" ")}
-							title={String(kind)}
-						>
-							{String(kind)}
-							<span className="ml-1 text-fg-dim">{n}</span>
-						</button>
-					);
-				})}
-		</div>
+		<fieldset className="min-w-0 border-0 p-0">
+			<legend className="mb-2 text-xs font-medium text-fg-muted">
+				Event types
+			</legend>
+			<div className="flex flex-wrap gap-2">
+				<button
+					type="button"
+					onClick={onClear}
+					aria-pressed={visibleKinds.size === 0}
+					className={`min-h-9 rounded-lg border px-3 py-1.5 text-xs transition-colors ${visibleKinds.size === 0 ? "border-accent/50 bg-accent/10 text-accent" : "border-border bg-panel text-fg-muted hover:text-fg"}`}
+				>
+					All events{" "}
+					<span className="ml-1.5 tabular-nums">{total.toLocaleString()}</span>
+				</button>
+				{kinds.map((kind) => (
+					<button
+						key={kind}
+						type="button"
+						onClick={() => onToggle(kind)}
+						aria-pressed={visibleKinds.has(kind)}
+						className={`min-h-9 max-w-full rounded-lg border px-3 py-1.5 text-xs transition-colors ${visibleKinds.has(kind) ? "border-accent/50 bg-accent/10 text-accent" : "border-border bg-panel text-fg-muted hover:border-border-strong hover:text-fg"}`}
+					>
+						<span className="break-all">{kind.replaceAll("_", " ")}</span>
+						<span className="ml-1.5 tabular-nums">
+							{(counts.get(kind) ?? 0).toLocaleString()}
+						</span>
+					</button>
+				))}
+			</div>
+		</fieldset>
 	);
 }

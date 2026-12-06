@@ -1,7 +1,12 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.5.0/schema.json",
 	"files": {
-		"includes": ["**/src/**/*.ts", "**/scripts/**/*.ts"]
+		"includes": [
+			"**/src/**/*.ts",
+			"**/src/**/*.tsx",
+			"**/scripts/**/*.ts",
+			"!**/src/ui-embed.gen.ts"
+		]
 	},
 	"formatter": {
 		"enabled": true,
@@ -35,7 +40,7 @@
 					"level": "error",
 					"options": {
 						"paths": {
-							"better-sqlite3": "Используй bun:sqlite вместо better-sqlite3"
+							"better-sqlite3": "\u0418\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439 bun:sqlite \u0432\u043c\u0435\u0441\u0442\u043e better-sqlite3"
 						}
 					}
 				}

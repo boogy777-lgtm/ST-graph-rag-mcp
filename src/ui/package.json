@@ -3,22 +3,29 @@
 	"version": "3.0.0",
 	"private": true,
 	"type": "module",
-	"description": "Vite + React + Tailwind dashboard for ST-Graph-RAG-MCP. Built into the bundled MCP binary via `bun build --compile --asset`.",
+	"description": "React + Tailwind dashboard for ST-Graph-RAG-MCP, embedded into the MCP binary as UI_ASSETS.",
 	"scripts": {
 		"dev": "vite",
 		"build": "tsc -p tsconfig.json --noEmit && vite build",
 		"preview": "vite preview",
-		"typecheck": "tsc -p tsconfig.json --noEmit"
+		"typecheck": "tsc -p tsconfig.json --noEmit",
+		"test:unit": "bun test tests/*.test.ts",
+		"test:e2e": "playwright test"
 	},
 	"dependencies": {
+		"@radix-ui/react-alert-dialog": "^1.2.2",
+		"@radix-ui/react-tabs": "^1.2.2",
 		"@xyflow/react": "^12.11.0",
 		"fast-json-patch": "^3.1.1",
+		"lucide-react": "^1.88.0",
 		"react": "^18.3.1",
 		"react-dom": "^18.3.1",
 		"recharts": "^3.8.1",
 		"zustand": "^5.0.14"
 	},
 	"devDependencies": {
+		"@axe-core/playwright": "^4.14.1",
+		"@playwright/test": "1.62.1",
 		"@tailwindcss/postcss": "^4.1.11",
 		"@types/react": "^18.3.12",
 		"@types/react-dom": "^18.3.1",

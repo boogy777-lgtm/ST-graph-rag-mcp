@@ -1,40 +1,67 @@
 import type { ReactElement } from "react";
 import type { WsConnectionState } from "./types.js";
 
-interface StatusBarProps {
-	readonly state: WsConnectionState;
-	readonly eventCount: number;
+export function connectionLabel(state: WsConnectionState): string {
+	switch (state.status) {
+		case "open":
+			return "Live";
+		case "connecting":
+			return "Connecting";
+		case "closed":
+			return "Disconnected";
+		case "error":
+			return "Connection error";
+	}
 }
 
-export function StatusBar({ state, eventCount }: StatusBarProps): ReactElement {
-	const { label, dot } = describe(state);
-
+export function ConnectionBadge({
+	state,
+}: {
+	readonly state: WsConnectionState;
+}): ReactElement {
 	return (
-		<footer className="flex h-7 shrink-0 items-center justify-between border-t border-border bg-panel px-4 text-[11px] text-fg-muted">
-			<div className="flex items-center gap-2">
-				<span className={`inline-block size-2 rounded-full ${dot}`} aria-hidden />
-				<span className="font-mono">{label}</span>
-			</div>
-			<div className="flex items-center gap-4 font-mono">
-				<span>events: {eventCount}</span>
-				<span className="text-fg-dim">Phase 3.0</span>
-			</div>
-		</footer>
+		<span
+			role="status"
+			className={`connection-badge ${state.status === "open" ? "is-live" : "is-offline"}`}
+		>
+			<span className="status-dot" aria-hidden="true" />
+			{connectionLabel(state)}
+		</span>
 	);
 }
 
-function describe(state: WsConnectionState): { label: string; dot: string } {
-	switch (state.status) {
-		case "connecting":
-			return { label: "WS · connecting", dot: "bg-warning animate-pulse" };
-		case "open":
-			return { label: "WS · connected", dot: "bg-success" };
-		case "closed":
-			return {
-				label: `WS · closed (${state.code})`,
-				dot: "bg-fg-dim",
-			};
-		case "error":
-			return { label: `WS · error (${state.message})`, dot: "bg-danger" };
-	}
+export function StatusBar({
+	state,
+	eventCount,
+	lastEventAt,
+}: {
+	readonly state: WsConnectionState;
+	readonly eventCount: number;
+	readonly lastEventAt: number | null;
+}): ReactElement {
+	return (
+		<footer className="status-bar">
+			<span>
+				{state.status === "open" ? "Live telemetry" : "Waiting for telemetry"}
+				<span className="status-bar-detail"> from your MCP server</span>
+			</span>
+			<span className="flex min-w-0 items-center gap-4">
+				{lastEventAt !== null && (
+					<span className="status-bar-detail">
+						Last event{" "}
+						<time dateTime={new Date(lastEventAt).toISOString()}>
+							{new Intl.DateTimeFormat(undefined, {
+								hour: "2-digit",
+								minute: "2-digit",
+								second: "2-digit",
+							}).format(lastEventAt)}
+						</time>
+					</span>
+				)}
+				<span title="Up to 1,000 recent events are retained in this browser">
+					{new Intl.NumberFormat().format(eventCount)} buffered
+				</span>
+			</span>
+		</footer>
+	);
 }
