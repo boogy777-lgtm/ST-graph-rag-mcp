@@ -19,7 +19,18 @@ Simply ask your LLM (OpenCode, Claude, Cursor):
 The LLM will call the `obsidian_export` tool.
 
 ### 2. Via CLI
-If you want to integrate this into a CI/CD pipeline or build script, use the standalone binary:
+
+The main executable includes an export command for CI/CD pipelines and build scripts:
+
+```powershell
+.\bin\st-graph-rag-mcp.exe export-obsidian "D:\Path\To\Workspace" "D:\Path\To\Vault_Output"
+```
+
+It reads the existing workspace database, exports incrementally by default, then exits without starting MCP, the dashboard or the LSP. Add `--full` to rewrite all exported entities and `--no-mermaid` to omit Mermaid diagrams. Index the workspace before exporting it.
+
+**Upgrade from the separate exporter:** replace `obsidian-export.exe <workspace> <vault>` (or the old npm `obsidian-export` command) with `st-graph-rag-mcp.exe export-obsidian <workspace> <vault>`. The separate executable and npm bin alias are no longer shipped. The `obsidian:export`, `obsidian:export:build` and `obsidian:export:force` source scripts remain available and use the unified CLI.
+
+When running from source, the package script invokes the same command:
 
 ```bash
 bun run obsidian:export "D:\Path\To\Workspace" "D:\Path\To\Vault_Output"

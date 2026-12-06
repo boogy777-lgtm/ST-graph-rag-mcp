@@ -76,43 +76,61 @@ export function startTelemetry(
 		},
 	});
 
-	// Phase 2: build the bus, sink = WS fan-out.
-	const bus = new TelemetryBus({
-		capacity: opts.busCapacity,
-		batchIntervalMs: opts.batchIntervalMs,
-		now: opts.now,
-		sink: fanOutSink(ws.server),
-	});
-	busRef = bus;
-	bus.start();
+	let bus: TelemetryBus | null = null;
+	let rollbackPortFiles: (() => void) | undefined;
+	try {
+		// Phase 2: build the bus, sink = WS fan-out.
+		bus = new TelemetryBus({
+			capacity: opts.busCapacity,
+			batchIntervalMs: opts.batchIntervalMs,
+			now: opts.now,
+			sink: fanOutSink(ws.server),
+		});
+		busRef = bus;
+		bus.start();
 
-	// Phase 3: write port file and announce startup.
-	portFile.write({
-		port: ws.port,
-		pid: process.pid,
-		startedAt,
-	});
+		// Phase 3: write port file and announce startup.
+		rollbackPortFiles = portFile.write({
+			port: ws.port,
+			pid: process.pid,
+			startedAt,
+		});
 
-	bus.publish({
-		kind: "server_started",
-		pid: process.pid,
-		bunVersion: Bun.version,
-		uiPort: ws.port,
-	});
+		bus.publish({
+			kind: "server_started",
+			pid: process.pid,
+			bunVersion: Bun.version,
+			uiPort: ws.port,
+		});
 
-	// Phase 4: expose IndexerHooks wired through the bus.
-	const hooks: IndexerHooks = hooksToEventSink((draft) => bus.publish(draft));
+		const activeBus = bus;
+		// Phase 4: expose IndexerHooks wired through the bus.
+		const hooks: IndexerHooks = hooksToEventSink((draft) =>
+			activeBus.publish(draft),
+		);
 
-	return {
-		port: ws.port,
-		url: ws.url,
-		hooks,
-		bus,
-		stop(): void {
-			bus.publish({ kind: "server_stopped", reason: "manual" });
-			bus.stop();
-			ws.stop();
-			portFile.remove();
-		},
-	};
+		return {
+			port: ws.port,
+			url: ws.url,
+			hooks,
+			bus,
+			stop(): void {
+				activeBus.publish({ kind: "server_stopped", reason: "manual" });
+				activeBus.stop();
+				ws.stop();
+				portFile.remove();
+			},
+		};
+	} catch (error) {
+		try {
+			bus?.stop();
+		} finally {
+			try {
+				ws.stop();
+			} finally {
+				rollbackPortFiles?.();
+			}
+		}
+		throw error;
+	}
 }

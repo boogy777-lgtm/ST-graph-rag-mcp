@@ -1,9 +1,7 @@
 /**
  * Bun-based build script.
  *
- * Compiles the TypeScript codebase into standalone executable binaries.
- *   1. bin/st-graph-rag-mcp.exe (MCP server)
- *   2. bin/obsidian-export.exe (CLI tool)
+ * Compiles the MCP server and export CLI into one standalone executable.
  *
  * Usage: bun run scripts/build.ts
  */
@@ -15,19 +13,15 @@ import {
 	readdirSync,
 	readFileSync,
 	statSync,
+	unlinkSync,
 	writeFileSync,
 } from "node:fs";
-import { basename, dirname, relative, resolve } from "node:path";
+import { relative, resolve } from "node:path";
 
 const projectRoot = resolve(import.meta.dir, "..");
 const binDir = resolve(projectRoot, "bin");
 const uiDir = resolve(projectRoot, "src/ui");
 const uiDistDir = resolve(uiDir, "dist");
-
-const entries = [
-	{ input: "src/index.ts", output: "st-graph-rag-mcp", bundleUi: true },
-	{ input: "src/cli/obsidian-export.ts", output: "obsidian-export" },
-];
 
 function collectFilesRecursive(dir: string): string[] {
 	const out: string[] = [];
@@ -47,12 +41,16 @@ function collectFilesRecursive(dir: string): string[] {
 
 function buildUi() {
 	console.log(`[build] Building UI in ${relative(projectRoot, uiDir)}...`);
-	const installRes = spawnSync("bun", ["install", "--frozen-lockfile"], {
-		cwd: uiDir,
-		stdio: "inherit",
-	});
+	const installRes = spawnSync(
+		process.execPath,
+		["install", "--frozen-lockfile"],
+		{
+			cwd: uiDir,
+			stdio: "inherit",
+		},
+	);
 	if (installRes.status !== 0) process.exit(1);
-	const buildRes = spawnSync("bun", ["run", "build"], {
+	const buildRes = spawnSync(process.execPath, ["run", "build"], {
 		cwd: uiDir,
 		stdio: "inherit",
 	});
@@ -98,42 +96,32 @@ async function buildOnce() {
 
 	const startTime = performance.now();
 
-	for (const entry of entries) {
-		if (entry.bundleUi) {
-			buildUi();
-			const uiFiles = collectFilesRecursive(uiDistDir);
-			generateUiEmbedShim(uiFiles);
-			console.log(
-				`[build] Embedding ${uiFiles.length} UI asset(s) as inline strings...`,
-			);
-		}
-
-		const inputPath = resolve(projectRoot, entry.input);
-		const outputPath = resolve(binDir, entry.output);
-
-		console.log(`[build] Compiling ${entry.input} to binary...`);
-
-		const result = spawnSync(
-			"bun",
-			["build", "--compile", inputPath, "--outfile", outputPath],
-			{ stdio: "inherit", cwd: projectRoot },
-		);
-
-		if (result.status !== 0) {
-			console.error(`[build] FAIL: Failed to compile ${entry.input}`);
-			process.exit(1);
-		}
-
-		const exeExt = process.platform === "win32" ? ".exe" : "";
-		const finalPath = outputPath + exeExt;
-
-		if (existsSync(finalPath)) {
-			const size = statSync(finalPath).size;
-			console.log(
-				`[build] ✓ ${entry.input} → ${relative(projectRoot, finalPath)} (${(size / 1024 / 1024).toFixed(1)} MB)`,
-			);
-		}
+	buildUi();
+	const uiFiles = collectFilesRecursive(uiDistDir);
+	generateUiEmbedShim(uiFiles);
+	console.log(
+		`[build] Embedding ${uiFiles.length} UI asset(s) as inline strings...`,
+	);
+	const exeExt = process.platform === "win32" ? ".exe" : "";
+	const inputPath = resolve(projectRoot, "src/index.ts");
+	const outputPath = resolve(binDir, `st-graph-rag-mcp${exeExt}`);
+	console.log("[build] Compiling unified MCP and export CLI...");
+	const result = spawnSync(
+		process.execPath,
+		["build", "--compile", inputPath, "--outfile", outputPath],
+		{ stdio: "inherit", cwd: projectRoot },
+	);
+	if (result.status !== 0 || !existsSync(outputPath)) {
+		throw new Error("Failed to compile src/index.ts");
 	}
+	for (const legacy of ["obsidian-export", "obsidian-export.exe"]) {
+		const obsoleteOutput = resolve(binDir, legacy);
+		if (existsSync(obsoleteOutput)) unlinkSync(obsoleteOutput);
+	}
+	const size = statSync(outputPath).size;
+	console.log(
+		`[build] ✓ ${relative(projectRoot, outputPath)} (${(size / 1024 / 1024).toFixed(1)} MB)`,
+	);
 
 	const elapsed = (performance.now() - startTime).toFixed(0);
 	console.log(`[build] done in ${elapsed}ms`);

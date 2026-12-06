@@ -40,15 +40,42 @@ export class PortFile {
 		return this.#path;
 	}
 
-	write(info: PortFileInfo): void {
+	write(info: PortFileInfo): () => void {
 		const dir = dirname(this.#path);
 		if (!existsSync(dir)) {
 			mkdirSync(dir, { recursive: true });
 		}
-		writeFileSync(this.#path, JSON.stringify(info), "utf8");
-
 		const urlPath = resolve(dir, "ui.url.txt");
-		writeFileSync(urlPath, `http://127.0.0.1:${info.port}\n`, "utf8");
+		const outputs = [
+			{ path: this.#path, content: JSON.stringify(info) },
+			{ path: urlPath, content: `http://127.0.0.1:${info.port}\n` },
+		].map((output) => ({
+			...output,
+			previous: existsSync(output.path) ? readFileSync(output.path) : null,
+		}));
+		const written: typeof outputs = [];
+		const rollback = () => {
+			for (const output of [...written].reverse()) {
+				try {
+					if (!readFileSync(output.path).equals(Buffer.from(output.content)))
+						continue;
+					if (output.previous === null) unlinkSync(output.path);
+					else writeFileSync(output.path, output.previous);
+				} catch {
+					// A changed or unavailable path is no longer ours to remove.
+				}
+			}
+		};
+		try {
+			for (const output of outputs) {
+				writeFileSync(output.path, output.content, "utf8");
+				written.push(output);
+			}
+		} catch (error) {
+			rollback();
+			throw error;
+		}
+		return rollback;
 	}
 
 	remove(): void {

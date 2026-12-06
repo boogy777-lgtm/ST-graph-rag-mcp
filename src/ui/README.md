@@ -104,13 +104,13 @@ The root [build script](../../scripts/build.ts):
 1. Installs UI dependencies with the frozen UI lockfile and runs its TypeScript/Vite build.
 2. Reads the generated UI files as **UTF-8 text**.
 3. Generates [`src/ui-embed.gen.ts`](../ui-embed.gen.ts), containing a frozen `UI_ASSETS` map of URL paths, content types and text.
-4. Uses `bun build --compile` to produce the MCP and Obsidian-export executables under `bin/` (`.exe` on Windows).
+4. Uses `bun build --compile` to produce one `bin/st-graph-rag-mcp` executable (`.exe` on Windows), containing MCP serving, the dashboard and the `export-obsidian` subcommand.
 
 The [HTTP adapter](../telemetry/infrastructure/ws-server.ts) imports that map and returns its strings directly. It does not read a UI directory from disk at runtime. Rebuild and restart the MCP process to use changed frontend code.
 
 Keep bundled assets compatible with this text-based embedding: HTML, JavaScript, CSS and SVG. New binary assets such as fonts or PNG files need explicit binary-safe packaging; placing them in `dist/` is insufficient. Treat `dist/` and `ui-embed.gen.ts` as generated output.
 
-The root build produces the Bun executables. Rust LSP binaries are built separately; the Windows CI workflow builds them from the pinned `trust-platform` submodule.
+The root build produces the unified Bun executable. Rust LSP binaries are built separately; the Windows CI workflow builds them from the pinned `trust-platform` submodule.
 
 ## Tests
 

@@ -28,6 +28,17 @@ C4Context
 
 The TypeScript application is strictly modularized:
 
+### Executable Entry (`src/index.ts`)
+
+The Bun build produces one `st-graph-rag-mcp.exe` with two modes:
+
+| Invocation | Behavior |
+| --- | --- |
+| No arguments, or `serve` | Start the MCP stdio server and embedded dashboard. LSP remains lazy until indexing requires it. |
+| `export-obsidian <workspace> <vault> [--full] [--no-mermaid]` | Export an existing SQLite graph to an Obsidian vault, then exit without starting MCP, dashboard or LSP. |
+
+Both modes use the same storage and export implementation. There is no separate Bun-compiled exporter. `trust-lsp.exe` remains a separate Rust parser process; the supplementary `trust-hir-cli.exe` in CI artifacts is not invoked by this backend.
+
 ### 1. MCP Layer (`src/mcp/`)
 
 Handles the Model Context Protocol lifecycle.
@@ -69,6 +80,7 @@ The publication transaction is synchronous: LSP work finishes before it opens. T
 ### 4. Obsidian Exporter (`src/obsidian/`)
 The visual rendering engine.
 
+- Shared by the `obsidian_export` MCP tool, dashboard export action and `export-obsidian` executable subcommand.
 - Reads from the Storage Layer.
 - Constructs YAML frontmatter via `frontmatter-builder.ts`.
 - Resolves cross-file relationships into Obsidian `[[wikilinks]]`.

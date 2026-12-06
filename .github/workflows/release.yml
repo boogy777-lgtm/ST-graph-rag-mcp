@@ -58,7 +58,7 @@ jobs:
         run: bun test
 
   # ─────────────────────────────────────────────────────────────────
-  # Job 2: Build bun binaries + fetch LSP dependency + publish
+  # Job 2: Build unified Bun binary + fetch LSP dependency + publish
   # ─────────────────────────────────────────────────────────────────
   build-and-publish:
     name: build & publish release
@@ -126,11 +126,11 @@ jobs:
         run: |
           & bin/trust-lsp.exe --version 2>&1 || Write-Host "LSP --version returned non-zero (acceptable for some LSPs)"
 
-      # ---- Build TS binaries (st-graph-rag-mcp.exe + obsidian-export.exe) ----
-      - name: Build release binaries (bun --compile)
+      # ---- Build unified MCP/export binary (st-graph-rag-mcp.exe) ----
+      - name: Build release binary (bun --compile)
         run: bun run build
 
-      # ---- Smoke verification (binary size + executable) ----
+      # ---- Smoke verification (MCP and export command behavior) ----
       - name: Smoke test
         run: bun run smoke
 
@@ -156,7 +156,6 @@ jobs:
 
           # Binaries
           Copy-Item "bin/st-graph-rag-mcp.exe"     $staging
-          Copy-Item "bin/obsidian-export.exe"      $staging
           Copy-Item "bin/trust-lsp.exe"            $staging
 
           # Configuration & metadata
