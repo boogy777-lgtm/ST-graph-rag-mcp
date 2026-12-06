@@ -19,6 +19,47 @@ Navigation uses URL hashes (`#radar`, `#graph`, `#analytics`, `#settings`). Acti
 
 Workspace actions apply to the server’s active workspace. A clear-and-rebuild action requires confirmation. While indexing or disconnected, the dashboard disables workspace actions. Connectivity describes recorded graph relationships; it is not a code-quality score. An empty graph is shown explicitly.
 
+## Screenshots
+
+All images below are actual Chromium captures from [CI run 47679135363](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47679135363) (PR head `bbd1711`, tested merge `1b72c2b`). They use synthetic PLC test data. PNGs are checked into the repository so the documentation does not depend on expiring artifacts.
+
+### Activity
+
+![Activity: searchable MCP calls and live status](../../docs/images/dashboard/activity-1440-dark.png)
+
+### Code graph
+
+![Code graph: POU nodes, relationships, filters and inspector](../../docs/images/dashboard/code-graph-1440-dark.png)
+
+### Workspace
+
+![Workspace: index statistics, actions and connectivity](../../docs/images/dashboard/workspace-1440-dark.png)
+
+### Connection
+
+![Connection: WebSocket status, server probe and workspace context](../../docs/images/dashboard/connection-1440-dark.png)
+
+### Light theme
+
+| Activity | Workspace |
+| --- | --- |
+| [![Activity in light theme](../../docs/images/dashboard/activity-1440-light.png)](../../docs/images/dashboard/activity-1440-light.png) | [![Workspace in light theme](../../docs/images/dashboard/workspace-1440-light.png)](../../docs/images/dashboard/workspace-1440-light.png) |
+
+### Responsive layouts
+
+<table>
+  <tr>
+    <th>320 px — entity list</th>
+    <th>768 px — compact navigation</th>
+    <th>320 px — workspace analytics</th>
+  </tr>
+  <tr>
+    <td><a href="../../docs/images/dashboard/code-graph-320-dark.png"><img src="../../docs/images/dashboard/code-graph-320-dark.png" width="220" alt="Mobile graph entity list"></a></td>
+    <td><a href="../../docs/images/dashboard/code-graph-768-dark.png"><img src="../../docs/images/dashboard/code-graph-768-dark.png" width="400" alt="Tablet graph entity list"></a></td>
+    <td><a href="../../docs/images/dashboard/workspace-details-320-dark.png"><img src="../../docs/images/dashboard/workspace-details-320-dark.png" width="220" alt="Mobile workspace connectivity and referenced entities"></a></td>
+  </tr>
+</table>
+
 ## Develop the UI
 
 Use Bun 1.3 or later. From the repository root:

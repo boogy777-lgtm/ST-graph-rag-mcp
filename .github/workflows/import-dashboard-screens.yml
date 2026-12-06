@@ -29,7 +29,7 @@ jobs:
           4e11f0ea64735c55f379c65f1764057e224d32edf99c355428831b3a84981c2f activity-1440-light.png
           3951770ad93f419b7fea6edaa7c5b7123fe342191f6a47b89b954e2d9bfcb47e workspace-1440-light.png
           02c4486279b4cfbc2919b08f3965bfe45e2ef7bf5876dbca30d82405c077219d code-graph-320-dark.png
-          bb00e86674a702b09ff51445c8c519658813dcbea429a1a22ade5ec4398ba code-graph-768-dark.png
+          bb00e86674a702b09ff51445c8c519658813dcbea429a1a61a22ade5ec4398ba code-graph-768-dark.png
           34589dd4b3749c3a5663f4d5fc6905042826baf0414ddc1486a73cfeb7a1c9d6 workspace-details-320-dark.png"""
           destination = pathlib.Path("docs/images/dashboard")
           destination.mkdir(parents=True, exist_ok=True)

@@ -57,6 +57,14 @@ The visual rendering engine.
 - Resolves cross-file relationships into Obsidian `[[wikilinks]]`.
 - Uses `incremental.ts` (SHA256 caching) to only rewrite `.md` files that have structurally changed, allowing for blazingly fast re-exports (sub-10ms).
 
+### 5. Embedded Web Dashboard (`src/ui/` and `src/telemetry/`)
+
+The local HTTP/WebSocket adapter serves the embedded React dashboard. It presents MCP activity, the POU graph, workspace metrics and connection diagnostics. The production build embeds HTML, CSS and JavaScript as text assets in the executable.
+
+![Dashboard graph explorer](images/dashboard/code-graph-1440-dark.png)
+
+See the [dashboard guide and screenshots](../src/ui/README.md#screenshots) and the [UI/UX audit](DASHBOARD-UX-AUDIT.md) for implementation and verification details.
+
 ## Data Model (SQLite v4)
 
 The core graph is represented in relational tables:
