@@ -31,14 +31,14 @@ export function StatsPanel({ sqlite }: StatsPanelProps): ReactElement {
 		<section aria-label="Workspace statistics">
 			<dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
 				{metrics.map(({ label, value, hint }) => (
-					<div key={label} className="surface min-w-0 p-5">
+					<div key={label} className="surface min-w-0 p-3 sm:p-5">
 						<dt className="text-sm text-fg-muted">{label}</dt>
-						<dd className="mt-2 text-3xl font-semibold tabular-nums text-fg">
+						<dd className="mt-1 text-2xl font-semibold tabular-nums text-fg sm:mt-2 sm:text-3xl">
 							{value === undefined
 								? "—"
 								: new Intl.NumberFormat().format(value)}
 						</dd>
-						<dd className="mt-2 text-xs leading-relaxed text-fg-muted">
+						<dd className="sr-only text-xs leading-relaxed text-fg-muted lg:not-sr-only lg:mt-2">
 							{hint}
 						</dd>
 					</div>

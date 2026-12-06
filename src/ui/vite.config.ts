@@ -11,10 +11,9 @@ import { defineConfig } from "vite";
  *   - Paths in index.html are RELATIVE (`./assets/...`) so the SPA works
  *     when loaded over `http://127.0.0.1:<random>/` with no trailing slash.
  *
- * The dist/ directory is later embedded into the MCP binary via:
- *   bun build --compile --asset ./src/ui/dist=./ui src/index.ts
- *
- * At runtime the WS server serves files via `Bun.file('./ui/...')`.
+ * scripts/build.ts embeds the dist/ text assets in the generated UI_ASSETS
+ * module before compiling the MCP binary. The HTTP server serves that map;
+ * binary fonts or images require a separate embedding strategy.
  */
 
 // `vite.config.ts` is executed by Vite (not Bun), so `import.meta.dirname` is

@@ -151,12 +151,10 @@ function GraphExplorer({ theme }: { theme: "light" | "dark" }): ReactElement {
 			aria-label="Code graph explorer"
 		>
 			<div className="shrink-0 border-b border-border bg-panel/40 p-4 sm:px-6">
-				<div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+				<div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4 sm:items-start sm:gap-3">
 					<div>
-						<h2 className="text-base font-semibold text-fg">
-							Explore dependencies
-						</h2>
-						<p className="mt-1 text-sm text-fg-muted">
+						<h2 className="text-base font-semibold text-fg">Graph explorer</h2>
+						<p className="mt-1 hidden text-sm text-fg-muted sm:block">
 							Find an entity, follow its relationships, and inspect its
 							connections.
 						</p>
@@ -164,15 +162,23 @@ function GraphExplorer({ theme }: { theme: "light" | "dark" }): ReactElement {
 					<button
 						className="button button-secondary"
 						type="button"
+						aria-label={graph.refreshing ? "Refreshing graph" : "Refresh graph"}
 						onClick={() => void fetchGraph()}
 						disabled={graph.refreshing}
 					>
 						<RefreshCw size={16} aria-hidden="true" />
-						{graph.refreshing ? "Refreshing…" : "Refresh graph"}
+						{graph.refreshing ? (
+							"Refreshing…"
+						) : (
+							<>
+								<span className="sm:hidden">Refresh</span>
+								<span className="hidden sm:inline">Refresh graph</span>
+							</>
+						)}
 					</button>
 				</div>
-				<div className="flex flex-wrap items-end gap-3">
-					<div className="min-w-0 flex-[2_1_220px]">
+				<div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:flex sm:flex-wrap">
+					<div className="col-span-2 min-w-0 sm:flex-[2_1_220px]">
 						<label className="field-label" htmlFor="graph-search">
 							Find an entity
 						</label>
@@ -197,7 +203,7 @@ function GraphExplorer({ theme }: { theme: "light" | "dark" }): ReactElement {
 							/>
 						</div>
 					</div>
-					<div className="min-w-0 flex-[1_1_160px]">
+					<div className="min-w-0 sm:flex-[1_1_160px]">
 						<label className="field-label" htmlFor="graph-type">
 							Entity type
 						</label>
@@ -225,7 +231,7 @@ function GraphExplorer({ theme }: { theme: "light" | "dark" }): ReactElement {
 						<button
 							type="button"
 							aria-pressed={filters.view === "graph"}
-							className={`button ${filters.view === "graph" ? "button-primary" : "button-secondary"}`}
+							className={`button !gap-1 !px-2 sm:!px-3 ${filters.view === "graph" ? "button-primary" : "button-secondary"}`}
 							onClick={() => updateFilters({ view: "graph" })}
 						>
 							<Network size={16} aria-hidden="true" />
@@ -234,7 +240,7 @@ function GraphExplorer({ theme }: { theme: "light" | "dark" }): ReactElement {
 						<button
 							type="button"
 							aria-pressed={filters.view === "list"}
-							className={`button ${filters.view === "list" ? "button-primary" : "button-secondary"}`}
+							className={`button !gap-1 !px-2 sm:!px-3 ${filters.view === "list" ? "button-primary" : "button-secondary"}`}
 							onClick={() => updateFilters({ view: "list" })}
 						>
 							<List size={16} aria-hidden="true" />
@@ -805,7 +811,7 @@ function readFilters(): GraphFilters {
 		view:
 			view === "list" || view === "graph"
 				? view
-				: window.matchMedia("(max-width: 767px)").matches
+				: window.matchMedia("(max-width: 1023px)").matches
 					? "list"
 					: "graph",
 	};

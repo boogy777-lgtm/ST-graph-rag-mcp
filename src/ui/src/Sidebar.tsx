@@ -40,7 +40,7 @@ export function Sidebar({
 	const workspaceName = workspace?.split(/[\\/]/).filter(Boolean).at(-1);
 	return (
 		<aside className="sidebar">
-			<a className="brand" href="#radar" aria-label="ST Graph, activity">
+			<a className="brand" href="#radar">
 				<span className="brand-mark">
 					<Network size={24} strokeWidth={1.6} aria-hidden="true" />
 				</span>
@@ -56,7 +56,6 @@ export function Sidebar({
 						href={`#${id}`}
 						className="sidebar-link"
 						aria-current={active === id ? "page" : undefined}
-						aria-label={label}
 						title={label}
 					>
 						<Icon size={20} strokeWidth={1.7} aria-hidden="true" />

@@ -96,7 +96,7 @@ time, .tabular-nums { font-variant-numeric: tabular-nums; }
 .page-header h1 { width: fit-content; margin: 0; font-size: 25px; line-height: 1.25; letter-spacing: -.65px; font-weight: 650; }
 .page-header p { margin: 6px 0 0; color: var(--ui-muted); font-size: 13px; }
 .header-controls { display: flex; flex-shrink: 0; align-items: center; gap: 14px; }
-.page-body { flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
+.page-body { position: relative; flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
 .connection-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--ui-border); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .connection-badge.is-live { color: var(--ui-success); }
 .connection-badge.is-offline { color: var(--ui-warning); }
@@ -128,6 +128,10 @@ time, .tabular-nums { font-variant-numeric: tabular-nums; }
 .dialog-overlay { position: fixed; inset: 0; z-index: 50; background: #070e19b3; backdrop-filter: blur(3px); }
 .dialog-content { position: fixed; left: 50%; top: 50%; z-index: 51; width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; transform: translate(-50%, -50%); padding: 28px; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-panel); box-shadow: var(--ui-shadow); color: var(--ui-fg); }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.index-progress { appearance: none; display: block; width: 100%; height: 8px; overflow: hidden; border: 0; border-radius: 999px; background: var(--ui-panel-2); color: var(--ui-accent); }
+.index-progress::-webkit-progress-bar { background: var(--ui-panel-2); border-radius: 999px; }
+.index-progress::-webkit-progress-value { background: var(--ui-accent); border-radius: 999px; }
+.index-progress::-moz-progress-bar { background: var(--ui-accent); border-radius: 999px; }
 .connection-details > div { display: grid; grid-template-columns: 155px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--ui-border); font-size: 13px; }
 .connection-details dt { color: var(--ui-muted); }
 .connection-details dd { margin: 0; overflow-wrap: anywhere; }
@@ -144,7 +148,8 @@ time, .tabular-nums { font-variant-numeric: tabular-nums; }
 @media (min-width: 640px) and (max-width: 1050px) {
 	.app-shell { grid-template-columns: 80px minmax(0, 1fr); }
 	.brand { padding: 24px 20px; }
-	.brand-copy, .nav-copy, .sidebar-workspace { display: none; }
+	.brand-copy, .nav-copy { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+	.sidebar-workspace { display: none; }
 	.sidebar-nav { padding-inline: 10px; }
 	.sidebar-link { min-height: 52px; justify-content: center; }
 	.sidebar-link[aria-current="page"]::before { left: -11px; }

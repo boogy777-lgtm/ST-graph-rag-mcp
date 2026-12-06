@@ -3,7 +3,7 @@
 	"version": "3.0.0",
 	"private": true,
 	"type": "module",
-	"description": "Vite + React + Tailwind dashboard for ST-Graph-RAG-MCP. Built into the bundled MCP binary via `bun build --compile --asset`.",
+	"description": "React + Tailwind dashboard for ST-Graph-RAG-MCP, embedded into the MCP binary as UI_ASSETS.",
 	"scripts": {
 		"dev": "vite",
 		"build": "tsc -p tsconfig.json --noEmit && vite build",

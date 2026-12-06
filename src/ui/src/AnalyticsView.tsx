@@ -240,7 +240,7 @@ export function AnalyticsView({
 							<AlertDialog.Trigger asChild>
 								<button
 									type="button"
-									className="button button-secondary text-danger"
+									className="button button-danger"
 									disabled={disabled}
 								>
 									{pending === "wipe" ? "Starting rebuild…" : "Clear & rebuild"}
@@ -390,7 +390,7 @@ export function AnalyticsView({
 										<span className="tabular-nums">{progress}%</span>
 									</div>
 									<progress
-										className="h-2 w-full accent-accent"
+										className="index-progress"
 										max={100}
 										value={progress}
 										aria-label="Indexing files processed"

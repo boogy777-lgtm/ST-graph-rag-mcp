@@ -11,9 +11,7 @@ test("navigation, theme, and server diagnostics reflect real state", async ({
 		page.getByRole("heading", { name: "Connection", exact: true }),
 	).toBeVisible();
 	await expect(
-		page
-			.getByRole("navigation")
-			.getByRole("link", { name: "Connection", exact: true }),
+		page.getByRole("navigation").getByRole("link", { name: /^Connection\b/ }),
 	).toHaveAttribute("aria-current", "page");
 	await expect(page.getByText("16 buffered", { exact: true })).toBeVisible();
 	await page.getByRole("button", { name: "Reconnect telemetry" }).click();
@@ -26,7 +24,7 @@ test("navigation, theme, and server diagnostics reflect real state", async ({
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 	await page
 		.getByRole("navigation")
-		.getByRole("link", { name: "Code graph", exact: true })
+		.getByRole("link", { name: /^Code graph\b/ })
 		.click();
 	await expect(
 		page.getByRole("heading", { name: "Code graph", exact: true }),
@@ -72,7 +70,7 @@ test("graph search, type filtering, and list inspection survive refresh", async 
 	await expect(page.getByText(/12 of 12 entities/)).toBeVisible();
 });
 
-test("graph distinguishes no workspace, empty, failed, and stale snapshots", async ({
+test("graph distinguishes no workspace, an empty index, and a failed snapshot", async ({
 	page,
 }) => {
 	const fixture = await mockDashboard(page, { graphStatus: 400 });
@@ -107,11 +105,19 @@ test("empty database is not represented as a perfect health score", async ({
 	await expect(page.getByText("100%", { exact: true })).toHaveCount(0);
 });
 
-for (const width of [320, 768, 1440]) {
-	test(`all screens reflow at ${width}px and expose accessible controls`, async ({
+for (const { width, theme } of [
+	{ width: 320, theme: "dark" },
+	{ width: 768, theme: "dark" },
+	{ width: 1440, theme: "dark" },
+	{ width: 1440, theme: "light" },
+]) {
+	test(`all screens reflow at ${width}px in ${theme} theme and expose accessible controls`, async ({
 		page,
 	}, testInfo) => {
 		await page.setViewportSize({ width, height: 960 });
+		await page.addInitScript((value) => {
+			localStorage.setItem("st-graph-theme", value);
+		}, theme);
 		await mockDashboard(page);
 		await page.goto("/#radar");
 		for (const [section, title] of [
@@ -122,11 +128,21 @@ for (const width of [320, 768, 1440]) {
 		]) {
 			await page
 				.getByRole("navigation")
-				.getByRole("link", { name: section, exact: true })
+				.getByRole("link", { name: new RegExp(`^${section}\\b`) })
 				.click();
 			await expect(
 				page.getByRole("heading", { name: title, exact: true }),
 			).toBeVisible();
+			if (section === "Code graph") {
+				await expect(page.getByText(/12 of 12 entities/)).toBeVisible();
+			}
+			if (section === "Workspace") {
+				await expect(
+					page.getByRole("list", {
+						name: "Entities ranked by incoming relationship count",
+					}),
+				).toBeVisible();
+			}
 			await expect
 				.poll(() =>
 					page.evaluate(
@@ -134,24 +150,49 @@ for (const width of [320, 768, 1440]) {
 					),
 				)
 				.toBe(true);
-			if (width === 1440) {
-				const results = await new AxeBuilder({ page })
-					.withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-					.analyze();
-				expect(results.violations).toEqual([]);
-			}
+			expect
+				.soft(
+					await page.evaluate(() => document.documentElement.scrollHeight),
+					`${section} scrolls inside the dashboard without extending the document`,
+				)
+				.toBeLessThanOrEqual(960);
+			const results = await new AxeBuilder({ page })
+				.withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+				.analyze();
+			expect
+				.soft(results.violations, `${section}, ${width}px, ${theme}`)
+				.toEqual([]);
 			const shot = testInfo.outputPath(
-				`${section.toLowerCase().replaceAll(" ", "-")}-${width}.png`,
+				`${section.toLowerCase().replaceAll(" ", "-")}-${width}-${theme}.png`,
 			);
 			await page.screenshot({
 				path: shot,
 				fullPage: true,
 				animations: "disabled",
 			});
-			await testInfo.attach(`${section} ${width}px`, {
+			await testInfo.attach(`${section} ${width}px ${theme}`, {
 				path: shot,
 				contentType: "image/png",
 			});
+			if (section === "Workspace") {
+				const details = page.getByRole("heading", {
+					name: "Most referenced entities",
+				});
+				await details.scrollIntoViewIfNeeded();
+				await expect(details).toBeInViewport();
+				const detailsShot = testInfo.outputPath(
+					`workspace-details-${width}-${theme}.png`,
+				);
+				await page.screenshot({
+					path: detailsShot,
+					fullPage: true,
+					animations: "disabled",
+				});
+				await testInfo.attach(`Workspace details ${width}px ${theme}`, {
+					path: detailsShot,
+					contentType: "image/png",
+				});
+			}
 		}
 	});
 }
