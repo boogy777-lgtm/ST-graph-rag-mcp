@@ -319,30 +319,94 @@ test("database lifecycle keeps JSON-RPC stdout free of diagnostic logs", async (
 	expect(stderr).not.toContain("error:");
 });
 
-test("deletions notify a running LSP before reindexing and reset retires its cached workspace", async () => {
+test("edits and no-op retain LSP, while removals await its exit before reindexing dirty callers", async () => {
+	const { dir, indexer, manager } = await fixture();
+	const caller = put(dir, "A_Caller");
+	const target = put(dir, "Z_Target");
+	await indexer.indexAll();
+	const stopping = deferred();
+	const exited = deferred();
+	let stopped = 0;
+	const client = {
+		isRunning: () => true,
+		stop: async () => { stopping.resolve(); await exited.promise; stopped++; },
+	};
+	const state = indexer as unknown as { lspClient: typeof client | null };
+	state.lspClient = client;
+	expect((await indexer.indexAll()).skippedFiles).toBe(2);
+	writeFileSync(caller, "FUNCTION_BLOCK A_Caller\n// Changed body\nEND_FUNCTION_BLOCK\n");
+	expect((await indexer.indexAll()).indexedFiles).toBe(1);
+	expect(state.lspClient).toBe(client);
+	expect(stopped).toBe(0);
+	const callerPou = manager.getPOUByNameExact("A_Caller")!;
+	manager.bulkInsertFileData(caller, manager.getFileByPath(caller)!.hash, [callerPou], [], [], [], [], [], [{
+		id: "pinned-call", from_id: callerPou.id, target_name: "Z_Target", target_kind: "pou",
+		target_file: target, type: "CALLS", file_path: caller,
+	}]);
+	const callsBeforeRemoval = indexer.calls.length;
+	unlinkSync(target);
+	indexer.beforePersist = async (path) => {
+		expect(path).toBe(caller);
+		expect(stopped).toBe(1);
+		expect(state.lspClient).toBeNull();
+	};
+	const running = indexer.indexAll();
+	await stopping.promise;
+	try {
+		expect(indexer.calls).toHaveLength(callsBeforeRemoval);
+		expect(stopped).toBe(0);
+	} finally {
+		exited.resolve();
+	}
+	const result = await running;
+	expect(result.removedFiles).toEqual([target]);
+	expect(result.indexedFiles).toBe(1);
+	expect(result.errors).toBe(0);
+	expect(stopped).toBe(1);
+	state.lspClient = client;
+	await indexer.resetGraph();
+	expect(stopped).toBe(2);
+	expect(state.lspClient).toBeNull();
+});
+
+test("cold deletion cleanup does not start LSP when no files need indexing", async () => {
+	const dir = mkdtempSync(join(tmpdir(), "st-cold-delete-"));
+	const indexer = new STIndexer("this-executable-does-not-exist", dir);
+	await indexer.start();
+	disposals.push(async () => { await indexer.stop(); rmSync(dir, { recursive: true, force: true }); });
+	const file = put(dir, "Removed");
+	const manager = indexer.getSQLiteManager()!;
+	persist(manager, file, "FUNCTION_BLOCK Removed\nEND_FUNCTION_BLOCK\n", "Removed");
+	unlinkSync(file);
+	const result = await indexer.indexAll();
+	expect(result.removedFiles).toEqual([file]);
+	expect(result.indexedFiles).toBe(0);
+	expect(result.errors).toBe(0);
+	expect(manager.getAllPOUs()).toEqual([]);
+	expect((indexer as unknown as { lspClient: null }).lspClient).toBeNull();
+});
+
+test("deletions discovered after indexing also await retirement before returning", async () => {
 	const { dir, indexer } = await fixture();
 	const caller = put(dir, "A_Caller");
 	const target = put(dir, "Z_Target");
 	await indexer.indexAll();
-	const notifications: Array<{ method: string; params: unknown }> = [];
-	let stopped = 0;
-	const client = {
-		isRunning: () => true,
-		sendNotification: (method: string, params: unknown) => { notifications.push({ method, params }); },
-		stop: async () => { stopped++; },
-	};
-	(indexer as unknown as { lspClient: typeof client | null }).lspClient = client;
-	unlinkSync(target);
-	writeFileSync(caller, "FUNCTION_BLOCK A_Changed\nEND_FUNCTION_BLOCK\n");
-	indexer.beforePersist = async () => {
-		expect(notifications).toEqual([{
-			method: "workspace/didChangeWatchedFiles",
-			params: { changes: [{ uri: pathToFileURL(target).href, type: 3 }] },
-		}]);
-	};
-	expect((await indexer.indexAll()).removedFiles).toEqual([target]);
-	expect(stopped).toBe(0);
-	await indexer.resetGraph();
-	expect(stopped).toBe(1);
-	expect((indexer as unknown as { lspClient: null }).lspClient).toBeNull();
+	const stopping = deferred();
+	const exited = deferred();
+	const client = { stop: async () => { stopping.resolve(); await exited.promise; } };
+	const state = indexer as unknown as { lspClient: typeof client | null };
+	state.lspClient = client;
+	indexer.beforePersist = async () => { unlinkSync(target); };
+	let finished = false;
+	const running = indexer.indexFiles([caller], { forceReindex: true }).then((result) => { finished = true; return result; });
+	await stopping.promise;
+	try {
+		expect(finished).toBe(false);
+		expect(state.lspClient).toBeNull();
+	} finally {
+		exited.resolve();
+	}
+	const result = await running;
+	expect(result.removedFiles).toEqual([target]);
+	expect(result.errors).toBe(0);
 });

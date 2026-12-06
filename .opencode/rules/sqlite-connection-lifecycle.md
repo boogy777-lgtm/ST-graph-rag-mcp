@@ -35,6 +35,7 @@ The MCP workspace manager currently shares its read/write connection for both qu
 - `shutdownAll()` waits for pending startup, aborts and awaits batch work, then stops the indexer and closes its database. `STIndexer.stop()` drains queued mutations before closing LSP/SQLite and rejects newly submitted operations.
 - `reset_graph` enters the same mutation queue when an indexer exists. Reset clears graph data atomically, preserves `st_meta` and stops the old LSP process; a later changed file starts it again.
 - Missing files are deleted transactionally through `deleteFileData()`. Its cleanup includes fields, lists, diagnostics, references and affected edges; callers pinned to a deleted target path are marked dirty.
+- After detecting removed files, the indexer awaits retirement of the current LSP before processing more files. The next changed/dirty file starts a fresh process; SQLite stays incremental. This avoids stale source identities in the pinned Trust LSP when a removed path can no longer be canonicalized (notably Windows short paths). Ordinary edits and no-op runs retain the existing LSP.
 
 ## Anti-patterns
 

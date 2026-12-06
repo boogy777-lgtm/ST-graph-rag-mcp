@@ -476,14 +476,16 @@ export class STIndexer {
 		return this.sqliteManager.resetGraph();
 	}
 
-	private notifyRemovedFiles(files: readonly string[]): void {
-		if (files.length === 0 || !this.lspClient?.isRunning()) return;
-		this.lspClient.sendNotification("workspace/didChangeWatchedFiles", {
-			changes: files.map((path) => ({
-				uri: pathToFileURL(path).href,
-				type: 3,
-			})),
-		});
+	private async retireLspAfterRemovals(
+		files: readonly string[],
+	): Promise<void> {
+		if (files.length === 0) return;
+		// Trust LSP can retain a deleted semantic source when canonicalizing its
+		// now-missing path produces a different key (for example a Windows alias).
+		// A fresh workspace index must precede the next caller's semantic queries.
+		const client = this.lspClient;
+		this.lspClient = null;
+		await client?.stop();
 	}
 
 	/**
@@ -732,7 +734,7 @@ export class STIndexer {
 		if (options.reset && !stats.aborted) await this.resetGraphUnlocked();
 		if (!stats.aborted && !options.reset) {
 			stats.removedFiles = manager.cleanStaleEntries().removedFiles;
-			this.notifyRemovedFiles(stats.removedFiles);
+			await this.retireLspAfterRemovals(stats.removedFiles);
 		}
 		const force =
 			options.forceReindex || options.incremental === false || options.reset;
@@ -811,7 +813,7 @@ export class STIndexer {
 		stats.aborted ||= options.signal?.aborted === true;
 		if (!stats.aborted && (stats.indexedFiles > 0 || stats.errors > 0)) {
 			const removedAfterIndex = manager.cleanStaleEntries().removedFiles;
-			this.notifyRemovedFiles(removedAfterIndex);
+			await this.retireLspAfterRemovals(removedAfterIndex);
 			stats.removedFiles = [
 				...new Set([...stats.removedFiles, ...removedAfterIndex]),
 			];

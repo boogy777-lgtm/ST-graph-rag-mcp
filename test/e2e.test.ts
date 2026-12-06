@@ -109,7 +109,15 @@ test("real LSP indexing keeps forward links correct through incremental edits, r
 		const newTarget = manager.getPOUByNameExact("FC_Later")!;
 		expect(newTarget.file_path).toBe(renamedPath);
 		expect(newTarget.id).not.toBe(target.id);
-		expect(manager.getOutgoingCalls(caller.id).some((edge) => edge.to_id === newTarget.id)).toBe(true);
+		expect({
+			calls: manager.getOutgoingCalls(caller.id),
+			references: manager.getDb().query(
+				"SELECT target_name, target_file, from_id, metadata FROM st_symbolic_references WHERE file_path = ?",
+			).all(callerPath),
+			target: newTarget,
+		}).toMatchObject({
+			calls: expect.arrayContaining([expect.objectContaining({ to_id: newTarget.id })]),
+		});
 		expect(manager.getOutgoingCalls(caller.id).some((edge) => edge.to_id === target.id)).toBe(false);
 
 		unlinkSync(renamedPath);
