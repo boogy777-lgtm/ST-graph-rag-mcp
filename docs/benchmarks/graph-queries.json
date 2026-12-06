@@ -1,0 +1,189 @@
+{
+  "measured_at": "2026-12-06T18:00:52.819Z",
+  "bun": "1.4.5",
+  "platform": "linux",
+  "architecture": "x64",
+  "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+  "runs": 9,
+  "warmup": 3,
+  "per_query_timeout_ms": 3000,
+  "baseline": {
+    "path": "/workspace/scratch/ca62ec59f9d0/st-rag-baseline",
+    "head": "bbd1711b8ffcaf569c86d0c29d12e8137950f70b",
+    "tracked_dirty": false,
+    "dirty": true
+  },
+  "current": {
+    "path": "/workspace/scratch/ca62ec59f9d0/ST-graph-rag-mcp",
+    "head": "bbd1711b8ffcaf569c86d0c29d12e8137950f70b",
+    "tracked_dirty": true,
+    "dirty": true
+  },
+  "results": [
+    {
+      "scenario": "health_diamonds_8",
+      "operation": "health",
+      "nodes": 25,
+      "edges": 32,
+      "max_depth": 50,
+      "before": {
+        "status": "ok",
+        "result": 16,
+        "median_ms": 15.578411999999986,
+        "min_ms": 14.606542999999988,
+        "max_ms": 18.369833
+      },
+      "after": {
+        "status": "ok",
+        "result": 16,
+        "median_ms": 0.20404399999999967,
+        "min_ms": 0.13611899999999721,
+        "max_ms": 0.31018499999999705
+      }
+    },
+    {
+      "scenario": "health_dag_12",
+      "operation": "health",
+      "nodes": 12,
+      "edges": 66,
+      "max_depth": 50,
+      "before": {
+        "status": "ok",
+        "result": 11,
+        "median_ms": 30.983622999999994,
+        "min_ms": 28.076347999999996,
+        "max_ms": 37.04729800000001
+      },
+      "after": {
+        "status": "ok",
+        "result": 11,
+        "median_ms": 0.14171400000000034,
+        "min_ms": 0.06316699999999997,
+        "max_ms": 0.19923199999999852
+      }
+    },
+    {
+      "scenario": "health_cycle_3",
+      "operation": "health",
+      "nodes": 3,
+      "edges": 6,
+      "max_depth": 50,
+      "before": {
+        "status": "timeout",
+        "timeout_ms": 3000,
+        "phase": "warmup",
+        "completed_samples": 0
+      },
+      "after": {
+        "status": "ok",
+        "result": 50,
+        "median_ms": 0.09374799999999794,
+        "min_ms": 0.06793700000000058,
+        "max_ms": 1.377354000000004
+      }
+    },
+    {
+      "scenario": "call_chain_cycle_depth_12",
+      "operation": "chain",
+      "nodes": 3,
+      "edges": 6,
+      "max_depth": 12,
+      "before": {
+        "status": "ok",
+        "result": 8190,
+        "median_ms": 15.616712999999976,
+        "min_ms": 13.717038000000002,
+        "max_ms": 18.897233999999997
+      },
+      "after": {
+        "status": "ok",
+        "result": 66,
+        "median_ms": 0.09800200000000103,
+        "min_ms": 0.0923550000000013,
+        "max_ms": 0.15477900000000133
+      }
+    },
+    {
+      "scenario": "call_chain_cycle_depth_50",
+      "operation": "chain",
+      "nodes": 3,
+      "edges": 6,
+      "max_depth": 50,
+      "before": {
+        "status": "timeout",
+        "timeout_ms": 3000,
+        "phase": "warmup",
+        "completed_samples": 0
+      },
+      "after": {
+        "status": "ok",
+        "result": 294,
+        "median_ms": 0.5681049999999992,
+        "min_ms": 0.445765999999999,
+        "max_ms": 0.8335980000000021
+      }
+    },
+    {
+      "scenario": "inheritance_diamonds_12",
+      "operation": "descendants",
+      "nodes": 37,
+      "edges": 48,
+      "max_depth": 50,
+      "before": {
+        "status": "ok",
+        "result": 16380,
+        "median_ms": 209.20219299999997,
+        "min_ms": 192.767742,
+        "max_ms": 274.9243409999997
+      },
+      "after": {
+        "status": "ok",
+        "result": 36,
+        "median_ms": 0.6800499999999978,
+        "min_ms": 0.5267160000000004,
+        "max_ms": 1.3490749999999991
+      }
+    },
+    {
+      "scenario": "impact_diamonds_12",
+      "operation": "impact",
+      "nodes": 37,
+      "edges": 48,
+      "max_depth": 50,
+      "before": {
+        "status": "ok",
+        "result": 36,
+        "median_ms": 34.711915000000005,
+        "min_ms": 32.84654499999999,
+        "max_ms": 36.172157999999996
+      },
+      "after": {
+        "status": "ok",
+        "result": 36,
+        "median_ms": 0.1551019999999994,
+        "min_ms": 0.13416899999999998,
+        "max_ms": 0.44609399999999866
+      }
+    },
+    {
+      "scenario": "impact_cycle_12",
+      "operation": "impact",
+      "nodes": 12,
+      "edges": 132,
+      "max_depth": 20,
+      "before": {
+        "status": "timeout",
+        "timeout_ms": 3000,
+        "phase": "warmup",
+        "completed_samples": 0
+      },
+      "after": {
+        "status": "ok",
+        "result": 11,
+        "median_ms": 0.10435199999999867,
+        "min_ms": 0.08056299999999794,
+        "max_ms": 0.2052390000000024
+      }
+    }
+  ]
+}

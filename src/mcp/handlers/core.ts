@@ -5,9 +5,11 @@
  */
 
 import { resolve } from "path";
-import { BatchIndexConfig, BatchIndexer } from "../../st/batch-indexer";
-import { STIndexer } from "../../st/indexer";
-import type { STSQLiteManager } from "../../st/sqlite-manager";
+import {
+	BatchIndexer,
+	type STIndexer,
+	type STSQLiteManager,
+} from "../../st/index.js";
 import type { ToolHelpers } from "../registry";
 import { workspaceManager } from "../workspace-manager";
 import {
@@ -38,17 +40,6 @@ export async function getIndexer(
 	workspace?: string,
 ): Promise<STIndexer | null> {
 	return workspaceManager.getIndexer(workspace);
-}
-
-/**
- * Set indexer instance for a workspace (for external initialization).
- * Delegates to WorkspaceManager singleton.
- */
-export function setIndexer(
-	newIndexer: STIndexer | null,
-	workspace?: string,
-): void {
-	workspaceManager.setIndexer(newIndexer, workspace);
 }
 
 /**
@@ -90,53 +81,43 @@ export async function handleIndex(
 	args: any,
 	helpers?: ToolHelpers,
 ): Promise<any> {
-	const { directory, lspPath, incremental, forceReindex, filePaths, useHir } =
+	const { directory, lspPath, incremental, forceReindex, filePaths } =
 		IndexSchema.parse(args);
-
+	const manager = helpers?.workspaceManager ?? workspaceManager;
 	const targetDir = directory ? resolve(directory) : resolve(process.cwd());
-	const lspPathResolved = lspPath || process.env.TRUST_LSP_PATH || "trust-lsp";
-
-	let indexer = await workspaceManager.getIndexer(targetDir);
-	if (!indexer) {
-		indexer = new STIndexer(lspPathResolved, targetDir);
-		await indexer.start();
-		workspaceManager.setIndexer(indexer, targetDir);
-	}
-
-	if (forceReindex) {
-		indexer.setForceReindex(true);
-	}
-
-	try {
-		let stats: any;
-		if (filePaths && filePaths.length > 0) {
-			stats = await indexer.indexFiles(filePaths);
-		} else {
-			stats = await indexer.indexAll();
-		}
-		workspaceManager.setLastStats(targetDir, stats);
-		workspaceManager.setActiveWorkspace(targetDir);
-
-		// Persist lspPath to DB meta for lazy reconstruction after restart
-		const sqliteManager = indexer.getSQLiteManager();
-		if (sqliteManager) {
-			sqliteManager.setMeta("lspPath", lspPathResolved);
-		}
-
-		return {
-			message: `Indexed ${stats.indexedFiles}/${stats.totalFiles} ST files`,
-			stats: {
-				totalFiles: stats.totalFiles,
-				indexedFiles: stats.indexedFiles,
-				skippedFiles: stats.skippedFiles,
-				totalEntities: stats.totalEntities,
-				totalEdges: stats.totalEdges,
-				totalTimeMs: stats.totalTime,
-			},
-		};
-	} finally {
-		indexer.setForceReindex(false);
-	}
+	const executable = lspPath || process.env.TRUST_LSP_PATH;
+	const indexer = await manager.getOrCreateIndexer(
+		targetDir,
+		executable,
+		"trust-lsp",
+	);
+	if (!indexer) throw new Error("Unable to initialize indexer");
+	const options = { incremental, forceReindex, reporter: helpers?.reporter };
+	const stats =
+		filePaths && filePaths.length > 0
+			? await indexer.indexFiles(filePaths, options)
+			: await indexer.indexAll(options);
+	manager.setLastStats(targetDir, stats);
+	manager.setActiveWorkspace(targetDir);
+	return {
+		success: stats.errors === 0 && !stats.aborted,
+		message: `Indexed ${stats.indexedFiles}/${stats.totalFiles} ST files; ${stats.skippedFiles} unchanged; ${stats.errors} failed`,
+		...(stats.errors > 0
+			? { error: `${stats.errors} file(s) could not be indexed` }
+			: {}),
+		stats: {
+			totalFiles: stats.totalFiles,
+			indexedFiles: stats.indexedFiles,
+			skippedFiles: stats.skippedFiles,
+			totalEntities: stats.totalEntities,
+			totalEdges: stats.totalEdges,
+			totalTimeMs: stats.totalTime,
+			errors: stats.errors,
+			failedFiles: stats.failedFiles,
+			removedFiles: stats.removedFiles,
+			aborted: stats.aborted,
+		},
+	};
 }
 
 /**
@@ -512,8 +493,11 @@ export async function handleBatchIndex(args: any): Promise<any> {
 				error: `Workspace '${directory}' not indexed. Run index first.`,
 			};
 		}
-		batchIndexer = new BatchIndexer(directory, indexer);
-		workspaceManager.setBatchIndexer(batchIndexer, ws);
+		batchIndexer = workspaceManager.getBatchIndexer(ws);
+		if (!batchIndexer) {
+			batchIndexer = new BatchIndexer(directory, indexer);
+			workspaceManager.setBatchIndexer(batchIndexer, ws);
+		}
 	}
 
 	// Abort request

@@ -5,11 +5,7 @@
  */
 
 import type { STSQLiteManager } from "../../st/sqlite-manager";
-import {
-	DataFlowGraphSchema,
-	GraphHealthExtendedSchema,
-	StateMachineSchema,
-} from "./schemas";
+import { DataFlowGraphSchema, StateMachineSchema } from "./schemas";
 
 /**
  * Analyze state machines (CASE...END_CASE) in ST code.
@@ -48,33 +44,6 @@ export async function handleStateMachine(
 			startLine: m.startLine,
 			endLine: m.endLine,
 		})),
-	};
-}
-
-/**
- * Get extended graph health with orphan detection, stale files, and aggregate stats.
- */
-export async function handleGraphHealthExtended(
-	getSQLiteManager: (workspace?: string) => STSQLiteManager | null,
-): Promise<any> {
-	const sqliteManager = getSQLiteManager();
-	if (!sqliteManager) {
-		return {
-			status: "not_indexed",
-			message: "Call index first to build the graph",
-		};
-	}
-
-	const health = sqliteManager.getGraphHealthExtended();
-
-	return {
-		status: health.status,
-		entities: health.entities,
-		edges: health.edges,
-		files: health.files,
-		orphanEntities: health.orphanEntities,
-		staleFiles: health.staleFiles,
-		stats: health.stats,
 	};
 }
 

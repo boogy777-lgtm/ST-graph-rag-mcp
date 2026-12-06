@@ -10,10 +10,11 @@ import type {
 	STFile,
 	STPOU,
 	STRelationship,
+	STSymbolicReference,
 	STType,
 	STVariable,
 	STVariableList,
-} from "../st/sqlite-manager";
+} from "../st/index.js";
 import type { STField } from "./field-repository";
 
 /** Базовый интерфейс репозитория */
@@ -31,6 +32,10 @@ export interface IDatabase {
 
 /** Интерфейс POU-репозитория */
 export interface IPOURepository extends IRepository<STPOU> {
+	upsert(pou: STPOU): void;
+	deleteById(id: string): void;
+	getIdentitiesByFile(filePath: string): { id: string; name: string }[];
+	exists(id: string): boolean;
 	update(pou: STPOU): void;
 	getById(id: string): STPOU | undefined;
 	getAll(): STPOU[];
@@ -59,6 +64,10 @@ export interface IVariableRepository {
 
 /** Интерфейс Type-репозитория */
 export interface ITypeRepository extends IRepository<STType> {
+	upsert(type: STType): void;
+	deleteById(id: string): void;
+	getIdentitiesByFile(filePath: string): { id: string; name: string }[];
+	exists(id: string): boolean;
 	getById(id: string): STType | undefined;
 	getAll(): STType[];
 	searchByName(query: string, limit?: number): STType[];
@@ -69,6 +78,7 @@ export interface ITypeRepository extends IRepository<STType> {
 
 /** Интерфейс Relationship-репозитория */
 export interface IRelationshipRepository extends IRepository<STRelationship> {
+	countByFile(filePath: string): number;
 	getByEntityId(entityId: string): STRelationship[];
 	getIncomingCalls(pouId: string): STRelationship[];
 	getOutgoingCalls(pouId: string): STRelationship[];
@@ -120,6 +130,7 @@ export interface IRelationshipRepository extends IRepository<STRelationship> {
 
 /** Интерфейс File-репозитория */
 export interface IFileRepository {
+	markDirty(filePath: string): void;
 	insertOrUpdate(file: STFile): void;
 	getByPath(path: string): STFile | undefined;
 	getAll(): STFile[];
@@ -151,6 +162,7 @@ export interface IUnitOfWork {
 		types: STType[],
 		relationships: STRelationship[],
 		fields: STField[],
+		references?: STSymbolicReference[],
 	): BulkInsertResult;
 }
 

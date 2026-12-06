@@ -28,7 +28,7 @@
 
 | Field | Value |
 |-------|-------|
-| Runtime | **Bun ≥ 1.3.0** (single runtime: ESM, TS, SQLite, bundler, test runner) |
+| Runtime | **Bun ≥ 1.4.5** (single runtime: ESM, TS, SQLite, bundler, test runner; deterministic SQLite shutdown) |
 | UI Stack | **Vite + React + Tailwind + React Flow + Recharts** (`src/ui`) |
 | Bundler | **`bun build`** via `bun run scripts/build.ts` (Builds UI, then embeds as strings into `.exe`) |
 | TypeCheck | `tsc --noEmit` (`bun run typecheck`) |
@@ -63,9 +63,11 @@ bun test           # bun test via scripts/run-tests.js
 |-------|-------|
 | Path | `<workspace>/.code-graph-rag/st-graph.db` |
 | Engine | SQLite via `bun:sqlite` (native binding, built into Bun) |
-| Schema | **v4** (migrations v1→v2→v3→v4, all idempotent) |
-| Auto-create | ✅ `workspace-manager.ts` creates dir + DB on first index |
-| Tables (10) | `st_pous`, `st_variables`, `st_types`, `st_relationships`, `st_files`, `st_diagnostics` + 4 internal |
+| Schema | **v5** (`ST_SCHEMA`, legacy `migrateV3toV4()`, idempotent `migrateV4toV5()`) |
+| Auto-create | `workspace-manager.ts` opens/creates the shared DB on first SQLite access; LSP starts separately |
+| Graph tables (7) | `st_pous`, `st_variables`, `st_variable_lists`, `st_types`, `st_fields`, `st_relationships`, `st_symbolic_references` |
+| State tables (3) | `st_files`, `st_diagnostics`, `st_meta` |
+| Extraction version | `st_files.index_version` must match `INDEX_FORMAT_VERSION` (currently 1) before an unchanged hash can be skipped |
 | Removed in v4 | `vec_embeddings`, `st_bus_cache`, `st_agent_metrics` (all `DROP IF EXISTS`) |
 
 ## LSP Binary
@@ -77,12 +79,22 @@ bun test           # bun test via scripts/run-tests.js
 | Deploy to | `D:\ST-graph-rag-mcp\bin\trust-lsp.exe` |
 | Config | `opencode.json` → `lsp.trust-lsp` (extensions: `.st`, `.pou`) |
 
-## Indexing Flow (4-stage pipeline)
+## Indexing Flow (8-stage pipeline)
 
-1. **`handleIndex`** spawns `trust-lsp.exe` (LSP only, no HIR fallback)
-2. **LSP** returns symbols (POU, VAR, TYPE) via `textDocument/documentSymbol`
-3. **`STSQLiteManager`** persists to `st_pous`, `st_variables`, `st_types`, `st_relationships`
-4. **SQLite** (via `bun:sqlite`) auto-creates DB on first index via `workspace-manager.ts` Path 2
+`WorkspaceManager` shares one SQLite manager and one indexer per workspace. MCP indexing, batch sessions, dashboard indexing, reset and shutdown use the indexer's single mutation queue. `start()` initializes SQLite; the LSP process starts lazily when a file needs parsing and is then reused.
+
+The coordinator scans the requested files, cleans deleted-file records before a full run's file loop, and reads one source snapshot plus SHA256 per candidate. Matching hash **and** extraction version skip parsing and persistence. Reset happens before skip decisions; `forceReindex` or `incremental: false` reparses selected files without implicitly wiping the graph.
+
+1. **Prepare:** reuse the source snapshot and its hash; extract comments without changing source offsets.
+2. **LSP open:** send original source and wait for a stable document-symbol snapshot.
+3. **Parse:** convert that symbol snapshot to entities without an extra symbol request.
+4. **Extract:** read variable declarations, inheritance and POU ranges from masked source.
+5. **Build:** create structural edges from entities.
+6. **Resolve:** create storage rows and durable symbolic references; LSP call locations take priority over overlapping lexical candidates.
+7. **Persist:** collect diagnostics, then atomically publish definitions, child rows, references, resolved edges, hash/version and diagnostics. Empty diagnostics clear prior results; failed snapshots roll back and remain eligible for retry.
+8. **Cleanup:** close the document in `finally`.
+
+Surviving POU/TYPE rows are upserted; only removed definitions are deleted. Symbolic references preserve unresolved targets and relink affected names when definitions arrive, change or disappear. An unchanged workspace still incurs file scanning, reading/hashing and stale-file checks; the complete run is not O(changed files). See [Architecture](docs/ARCHITECTURE.md) for the persistence and invalidation contracts.
 
 ## Obsidian Export
 
@@ -122,30 +134,33 @@ bun test           # bun test via scripts/run-tests.js
 | Search returns empty | DB not persisted — check `.code-graph-rag/st-graph.db` exists |
 | Smoke fails after adding a tool | Add the tool name to `REQUIRED_TOOLS` in `scripts/smoke.js` |
 | Rule in wrong place | Use `.opencode/rules/<topic>.md` (one rule = one file), not AGENTS.md |
-| `Cannot find module 'bun:sqlite'` | Not running under Bun — verify `bun --version` ≥ 1.3.0 |
+| `Cannot find module 'bun:sqlite'` | Not running under Bun — verify `bun --version` ≥ 1.4.5 |
 
 ## Key Files
 
 | File | Role |
 |------|-----|
-| `src/index.ts` | MCP server entry (LSP spawn, stdio transport) |
+| `src/index.ts` | MCP server entry, stdio transport and dashboard integration |
 | `src/cli/obsidian-export.ts` | Standalone CLI for vault export |
-| `src/mcp/workspace-manager.ts` | DB lifecycle, multi-workspace context |
-| `src/mcp/tool-registry.ts` | Registers all 21 MCP tools |
+| `src/mcp/workspace-manager.ts` | Shared DB/indexer lifecycle, multi-workspace context |
+| `src/mcp/st-tools.ts` | Registers all 21 MCP tools |
 | `src/mcp/handlers/core.ts` | index, search, references, call_hierarchy, batch_index, health |
 | `src/mcp/handlers/analysis.ts` | variable_flow, fb_instances, call_chain, global_vars, impact_analysis, metrics |
 | `src/mcp/handlers/advanced.ts` | state_machine, data_flow_graph |
 | `src/mcp/handlers/sql-graph.ts` | list_file_entities, get_graph, get_entity_source, detect_code_clones |
 | `src/mcp/handlers/utility.ts` | get_version, reset_graph |
 | `src/mcp/handlers/obsidian-export.ts` | obsidian_export |
-| `src/st/indexer.ts` | LSP-based indexing pipeline |
+| `src/st/indexer.ts` | Single mutation queue, scan/hash decisions and lazy LSP pipeline |
 | `src/st/sqlite-manager.ts` | SQLite operations (Repository pattern, `bun:sqlite`) |
 | `src/obsidian/exporter.ts` | Obsidian vault main orchestrator |
 | `src/obsidian/frontmatter-builder.ts` | YAML frontmatter (8 fields + schema_version) |
 | `src/obsidian/wikilink-builder.ts` | entityName → `[[wikilink]]` |
 | `src/obsidian/incremental.ts` | SHA256 cache for incremental export |
-| `src/storage/sqlite-database.ts` | Schema v4 + `migrateV3toV4()` |
-| `src/storage/graph-repository.ts` | Graph edges (CALLS, USES_TYPE, INHERITS, IMPLEMENTS) |
+| `src/storage/sqlite-database.ts` | Schema v5 + legacy cleanup and `migrateV4toV5()` |
+| `src/storage/unit-of-work.ts` | Atomic per-file delta persistence and deletion |
+| `src/storage/symbolic-reference-repository.ts` | Durable unresolved references and indexed target resolution |
+| `src/storage/graph-repository.ts` | Graph projections and structural queries |
+| `src/storage/relationship-repository.ts` | Edges and traversals (CALLS, USES_TYPE, EXTENDS, IMPLEMENTS) |
 | `src/storage/metrics-repository.ts` | POU metrics, hotspots |
 | `scripts/build.ts` | Bun bundler entry (2 outputs) |
 | `scripts/smoke.js` | Validates 21 tools registered in bundle |

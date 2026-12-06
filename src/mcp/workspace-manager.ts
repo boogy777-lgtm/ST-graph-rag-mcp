@@ -10,10 +10,12 @@
 
 import { existsSync, mkdirSync } from "fs";
 import { dirname, resolve } from "path";
-import type { BatchIndexer } from "../st/batch-indexer";
-import type { IndexStats } from "../st/indexer";
-import { STIndexer } from "../st/indexer";
-import { STSQLiteManager } from "../st/sqlite-manager";
+import {
+	type BatchIndexer,
+	type IndexStats,
+	STIndexer,
+	STSQLiteManager,
+} from "../st/index.js";
 import type { IndexerHooks } from "../telemetry/domain/ports";
 import { noopHooks } from "../telemetry/domain/ports";
 
@@ -25,6 +27,8 @@ class WorkspaceContext {
 	sqliteManager: STSQLiteManager | null = null;
 	lastStats: IndexStats | null = null;
 	batchIndexer: BatchIndexer | null = null;
+	indexerStarting: Promise<STIndexer | null> | null = null;
+	lspPath: string | null = null;
 
 	constructor(
 		public workspaceDir: string,
@@ -39,6 +43,17 @@ export class WorkspaceManager {
 	private readonly contexts = new Map<string, WorkspaceContext>();
 	private activeWorkspace: string = process.cwd();
 	private indexerHooks: IndexerHooks = noopHooks;
+	private shuttingDown = false;
+
+	constructor(
+		private readonly createIndexer: (
+			lspPath: string,
+			workspace: string,
+			manager: STSQLiteManager,
+			hooks: IndexerHooks,
+		) => STIndexer = (lspPath, workspace, manager, hooks) =>
+			new STIndexer(lspPath, workspace, undefined, hooks, manager),
+	) {}
 
 	/**
 	 * Inject telemetry hooks. Defaults to no-op (no telemetry).
@@ -83,6 +98,7 @@ export class WorkspaceManager {
 	 * Dual-path: hot-cache (in-memory indexer) → cold-cache (direct DB from disk).
 	 */
 	getSQLiteManager(workspace?: string): STSQLiteManager | null {
+		if (this.shuttingDown) return null;
 		const ws = this.resolveWs(workspace);
 		const ctx = this.getContext(ws);
 
@@ -100,13 +116,14 @@ export class WorkspaceManager {
 			mkdirSync(dirname(dbPath), { recursive: true });
 		}
 
+		const manager = new STSQLiteManager(dbPath);
 		try {
-			const manager = new STSQLiteManager(dbPath);
 			manager.initialize();
 			const newCtx = this.getOrCreateContext(ws);
 			newCtx.sqliteManager = manager;
 			return manager;
 		} catch (err) {
+			manager.close();
 			console.error(`[WorkspaceManager] Failed to open DB at ${dbPath}:`, err);
 			return null;
 		}
@@ -117,52 +134,80 @@ export class WorkspaceManager {
 	/**
 	 * Dual-path: hot-cache → lazy reconstruction from DB meta.
 	 */
-	async getIndexer(workspace?: string): Promise<STIndexer | null> {
+	getIndexer(workspace?: string): Promise<STIndexer | null> {
+		return this.getOrCreateIndexer(this.resolveWs(workspace));
+	}
+
+	async getOrCreateIndexer(
+		workspace: string,
+		lspPath?: string,
+		fallbackLspPath?: string,
+	): Promise<STIndexer | null> {
+		if (this.shuttingDown)
+			throw new Error("Workspace manager is shutting down");
 		const ws = this.resolveWs(workspace);
-		const ctx = this.getContext(ws);
-
-		// Path 1: in-memory cache
-		if (ctx?.indexer) return ctx.indexer;
-
-		// Path 2: lazy reconstruction from DB meta
-		const dbPath = resolve(ws, ".code-graph-rag", "st-graph.db");
-		if (!existsSync(dbPath)) {
-			mkdirSync(dirname(dbPath), { recursive: true });
-		}
-
-		try {
-			const manager = new STSQLiteManager(dbPath);
-			manager.initialize();
-			const lspPath = manager.getMeta("lspPath");
-			if (!lspPath) return null;
-			if (!existsSync(lspPath)) {
-				console.error(`[WorkspaceManager] LSP path not found: ${lspPath}`);
-				return null;
-			}
-
-			const indexer = new STIndexer(lspPath, ws, undefined, this.indexerHooks);
-			await indexer.start();
-			const newCtx = this.getOrCreateContext(ws);
-			newCtx.indexer = indexer;
-			return indexer;
-		} catch (err) {
-			console.error(
-				`[WorkspaceManager] Failed to reconstruct indexer for ${ws}:`,
-				err,
+		const ctx = this.getOrCreateContext(ws);
+		if (lspPath && ctx.lspPath && lspPath !== ctx.lspPath) {
+			throw new Error(
+				"This workspace already has a configured LSP. Restart the server before changing its executable.",
 			);
-			return null;
+		}
+		if (ctx.indexer) return ctx.indexer;
+		if (ctx.indexerStarting) return ctx.indexerStarting;
+		const manager = this.getSQLiteManager(ws);
+		if (!manager) throw new Error(`Unable to open workspace database: ${ws}`);
+		const previousExecutable = manager.getMeta("lspPath");
+		const executable = lspPath || previousExecutable || fallbackLspPath;
+		if (!executable) return null;
+		ctx.lspPath = executable;
+		const indexer = this.createIndexer(
+			executable,
+			ws,
+			manager,
+			this.indexerHooks,
+		);
+		const start = async () => {
+			try {
+				await indexer.start();
+				if (previousExecutable !== executable) {
+					manager.transaction(() => {
+						for (const file of manager.getAllFiles())
+							manager.markFileDirty(file.path);
+						manager.setMeta("lspPath", executable);
+					});
+				}
+				ctx.indexer = indexer;
+				return indexer;
+			} catch (error) {
+				await indexer.stop();
+				ctx.sqliteManager = null;
+				ctx.lspPath = null;
+				throw error;
+			}
+		};
+		ctx.indexerStarting = start();
+		try {
+			return await ctx.indexerStarting;
+		} finally {
+			ctx.indexerStarting = null;
 		}
 	}
 
-	setIndexer(indexer: STIndexer | null, workspace?: string): void {
-		const ws = this.resolveWs(workspace);
-		if (indexer) {
-			const ctx = this.getOrCreateContext(ws);
-			ctx.indexer = indexer;
-		} else {
-			const ctx = this.getContext(ws);
-			if (ctx) ctx.indexer = null;
+	async resetGraphForManager(
+		manager: STSQLiteManager,
+	): Promise<{ deletedEntities: number; deletedRelationships: number }> {
+		for (const ctx of this.contexts.values()) {
+			if (
+				ctx.sqliteManager !== manager &&
+				ctx.indexer?.getSQLiteManager() !== manager
+			)
+				continue;
+			const indexer =
+				ctx.indexer ?? (ctx.indexerStarting ? await ctx.indexerStarting : null);
+			if (indexer) return indexer.resetGraph();
+			return manager.resetGraph();
 		}
+		return manager.resetGraph();
 	}
 
 	// === Batch Indexer ===
@@ -229,29 +274,33 @@ export class WorkspaceManager {
 	// === Shutdown ===
 
 	async shutdownAll(): Promise<void> {
+		this.shuttingDown = true;
 		for (const [dir, ctx] of this.contexts) {
 			try {
-				if (ctx.batchIndexer) {
-					await ctx.batchIndexer.cleanup();
-					console.error(`[WorkspaceManager] Aborted batch sessions for ${dir}`);
-				}
-			} catch (err) {
+				await ctx.indexerStarting;
+			} catch (error) {
 				console.error(
-					`[WorkspaceManager] Failed to abort batch sessions for ${dir}:`,
-					err,
+					`[WorkspaceManager] Indexer startup failed for ${dir}:`,
+					error,
 				);
 			}
-
 			try {
-				if (ctx.indexer) {
-					await ctx.indexer.stop();
-					console.error(`[WorkspaceManager] Stopped indexer for ${dir}`);
-				}
-			} catch (err) {
+				await ctx.batchIndexer?.cleanup();
+			} catch (error) {
 				console.error(
-					`[WorkspaceManager] Failed to stop indexer for ${dir}:`,
-					err,
+					`[WorkspaceManager] Failed to abort workspace ${dir}:`,
+					error,
 				);
+			}
+			try {
+				await ctx.indexer?.stop();
+			} catch (error) {
+				console.error(
+					`[WorkspaceManager] Failed to stop workspace ${dir}:`,
+					error,
+				);
+			} finally {
+				ctx.sqliteManager?.close();
 			}
 		}
 		this.contexts.clear();

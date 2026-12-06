@@ -5,7 +5,7 @@
  */
 
 import type { Statement } from "bun:sqlite";
-import type { STFile } from "../st/sqlite-manager";
+import type { STFile } from "../st/index.js";
 import type { IDatabase, IFileRepository } from "./interfaces";
 
 export class FileRepository implements IFileRepository {
@@ -14,17 +14,21 @@ export class FileRepository implements IFileRepository {
 	private getAllStmt: Statement;
 	private deleteStmt: Statement;
 	private countStmt: Statement;
+	private markDirtyStmt: Statement;
 
 	constructor(private db: IDatabase) {
 		this.insertOrUpdateStmt = db.raw.query(`
-			INSERT INTO st_files (path, hash, last_indexed, pou_count, var_count)
-			VALUES ($path, $hash, $last_indexed, $pou_count, $var_count)
-			ON CONFLICT(path) DO UPDATE SET hash = $hash, last_indexed = $last_indexed, pou_count = $pou_count, var_count = $var_count
+			INSERT INTO st_files (path, hash, last_indexed, pou_count, var_count, index_version)
+			VALUES ($path, $hash, $last_indexed, $pou_count, $var_count, $index_version)
+			ON CONFLICT(path) DO UPDATE SET hash = $hash, last_indexed = $last_indexed, pou_count = $pou_count, var_count = $var_count, index_version = $index_version
 		`);
 		this.getByPathStmt = db.raw.query(`SELECT * FROM st_files WHERE path = ?`);
 		this.getAllStmt = db.raw.query(`SELECT * FROM st_files ORDER BY path`);
 		this.deleteStmt = db.raw.query(`DELETE FROM st_files WHERE path = ?`);
 		this.countStmt = db.raw.query(`SELECT COUNT(*) as count FROM st_files`);
+		this.markDirtyStmt = db.raw.query(
+			`UPDATE st_files SET index_version = 0 WHERE path = ?`,
+		);
 	}
 
 	insertOrUpdate(file: STFile): void {
@@ -34,7 +38,12 @@ export class FileRepository implements IFileRepository {
 			file.last_indexed,
 			file.pou_count,
 			file.var_count,
+			file.index_version ?? 0,
 		);
+	}
+
+	markDirty(filePath: string): void {
+		this.markDirtyStmt.run(filePath);
 	}
 
 	getByPath(path: string): STFile | undefined {

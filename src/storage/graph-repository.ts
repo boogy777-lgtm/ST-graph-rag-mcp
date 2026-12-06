@@ -28,7 +28,6 @@ export class GraphRepository {
 	private readonly resolveEntityLikeStmt;
 	private readonly resolveTypeExactStmt;
 	private readonly resolveTypeLikeStmt;
-	private readonly detectCodeClonesStmt;
 	private readonly searchAdvancedStmt;
 
 	constructor(private db: IDatabase) {
@@ -105,20 +104,6 @@ export class GraphRepository {
 			WHERE name LIKE ?
 			ORDER BY type_kind, file_path
 			LIMIT ?
-		`);
-
-		this.detectCodeClonesStmt = db.raw.query(`
-			SELECT
-				p.name,
-				p.pou_type as type,
-				p.file_path as file,
-				GROUP_CONCAT(v.name || ':' || v.var_type, ';') as signature
-			FROM st_pous p
-			INNER JOIN st_variables v ON v.pou_id = p.id
-			WHERE v.direction IN ('VAR_INPUT', 'VAR_OUTPUT', 'VAR_IN_OUT')
-			GROUP BY p.id
-			HAVING COUNT(*) >= ?
-			ORDER BY signature, p.name
 		`);
 
 		this.searchAdvancedStmt = db.raw.query(`
@@ -246,22 +231,6 @@ export class GraphRepository {
 		}
 
 		return results.slice(0, limit);
-	}
-
-	// === Code clone detection (signature-based) ===
-
-	detectCodeClones(minVars: number): Array<{
-		name: string;
-		type: string;
-		file: string;
-		signature: string;
-	}> {
-		return this.detectCodeClonesStmt.all(minVars) as Array<{
-			name: string;
-			type: string;
-			file: string;
-			signature: string;
-		}>;
 	}
 
 	// === Advanced search with multi-filter support ===

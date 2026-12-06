@@ -62,7 +62,7 @@ All images below are actual Chromium captures from [CI run 47679135363](https://
 
 ## Develop the UI
 
-Use Bun 1.3 or later. From the repository root:
+Use the project's Bun 1.4.5 or later runtime. From the repository root:
 
 ```bash
 cd src/ui

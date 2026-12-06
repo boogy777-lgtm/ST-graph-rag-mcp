@@ -2,10 +2,17 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
+import { engines } from "../package.json";
 
 const rl = createInterface({ input: process.stdin, output: process.stdout });
 
 async function main() {
+	if (!Bun.semver.satisfies(Bun.version, engines.bun)) {
+		console.error(
+			`Bun ${engines.bun} is required for SQLite shutdown; found ${Bun.version}. Upgrade Bun before running setup.`,
+		);
+		process.exit(1);
+	}
 	console.log("🚀 Starting ST-Graph-RAG-MCP Setup...");
 
 	// 1. Check dependencies

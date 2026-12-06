@@ -5,7 +5,7 @@
 Connect OpenCode or another MCP client to your PLC project. Index `.st` and `.pou` files through the Rust-based Trust LSP, explore semantic relationships in SQLite, and inspect what the AI is doing in the embedded web dashboard.
 
 [![CI](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml)
-![Bun](https://img.shields.io/badge/Bun-1.3%2B-222)
+![Bun](https://img.shields.io/badge/Bun-1.4.5%2B-222)
 ![MCP](https://img.shields.io/badge/Protocol-MCP-blue)
 ![IEC](https://img.shields.io/badge/IEC%2061131--3-ST-337759)
 [![MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
@@ -73,7 +73,7 @@ With the MCP server running, open the URL announced as `Telemetry UI available a
 
 ### Build from source (Windows)
 
-Install [Bun ≥ 1.3](https://bun.sh/) and a Rust toolchain compatible with the pinned Trust-platform revision.
+Install [Bun ≥ 1.4.5](https://bun.sh/) and a Rust toolchain compatible with the pinned Trust-platform revision. This minimum is the verified runtime for deterministic SQLite shutdown: `close(true)` finalizes outstanding statements and releases database files immediately. Older Bun versions had [statement-finalization defects](https://github.com/oven-sh/bun/issues/36572) that could leave files locked on Windows.
 
 ```powershell
 git clone --recurse-submodules https://github.com/boogy777-lgtm/ST-graph-rag-mcp.git
@@ -145,6 +145,7 @@ The exporter generates:
 | [Dashboard guide & screenshots](src/ui/README.md) | Usage, screenshots, development and UI tests |
 | [Dashboard UI/UX audit](docs/DASHBOARD-UX-AUDIT.md) | Findings, design decisions and verification |
 | [Architecture](docs/ARCHITECTURE.md) | Indexing, storage and MCP layers |
+| [Backend incremental audit](docs/BACKEND-INCREMENTAL-AUDIT.md) | Legacy cleanup, incremental persistence, correctness checks and scoped benchmarks |
 | [Obsidian integration](docs/OBSIDIAN_INTEGRATION.md) | Knowledge-base export |
 | [Release pipeline](docs/release-pipeline.md) | Distribution and release process |
 | [Contributing](CONTRIBUTING.md) | Development conventions and contribution workflow |

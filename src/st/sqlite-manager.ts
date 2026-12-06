@@ -7,9 +7,9 @@
 
 import type { Database as BunSQLiteDatabase } from "bun:sqlite";
 import { existsSync, readFileSync } from "node:fs";
-import type { STField } from "../storage/field-repository.js";
-import { SQLiteDatabase } from "../storage/sqlite-database";
-import { UnitOfWork } from "../storage/unit-of-work";
+import { SQLiteDatabase, type STField, UnitOfWork } from "../storage/index.js";
+
+export { INDEX_FORMAT_VERSION } from "../storage/index-format";
 
 // === Types (preserved for backward-compatible imports) ===
 
@@ -60,6 +60,18 @@ export interface STRelationship {
 	metadata?: string;
 }
 
+export interface STSymbolicReference {
+	id: string;
+	from_id: string;
+	target_name: string;
+	target_kind: "pou" | "type" | "any";
+	target_file?: string;
+	type: string;
+	file_path: string;
+	line?: number;
+	metadata?: string;
+}
+
 export interface STDiagnostic {
 	id: string;
 	file_path: string;
@@ -82,6 +94,7 @@ export interface STVariableList {
 }
 
 export interface STFile {
+	index_version?: number;
 	path: string;
 	hash: string;
 	last_indexed: number;
@@ -244,7 +257,7 @@ export class STSQLiteManager {
 		this.db = new SQLiteDatabase(this.dbPath);
 		this.db.initialize();
 		this.uow = new UnitOfWork(this.db);
-		console.log(`[ST SQLite] Database initialized at ${this.dbPath}`);
+		console.error(`[ST SQLite] Database initialized at ${this.dbPath}`);
 	}
 
 	close(): void {
@@ -252,7 +265,7 @@ export class STSQLiteManager {
 			this.db.close();
 			this.db = null;
 			this.uow = null;
-			console.log("[ST SQLite] Database connection closed");
+			console.error("[ST SQLite] Database connection closed");
 		}
 	}
 
@@ -428,6 +441,11 @@ export class STSQLiteManager {
 		this.uow.relationship.deleteByFile(filePath);
 	}
 
+	countRelationshipsByFile(filePath: string): number {
+		if (!this.uow) throw new Error("Database not initialized");
+		return this.uow.relationship.countByFile(filePath);
+	}
+
 	getRelationshipsByEntityId(entityId: string): STRelationship[] {
 		if (!this.uow) throw new Error("Database not initialized");
 		return this.uow.relationship.getByEntityId(entityId);
@@ -532,32 +550,7 @@ export class STSQLiteManager {
 		if (!pou) {
 			const type = this.uow.type.getByNameExact(entityName);
 			if (!type) return [];
-			return this.db!.raw.prepare(`
-					WITH RECURSIVE dependents AS (
-						SELECT p.id, p.name, p.pou_type, p.file_path, r.type as rel_type, 1 as depth, ',' || p.id || ',' as visited
-						FROM st_pous p
-						INNER JOIN st_relationships r ON r.from_id = p.id
-						WHERE r.to_id = ?
-						UNION ALL
-						SELECT p.id, p.name, p.pou_type, p.file_path, r.type, d.depth + 1, d.visited || p.id || ','
-						FROM st_pous p
-						INNER JOIN st_relationships r ON r.from_id = p.id
-						INNER JOIN dependents d ON r.to_id = d.id
-						WHERE r.type != 'CONTAINS'
-							AND d.depth < ?
-							AND d.visited NOT LIKE '%,' || p.id || ',%'
-					)
-					SELECT DISTINCT id, name, pou_type, file_path, rel_type, depth
-					FROM dependents
-					ORDER BY depth, name
-				`).all(type.id, maxDepth) as Array<{
-				id: string;
-				name: string;
-				pou_type: string;
-				file_path: string;
-				rel_type: string;
-				depth: number;
-			}>;
+			return this.uow.relationship.getTransitiveDependents(type.id, maxDepth);
 		}
 		return this.uow.relationship.getTransitiveDependents(pou.id, maxDepth);
 	}
@@ -567,6 +560,11 @@ export class STSQLiteManager {
 	upsertFile(file: STFile): void {
 		if (!this.uow) throw new Error("Database not initialized");
 		this.uow.file.insertOrUpdate(file);
+	}
+
+	markFileDirty(filePath: string): void {
+		if (!this.uow) throw new Error("Database not initialized");
+		this.uow.file.markDirty(filePath);
 	}
 
 	getFileByPath(path: string): STFile | undefined {
@@ -599,6 +597,21 @@ export class STSQLiteManager {
 	deleteDiagnosticsByFile(filePath: string): void {
 		if (!this.uow) throw new Error("Database not initialized");
 		this.uow.diagnostic.deleteByFile(filePath);
+	}
+
+	replaceDiagnostics(filePath: string, diagnostics: STDiagnostic[]): void {
+		if (!this.db || !this.uow) throw new Error("Database not initialized");
+		this.db.transaction(() => {
+			this.uow!.diagnostic.deleteByFile(filePath);
+			for (const diagnostic of diagnostics) {
+				if (diagnostic.file_path !== filePath) {
+					throw new Error(
+						`Diagnostic belongs to another file: ${diagnostic.id}`,
+					);
+				}
+				this.uow!.diagnostic.insert(diagnostic);
+			}
+		});
 	}
 
 	getDiagnosticsByFile(filePath: string): STDiagnostic[] {
@@ -704,6 +717,7 @@ export class STSQLiteManager {
 		types: STType[],
 		relationships: STRelationship[],
 		fields: STField[],
+		references: STSymbolicReference[] = [],
 	): { skippedVars: number; skippedRels: number; skippedFields: number } {
 		if (!this.uow) throw new Error("Database not initialized");
 		const skipped = this.uow.bulkInsertFileData(
@@ -715,6 +729,7 @@ export class STSQLiteManager {
 			types,
 			relationships,
 			fields,
+			references,
 		);
 		if (
 			skipped.skippedVars > 0 ||
@@ -732,43 +747,42 @@ export class STSQLiteManager {
 
 	resetGraph(): { deletedEntities: number; deletedRelationships: number } {
 		if (!this.db) throw new Error("Database not initialized");
+		const db = this.db;
+		return db.transaction(() => {
+			const entityCount = db.raw
+				.query<{ count: number }, []>(`
+				SELECT (SELECT COUNT(*) FROM st_pous) +
+					(SELECT COUNT(*) FROM st_types) +
+					(SELECT COUNT(*) FROM st_variables) AS count
+			`)
+				.get()!.count;
+			const relCount = db.raw
+				.query<{ count: number }, []>(
+					`SELECT COUNT(*) AS count FROM st_relationships`,
+				)
+				.get()!.count;
+			db.raw.exec(`
+				DELETE FROM st_relationships;
+				DELETE FROM st_symbolic_references;
+				DELETE FROM st_variables;
+				DELETE FROM st_variable_lists;
+				DELETE FROM st_fields;
+				DELETE FROM st_pous;
+				DELETE FROM st_types;
+				DELETE FROM st_files;
+				DELETE FROM st_diagnostics;
+			`);
+			return { deletedEntities: entityCount, deletedRelationships: relCount };
+		});
+	}
 
-		const entityCount =
-			(
-				this.db.raw.prepare(`SELECT COUNT(*) as cnt FROM st_pous`).get() as {
-					cnt: number;
-				}
-			).cnt +
-			(
-				this.db.raw.prepare(`SELECT COUNT(*) as cnt FROM st_types`).get() as {
-					cnt: number;
-				}
-			).cnt +
-			(
-				this.db.raw
-					.prepare(`SELECT COUNT(*) as cnt FROM st_variables`)
-					.get() as {
-					cnt: number;
-				}
-			).cnt;
-
-		const relCount = (
-			this.db.raw
-				.prepare(`SELECT COUNT(*) as cnt FROM st_relationships`)
-				.get() as { cnt: number }
-		).cnt;
-
-		this.db.raw.exec("DELETE FROM st_relationships");
-		this.db.raw.exec("DELETE FROM st_variables");
-		this.db.raw.exec("DELETE FROM st_pous");
-		this.db.raw.exec("DELETE FROM st_types");
-		this.db.raw.exec("DELETE FROM st_files");
-		this.db.raw.exec("DELETE FROM st_diagnostics");
-
-		return {
-			deletedEntities: entityCount,
-			deletedRelationships: relCount,
-		};
+	deleteFileData(filePath: string): {
+		removedEntities: number;
+		removedRelationships: number;
+		removedFiles: string[];
+	} {
+		if (!this.uow) throw new Error("Database not initialized");
+		return this.uow.deleteFileData(filePath);
 	}
 
 	cleanStaleEntries(): {
@@ -777,56 +791,21 @@ export class STSQLiteManager {
 		removedFiles: string[];
 	} {
 		if (!this.db || !this.uow) throw new Error("Database not initialized");
-
-		const allFiles = this.uow.file.getAll();
-		const removedFiles: string[] = [];
-		let totalRemovedEntities = 0;
-		let totalRemovedRelationships = 0;
-
-		for (const file of allFiles) {
-			if (!existsSync(file.path)) {
-				const relCount = (
-					this.db.raw
-						.prepare(
-							`SELECT COUNT(*) as cnt FROM st_relationships WHERE file_path = ?`,
-						)
-						.get(file.path) as { cnt: number }
-				).cnt;
-				totalRemovedRelationships += relCount;
-
-				const pouCount = (
-					this.db.raw
-						.prepare(`SELECT COUNT(*) as cnt FROM st_pous WHERE file_path = ?`)
-						.get(file.path) as { cnt: number }
-				).cnt;
-				const typeCount = (
-					this.db.raw
-						.prepare(`SELECT COUNT(*) as cnt FROM st_types WHERE file_path = ?`)
-						.get(file.path) as { cnt: number }
-				).cnt;
-				const varCount = (
-					this.db.raw
-						.prepare(
-							`SELECT COUNT(*) as cnt FROM st_variables WHERE pou_id IN (SELECT id FROM st_pous WHERE file_path = ?)`,
-						)
-						.get(file.path) as { cnt: number }
-				).cnt;
-				totalRemovedEntities += pouCount + typeCount + varCount;
-
-				this.uow.relationship.deleteByFile(file.path);
-				this.uow.pou.deleteByFile(file.path);
-				this.uow.type.deleteByFile(file.path);
-				this.uow.file.delete(file.path);
-
-				removedFiles.push(file.path);
+		return this.db.transaction(() => {
+			const result = {
+				removedEntities: 0,
+				removedRelationships: 0,
+				removedFiles: [] as string[],
+			};
+			for (const file of this.uow!.file.getAll()) {
+				if (existsSync(file.path)) continue;
+				const deleted = this.uow!.deleteFileData(file.path);
+				result.removedEntities += deleted.removedEntities;
+				result.removedRelationships += deleted.removedRelationships;
+				result.removedFiles.push(...deleted.removedFiles);
 			}
-		}
-
-		return {
-			removedEntities: totalRemovedEntities,
-			removedRelationships: totalRemovedRelationships,
-			removedFiles,
-		};
+			return result;
+		});
 	}
 
 	// === Group 2 (SQL): File Entities, Graph, Source, Importers, Clones ===

@@ -4,78 +4,21 @@
  * Handlers: get_version, reset_graph
  */
 
-import { existsSync, readFileSync } from "fs";
-import { dirname, resolve } from "path";
-import { fileURLToPath } from "url";
-import type { STSQLiteManager } from "../../st/sqlite-manager";
+import { version } from "../../../package.json";
+import type { STSQLiteManager } from "../../st/index.js";
+import { workspaceManager } from "../workspace-manager.js";
 import { ResetGraphSchema } from "./schemas";
 
-let cachedVersion: string | null = null;
-
 /**
- * Get server version from package.json.
+ * Report the bundled version and the tools registered by this server.
  */
-function getServerVersion(): string {
-	if (cachedVersion) return cachedVersion;
-	try {
-		const __filename = fileURLToPath(import.meta.url);
-		const __dirname = dirname(__filename);
-		const packagePath = resolve(__dirname, "..", "..", "..", "package.json");
-		if (existsSync(packagePath)) {
-			const pkg = JSON.parse(readFileSync(packagePath, "utf-8"));
-			cachedVersion = pkg.version || "unknown";
-			return cachedVersion!;
-		}
-	} catch {
-		// Fallback if package.json cannot be read
-	}
-	cachedVersion = "unknown";
-	return cachedVersion!;
-}
-
-/**
- * Get server version and available features.
- */
-export async function handleGetVersion(): Promise<any> {
-	const version = getServerVersion();
-
-	const features = [
-		"index",
-		"search",
-		"references",
-		"call_hierarchy",
-		"graph_health",
-		"variable_flow",
-		"fb_instances",
-		"call_chain",
-		"global_vars",
-		"inheritance",
-		"interface_impl",
-		"impact_analysis",
-		"code_metrics",
-		"state_machine",
-		"graph_health_extended",
-		"cross_file_deps",
-		"data_flow_graph",
-		"get_version",
-		"reset_graph",
-		"list_file_entities",
-		"get_graph",
-		"get_entity_source",
-		"list_module_importers",
-		"detect_code_clones",
-		"resolve_entity",
-		"analyze_hotspots",
-		"get_metrics",
-		"get_graph_stats",
-		"query",
-		"suggest_refactoring",
-	];
-
+export async function handleGetVersion(
+	toolNames: Iterable<string>,
+): Promise<any> {
 	return {
 		version,
 		stTools: true,
-		features,
+		features: [...toolNames],
 	};
 }
 
@@ -85,6 +28,8 @@ export async function handleGetVersion(): Promise<any> {
 export async function handleResetGraph(
 	args: any,
 	getSQLiteManager: () => STSQLiteManager | null,
+	resetGraph = (manager: STSQLiteManager) =>
+		workspaceManager.resetGraphForManager(manager),
 ): Promise<any> {
 	const { force } = ResetGraphSchema.parse(args);
 
@@ -108,7 +53,7 @@ export async function handleResetGraph(
 		};
 	}
 
-	const result = sqliteManager.resetGraph();
+	const result = await resetGraph(sqliteManager);
 
 	return {
 		success: true,

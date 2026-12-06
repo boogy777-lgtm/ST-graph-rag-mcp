@@ -104,7 +104,8 @@ CREATE TABLE IF NOT EXISTS st_files (
   hash TEXT NOT NULL,
   last_indexed INTEGER NOT NULL,
   pou_count INTEGER NOT NULL DEFAULT 0,
-  var_count INTEGER NOT NULL DEFAULT 0
+  var_count INTEGER NOT NULL DEFAULT 0,
+  index_version INTEGER NOT NULL DEFAULT 0
 );
 
 -- Diagnostics: LSP publishDiagnostics results
@@ -142,6 +143,49 @@ CREATE TABLE IF NOT EXISTS st_meta (
 );
 `;
 
+const INCREMENTAL_SCHEMA = `
+CREATE TABLE IF NOT EXISTS st_symbolic_references (
+  id TEXT PRIMARY KEY,
+  from_id TEXT NOT NULL,
+  target_name TEXT NOT NULL,
+  target_kind TEXT NOT NULL CHECK (target_kind IN ('pou', 'type', 'any')),
+  target_file TEXT,
+  type TEXT NOT NULL,
+  file_path TEXT NOT NULL,
+  line INTEGER,
+  metadata TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_st_symbolic_name ON st_symbolic_references(target_name COLLATE NOCASE);
+CREATE INDEX IF NOT EXISTS idx_st_symbolic_file ON st_symbolic_references(file_path);
+CREATE INDEX IF NOT EXISTS idx_st_symbolic_from ON st_symbolic_references(from_id);
+CREATE INDEX IF NOT EXISTS idx_st_symbolic_target_file ON st_symbolic_references(target_file);
+CREATE INDEX IF NOT EXISTS idx_st_pous_name_nocase ON st_pous(name COLLATE NOCASE);
+CREATE INDEX IF NOT EXISTS idx_st_types_name_nocase ON st_types(name COLLATE NOCASE);
+CREATE INDEX IF NOT EXISTS idx_st_types_file ON st_types(file_path);
+CREATE INDEX IF NOT EXISTS idx_st_rel_file ON st_relationships(file_path);
+CREATE INDEX IF NOT EXISTS idx_st_variable_lists_file ON st_variable_lists(file_path);
+CREATE INDEX IF NOT EXISTS idx_st_fields_file ON st_fields(file_path);
+CREATE INDEX IF NOT EXISTS idx_st_fields_parent ON st_fields(parent_type_id);
+
+CREATE TRIGGER IF NOT EXISTS trg_delete_pou_relationships
+BEFORE DELETE ON st_pous
+FOR EACH ROW
+BEGIN
+  DELETE FROM st_relationships WHERE to_id = OLD.id;
+  DELETE FROM st_relationships WHERE from_id = OLD.id;
+  DELETE FROM st_symbolic_references WHERE from_id = OLD.id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_delete_type_dependents
+BEFORE DELETE ON st_types
+FOR EACH ROW
+BEGIN
+  DELETE FROM st_fields WHERE parent_type_id = OLD.id;
+  DELETE FROM st_symbolic_references WHERE from_id = OLD.id;
+END;
+`;
+
 export class SQLiteDatabase implements IDatabase {
 	readonly raw: Database;
 
@@ -166,9 +210,8 @@ export class SQLiteDatabase implements IDatabase {
 	initialize(): void {
 		this.raw.exec(ST_SCHEMA);
 		this.prepareMetaStatements();
-		this.migrateV1toV2();
-		this.migrateV2toV3();
 		this.migrateV3toV4();
+		this.migrateV4toV5();
 	}
 
 	private prepareMetaStatements(): void {
@@ -200,36 +243,25 @@ export class SQLiteDatabase implements IDatabase {
 	}
 
 	close(): void {
-		this.raw.close();
+		this.raw.close(true);
 		this.setMetaStmt = null;
 		this.getMetaStmt = null;
 	}
 
 	// === Migrations ===
 
-	private migrateV1toV2(): void {
-		// Check if st_bus_cache exists (introduced in v2)
-		const tableInfo = this.raw
-			.query<{ name: string }, []>(
-				`SELECT name FROM sqlite_master WHERE type='table' AND name='st_bus_cache'`,
-			)
-			.get();
-		if (!tableInfo) {
-			// Already handled by CREATE TABLE IF NOT EXISTS in schema
-			console.log("[ST SQLite] Migration v1→v2 applied (bus cache tables)");
-		}
-	}
-
-	private migrateV2toV3(): void {
-		// Check if st_agent_metrics exists (introduced in v3)
-		const tableInfo = this.raw
-			.query<{ name: string }, []>(
-				`SELECT name FROM sqlite_master WHERE type='table' AND name='st_agent_metrics'`,
-			)
-			.get();
-		if (!tableInfo) {
-			console.log("[ST SQLite] Migration v2→v3 applied (agent metrics tables)");
-		}
+	private migrateV4toV5(): void {
+		this.transaction(() => {
+			const columns = this.raw
+				.query<{ name: string }, []>(`PRAGMA table_info(st_files)`)
+				.all();
+			if (!columns.some((column) => column.name === "index_version")) {
+				this.raw.exec(
+					`ALTER TABLE st_files ADD COLUMN index_version INTEGER NOT NULL DEFAULT 0`,
+				);
+			}
+			this.raw.exec(INCREMENTAL_SCHEMA);
+		});
 	}
 
 	/**

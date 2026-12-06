@@ -1,4 +1,4 @@
-import type { LSPClient } from "../../lsp/client";
+import type { LSPClient, LSPSymbol } from "../../lsp/index.js";
 import { type Entity, symbolsToEntities } from "../entity-extractor";
 
 export interface ParseResult {
@@ -10,8 +10,9 @@ export async function parseStage(
 	uri: string,
 	filePath: string,
 	comments: string[],
+	snapshot?: LSPSymbol[],
 ): Promise<ParseResult> {
-	const symbols = await lspClient.getDocumentSymbols(uri);
+	const symbols = snapshot ?? (await lspClient.getDocumentSymbols(uri));
 	const entities = symbolsToEntities(symbols || [], filePath, comments);
 	return { entities };
 }

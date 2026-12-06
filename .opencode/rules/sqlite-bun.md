@@ -8,6 +8,7 @@ topic: sqlite-bun
 ## Driver
 
 - `bun:sqlite` is the only allowed driver.
+- Minimum runtime: Bun 1.4.5, verified for deterministic statement finalization on connection close.
 - Import: `import { Database, type Statement, type Database as DBType } from "bun:sqlite"`
 - Never import `better-sqlite3`. The package is uninstalled.
 - Types come from `@types/bun` (which provides `BunSQLite` namespace).
