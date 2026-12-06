@@ -1,0 +1,6 @@
+# Keep source files consistent with Biome's LF policy on Windows and Unix.
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
