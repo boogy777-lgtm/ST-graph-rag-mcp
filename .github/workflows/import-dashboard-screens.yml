@@ -1,0 +1,52 @@
+name: Import verified dashboard screenshots
+on:
+  push:
+    branches: [ "fix/ci-repair" ]
+    paths: [ ".github/workflows/import-dashboard-screens.yml" ]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Fetch and verify exact screenshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/boogy777-lgtm/ST-graph-rag-mcp/actions/artifacts/15999863133/zip > "$RUNNER_TEMP/dashboard-review.zip"
+          echo "d51de06abd086acad4e824a1be682fb3eaedd7d6225fb1d4c519f71e13997e31  $RUNNER_TEMP/dashboard-review.zip" | sha256sum -c
+          python - <<'PY'
+          import hashlib, os, pathlib, zipfile
+          expected = """da49b5f57c2a0bea1d65c732b063c403590b0a265e7f5766ec91459dce393c93 activity-1440-dark.png
+          700c4d7c9aa97b3462f6f7ed2c036d75adbbf5a10ec6a7144cf4dd6a2601de41 code-graph-1440-dark.png
+          23b64b0f9b79e5430574fbb996028a8fafb73fea051fedb510a075f9e538b40c workspace-1440-dark.png
+          9bd518cedba3063f5aba92f5166d72d73e1f3caa1c75713953e820558069da44 connection-1440-dark.png
+          4e11f0ea64735c55f379c65f1764057e224d32edf99c355428831b3a84981c2f activity-1440-light.png
+          3951770ad93f419b7fea6edaa7c5b7123fe342191f6a47b89b954e2d9bfcb47e workspace-1440-light.png
+          02c4486279b4cfbc2919b08f3965bfe45e2ef7bf5876dbca30d82405c077219d code-graph-320-dark.png
+          bb00e86674a702b09ff51445c8c519658813dcbea429a1a22ade5ec4398ba code-graph-768-dark.png
+          34589dd4b3749c3a5663f4d5fc6905042826baf0414ddc1486a73cfeb7a1c9d6 workspace-details-320-dark.png"""
+          destination = pathlib.Path("docs/images/dashboard")
+          destination.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(pathlib.Path(os.environ["RUNNER_TEMP"]) / "dashboard-review.zip") as archive:
+              for line in expected.splitlines():
+                  digest, name = line.split()
+                  matches = [p for p in archive.namelist() if p.startswith("test-results/") and p.endswith("/" + name)]
+                  assert len(matches) == 1, (name, matches)
+                  data = archive.read(matches[0])
+                  assert hashlib.sha256(data).hexdigest() == digest, name
+                  assert data.startswith(b"\x89PNG\r\n\x1a\n"), name
+                  (destination / name).write_bytes(data)
+                  print(name, len(data), digest)
+          PY
+      - name: Commit only reviewed PNG files
+        run: |
+          git add -- docs/images/dashboard/*.png
+          git diff --cached --stat
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'docs: preserve verified dashboard screenshots'
+          git push origin HEAD:refs/heads/fix/ci-repair
