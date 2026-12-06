@@ -30,6 +30,7 @@ The MCP workspace manager currently shares its read/write connection for both qu
 
 ## Cleanup
 
+- `SQLiteDatabase.close()` uses `raw.close(true)` on the required Bun 1.4.5+ runtime to finalize outstanding statements and release file handles synchronously. Default `close(false)` can retain handles until statement finalization/GC.
 - Switching the active workspace retains other workspace contexts; it does not close their connections.
 - `shutdownAll()` waits for pending startup, aborts and awaits batch work, then stops the indexer and closes its database. `STIndexer.stop()` drains queued mutations before closing LSP/SQLite and rejects newly submitted operations.
 - `reset_graph` enters the same mutation queue when an indexer exists. Reset clears graph data atomically, preserves `st_meta` and stops the old LSP process; a later changed file starts it again.

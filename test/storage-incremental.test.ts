@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { Database } from "bun:sqlite";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { referenceFileKey } from "../src/storage/index.js";
@@ -129,6 +129,38 @@ function snapshot(manager: STSQLiteManager, includeTimes = false) {
 }
 
 describe("incremental storage", () => {
+	test("close finalizes prepared statements and releases SQLite files synchronously", () => {
+		const directory = tempDirectory();
+		const path = join(directory, "graph.db");
+		const manager = open(path);
+		manager.setMeta("close-test", "persisted");
+		const raw = manager.getDb() as Database;
+		const prepared = raw.prepare("SELECT value FROM st_meta WHERE key = ?");
+		const cached = Array.from({ length: 25 }, (_, i) =>
+			raw.query(`SELECT value, ${i} AS ordinal FROM st_meta WHERE key = 'close-test'`),
+		);
+		expect(prepared.get("close-test")).toEqual({ value: "persisted" });
+		for (const statement of cached) statement.get();
+		manager.getGraphHealth();
+		expect(existsSync(`${path}-wal`)).toBe(true);
+		expect(existsSync(`${path}-shm`)).toBe(true);
+
+		manager.close();
+
+		expect(existsSync(`${path}-wal`)).toBe(false);
+		expect(existsSync(`${path}-shm`)).toBe(false);
+		expect(() => prepared.get("close-test")).toThrow("Database has closed");
+		for (const statement of cached) {
+			expect(() => statement.get()).toThrow("Database has closed");
+			statement.finalize();
+		}
+		prepared.finalize();
+		expect(() => manager.close()).not.toThrow();
+		renameSync(path, `${path}.closed`);
+		rmSync(directory, { recursive: true, force: true });
+		expect(existsSync(directory)).toBe(false);
+	});
+
 	test("retains incoming POU and TYPE edges when stable definitions are updated", () => {
 		const manager = open();
 		const target = pou("target.st", "Target");

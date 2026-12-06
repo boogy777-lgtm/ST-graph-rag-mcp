@@ -28,7 +28,7 @@
 
 | Field | Value |
 |-------|-------|
-| Runtime | **Bun ≥ 1.3.0** (single runtime: ESM, TS, SQLite, bundler, test runner) |
+| Runtime | **Bun ≥ 1.4.5** (single runtime: ESM, TS, SQLite, bundler, test runner; deterministic SQLite shutdown) |
 | UI Stack | **Vite + React + Tailwind + React Flow + Recharts** (`src/ui`) |
 | Bundler | **`bun build`** via `bun run scripts/build.ts` (Builds UI, then embeds as strings into `.exe`) |
 | TypeCheck | `tsc --noEmit` (`bun run typecheck`) |
@@ -134,7 +134,7 @@ Surviving POU/TYPE rows are upserted; only removed definitions are deleted. Symb
 | Search returns empty | DB not persisted — check `.code-graph-rag/st-graph.db` exists |
 | Smoke fails after adding a tool | Add the tool name to `REQUIRED_TOOLS` in `scripts/smoke.js` |
 | Rule in wrong place | Use `.opencode/rules/<topic>.md` (one rule = one file), not AGENTS.md |
-| `Cannot find module 'bun:sqlite'` | Not running under Bun — verify `bun --version` ≥ 1.3.0 |
+| `Cannot find module 'bun:sqlite'` | Not running under Bun — verify `bun --version` ≥ 1.4.5 |
 
 ## Key Files
 

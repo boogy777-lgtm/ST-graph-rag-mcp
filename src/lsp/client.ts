@@ -129,6 +129,9 @@ export class LSPClient extends EventEmitter {
 	private diagnostics = new Map<string, LSPDiagnostic[]>();
 	private documentVersions = new Map<string, number>();
 	private nextDocumentVersion = 0;
+	private callHierarchySupported = false;
+	private workspaceFolders: Array<{ uri: string; name: string }> = [];
+	private stopPromise: Promise<void> | null = null;
 	private _isRunning = false;
 
 	constructor(
@@ -139,6 +142,7 @@ export class LSPClient extends EventEmitter {
 	}
 
 	async start(): Promise<void> {
+		if (this.stopPromise) await this.stopPromise;
 		// Bun.spawn with stdio:"pipe" returns a Subprocess<"pipe","pipe","pipe">.
 		// stdin: FileSink, stdout/stderr: ReadableStream<Uint8Array>
 		this.process = Bun.spawn([this.lspPath, "--stdio"], {
@@ -205,10 +209,18 @@ export class LSPClient extends EventEmitter {
 		return this._isRunning;
 	}
 
-	async stop(): Promise<void> {
-		if (!this.process) return;
-		const process = this.process;
+	stop(): Promise<void> {
+		if (this.stopPromise) return this.stopPromise;
+		if (!this.process) return Promise.resolve();
+		this.stopPromise = this.stopProcess(this.process).finally(() => {
+			this.stopPromise = null;
+		});
+		return this.stopPromise;
+	}
 
+	private async stopProcess(
+		process: Subprocess<"pipe", "pipe", "pipe">,
+	): Promise<void> {
 		try {
 			await this.sendRequest("shutdown", {}, 1000);
 		} catch {
@@ -223,6 +235,9 @@ export class LSPClient extends EventEmitter {
 		this.diagnostics.clear();
 		this.documentVersions.clear();
 		this.emit("closed");
+		// Killing a process requests termination. Its file handles remain owned
+		// until exited resolves, which matters when a workspace is removed on Windows.
+		await process.exited;
 	}
 
 	private rejectAllPending(message: string): void {
@@ -234,11 +249,13 @@ export class LSPClient extends EventEmitter {
 	}
 
 	async initialize(rootUri: string): Promise<any> {
-		return this.sendRequest("initialize", {
+		this.callHierarchySupported = false;
+		this.workspaceFolders = [{ uri: rootUri, name: "st-workspace" }];
+		const result = await this.sendRequest("initialize", {
 			processId: process.pid,
 			clientInfo: { name: "st-graph-rag-mcp", version: "3.0.0" },
 			rootUri,
-			workspaceFolders: [{ uri: rootUri, name: "st-workspace" }],
+			workspaceFolders: this.workspaceFolders,
 			capabilities: {
 				textDocument: {
 					documentSymbol: { dynamicRegistration: false },
@@ -252,6 +269,13 @@ export class LSPClient extends EventEmitter {
 				workspace: { workspaceFolders: true },
 			},
 		});
+		const provider = result?.capabilities?.callHierarchyProvider;
+		this.callHierarchySupported =
+			provider === true ||
+			(provider !== null &&
+				typeof provider === "object" &&
+				!Array.isArray(provider));
+		return result;
 	}
 
 	async openDocument(uri: string, text: string): Promise<void> {
@@ -317,6 +341,7 @@ export class LSPClient extends EventEmitter {
 		position: LSPPosition,
 		timeoutMs?: number,
 	): Promise<LSPCallHierarchyItem[]> {
+		if (!this.callHierarchySupported) return [];
 		return this.sendRequest(
 			"textDocument/prepareCallHierarchy",
 			{
@@ -332,16 +357,24 @@ export class LSPClient extends EventEmitter {
 
 	async getCallHierarchyIncomingCalls(
 		item: LSPCallHierarchyItem,
+		timeoutMs?: number,
 	): Promise<LSPCallHierarchyIncomingCall[]> {
-		return this.sendRequest("callHierarchy/incomingCalls", { item }).catch(
-			() => [],
-		);
+		if (!this.callHierarchySupported) return [];
+		return this.sendRequest(
+			"callHierarchy/incomingCalls",
+			{ item },
+			timeoutMs,
+		).catch((error: unknown) => {
+			if (error instanceof LSPResponseError && error.code === -32601) return [];
+			throw error;
+		});
 	}
 
 	async getCallHierarchyOutgoingCalls(
 		item: LSPCallHierarchyItem,
 		timeoutMs?: number,
 	): Promise<LSPCallHierarchyOutgoingCall[]> {
+		if (!this.callHierarchySupported) return [];
 		return this.sendRequest(
 			"callHierarchy/outgoingCalls",
 			{ item },
@@ -445,6 +478,16 @@ export class LSPClient extends EventEmitter {
 			try {
 				const response = JSON.parse(content.toString("utf8"));
 
+				// Server requests have their own ID namespace. A registration request
+				// can reuse the ID of an outstanding client request without answering it.
+				if (
+					typeof response.method === "string" &&
+					(typeof response.id === "number" || typeof response.id === "string")
+				) {
+					this.handleServerRequest(response.id, response.method);
+					continue;
+				}
+
 				if (
 					response.method === "textDocument/publishDiagnostics" &&
 					response.params
@@ -459,7 +502,10 @@ export class LSPClient extends EventEmitter {
 						continue;
 					this.diagnostics.set(uri, response.params.diagnostics || []);
 					this.emit("diagnostics", uri, response.params.diagnostics);
-				} else if (response.id && this.pendingRequests.has(response.id)) {
+				} else if (
+					response.id !== undefined &&
+					this.pendingRequests.has(response.id)
+				) {
 					const req = this.pendingRequests.get(response.id)!;
 					clearTimeout(req.timer);
 					this.pendingRequests.delete(response.id);
@@ -476,6 +522,20 @@ export class LSPClient extends EventEmitter {
 				this.emit("error", e);
 			}
 		}
+	}
+
+	private handleServerRequest(id: number | string, method: string): void {
+		if (method === "workspace/workspaceFolders") {
+			this.sendMessage({ jsonrpc: "2.0", id, result: this.workspaceFolders });
+			return;
+		}
+		// Dynamic registration is not advertised or implemented by this client.
+		// Reply explicitly: Trust LSP awaits registration before indexing its workspace.
+		this.sendMessage({
+			jsonrpc: "2.0",
+			id,
+			error: { code: -32601, message: `Unsupported server request: ${method}` },
+		});
 	}
 
 	private sendRequest(
@@ -536,8 +596,11 @@ export class LSPClient extends EventEmitter {
 	}
 
 	sendNotification(method: string, params: any): void {
-		const msg = { jsonrpc: "2.0", method, params };
-		const content = JSON.stringify(msg);
+		this.sendMessage({ jsonrpc: "2.0", method, params });
+	}
+
+	private sendMessage(message: object): void {
+		const content = JSON.stringify(message);
 		const header = `Content-Length: ${Buffer.byteLength(content, "utf8")}\r\n\r\n`;
 
 		if (!this.process?.stdin) return;
@@ -547,7 +610,7 @@ export class LSPClient extends EventEmitter {
 			const written = stdin.write(header + content);
 			if (written instanceof Promise) void written.catch(() => {});
 		} catch {
-			// Best-effort notification; ignore write errors
+			// The corresponding request or process exit reports failed transport.
 		}
 	}
 }

@@ -4,13 +4,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { LSPClient, LSPReadyPoller, LSPTimeoutError, type LSPDiagnostic, type LSPSymbol, type PollerOptions } from "../src/lsp/index.js";
-import { collectDiagnostics, parseStage, saveDiagnostics } from "../src/st/pipeline/index.js";
+import { collectCallReferences, collectDiagnostics, parseStage, saveDiagnostics } from "../src/st/pipeline/index.js";
 import { STSQLiteManager } from "../src/st/index.js";
 
-type Message = { id?: number; method?: string; params?: Record<string, any>; result?: unknown; error?: unknown };
+type Message = { id?: number | string; method?: string; params?: Record<string, any>; result?: unknown; error?: unknown };
 type Transport = {
 	handleData(data: Buffer): void;
-	process: { stdin: { write(data: string): number | Promise<number> }; kill(): void } | null;
+	process: { stdin: { write(data: string): number | Promise<number> }; kill(): void; exited: Promise<number> } | null;
 	_isRunning: boolean;
 	pendingRequests: Map<number, unknown>;
 };
@@ -20,11 +20,15 @@ afterEach(async () => {
 	for (const dispose of disposals.splice(0).reverse()) await dispose();
 });
 
-function transport() {
+function transport({ autoExit = true }: { autoExit?: boolean } = {}) {
 	const client = new LSPClient("unused-test-lsp", 100);
 	const raw = client as unknown as Transport;
 	const sent: Message[] = [];
 	let killed = false;
+	let resolveExit!: (code: number) => void;
+	let observeKill!: () => void;
+	const exited = new Promise<number>((resolve) => { resolveExit = resolve; });
+	const whenKilled = new Promise<void>((resolve) => { observeKill = resolve; });
 	const receive = (message: Message) => {
 		const json = JSON.stringify({ jsonrpc: "2.0", ...message });
 		raw.handleData(Buffer.from(`Content-Length: ${Buffer.byteLength(json)}\r\n\r\n${json}`));
@@ -38,15 +42,22 @@ function transport() {
 				return data.length;
 			},
 		},
-		kill() { killed = true; },
+		kill() { killed = true; observeKill(); if (autoExit) resolveExit(0); },
+		exited,
 	};
 	raw._isRunning = true;
-	disposals.push(() => client.stop());
+	disposals.push(async () => { resolveExit(0); await client.stop(); });
 	const publish = (uri: string, diagnostics: LSPDiagnostic[], version?: number) => receive({
 		method: "textDocument/publishDiagnostics", params: { uri, diagnostics, ...(version === undefined ? {} : { version }) },
 	});
 	const version = () => sent.findLast((message) => message.method === "textDocument/didOpen")!.params!.textDocument.version as number;
-	return { client, raw, sent, receive, publish, version, killed: () => killed };
+	const initialize = async (capabilities: Record<string, unknown> = {}) => {
+		const pending = client.initialize("file:///workspace");
+		const id = sent.findLast((message) => message.method === "initialize")!.id!;
+		receive({ id, result: { capabilities } });
+		return pending;
+	};
+	return { client, raw, sent, receive, publish, version, initialize, killed: () => killed, whenKilled, exit: () => resolveExit(0) };
 }
 
 const uri = "file:///workspace/FB_Test.st";
@@ -160,6 +171,23 @@ test("shutdown rejects outstanding requests and diagnostic waits rather than aba
 	expect(t.killed()).toBe(true);
 });
 
+test("concurrent shutdown callers wait for actual child exit before releasing ownership", async () => {
+	const t = transport({ autoExit: false });
+	let finished = false;
+	const stopping = t.client.stop().then(() => { finished = true; });
+	await t.whenKilled;
+	expect(finished).toBe(false);
+	let repeatedFinished = false;
+	const repeated = t.client.stop().then(() => { repeatedFinished = true; });
+	await Promise.resolve();
+	expect(repeatedFinished).toBe(false);
+	t.exit();
+	await Promise.all([stopping, repeated]);
+	expect(finished).toBe(true);
+	expect(repeatedFinished).toBe(true);
+	expect(t.sent.filter((message) => message.method === "shutdown")).toHaveLength(1);
+});
+
 test("stable symbols are reused by parseStage without a third request", async () => {
 	let reads = 0;
 	const client = {
@@ -254,6 +282,7 @@ test("asynchronous notification write failures do not leave unhandled rejections
 
 test("optional call hierarchy falls back only for unsupported methods, not timeouts or server failures", async () => {
 	const t = transport();
+	await t.initialize({ callHierarchyProvider: true });
 	const unsupported = t.client.prepareCallHierarchy(uri, { line: 0, character: 15 }, 100);
 	const unsupportedId = t.sent.findLast((message) => message.method === "textDocument/prepareCallHierarchy")!.id!;
 	t.receive({ id: unsupportedId, error: { code: -32601, message: "Method not found" } });
@@ -265,5 +294,97 @@ test("optional call hierarchy falls back only for unsupported methods, not timeo
 	await expect(failed).rejects.toThrow("semantic engine failed");
 	const item = { name: "FB_Test", kind: 5, uri, range: symbol.range!, selectionRange: symbol.range! };
 	await expect(t.client.getCallHierarchyOutgoingCalls(item, 5)).rejects.toThrow("timed out");
+	await expect(t.client.getCallHierarchyIncomingCalls(item, 5)).rejects.toThrow("timed out");
+	expect(t.raw.pendingRequests.size).toBe(0);
+});
+
+test("absent or false call hierarchy capabilities preserve source candidates without sending optional requests", async () => {
+	const t = transport();
+	for (const capabilities of [{}, { callHierarchyProvider: false }]) {
+		await t.initialize(capabilities);
+		const references = await collectCallReferences(t.client, uri,
+			"PROGRAM Main\nLater();\nEND_PROGRAM\n", [{
+				id: "caller", name: "Main", pou_type: "PROGRAM", file_path: "/caller.st",
+				start_line: 1, end_line: 3, created_at: 0, updated_at: 0,
+			}], [], "/caller.st");
+		expect(references.map((reference) => reference.target_name)).toEqual(["Later"]);
+		expect(references[0].metadata).toContain("source_candidate");
+		const item = { name: "Main", kind: 12, uri, range: symbol.range!, selectionRange: symbol.range! };
+		expect(await t.client.getCallHierarchyOutgoingCalls(item)).toEqual([]);
+		expect(await t.client.getCallHierarchyIncomingCalls(item)).toEqual([]);
+	}
+	expect(t.sent.filter((message) => message.method !== "initialize")).toEqual([]);
+	expect(t.raw.pendingRequests.size).toBe(0);
+});
+
+test("boolean and options-object call hierarchy capabilities are negotiated anew on initialization", async () => {
+	const t = transport();
+	const item = { name: "Main", kind: 12, uri, range: symbol.range!, selectionRange: symbol.range! };
+	for (const provider of [true, {}]) {
+		await t.initialize({ callHierarchyProvider: provider });
+		const pending = t.client.prepareCallHierarchy(uri, { line: 0, character: 8 });
+		const request = t.sent.findLast((message) => message.method === "textDocument/prepareCallHierarchy")!;
+		t.receive({ id: request.id, result: [item] });
+		expect(await pending).toEqual([item]);
+	}
+	await t.initialize();
+	const before = t.sent.length;
+	expect(await t.client.prepareCallHierarchy(uri, { line: 0, character: 8 })).toEqual([]);
+	expect(t.sent).toHaveLength(before);
+});
+
+test("bidirectional initialization rejects unsupported dynamic registration and releases hierarchy startup", async () => {
+	const t = transport();
+	const originalWrite = t.raw.process!.stdin.write;
+	const item = { name: "Main", kind: 12, uri, range: symbol.range!, selectionRange: symbol.range! };
+	let ready = false;
+	let hierarchyId: number | string | undefined;
+	const completeHierarchy = () => {
+		if (ready && hierarchyId !== undefined) t.receive({ id: hierarchyId, result: [item] });
+	};
+	t.raw.process!.stdin.write = (data) => {
+		const written = originalWrite(data);
+		const message: Message = JSON.parse(data.slice(data.indexOf("\r\n\r\n") + 4));
+		if (message.method === "initialized") {
+			queueMicrotask(() => t.receive({ id: 0, method: "client/registerCapability", params: {
+				registrations: [{ id: "watchers", method: "workspace/didChangeWatchedFiles" }],
+			} }));
+		} else if (message.id === 0 && message.error) {
+			queueMicrotask(() => t.receive({ id: "type-registration", method: "client/registerCapability", params: {
+				registrations: [{ id: "type-hierarchy", method: "textDocument/prepareTypeHierarchy" }],
+			} }));
+		} else if (message.id === "type-registration" && message.error) {
+			ready = true;
+			queueMicrotask(completeHierarchy);
+		} else if (message.method === "textDocument/prepareCallHierarchy") {
+			hierarchyId = message.id;
+			queueMicrotask(completeHierarchy);
+		}
+		return written;
+	};
+	await t.initialize({ callHierarchyProvider: true });
+	t.client.sendNotification("initialized", {});
+	expect(await t.client.prepareCallHierarchy(uri, { line: 0, character: 8 }, 1000)).toEqual([item]);
+	expect(ready).toBe(true);
+	for (const id of [0, "type-registration"]) {
+		expect(t.sent.find((message) => message.id === id && !message.method)?.error).toMatchObject({ code: -32601 });
+	}
+	expect(t.raw.pendingRequests.size).toBe(0);
+});
+
+test("server request IDs cannot consume client responses and advertised workspace folders are returned", async () => {
+	const t = transport();
+	await t.initialize();
+	const pending = t.client.getDocumentSymbols(uri, 1000);
+	const id = t.sent.findLast((message) => message.method === "textDocument/documentSymbol")!.id!;
+	t.receive({ id, method: "client/registerCapability", params: { registrations: [] } });
+	expect(t.raw.pendingRequests.size).toBe(1);
+	expect(t.sent.at(-1)).toMatchObject({ id, error: { code: -32601 } });
+	t.receive({ id, result: [symbol] });
+	expect(await pending).toEqual([symbol]);
+	t.receive({ id: "folders", method: "workspace/workspaceFolders" });
+	expect(t.sent.at(-1)).toMatchObject({ id: "folders", result: [{ uri: "file:///workspace", name: "st-workspace" }] });
+	t.receive({ id: "unimplemented", method: "workspace/applyEdit", params: { edit: {} } });
+	expect(t.sent.at(-1)).toMatchObject({ id: "unimplemented", error: { code: -32601 } });
 	expect(t.raw.pendingRequests.size).toBe(0);
 });

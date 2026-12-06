@@ -243,7 +243,7 @@ export class SQLiteDatabase implements IDatabase {
 	}
 
 	close(): void {
-		this.raw.close();
+		this.raw.close(true);
 		this.setMetaStmt = null;
 		this.getMetaStmt = null;
 	}

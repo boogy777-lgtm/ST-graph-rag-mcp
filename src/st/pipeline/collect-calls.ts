@@ -65,9 +65,11 @@ export async function collectCallReferences(
 			line: pou.start_line - 1,
 			character: Math.max(0, text.indexOf(pou.name)),
 		};
-		const items = await client.prepareCallHierarchy(uri, position, 1000);
+		// Semantic requests can wait for the first workspace index pass. Keep the
+		// client's configured timeout instead of imposing a one-second startup limit.
+		const items = await client.prepareCallHierarchy(uri, position);
 		for (const item of items ?? []) {
-			const outgoing = await client.getCallHierarchyOutgoingCalls(item, 1000);
+			const outgoing = await client.getCallHierarchyOutgoingCalls(item);
 			for (const call of outgoing ?? []) {
 				const targetName = call.to.name.split(" (", 1)[0];
 				if (isStandardCallName(targetName)) continue;

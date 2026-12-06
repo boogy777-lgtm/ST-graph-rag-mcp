@@ -10,7 +10,7 @@ echo 🚀 Starting Setup Installer...
 where bun >nul 2>nul
 if %ERRORLEVEL% neq 0 (
     echo ❌ Bun is not installed!
-    echo Please install Bun first: https://bun.sh/
+    echo Please install Bun 1.4.5 or later: https://bun.sh/
     echo Open PowerShell and run: powershell -c "irm bun.sh/install.ps1 | iex"
     pause
     exit /b 1
