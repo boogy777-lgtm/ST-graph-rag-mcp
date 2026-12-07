@@ -1,10 +1,10 @@
 # Основной план миграции ST Graph RAG на Rust
 
-Дата: 7 декабря 2026 года. **Статус: R1 завершён; R2–R4 реализованы в native-кандидате, R5 проверяется полным комплектом gates, переключение R6 подготовлено в ветке.**
+Дата: 7 декабря 2026 года. **Статус: R1–R4 реализованы; продуктовые gates R5 пройдены на Windows и Linux; Bun backend удалён из исходников и серверной поставки. R6: репозиторий и нативные архивы готовы к переключению рабочей установки по runbook.**
 
-Текущее состояние и воспроизводимые проверки: [RUST-MIGRATION-IMPLEMENTATION.md](RUST-MIGRATION-IMPLEMENTATION.md). В Rust выполняются все 21 tools, два static resources, три resource templates, индексирование настоящим Trust, HTTP/WS и Obsidian export. Нативная сборка/поставка используют root Cargo workspace и закреплённый Trust. Старый [R1 implementation](RUST-R1-IMPLEMENTATION.md) и [его Windows/Linux evidence](evidence/rust-r1/ci-47757105494/README.md) относятся только к историческому четырёхинструментному срезу.
+Текущее состояние и воспроизводимые проверки: [полный отчёт](RUST-COMPLETE-IMPLEMENTATION.md) и [приёмка обеих платформ](evidence/rust-complete/ci-47857442835/README.md). В Rust выполняются все 21 tools, два static resources, три resource templates, индексирование настоящим Trust, HTTP/WS и Obsidian export. Нативная сборка/поставка используют root Cargo workspace и закреплённый Trust. Старый [R1 implementation](RUST-R1-IMPLEMENTATION.md) и [его Windows/Linux evidence](evidence/rust-r1/ci-47757105494/README.md) относятся только к историческому четырёхинструментному срезу.
 
-Полная приёмка требует текущих Windows/Linux package reports и критериев R5. Реализованный интерфейс или успешная локальная Linux-проверка не заменяют Windows gate и испытание upgrade/rollback на рабочем проекте. Состояние выпущенного main не выводится из наличия кода в migration-ветке.
+CI 47857442835 выполнил полный Windows/Linux набор на head `6ba9991`: внешний product, real Trust, native browser, распакованные архивы, upgrade/backup rollback и парное сравнение данных. Проверены заявленные corpus и platform scope; широкие границы матрицы сохранены. Отчёт CI не заменяет проверку копии рабочего проекта при установке и не означает опубликованный release или переключённый OpenCode пользователя.
 
 Основные документы: [архитектура](RUST-BACKEND-ARCHITECTURE.md), [библиотеки](RUST-DEPENDENCIES.md), [паритет](RUST-PARITY-MATRIX.md), [целевые изменения rust-v1](RUST-R1-TARGET-CONTRACT.md). Go-план/архитектура сохраняются как исторические альтернативы. Captured Bun observations и их source revision сохраняются для сравнения отдельных executable; runtime fallback отсутствует.
 
@@ -218,7 +218,7 @@ WS имеет конечные pending/replay/per-client buffers, byte limits и
 
 После R1 хранилище R2 и чистая/транспортная часть R3 выполняются параллельно по согласованным типам. В R4 MCP, HTTP/WS и экспорт могут разделяться между исполнителями, используя общие application services и fixtures. Владение файлом/модулем фиксируется, интеграция проверяется независимым review.
 
-Каждый пакет сдаётся с кодом, содержательной проверкой, обновлённой матрицей и свидетельствами, привязанными к конкретному SHA. Документ, skeleton или перечень зависимостей сами по себе не завершают реализационный этап. Текущий пакет продолжает R5 и подготовку R6; подробный результат хранится в implementation report.
+Каждый пакет сдаётся с кодом, содержательной проверкой, обновлённой матрицей и свидетельствами, привязанными к конкретному SHA. Документ, skeleton или перечень зависимостей сами по себе не завершают реализационный этап. Текущий пакет закрывает продуктовые Windows/Linux gates R5 и удаление runtime backend в репозитории. Эксплуатационное переключение R6 выполняется по [cutover guide](RUST-CUTOVER.md); подробные artifacts, измеренные регрессии и границы хранятся в [полном отчёте](RUST-COMPLETE-IMPLEMENTATION.md).
 
 ## 9. Источники и связь с действующим кодом
 

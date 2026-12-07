@@ -1,8 +1,14 @@
 # Native migration evidence
 
-Evidence is tied to the source revision, executable hash, harness and platform recorded in each file. A successful old report does not verify subsequent fixes. The native backend has been implemented and the Bun runtime sources/dependencies removed; final Windows/Linux acceptance of the integrated cutover revision is tracked separately.
+Evidence is tied to the source revision, executable hash, harness and platform recorded in each file. A successful old report does not verify subsequent fixes. The native backend is implemented, Bun runtime sources/dependencies are removed, and the complete Windows/Linux artifact gates passed for the coordinated candidate. Working-installation cutover and tagged release publication are separate actions.
 
-## Coordinated candidate
+## Accepted native product
+
+[CI 47857442835](ci-47857442835/README.md) completed successfully on both Windows and Linux for head `6ba9991`. Each platform passed 634 product checks, 28 upgrade/rollback checks, nine paired comparisons, 18 native browser cases, 595 extracted-product checks, sibling Trust discovery and the negative cleanup gate. All six reset→unchanged reindex assertions pass in both the ordinary and extracted product runs. Exact source merge, binaries, UI and ZIP hashes are preserved in the linked raw reports.
+
+The [performance review](performance-review.md) retains substantial export regressions on both platforms and the additional Windows regressions. Metadata savings use the documented tokenizer proxy. The old Windows child-PID observation below remains unexplained and unreproduced in the complete diagnostic run; no assertion was filtered or disabled to obtain green.
+
+## Earlier coordinated candidate
 
 The histories of PR #6 and PR #7 are preserved in candidate `352c9ed`. [CI 47851577622 and its checked-in raw reports](ci-47851577622/README.md) establish complete Linux acceptance (628 product checks, 18 browser cases, 589 extracted-product checks plus sibling Trust and the cleanup-failure regression). Windows passed all Cargo/real-Trust tests, 628 product checks and 28 upgrade checks, then failed the paired benchmark's cold-child assertion. Its downstream browser/archive gates did not run. The old benchmark lost the runtime/pair/process identity on failure; a diagnostic follow-up retains those observations and partial JSON without weakening the assertion. This checkpoint does not establish complete Windows acceptance.
 

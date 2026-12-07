@@ -1,0 +1,576 @@
+{
+  "scope": "Independent cross-report and downloaded ZIP verification for fully green Windows CI; prior 352c child failure is not reproduced and its cause remains undetermined",
+  "runId": 47857442835,
+  "jobId": 146762131296,
+  "head": "6ba9991d07e3a75fb5a4befbe7a5aac00870d0f7",
+  "actualSourceRevision": "216db8cc69c0814df0c6ca13253498b039015356",
+  "actualSourceTree": "9c4865b63cd59e0962f281b8ee7d98cecca178a4",
+  "actualSourceParents": [
+    "f01737183274778a2845e57c3a7043597e8eb6c4",
+    "6ba9991d07e3a75fb5a4befbe7a5aac00870d0f7"
+  ],
+  "sourceTreeEqualsHead": true,
+  "evidenceArtifact": {
+    "id": 16077951314,
+    "sha256": "8e6c6bf87c99e9db372f5fe08538d8fac0106655c63a9e2216712009acfdcbcd"
+  },
+  "productArtifact": {
+    "id": 16077042168,
+    "sha256": "64873a66d95133fbcd7b6c8601be5baa0369bf2176a278be525cce30e0680183"
+  },
+  "distribution": {
+    "name": "st-graph-rag-mcp-3.0.0-rc.1-win-x64.zip",
+    "sha256": "615555950e1f63f7f843af99cbc3cb5b8b0861d5df81bdcebab95fcd284b29f8",
+    "bytes": 7723283
+  },
+  "application": {
+    "path": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\st-graph-rag-mcp.exe",
+    "name": "st-graph-rag-mcp.exe",
+    "bytes": 13615616,
+    "sha256": "da44af7efb206b395c5d4f33b0c6318db9bc1f08aceb69c75392fbe275fb95c3"
+  },
+  "trustLsp": {
+    "path": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\trust-lsp.exe",
+    "name": "trust-lsp.exe",
+    "bytes": 5899264,
+    "sha256": "be8c37ba8478d075116a9bb850ca2166941bcfe755af2c6c254e64a60eedc605"
+  },
+  "trustSource": {
+    "revision": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "gitlink": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "dirty": false,
+    "cargoLockSha256": "d8a19c2928c310e70a656db7a031cecab3c1301ed8f71cc2f0f66eb6e8473e7b"
+  },
+  "ui": {
+    "lockSha256": "b3543daae54c93444bee9aea2c351634ad0bc6ef211a8740ba67e9b98a527ee6",
+    "assets": [
+      {
+        "path": "assets/index-BisbS-nE.css",
+        "bytes": 51983,
+        "sha256": "2b8618e40ab07d2866554a35b0e728ccc551299c9c68db6e48f134a6a81bbf2b"
+      },
+      {
+        "path": "assets/index-BWC90gOI.js",
+        "bytes": 468565,
+        "sha256": "b2533d3cc32e6d6530d6428b483b30fceedf30efae018ff6b60c7dab2709ccec"
+      },
+      {
+        "path": "index.html",
+        "bytes": 515,
+        "sha256": "25832b214e942fb4d4f16297245beb36a3f22b0e358b9c1e63c7eb01c9c4006d"
+      }
+    ]
+  },
+  "gates": {
+    "product": {
+      "passed": 634,
+      "failed": 0
+    },
+    "upgrade": {
+      "passed": true,
+      "checks": 28
+    },
+    "paired": {
+      "passed": true,
+      "incomplete": false,
+      "comparisons": 9,
+      "samples": 6
+    },
+    "framing": {
+      "cases": 62,
+      "exitCode": 0
+    },
+    "shutdown": {
+      "passed": 7,
+      "failed": 0
+    },
+    "nativePackage": true,
+    "browser": {
+      "passed": 18,
+      "failed": 0,
+      "source": "Windows job log, Running 18 tests using 2 workers; 18 passed (20.6s)"
+    },
+    "archive": {
+      "passed": true,
+      "productPassed": 595,
+      "productFailed": 0,
+      "siblingTrust": true,
+      "closedExecutableHandles": true,
+      "forcedCleanupPids": []
+    },
+    "archiveCleanupNegative": {
+      "scope": "Only the archive verifier's local TemporaryDirectory binding is replaced",
+      "cleanupRaised": true,
+      "extractionDirectory": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\stgraph-extracted-product-0096osdy",
+      "realCleanupCompleted": true,
+      "stdlibTempfileUnchanged": true,
+      "productPassedBeforeCleanupError": 595,
+      "verifierExitCode": 1,
+      "reportedPassed": false,
+      "reportedError": "injected outer extraction cleanup failure after successful product verification",
+      "productFailed": 0,
+      "siblingTrustPassed": true,
+      "closedExecutableHandles": true,
+      "forcedCleanupPids": [],
+      "verifierSha256": "2f947247ba5b455ba99edd3cba33709c33f8b0eb6e1827fce942285af60ccd34",
+      "passed": true
+    }
+  },
+  "checks": [
+    {
+      "name": "source/actual-merge",
+      "passed": true
+    },
+    {
+      "name": "source/clean",
+      "passed": true
+    },
+    {
+      "name": "source/profile",
+      "passed": true
+    },
+    {
+      "name": "source/profile-clean",
+      "passed": true
+    },
+    {
+      "name": "source/trust",
+      "passed": true
+    },
+    {
+      "name": "source/trust-gitlink",
+      "passed": true
+    },
+    {
+      "name": "source/trust-clean",
+      "passed": true
+    },
+    {
+      "name": "application/profile",
+      "passed": true
+    },
+    {
+      "name": "application/product",
+      "passed": true
+    },
+    {
+      "name": "application/upgrade",
+      "passed": true
+    },
+    {
+      "name": "application/paired",
+      "passed": true
+    },
+    {
+      "name": "application/framing",
+      "passed": true
+    },
+    {
+      "name": "application/shutdown",
+      "passed": true
+    },
+    {
+      "name": "application/native-package",
+      "passed": true
+    },
+    {
+      "name": "application/extracted",
+      "passed": true
+    },
+    {
+      "name": "application/extracted-product",
+      "passed": true
+    },
+    {
+      "name": "application/negative-extracted",
+      "passed": true
+    },
+    {
+      "name": "trust/product",
+      "passed": true
+    },
+    {
+      "name": "trust/upgrade",
+      "passed": true
+    },
+    {
+      "name": "trust/paired",
+      "passed": true
+    },
+    {
+      "name": "trust/extracted",
+      "passed": true
+    },
+    {
+      "name": "trust/extracted-product",
+      "passed": true
+    },
+    {
+      "name": "trust/negative-extracted",
+      "passed": true
+    },
+    {
+      "name": "archive/positive-hash",
+      "passed": true
+    },
+    {
+      "name": "archive/negative-hash",
+      "passed": true
+    },
+    {
+      "name": "archive/checksum-file",
+      "passed": true
+    },
+    {
+      "name": "archive/manifest-bytes",
+      "passed": true
+    },
+    {
+      "name": "archive/manifest-source",
+      "passed": true
+    },
+    {
+      "name": "archive/application-bytes",
+      "passed": true
+    },
+    {
+      "name": "archive/trust-bytes",
+      "passed": true
+    },
+    {
+      "name": "ui/profile",
+      "passed": true
+    },
+    {
+      "name": "ui/http-product",
+      "passed": true
+    },
+    {
+      "name": "ui/http-extracted",
+      "passed": true
+    },
+    {
+      "name": "ui/http-negative",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/0/passed",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/0/Before-children",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/0/Before-api-errors",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/0/Before-parent-alive",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/0/Before-raw-children",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/0/After-children",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/0/After-api-errors",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/0/After-parent-alive",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/0/After-raw-children",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/0/passed",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/0/Before-children",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/0/Before-api-errors",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/0/Before-parent-alive",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/0/Before-raw-children",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/0/After-children",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/0/After-api-errors",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/0/After-parent-alive",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/0/After-raw-children",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/1/passed",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/1/Before-children",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/1/Before-api-errors",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/1/Before-parent-alive",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/1/Before-raw-children",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/1/After-children",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/1/After-api-errors",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/1/After-parent-alive",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/1/After-raw-children",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/1/passed",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/1/Before-children",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/1/Before-api-errors",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/1/Before-parent-alive",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/1/Before-raw-children",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/1/After-children",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/1/After-api-errors",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/1/After-parent-alive",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/1/After-raw-children",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/2/passed",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/2/Before-children",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/2/Before-api-errors",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/2/Before-parent-alive",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/2/Before-raw-children",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/2/After-children",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/2/After-api-errors",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/2/After-parent-alive",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/2/After-raw-children",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/2/passed",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/2/Before-children",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/2/Before-api-errors",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/2/Before-parent-alive",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/2/Before-raw-children",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/2/After-children",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/2/After-api-errors",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/2/After-parent-alive",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/2/After-raw-children",
+      "passed": true
+    },
+    {
+      "name": "archive/positive-passed",
+      "passed": true
+    },
+    {
+      "name": "archive/closed-handles",
+      "passed": true
+    },
+    {
+      "name": "archive/no-forced-cleanup",
+      "passed": true
+    },
+    {
+      "name": "archive/negative-injection-passed",
+      "passed": true
+    },
+    {
+      "name": "archive/negative-verifier-exit",
+      "passed": true
+    },
+    {
+      "name": "archive/negative-verifier-verdict",
+      "passed": true
+    }
+  ],
+  "passed": 94,
+  "failed": 0,
+  "rawFiles": [
+    {
+      "path": "artifacts/archive-cleanup-failure.injection.json",
+      "bytes": 721,
+      "sha256": "79b4e6c34688e86133357800698e58f53cdab73ffa6521e7fd6afbf23ffac826"
+    },
+    {
+      "path": "artifacts/archive-cleanup-failure.json",
+      "bytes": 101730,
+      "sha256": "2d5a2fa4c0fd0ceed37b5966ff6ce0dbe19f85cc28dd9fe45006f8079225fba0"
+    },
+    {
+      "path": "artifacts/archive-cleanup-failure.product.json",
+      "bytes": 88704,
+      "sha256": "c058a41f0c14e62ffd5d534d475aededd2b11a8b0359793dd7d2481f81f7ed47"
+    },
+    {
+      "path": "artifacts/build-artifacts.json",
+      "bytes": 2114,
+      "sha256": "114ff1e5cfd966a65993d06cff193d42b7d949822268c976757d7e068187ab00"
+    },
+    {
+      "path": "artifacts/build-profile.json",
+      "bytes": 56514,
+      "sha256": "43dfad2208d5d35ab8b126a6763d36e6a5969c7d48028c39fff57e36293c4087"
+    },
+    {
+      "path": "artifacts/extracted-archive.json",
+      "bytes": 101634,
+      "sha256": "ddb74b2afd0d5baa5a0197c9ec2be3818489b1eb15e42dc44589fe309f76e5a9"
+    },
+    {
+      "path": "artifacts/extracted-archive.product.json",
+      "bytes": 88704,
+      "sha256": "aab6b6f7ab5bc188b0d733cfbcbb40fe8b420c829336e0c6ebf6909b953bb499"
+    },
+    {
+      "path": "artifacts/framing-contract.json",
+      "bytes": 6621,
+      "sha256": "de0955b2e5591a1b912778bda930a70624ec3b32198c10780ecb02e6b075522f"
+    },
+    {
+      "path": "artifacts/native-package.json",
+      "bytes": 1658,
+      "sha256": "4f5f7b1f8a45426f1776d9f45537868d501f73b655197665d7e07073f4f3c16c"
+    },
+    {
+      "path": "artifacts/paired-benchmark.json",
+      "bytes": 73411,
+      "sha256": "caea1e5d74e4fe890b07b3d6aee3ed3ae1ab28ae629e41da1594103bd33555b7"
+    },
+    {
+      "path": "artifacts/product-verification.json",
+      "bytes": 92630,
+      "sha256": "0a84ad09a575c0f81a464b0b7d53d5b11676c15dcad3148efacb339da375172b"
+    },
+    {
+      "path": "artifacts/shutdown-contract.json",
+      "bytes": 70360,
+      "sha256": "7dd64379bb0f172122732745d744aa8f39c5d84360b6dbd64761d567730ab3cb"
+    },
+    {
+      "path": "artifacts/sqlite-profile.json",
+      "bytes": 1695,
+      "sha256": "5b6e4a79c874b5b902e71a35cee7a8cc6d6366c49b93d2e07ae3bd01892d9982"
+    },
+    {
+      "path": "artifacts/store-cost.json",
+      "bytes": 48319,
+      "sha256": "2b8a8993ccf3aff02af5addd7c4c0ec230f08b63269b99fceba8cba220aec696"
+    },
+    {
+      "path": "artifacts/upgrade-rollback.json",
+      "bytes": 3895,
+      "sha256": "97dd9793eae0d586b7ba928f79faf76e94ff264e8efd83da565c3d6f8eaed34d"
+    }
+  ]
+}

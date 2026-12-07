@@ -1,0 +1,62 @@
+$ bun test tests/*.test.ts
+bun test v1.4.5 (a7733435c)
+
+::group::tests/telemetry-runtime.test.ts:
+(pass) runtime v2 and genuine legacy Bun events are distinguished without rewriting [0.18ms]
+(pass) v2 transport rejects malformed stream IDs and invalid gap ranges [0.30ms]
+
+::endgroup::
+
+::group::tests/graph-store.test.ts:
+(pass) graph snapshots retain stable IDs and report links outside the POU view [0.51ms]
+(pass) layout handles cycles and disconnected entities without overlapping nodes [0.79ms]
+(pass) refresh preserves a user's node position and selection while updating data [1.03ms]
+(pass) HTTP errors keep the last snapshot visible and a successful retry clears stale state [0.37ms]
+(pass) no active workspace clears previous entities and differs from an empty index [0.60ms]
+(pass) same-generation and manual overlapping refreshes make one request [0.26ms]
+(pass) a new telemetry generation supersedes a pending refresh and rejects its late snapshot [0.51ms]
+(pass) unmount aborts a pending request and its late response cannot replace newer data [0.26ms]
+
+::endgroup::
+
+::group::tests/ws-client.test.ts:
+(pass) connect is idempotent and replay does not duplicate counters [0.72ms]
+(pass) reconnect replaces the snapshot and accepts IDs restarted by a new process [0.18ms]
+(pass) superseded socket events cannot close or contaminate the current connection [0.14ms]
+(pass) a replay is bounded and retains the latest thousand distinct events [3.98ms]
+(pass) closing deliberately cancels a queued retry [15.42ms]
+(pass) v2 replay is scoped to a stream and a reset accepts restarted IDs [0.63ms]
+(pass) telemetry gaps request an authoritative refresh without inventing tool events [0.15ms]
+(pass) same-stream reconnect merges replay chunks with the retained history [0.14ms]
+(pass) large retained event payloads respect the four MiB UI budget [71.77ms]
+
+::endgroup::
+
+::group::tests/activity.test.ts:
+(pass) activity telemetry > rejects identifiers that cannot be safely deduplicated and invalid timestamps [0.08ms]
+(pass) activity telemetry > drops malformed events while preserving usable events from a batch [0.05ms]
+(pass) activity telemetry > a replayed start never downgrades a completed call [0.17ms]
+(pass) activity telemetry > failed calls preserve the full error when their start is replayed [0.06ms]
+(pass) activity telemetry > missing and invalid durations stay unknown rather than becoming zero [0.05ms]
+(pass) activity telemetry > calls are newest first and a retained terminal event can stand alone [0.07ms]
+
+::endgroup::
+
+::group::tests/index-run.test.ts:
+(pass) index run telemetry > a failed file does not finish a run that is still processing files [0.21ms]
+(pass) index run telemetry > terminal completion preserves partial failure and authoritative totals [0.04ms]
+(pass) index run telemetry > a new run clears prior failures and can complete with all files unchanged [0.04ms]
+(pass) index run telemetry > incremental batch totals may exclude unchanged files [0.03ms]
+(pass) index run telemetry > an incremental run with no changed files is complete, not perpetually running [0.04ms]
+(pass) index run telemetry > a run-level failure does not invent a failure for every unprocessed file [0.03ms]
+(pass) index run telemetry > reported terminal errors survive an incomplete event replay [0.03ms]
+(pass) index run telemetry > legacy terminal completion ends the run [0.02ms]
+(pass) index run telemetry > unrelated telemetry does not manufacture an indexing run [0.02ms]
+(pass) index run telemetry > fresh telemetry from a restarted server is newer even when IDs reset [0.04ms]
+
+::endgroup::
+
+ 35 pass
+ 0 fail
+ 116 expect() calls
+Ran 35 tests across 5 files. [171.00ms]

@@ -1,0 +1,2585 @@
+{
+  "platform": "Windows-2022Server-10.0.20348-SP0",
+  "clock": "time.perf_counter",
+  "scope": "Same machine, same exact Trust binary, alternating artifact order; three-file semantic corpus, full/edit/delete/warm and cold no-op; graph facts normalized only for temporary workspace and database timestamps",
+  "artifacts": {
+    "rust": {
+      "bytes": 13615616,
+      "sha256": "da44af7efb206b395c5d4f33b0c6318db9bc1f08aceb69c75392fbe275fb95c3"
+    },
+    "bun": {
+      "bytes": 116722688,
+      "sha256": "31af3cf1a4e7470b4039aee589969742d0de06fe918a7d7580732b4f7cb67fcb"
+    }
+  },
+  "trust": {
+    "path": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\trust-lsp.exe",
+    "sha256": "be8c37ba8478d075116a9bb850ca2166941bcfe755af2c6c254e64a60eedc605"
+  },
+  "samples": [
+    {
+      "sample": 0,
+      "runtime": "bun",
+      "passed": true,
+      "phase": "complete",
+      "workspace": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\stgraph-pair-bun-huolksd1",
+      "currentParentPid": 1344,
+      "launchToCatalogMs": 104.42230000001018,
+      "fullIndexMs": 291.3105000000087,
+      "memoryAfterFullIndex": {
+        "application": {
+          "residentBytes": 54292480,
+          "peakResidentBytes": 56279040,
+          "privateCommitBytes": 124903424,
+          "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+        },
+        "children": [
+          {
+            "residentBytes": 7200768,
+            "peakResidentBytes": 7200768,
+            "privateCommitBytes": 2686976,
+            "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+          }
+        ],
+        "phase": "Immediately after full indexing, before query/export samples"
+      },
+      "querySamplesMs": {
+        "search": [
+          1.6920000000482105,
+          0.9226999999327745,
+          0.7672000000411572,
+          0.7696000000123604,
+          0.8106000000225322,
+          0.9577000000717817,
+          0.9166999999479231,
+          0.7177999999612439,
+          0.755600000047707,
+          0.9159999999610591,
+          0.6944000000430606,
+          0.755099999992126,
+          0.7466999999223844,
+          0.8482000000640255,
+          0.7496999999148102,
+          0.9238000000095781,
+          0.847600000042803,
+          0.7269999999834909,
+          0.757000000021435,
+          0.7888999999750013
+        ],
+        "references": [
+          0.801099999989674,
+          0.5446000000119966,
+          0.48370000001796143,
+          0.5170000000589425,
+          0.5008000000543689,
+          0.46970000005330803,
+          0.4942000000482949,
+          0.563100000022132,
+          0.4926999999952386,
+          0.7284000000709057,
+          0.8305000000063956,
+          0.5871999999271793,
+          0.8993999999802327,
+          0.5062000000179978,
+          0.5194999999957872,
+          0.48730000003160967,
+          0.551299999983712,
+          0.5307999999786261,
+          0.4369999999198626,
+          0.4428999999390726
+        ],
+        "get_graph": [
+          1.066499999978987,
+          0.7137000000057014,
+          0.6638999999495354,
+          0.6673000000319007,
+          0.744699999927434,
+          0.762900000040645,
+          0.8047999999689637,
+          0.7522999999309832,
+          0.7742000000234839,
+          0.7841999999982363,
+          0.7058999999571824,
+          0.7470999998986372,
+          0.7342999999764288,
+          0.6806000000096901,
+          0.6287999999585736,
+          0.7322999999814783,
+          0.6733999999823936,
+          0.6430000000818836,
+          0.6393000001025939,
+          0.6499999999505235
+        ]
+      },
+      "firstExportMs": 5.433999999922889,
+      "firstExportStats": {
+        "success": true,
+        "vaultPath": "benchmark-vault",
+        "mode": "full",
+        "pousExported": 2,
+        "typesExported": 1,
+        "filesWritten": 4,
+        "filesSkipped": 0,
+        "durationMs": 5,
+        "indexWritten": true
+      },
+      "incrementalExportSamplesMs": [
+        1.8304999999827487,
+        1.7850000000407817,
+        1.5151000000059867,
+        1.5700000000151704,
+        1.5391000000590793,
+        1.6358000000309403,
+        1.5249000000494561,
+        1.586200000019744,
+        1.5763999999762746,
+        1.751300000023548,
+        1.760499999932108,
+        1.9144999999980428,
+        1.6878000000133397,
+        1.5656000000490167,
+        1.5726000000313434,
+        2.2320000000490836,
+        1.5819999999848733,
+        1.7074999999522333,
+        1.4724999999771171,
+        1.5476000000944623
+      ],
+      "incrementalExportServerSamplesMs": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "warmNoopMs": 1.575600000023769,
+      "warmNoopDatabase": {
+        "dataVersionBefore": 2,
+        "dataVersionAfter": 2,
+        "walSha256Before": "67a36784c8e4a3d40b2354dd7835f6b9fd19ff62e8bc26612cab4310fe99bf6b",
+        "walSha256After": "67a36784c8e4a3d40b2354dd7835f6b9fd19ff62e8bc26612cab4310fe99bf6b"
+      },
+      "oneFileEditMs": 56.337099999950624,
+      "deleteMs": 4.042000000026746,
+      "memoryAfterIndex": {
+        "residentBytes": 61952000,
+        "peakResidentBytes": 62050304,
+        "privateCommitBytes": 143491072,
+        "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+      },
+      "previousParentPid": 4304,
+      "previousParent": {
+        "pid": 4304,
+        "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\baseline-bun\\bin\\st-graph-rag-mcp.exe",
+        "creationTime": {
+          "clock": "windows-filetime-100ns",
+          "value": 134411323708839354
+        },
+        "exitTime": {
+          "clock": "windows-filetime-100ns",
+          "value": 0
+        },
+        "alive": true,
+        "exitCode": 259,
+        "errors": [],
+        "waitResult": 258
+      },
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "childrenBeforeColdNoop": [],
+      "processesBeforeColdNoop": {
+        "observedAtUnixNs": 1796658771594700100,
+        "observedChildPids": [],
+        "parent": {
+          "pid": 1344,
+          "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\baseline-bun\\bin\\st-graph-rag-mcp.exe",
+          "creationTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 134411323714700257
+          },
+          "exitTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 0
+          },
+          "alive": true,
+          "exitCode": 259,
+          "errors": [],
+          "waitResult": 258
+        },
+        "children": [],
+        "rawSnapshot": [
+          {
+            "pid": 1344,
+            "parentPid": 7772,
+            "executable": "st-graph-rag-mcp.exe",
+            "threads": 12
+          }
+        ],
+        "errors": []
+      },
+      "coldNoopMs": 17.303399999946123,
+      "coldNoopDatabase": {
+        "dataVersionBefore": 2,
+        "dataVersionAfter": 2,
+        "walSha256Before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "walSha256After": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "coldNoopResponse": {
+        "success": true,
+        "message": "Indexed 0/2 ST files; 2 unchanged; 0 failed",
+        "stats": {
+          "totalFiles": 2,
+          "indexedFiles": 0,
+          "skippedFiles": 2,
+          "totalEntities": 0,
+          "totalEdges": 0,
+          "totalTimeMs": 1,
+          "errors": 0,
+          "failedFiles": [],
+          "removedFiles": [],
+          "aborted": false
+        }
+      },
+      "childrenAfterColdNoop": [],
+      "processesAfterColdNoop": {
+        "observedAtUnixNs": 1796658771631763000,
+        "observedChildPids": [],
+        "parent": {
+          "pid": 1344,
+          "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\baseline-bun\\bin\\st-graph-rag-mcp.exe",
+          "creationTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 134411323714700257
+          },
+          "exitTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 0
+          },
+          "alive": true,
+          "exitCode": 259,
+          "errors": [],
+          "waitResult": 258
+        },
+        "children": [],
+        "rawSnapshot": [
+          {
+            "pid": 1344,
+            "parentPid": 7772,
+            "executable": "st-graph-rag-mcp.exe",
+            "threads": 12
+          }
+        ],
+        "errors": []
+      },
+      "coldNoopStats": {
+        "totalFiles": 2,
+        "indexedFiles": 0,
+        "skippedFiles": 2,
+        "totalEntities": 0,
+        "totalEdges": 0,
+        "totalTimeMs": 1,
+        "errors": 0,
+        "failedFiles": [],
+        "removedFiles": [],
+        "aborted": false
+      },
+      "stderrTail": "Starting ST MCP Server...\nTools available: 21 total\nResources available: 5 total (2 static, 3 templates)\n[WsServer] UI_ASSETS keys = 3\nTelemetry UI available at: http://127.0.0.1:61131\nST MCP server running on stdio transport\n[Dispatcher] Calling tool: index {\"lspPath\":\"D:\\\\a\\\\ST-graph-rag-mcp\\\\ST-graph-rag-mcp\\\\bin\\\\trust-lsp.exe\"}\n[ST SQLite] Database initialized at C:\\Users\\runneradmin\\AppData\\Local\\Temp\\stgraph-pair-bun-huolksd1\\.code-graph-rag\\st-graph.db\n[Dispatcher] Tool index completed successfully\n[ST SQLite] Database connection closed\n",
+      "lastShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      }
+    },
+    {
+      "sample": 0,
+      "runtime": "rust",
+      "passed": true,
+      "phase": "complete",
+      "workspace": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\stgraph-pair-rust-uexk_enn",
+      "currentParentPid": 7648,
+      "launchToCatalogMs": 18.70799999994688,
+      "fullIndexMs": 238.43239999996513,
+      "memoryAfterFullIndex": {
+        "application": {
+          "residentBytes": 10670080,
+          "peakResidentBytes": 10670080,
+          "privateCommitBytes": 3383296,
+          "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+        },
+        "children": [
+          {
+            "residentBytes": 7188480,
+            "peakResidentBytes": 7188480,
+            "privateCommitBytes": 2654208,
+            "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+          }
+        ],
+        "phase": "Immediately after full indexing, before query/export samples"
+      },
+      "querySamplesMs": {
+        "search": [
+          0.8986000000277272,
+          0.7061000000021522,
+          0.6323000000065804,
+          0.6988000000092143,
+          0.6267999999636231,
+          0.6889999999657448,
+          0.6218999999418884,
+          0.6855000000314249,
+          0.6325000000515502,
+          0.6135999999514752,
+          0.6121000000121057,
+          0.6498000000192405,
+          0.6329000000278029,
+          0.6149000000732485,
+          0.6187000000181797,
+          0.6158999999570369,
+          0.6266999999979816,
+          0.6253999999898952,
+          0.6359000000202286,
+          0.6303000000116299
+        ],
+        "references": [
+          0.7770999999365813,
+          0.6055999999716732,
+          0.6027999999105305,
+          0.6082999999534877,
+          0.6033000000797983,
+          0.6079999999428765,
+          0.5880999999590131,
+          0.603899999987334,
+          0.5989999999655993,
+          0.60320000000047,
+          0.5983999999443768,
+          0.5950999999413398,
+          0.5990000000792861,
+          0.5942000000231928,
+          0.5917999999383028,
+          0.60079999991558,
+          0.6853999999520966,
+          0.6072999999560125,
+          0.6126000000676868,
+          0.6115999999565247
+        ],
+        "get_graph": [
+          0.8784000000332526,
+          0.7673000000067987,
+          0.7525999999415944,
+          0.7497999999941385,
+          0.8024999999634019,
+          0.7890000000543296,
+          0.7585999999264459,
+          0.7489000000759916,
+          0.7679999999936626,
+          0.7798999999977241,
+          0.7600999999795022,
+          0.7339000000001761,
+          0.7460000000492073,
+          0.7464999999911015,
+          0.7249000000228989,
+          0.7325000000264481,
+          0.745199999983015,
+          0.7820000000720029,
+          0.7339000000001761,
+          0.7322999999814783
+        ]
+      },
+      "firstExportMs": 95.28890000001411,
+      "firstExportStats": {
+        "success": true,
+        "vaultPath": "benchmark-vault",
+        "mode": "full",
+        "pousExported": 2,
+        "typesExported": 1,
+        "filesWritten": 4,
+        "filesSkipped": 0,
+        "durationMs": 94,
+        "indexWritten": true
+      },
+      "incrementalExportSamplesMs": [
+        40.25969999997869,
+        39.4263000000592,
+        40.90159999998377,
+        46.894199999997,
+        37.35720000008769,
+        40.691900000069836,
+        44.30019999995238,
+        37.81430000003638,
+        38.676499999951375,
+        39.87389999997504,
+        40.61509999996815,
+        44.56389999995736,
+        38.29130000008263,
+        43.90540000008514,
+        40.98709999993844,
+        43.616099999894686,
+        41.26980000000913,
+        42.66009999992093,
+        43.36560000001555,
+        40.34240000009959
+      ],
+      "incrementalExportServerSamplesMs": [
+        39,
+        38,
+        40,
+        46,
+        36,
+        40,
+        43,
+        37,
+        38,
+        39,
+        40,
+        43,
+        37,
+        43,
+        40,
+        43,
+        40,
+        42,
+        42,
+        39
+      ],
+      "warmNoopMs": 2.2311999999828913,
+      "warmNoopDatabase": {
+        "dataVersionBefore": 2,
+        "dataVersionAfter": 2,
+        "walSha256Before": "3a796fae83287f28d9525fdbe50467ce00ec190666f9a52f0b2216772f3be457",
+        "walSha256After": "3a796fae83287f28d9525fdbe50467ce00ec190666f9a52f0b2216772f3be457"
+      },
+      "oneFileEditMs": 65.49789999996847,
+      "deleteMs": 5.569400000013047,
+      "memoryAfterIndex": {
+        "residentBytes": 11718656,
+        "peakResidentBytes": 11878400,
+        "privateCommitBytes": 3760128,
+        "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+      },
+      "previousParentPid": 5392,
+      "previousParent": {
+        "pid": 5392,
+        "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\st-graph-rag-mcp.exe",
+        "creationTime": {
+          "clock": "windows-filetime-100ns",
+          "value": 134411323716511102
+        },
+        "exitTime": {
+          "clock": "windows-filetime-100ns",
+          "value": 0
+        },
+        "alive": true,
+        "exitCode": 259,
+        "errors": [],
+        "waitResult": 258
+      },
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "childrenBeforeColdNoop": [],
+      "processesBeforeColdNoop": {
+        "observedAtUnixNs": 1796658773003565800,
+        "observedChildPids": [],
+        "parent": {
+          "pid": 7648,
+          "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\st-graph-rag-mcp.exe",
+          "creationTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 134411323729877392
+          },
+          "exitTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 0
+          },
+          "alive": true,
+          "exitCode": 259,
+          "errors": [],
+          "waitResult": 258
+        },
+        "children": [],
+        "rawSnapshot": [
+          {
+            "pid": 7648,
+            "parentPid": 7772,
+            "executable": "st-graph-rag-mcp.exe",
+            "threads": 8
+          }
+        ],
+        "errors": []
+      },
+      "coldNoopMs": 6.558499999982814,
+      "coldNoopDatabase": {
+        "dataVersionBefore": 2,
+        "dataVersionAfter": 2,
+        "walSha256Before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "walSha256After": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "coldNoopResponse": {
+        "success": true,
+        "message": "Indexed 0/2 ST files; 2 unchanged; 0 failed",
+        "stats": {
+          "totalFiles": 2,
+          "indexedFiles": 0,
+          "skippedFiles": 2,
+          "totalEntities": 0,
+          "totalEdges": 0,
+          "totalTimeMs": 4,
+          "errors": 0,
+          "failedFiles": [],
+          "removedFiles": [],
+          "aborted": false
+        }
+      },
+      "childrenAfterColdNoop": [],
+      "processesAfterColdNoop": {
+        "observedAtUnixNs": 1796658773024881000,
+        "observedChildPids": [],
+        "parent": {
+          "pid": 7648,
+          "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\st-graph-rag-mcp.exe",
+          "creationTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 134411323729877392
+          },
+          "exitTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 0
+          },
+          "alive": true,
+          "exitCode": 259,
+          "errors": [],
+          "waitResult": 258
+        },
+        "children": [],
+        "rawSnapshot": [
+          {
+            "pid": 7648,
+            "parentPid": 7772,
+            "executable": "st-graph-rag-mcp.exe",
+            "threads": 9
+          }
+        ],
+        "errors": []
+      },
+      "coldNoopStats": {
+        "totalFiles": 2,
+        "indexedFiles": 0,
+        "skippedFiles": 2,
+        "totalEntities": 0,
+        "totalEdges": 0,
+        "totalTimeMs": 4,
+        "errors": 0,
+        "failedFiles": [],
+        "removedFiles": [],
+        "aborted": false
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "lastShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      }
+    },
+    {
+      "sample": 1,
+      "runtime": "rust",
+      "passed": true,
+      "phase": "complete",
+      "workspace": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\stgraph-pair-rust-4m6hnhn4",
+      "currentParentPid": 4444,
+      "launchToCatalogMs": 22.293900000022404,
+      "fullIndexMs": 261.0051999999996,
+      "memoryAfterFullIndex": {
+        "application": {
+          "residentBytes": 10727424,
+          "peakResidentBytes": 10727424,
+          "privateCommitBytes": 3428352,
+          "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+        },
+        "children": [
+          {
+            "residentBytes": 7176192,
+            "peakResidentBytes": 7176192,
+            "privateCommitBytes": 2609152,
+            "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+          }
+        ],
+        "phase": "Immediately after full indexing, before query/export samples"
+      },
+      "querySamplesMs": {
+        "search": [
+          0.8559000000332162,
+          0.6475000000136788,
+          0.6391000000576241,
+          0.6172999999307649,
+          0.6201999999575492,
+          0.6218999999418884,
+          0.6200000000262662,
+          0.640699999962635,
+          0.6309999999984939,
+          0.6194000000050437,
+          0.6253999999898952,
+          0.7087000000183252,
+          0.6561999999803447,
+          0.6226000000424392,
+          0.617099999999482,
+          0.6256000000348649,
+          0.6194999999706852,
+          0.6353999999646476,
+          0.6134000000201922,
+          0.6189000000631495
+        ],
+        "references": [
+          0.7178999999268854,
+          0.630100000080347,
+          0.607199999990371,
+          0.5937000000812986,
+          0.5978000000368411,
+          0.607199999990371,
+          0.6869000000051528,
+          0.6114000000252418,
+          0.6161999999676482,
+          0.6225999999287524,
+          0.6118000000014945,
+          0.602500000013606,
+          0.5876000000171189,
+          0.5853000000115571,
+          0.6125999999539999,
+          0.6065999999691485,
+          0.6064000000378655,
+          0.6538000000091415,
+          0.5923999999595253,
+          0.5957999999282038
+        ],
+        "get_graph": [
+          0.9037000000944317,
+          0.7626999999956752,
+          0.805600000035156,
+          0.7709999999860884,
+          0.7537999999840395,
+          0.7335000000239233,
+          0.745899999969879,
+          0.7368999999926018,
+          0.7529999999178472,
+          0.7723999999598163,
+          0.762900000040645,
+          0.7459000000835658,
+          0.7239000000254237,
+          0.7276000000047134,
+          0.739299999963805,
+          0.8506000000352287,
+          0.7408999999825028,
+          0.7722999999941749,
+          0.7580999999845517,
+          0.7417000000486951
+        ]
+      },
+      "firstExportMs": 93.07290000003832,
+      "firstExportStats": {
+        "success": true,
+        "vaultPath": "benchmark-vault",
+        "mode": "full",
+        "pousExported": 2,
+        "typesExported": 1,
+        "filesWritten": 4,
+        "filesSkipped": 0,
+        "durationMs": 92,
+        "indexWritten": true
+      },
+      "incrementalExportSamplesMs": [
+        42.28570000009313,
+        49.64869999992061,
+        47.13630000003377,
+        42.79589999998734,
+        41.78309999997509,
+        44.52539999999772,
+        43.94170000000486,
+        43.94600000000537,
+        43.653400000039255,
+        42.039000000045235,
+        37.405000000035216,
+        41.27019999998538,
+        43.807299999912175,
+        42.114500000025146,
+        40.70139999998901,
+        45.76380000003155,
+        42.61810000002697,
+        42.93329999995876,
+        45.530500000040774,
+        43.09580000006008
+      ],
+      "incrementalExportServerSamplesMs": [
+        41,
+        49,
+        46,
+        42,
+        41,
+        43,
+        43,
+        43,
+        43,
+        41,
+        36,
+        40,
+        43,
+        41,
+        40,
+        45,
+        41,
+        42,
+        44,
+        42
+      ],
+      "warmNoopMs": 2.32359999995424,
+      "warmNoopDatabase": {
+        "dataVersionBefore": 2,
+        "dataVersionAfter": 2,
+        "walSha256Before": "a05703be6c5ae29b86f903bf8a782afe66d388f36bfc897e8e1249af8a2251d4",
+        "walSha256After": "a05703be6c5ae29b86f903bf8a782afe66d388f36bfc897e8e1249af8a2251d4"
+      },
+      "oneFileEditMs": 58.475799999996525,
+      "deleteMs": 5.726600000002691,
+      "memoryAfterIndex": {
+        "residentBytes": 11739136,
+        "peakResidentBytes": 11902976,
+        "privateCommitBytes": 3923968,
+        "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+      },
+      "previousParentPid": 2648,
+      "previousParent": {
+        "pid": 2648,
+        "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\st-graph-rag-mcp.exe",
+        "creationTime": {
+          "clock": "windows-filetime-100ns",
+          "value": 134411323730435737
+        },
+        "exitTime": {
+          "clock": "windows-filetime-100ns",
+          "value": 0
+        },
+        "alive": true,
+        "exitCode": 259,
+        "errors": [],
+        "waitResult": 258
+      },
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "childrenBeforeColdNoop": [],
+      "processesBeforeColdNoop": {
+        "observedAtUnixNs": 1796658774457534000,
+        "observedChildPids": [],
+        "parent": {
+          "pid": 4444,
+          "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\st-graph-rag-mcp.exe",
+          "creationTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 134411323744397165
+          },
+          "exitTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 0
+          },
+          "alive": true,
+          "exitCode": 259,
+          "errors": [],
+          "waitResult": 258
+        },
+        "children": [],
+        "rawSnapshot": [
+          {
+            "pid": 4444,
+            "parentPid": 7772,
+            "executable": "st-graph-rag-mcp.exe",
+            "threads": 8
+          }
+        ],
+        "errors": []
+      },
+      "coldNoopMs": 8.408399999893845,
+      "coldNoopDatabase": {
+        "dataVersionBefore": 2,
+        "dataVersionAfter": 2,
+        "walSha256Before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "walSha256After": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "coldNoopResponse": {
+        "success": true,
+        "message": "Indexed 0/2 ST files; 2 unchanged; 0 failed",
+        "stats": {
+          "totalFiles": 2,
+          "indexedFiles": 0,
+          "skippedFiles": 2,
+          "totalEntities": 0,
+          "totalEdges": 0,
+          "totalTimeMs": 5,
+          "errors": 0,
+          "failedFiles": [],
+          "removedFiles": [],
+          "aborted": false
+        }
+      },
+      "childrenAfterColdNoop": [],
+      "processesAfterColdNoop": {
+        "observedAtUnixNs": 1796658774477799600,
+        "observedChildPids": [],
+        "parent": {
+          "pid": 4444,
+          "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\st-graph-rag-mcp.exe",
+          "creationTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 134411323744397165
+          },
+          "exitTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 0
+          },
+          "alive": true,
+          "exitCode": 259,
+          "errors": [],
+          "waitResult": 258
+        },
+        "children": [],
+        "rawSnapshot": [
+          {
+            "pid": 4444,
+            "parentPid": 7772,
+            "executable": "st-graph-rag-mcp.exe",
+            "threads": 9
+          }
+        ],
+        "errors": []
+      },
+      "coldNoopStats": {
+        "totalFiles": 2,
+        "indexedFiles": 0,
+        "skippedFiles": 2,
+        "totalEntities": 0,
+        "totalEdges": 0,
+        "totalTimeMs": 5,
+        "errors": 0,
+        "failedFiles": [],
+        "removedFiles": [],
+        "aborted": false
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "lastShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      }
+    },
+    {
+      "sample": 1,
+      "runtime": "bun",
+      "passed": true,
+      "phase": "complete",
+      "workspace": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\stgraph-pair-bun-ge4629g9",
+      "currentParentPid": 3044,
+      "launchToCatalogMs": 117.89110000006531,
+      "fullIndexMs": 292.59639999997944,
+      "memoryAfterFullIndex": {
+        "application": {
+          "residentBytes": 51838976,
+          "peakResidentBytes": 54304768,
+          "privateCommitBytes": 124964864,
+          "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+        },
+        "children": [
+          {
+            "residentBytes": 7217152,
+            "peakResidentBytes": 7217152,
+            "privateCommitBytes": 2682880,
+            "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+          }
+        ],
+        "phase": "Immediately after full indexing, before query/export samples"
+      },
+      "querySamplesMs": {
+        "search": [
+          1.6069999999217544,
+          0.944300000014664,
+          0.8725000000140426,
+          0.8309999999482898,
+          0.785299999961353,
+          0.9344999999711945,
+          0.9155999999848063,
+          0.745199999983015,
+          0.6817999999384483,
+          0.7888999999750013,
+          0.7427000000461703,
+          0.7396999999400578,
+          0.7731999999123218,
+          0.8823000000575121,
+          0.7593000000269967,
+          0.947400000086418,
+          0.847799999974086,
+          0.7065999999440464,
+          0.8109999999987849,
+          0.8182000000260814
+        ],
+        "references": [
+          0.8417999999892345,
+          0.5837999999585008,
+          0.5045000000336586,
+          0.5280999999968117,
+          0.5116000000953136,
+          0.507399999946756,
+          0.5092000000104235,
+          0.5938000000469401,
+          0.48370000001796143,
+          0.755099999992126,
+          0.8700999999291525,
+          0.5741999999600012,
+          0.8771999999908076,
+          0.5320000000210712,
+          0.56449999999586,
+          0.5672999999433159,
+          0.5959999999731735,
+          0.5060999999386695,
+          0.4331999999749314,
+          0.40930000000116706
+        ],
+        "get_graph": [
+          1.0902000000214684,
+          0.7100999999920532,
+          0.7371000000375716,
+          0.708400000007714,
+          0.7187999999587191,
+          0.7192000000486587,
+          0.7739000000128726,
+          0.7209000000329979,
+          0.721400000088579,
+          0.7587999999714157,
+          0.6639000000632223,
+          0.7256000000097629,
+          0.6498000000192405,
+          0.6450999999287887,
+          0.6271000000879212,
+          0.7126999998945394,
+          0.6509999999479987,
+          0.6315000000540749,
+          0.6304000000909582,
+          0.6392000000232656
+        ]
+      },
+      "firstExportMs": 5.211400000007416,
+      "firstExportStats": {
+        "success": true,
+        "vaultPath": "benchmark-vault",
+        "mode": "full",
+        "pousExported": 2,
+        "typesExported": 1,
+        "filesWritten": 4,
+        "filesSkipped": 0,
+        "durationMs": 4,
+        "indexWritten": true
+      },
+      "incrementalExportSamplesMs": [
+        1.9168000000036045,
+        1.5866999999616382,
+        1.5425000000277578,
+        1.7252999999755048,
+        1.5660999999909109,
+        1.5842000000247936,
+        1.510199999984252,
+        1.5879999999697247,
+        1.558100000011109,
+        1.7126000000189379,
+        1.906100000041988,
+        1.8365999999332416,
+        1.5650000000277942,
+        1.5750000000025466,
+        1.6197999999576496,
+        2.0740999999588894,
+        1.5918999999939842,
+        1.544200000012097,
+        1.4863000000104876,
+        1.6325000000279033
+      ],
+      "incrementalExportServerSamplesMs": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "warmNoopMs": 1.6166999999995824,
+      "warmNoopDatabase": {
+        "dataVersionBefore": 2,
+        "dataVersionAfter": 2,
+        "walSha256Before": "c0b2f79f2147b8d1108a1a26df305e0f4ee8ee6595f2b85b4cd07fab7751a1a8",
+        "walSha256After": "c0b2f79f2147b8d1108a1a26df305e0f4ee8ee6595f2b85b4cd07fab7751a1a8"
+      },
+      "oneFileEditMs": 56.48200000007364,
+      "deleteMs": 4.2983999999250955,
+      "memoryAfterIndex": {
+        "residentBytes": 59580416,
+        "peakResidentBytes": 59678720,
+        "privateCommitBytes": 142630912,
+        "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+      },
+      "previousParentPid": 1928,
+      "previousParent": {
+        "pid": 1928,
+        "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\baseline-bun\\bin\\st-graph-rag-mcp.exe",
+        "creationTime": {
+          "clock": "windows-filetime-100ns",
+          "value": 134411323744959017
+        },
+        "exitTime": {
+          "clock": "windows-filetime-100ns",
+          "value": 0
+        },
+        "alive": true,
+        "exitCode": 259,
+        "errors": [],
+        "waitResult": 258
+      },
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "childrenBeforeColdNoop": [],
+      "processesBeforeColdNoop": {
+        "observedAtUnixNs": 1796658775203821500,
+        "observedChildPids": [],
+        "parent": {
+          "pid": 3044,
+          "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\baseline-bun\\bin\\st-graph-rag-mcp.exe",
+          "creationTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 134411323751013794
+          },
+          "exitTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 0
+          },
+          "alive": true,
+          "exitCode": 259,
+          "errors": [],
+          "waitResult": 258
+        },
+        "children": [],
+        "rawSnapshot": [
+          {
+            "pid": 3044,
+            "parentPid": 7772,
+            "executable": "st-graph-rag-mcp.exe",
+            "threads": 12
+          }
+        ],
+        "errors": []
+      },
+      "coldNoopMs": 13.76340000001619,
+      "coldNoopDatabase": {
+        "dataVersionBefore": 2,
+        "dataVersionAfter": 2,
+        "walSha256Before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "walSha256After": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "coldNoopResponse": {
+        "success": true,
+        "message": "Indexed 0/2 ST files; 2 unchanged; 0 failed",
+        "stats": {
+          "totalFiles": 2,
+          "indexedFiles": 0,
+          "skippedFiles": 2,
+          "totalEntities": 0,
+          "totalEdges": 0,
+          "totalTimeMs": 1,
+          "errors": 0,
+          "failedFiles": [],
+          "removedFiles": [],
+          "aborted": false
+        }
+      },
+      "childrenAfterColdNoop": [],
+      "processesAfterColdNoop": {
+        "observedAtUnixNs": 1796658775235072900,
+        "observedChildPids": [],
+        "parent": {
+          "pid": 3044,
+          "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\baseline-bun\\bin\\st-graph-rag-mcp.exe",
+          "creationTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 134411323751013794
+          },
+          "exitTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 0
+          },
+          "alive": true,
+          "exitCode": 259,
+          "errors": [],
+          "waitResult": 258
+        },
+        "children": [],
+        "rawSnapshot": [
+          {
+            "pid": 3044,
+            "parentPid": 7772,
+            "executable": "st-graph-rag-mcp.exe",
+            "threads": 12
+          }
+        ],
+        "errors": []
+      },
+      "coldNoopStats": {
+        "totalFiles": 2,
+        "indexedFiles": 0,
+        "skippedFiles": 2,
+        "totalEntities": 0,
+        "totalEdges": 0,
+        "totalTimeMs": 1,
+        "errors": 0,
+        "failedFiles": [],
+        "removedFiles": [],
+        "aborted": false
+      },
+      "stderrTail": "Starting ST MCP Server...\nTools available: 21 total\nResources available: 5 total (2 static, 3 templates)\n[WsServer] UI_ASSETS keys = 3\nTelemetry UI available at: http://127.0.0.1:61131\nST MCP server running on stdio transport\n[Dispatcher] Calling tool: index {\"lspPath\":\"D:\\\\a\\\\ST-graph-rag-mcp\\\\ST-graph-rag-mcp\\\\bin\\\\trust-lsp.exe\"}\n[ST SQLite] Database initialized at C:\\Users\\runneradmin\\AppData\\Local\\Temp\\stgraph-pair-bun-ge4629g9\\.code-graph-rag\\st-graph.db\n[Dispatcher] Tool index completed successfully\n[ST SQLite] Database connection closed\n",
+      "lastShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      }
+    },
+    {
+      "sample": 2,
+      "runtime": "bun",
+      "passed": true,
+      "phase": "complete",
+      "workspace": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\stgraph-pair-bun-v49kgacm",
+      "currentParentPid": 3884,
+      "launchToCatalogMs": 107.7700000000732,
+      "fullIndexMs": 294.70130000004247,
+      "memoryAfterFullIndex": {
+        "application": {
+          "residentBytes": 51245056,
+          "peakResidentBytes": 53092352,
+          "privateCommitBytes": 124243968,
+          "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+        },
+        "children": [
+          {
+            "residentBytes": 7208960,
+            "peakResidentBytes": 7208960,
+            "privateCommitBytes": 2678784,
+            "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+          }
+        ],
+        "phase": "Immediately after full indexing, before query/export samples"
+      },
+      "querySamplesMs": {
+        "search": [
+          1.7687999999225212,
+          0.933700000018689,
+          0.7837000000563421,
+          0.7597000000032494,
+          0.7461000000148488,
+          0.9483000000045649,
+          0.9429999998928906,
+          0.7145999999238484,
+          0.6748999999217631,
+          0.9047999999438616,
+          0.7150000000137879,
+          0.761500000066917,
+          0.8245999999871856,
+          0.8212999999841486,
+          0.7329999999683423,
+          0.8873000000448883,
+          0.8355999999594133,
+          0.7158000000799802,
+          0.8250999999290798,
+          0.8358999999700245
+        ],
+        "references": [
+          0.8136999999805994,
+          0.6020000000717118,
+          0.4957999999533058,
+          0.5029000000149608,
+          0.49300000000584987,
+          0.515199999995275,
+          0.5101000000422573,
+          0.56449999999586,
+          0.46950000000833825,
+          0.8084999999482534,
+          0.7933999999067964,
+          0.5939999999782231,
+          0.8480999999846972,
+          0.5075000000260843,
+          0.5091000000447821,
+          0.662400000010166,
+          0.5779000000529777,
+          0.4687999999077874,
+          0.42529999996077095,
+          0.4275999999663327
+        ],
+        "get_graph": [
+          1.0367999999516542,
+          0.6611000000020795,
+          0.6227000000080807,
+          0.6534999999985303,
+          0.7425000000012005,
+          0.6798999999091393,
+          0.8599000000231172,
+          0.6896999999526088,
+          0.7751000000553177,
+          0.7602000000588305,
+          0.665000000026339,
+          0.7329000000027008,
+          0.6673000000319007,
+          0.6771000000753702,
+          0.6215000000793225,
+          0.7250999999541818,
+          0.650400000040463,
+          0.6372000000283151,
+          1.3368999999556763,
+          0.6472000000030675
+        ]
+      },
+      "firstExportMs": 8.007600000041748,
+      "firstExportStats": {
+        "success": true,
+        "vaultPath": "benchmark-vault",
+        "mode": "full",
+        "pousExported": 2,
+        "typesExported": 1,
+        "filesWritten": 4,
+        "filesSkipped": 0,
+        "durationMs": 7,
+        "indexWritten": true
+      },
+      "incrementalExportSamplesMs": [
+        2.383300000019517,
+        2.009599999951206,
+        2.259399999957168,
+        1.7892000000756525,
+        1.9907999999304593,
+        2.141300000062074,
+        1.7204000000674569,
+        2.1494000000075175,
+        1.9243000000415122,
+        2.0176000000446948,
+        2.725600000076156,
+        2.3230000000467044,
+        1.6826999999466352,
+        1.5714999999545398,
+        1.648700000032477,
+        2.315799999905721,
+        1.6292999999905078,
+        1.5647999999828244,
+        1.566599999932805,
+        1.5906999999515392
+      ],
+      "incrementalExportServerSamplesMs": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "warmNoopMs": 1.9674999999779175,
+      "warmNoopDatabase": {
+        "dataVersionBefore": 2,
+        "dataVersionAfter": 2,
+        "walSha256Before": "c055de4d044cafa6150b4a6ef0926baea74e850cf57a73204693e3268a309598",
+        "walSha256After": "c055de4d044cafa6150b4a6ef0926baea74e850cf57a73204693e3268a309598"
+      },
+      "oneFileEditMs": 56.25710000003892,
+      "deleteMs": 4.130199999963224,
+      "memoryAfterIndex": {
+        "residentBytes": 59011072,
+        "peakResidentBytes": 59133952,
+        "privateCommitBytes": 144404480,
+        "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+      },
+      "previousParentPid": 3980,
+      "previousParent": {
+        "pid": 3980,
+        "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\baseline-bun\\bin\\st-graph-rag-mcp.exe",
+        "creationTime": {
+          "clock": "windows-filetime-100ns",
+          "value": 134411323752564220
+        },
+        "exitTime": {
+          "clock": "windows-filetime-100ns",
+          "value": 0
+        },
+        "alive": true,
+        "exitCode": 259,
+        "errors": [],
+        "waitResult": 258
+      },
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "childrenBeforeColdNoop": [],
+      "processesBeforeColdNoop": {
+        "observedAtUnixNs": 1796658775959966600,
+        "observedChildPids": [],
+        "parent": {
+          "pid": 3884,
+          "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\baseline-bun\\bin\\st-graph-rag-mcp.exe",
+          "creationTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 134411323758572102
+          },
+          "exitTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 0
+          },
+          "alive": true,
+          "exitCode": 259,
+          "errors": [],
+          "waitResult": 258
+        },
+        "children": [],
+        "rawSnapshot": [
+          {
+            "pid": 3884,
+            "parentPid": 7772,
+            "executable": "st-graph-rag-mcp.exe",
+            "threads": 12
+          }
+        ],
+        "errors": []
+      },
+      "coldNoopMs": 13.88540000004923,
+      "coldNoopDatabase": {
+        "dataVersionBefore": 2,
+        "dataVersionAfter": 2,
+        "walSha256Before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "walSha256After": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "coldNoopResponse": {
+        "success": true,
+        "message": "Indexed 0/2 ST files; 2 unchanged; 0 failed",
+        "stats": {
+          "totalFiles": 2,
+          "indexedFiles": 0,
+          "skippedFiles": 2,
+          "totalEntities": 0,
+          "totalEdges": 0,
+          "totalTimeMs": 1,
+          "errors": 0,
+          "failedFiles": [],
+          "removedFiles": [],
+          "aborted": false
+        }
+      },
+      "childrenAfterColdNoop": [],
+      "processesAfterColdNoop": {
+        "observedAtUnixNs": 1796658775975589400,
+        "observedChildPids": [],
+        "parent": {
+          "pid": 3884,
+          "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\baseline-bun\\bin\\st-graph-rag-mcp.exe",
+          "creationTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 134411323758572102
+          },
+          "exitTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 0
+          },
+          "alive": true,
+          "exitCode": 259,
+          "errors": [],
+          "waitResult": 258
+        },
+        "children": [],
+        "rawSnapshot": [
+          {
+            "pid": 3884,
+            "parentPid": 7772,
+            "executable": "st-graph-rag-mcp.exe",
+            "threads": 12
+          }
+        ],
+        "errors": []
+      },
+      "coldNoopStats": {
+        "totalFiles": 2,
+        "indexedFiles": 0,
+        "skippedFiles": 2,
+        "totalEntities": 0,
+        "totalEdges": 0,
+        "totalTimeMs": 1,
+        "errors": 0,
+        "failedFiles": [],
+        "removedFiles": [],
+        "aborted": false
+      },
+      "stderrTail": "Starting ST MCP Server...\nTools available: 21 total\nResources available: 5 total (2 static, 3 templates)\n[WsServer] UI_ASSETS keys = 3\nTelemetry UI available at: http://127.0.0.1:61131\nST MCP server running on stdio transport\n[Dispatcher] Calling tool: index {\"lspPath\":\"D:\\\\a\\\\ST-graph-rag-mcp\\\\ST-graph-rag-mcp\\\\bin\\\\trust-lsp.exe\"}\n[ST SQLite] Database initialized at C:\\Users\\runneradmin\\AppData\\Local\\Temp\\stgraph-pair-bun-v49kgacm\\.code-graph-rag\\st-graph.db\n[Dispatcher] Tool index completed successfully\n[ST SQLite] Database connection closed\n",
+      "lastShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      }
+    },
+    {
+      "sample": 2,
+      "runtime": "rust",
+      "passed": true,
+      "phase": "complete",
+      "workspace": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\stgraph-pair-rust-tkckdl8h",
+      "currentParentPid": 3876,
+      "launchToCatalogMs": 18.99109999999382,
+      "fullIndexMs": 262.05989999994017,
+      "memoryAfterFullIndex": {
+        "application": {
+          "residentBytes": 10678272,
+          "peakResidentBytes": 10678272,
+          "privateCommitBytes": 3313664,
+          "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+        },
+        "children": [
+          {
+            "residentBytes": 7184384,
+            "peakResidentBytes": 7184384,
+            "privateCommitBytes": 2617344,
+            "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+          }
+        ],
+        "phase": "Immediately after full indexing, before query/export samples"
+      },
+      "querySamplesMs": {
+        "search": [
+          0.8032000000639528,
+          0.5898000000570391,
+          0.548699999967539,
+          0.5409999999983484,
+          0.5449000000226079,
+          0.5421000000751519,
+          0.5313999999998487,
+          0.5313999999998487,
+          0.5303000000367319,
+          0.5328999999392181,
+          0.5357000000003609,
+          0.5425999999033593,
+          0.5459999999857246,
+          0.5319000000554297,
+          0.5248999999594162,
+          0.5821999999398031,
+          0.5280000000311702,
+          0.5406999999877371,
+          0.5414000000882879,
+          0.5389000000377564
+        ],
+        "references": [
+          0.6096999999272157,
+          0.5314999999654901,
+          0.5227000000331827,
+          0.5307000000129847,
+          0.5234999999856882,
+          0.5253000000493557,
+          0.5181999999877007,
+          0.5239999999275824,
+          0.5186000000776403,
+          0.5286000000523927,
+          0.5193000000645043,
+          0.51640000003772,
+          0.517800000011448,
+          0.5241999999725522,
+          0.5165000000033615,
+          0.5239000000756278,
+          0.5162999999583917,
+          0.5200000000513683,
+          0.515000000063992,
+          0.5330999999841879
+        ],
+        "get_graph": [
+          0.789100000019971,
+          0.6418000000394386,
+          0.7448000000067623,
+          0.6525999999666965,
+          0.6815000000415239,
+          0.6393000001025939,
+          0.6407000000763219,
+          0.6329000000278029,
+          0.654599999961647,
+          0.6455000000187283,
+          0.6325000000515502,
+          0.6309999999984939,
+          0.6261999999424006,
+          0.6287999999585736,
+          0.6224999999631109,
+          0.6897999999182503,
+          0.6350999999540363,
+          0.6225999999287524,
+          0.6430999999338383,
+          0.6251999999449254
+        ]
+      },
+      "firstExportMs": 93.2465000000775,
+      "firstExportStats": {
+        "success": true,
+        "vaultPath": "benchmark-vault",
+        "mode": "full",
+        "pousExported": 2,
+        "typesExported": 1,
+        "filesWritten": 4,
+        "filesSkipped": 0,
+        "durationMs": 92,
+        "indexWritten": true
+      },
+      "incrementalExportSamplesMs": [
+        40.45299999995677,
+        45.25869999997667,
+        46.423399999980575,
+        37.030300000083116,
+        39.414999999962674,
+        37.205299999982344,
+        41.195799999968585,
+        40.19710000000032,
+        40.73879999998553,
+        39.04020000004493,
+        37.56039999996119,
+        37.7126999999291,
+        40.321699999935845,
+        45.40190000000166,
+        42.42260000000897,
+        44.03960000001916,
+        40.34230000002026,
+        41.928600000005645,
+        39.72369999996772,
+        36.55100000003131
+      ],
+      "incrementalExportServerSamplesMs": [
+        39,
+        44,
+        45,
+        36,
+        38,
+        36,
+        40,
+        39,
+        40,
+        38,
+        36,
+        37,
+        39,
+        44,
+        41,
+        43,
+        39,
+        41,
+        39,
+        36
+      ],
+      "warmNoopMs": 2.1030999999993583,
+      "warmNoopDatabase": {
+        "dataVersionBefore": 2,
+        "dataVersionAfter": 2,
+        "walSha256Before": "4e27957da58b72085bdf0d6094f8be04d75b9a6903a74128639a666a69f82cdf",
+        "walSha256After": "4e27957da58b72085bdf0d6094f8be04d75b9a6903a74128639a666a69f82cdf"
+      },
+      "oneFileEditMs": 64.41879999999855,
+      "deleteMs": 5.30679999997119,
+      "memoryAfterIndex": {
+        "residentBytes": 11620352,
+        "peakResidentBytes": 11980800,
+        "privateCommitBytes": 3461120,
+        "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+      },
+      "previousParentPid": 1008,
+      "previousParent": {
+        "pid": 1008,
+        "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\st-graph-rag-mcp.exe",
+        "creationTime": {
+          "clock": "windows-filetime-100ns",
+          "value": 134411323760104423
+        },
+        "exitTime": {
+          "clock": "windows-filetime-100ns",
+          "value": 0
+        },
+        "alive": true,
+        "exitCode": 259,
+        "errors": [],
+        "waitResult": 258
+      },
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "childrenBeforeColdNoop": [],
+      "processesBeforeColdNoop": {
+        "observedAtUnixNs": 1796658777353533600,
+        "observedChildPids": [],
+        "parent": {
+          "pid": 3876,
+          "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\st-graph-rag-mcp.exe",
+          "creationTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 134411323773398473
+          },
+          "exitTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 0
+          },
+          "alive": true,
+          "exitCode": 259,
+          "errors": [],
+          "waitResult": 258
+        },
+        "children": [],
+        "rawSnapshot": [
+          {
+            "pid": 3876,
+            "parentPid": 7772,
+            "executable": "st-graph-rag-mcp.exe",
+            "threads": 8
+          }
+        ],
+        "errors": []
+      },
+      "coldNoopMs": 6.452000000081171,
+      "coldNoopDatabase": {
+        "dataVersionBefore": 2,
+        "dataVersionAfter": 2,
+        "walSha256Before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "walSha256After": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "coldNoopResponse": {
+        "success": true,
+        "message": "Indexed 0/2 ST files; 2 unchanged; 0 failed",
+        "stats": {
+          "totalFiles": 2,
+          "indexedFiles": 0,
+          "skippedFiles": 2,
+          "totalEntities": 0,
+          "totalEdges": 0,
+          "totalTimeMs": 3,
+          "errors": 0,
+          "failedFiles": [],
+          "removedFiles": [],
+          "aborted": false
+        }
+      },
+      "childrenAfterColdNoop": [],
+      "processesAfterColdNoop": {
+        "observedAtUnixNs": 1796658777369164200,
+        "observedChildPids": [],
+        "parent": {
+          "pid": 3876,
+          "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\st-graph-rag-mcp.exe",
+          "creationTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 134411323773398473
+          },
+          "exitTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 0
+          },
+          "alive": true,
+          "exitCode": 259,
+          "errors": [],
+          "waitResult": 258
+        },
+        "children": [],
+        "rawSnapshot": [
+          {
+            "pid": 3876,
+            "parentPid": 7772,
+            "executable": "st-graph-rag-mcp.exe",
+            "threads": 9
+          }
+        ],
+        "errors": []
+      },
+      "coldNoopStats": {
+        "totalFiles": 2,
+        "indexedFiles": 0,
+        "skippedFiles": 2,
+        "totalEntities": 0,
+        "totalEdges": 0,
+        "totalTimeMs": 3,
+        "errors": 0,
+        "failedFiles": [],
+        "removedFiles": [],
+        "aborted": false
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "lastShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "pair": 0,
+      "stage": "full",
+      "passed": true
+    },
+    {
+      "pair": 0,
+      "stage": "edit",
+      "passed": true
+    },
+    {
+      "pair": 0,
+      "stage": "delete",
+      "passed": true
+    },
+    {
+      "pair": 1,
+      "stage": "full",
+      "passed": true
+    },
+    {
+      "pair": 1,
+      "stage": "edit",
+      "passed": true
+    },
+    {
+      "pair": 1,
+      "stage": "delete",
+      "passed": true
+    },
+    {
+      "pair": 2,
+      "stage": "full",
+      "passed": true
+    },
+    {
+      "pair": 2,
+      "stage": "edit",
+      "passed": true
+    },
+    {
+      "pair": 2,
+      "stage": "delete",
+      "passed": true
+    }
+  ],
+  "startup": {
+    "rust": {
+      "samplesMs": [
+        17.580199999997603,
+        17.769799999996394,
+        19.943800000078227,
+        16.21060000002217,
+        18.837500000017826,
+        16.919400000006135,
+        18.768099999988408,
+        17.340800000056333,
+        18.1056000000126,
+        16.747300000020005,
+        17.244100000084472,
+        17.686999999909858,
+        17.78999999999087,
+        15.4622999999674,
+        18.308999999931075,
+        16.649099999995087,
+        18.427699999961078,
+        16.1239999999907,
+        16.364899999985028,
+        21.48269999997865
+      ],
+      "medianMs": 17.63359999995373,
+      "p95Ms": 19.943800000078227
+    },
+    "bun": {
+      "samplesMs": [
+        106.05329999998503,
+        107.03939999996237,
+        106.81380000005447,
+        108.03899999996247,
+        107.30690000002596,
+        115.76490000004469,
+        104.55839999997352,
+        104.20479999993404,
+        106.5157000000454,
+        106.80820000004587,
+        108.07760000000144,
+        108.22359999997389,
+        107.91899999992438,
+        106.99639999995725,
+        106.38689999996132,
+        104.5149000000265,
+        105.89970000000903,
+        106.82620000000043,
+        109.0495999999348,
+        108.53529999997136
+      ],
+      "medianMs": 106.91129999997884,
+      "p95Ms": 109.0495999999348
+    }
+  },
+  "passed": true,
+  "incomplete": false,
+  "phase": "complete",
+  "medians": {
+    "rust": {
+      "launchToCatalogMs": 18.99109999999382,
+      "fullIndexMs": 261.0051999999996,
+      "warmNoopMs": 2.2311999999828913,
+      "oneFileEditMs": 64.41879999999855,
+      "deleteMs": 5.569400000013047,
+      "coldNoopMs": 6.558499999982814,
+      "firstExportMs": 93.2465000000775
+    },
+    "bun": {
+      "launchToCatalogMs": 107.7700000000732,
+      "fullIndexMs": 292.59639999997944,
+      "warmNoopMs": 1.6166999999995824,
+      "oneFileEditMs": 56.337099999950624,
+      "deleteMs": 4.130199999963224,
+      "coldNoopMs": 13.88540000004923,
+      "firstExportMs": 5.433999999922889
+    }
+  },
+  "queryDistributions": {
+    "rust": {
+      "search": {
+        "samplesMs": [
+          0.8986000000277272,
+          0.7061000000021522,
+          0.6323000000065804,
+          0.6988000000092143,
+          0.6267999999636231,
+          0.6889999999657448,
+          0.6218999999418884,
+          0.6855000000314249,
+          0.6325000000515502,
+          0.6135999999514752,
+          0.6121000000121057,
+          0.6498000000192405,
+          0.6329000000278029,
+          0.6149000000732485,
+          0.6187000000181797,
+          0.6158999999570369,
+          0.6266999999979816,
+          0.6253999999898952,
+          0.6359000000202286,
+          0.6303000000116299,
+          0.8559000000332162,
+          0.6475000000136788,
+          0.6391000000576241,
+          0.6172999999307649,
+          0.6201999999575492,
+          0.6218999999418884,
+          0.6200000000262662,
+          0.640699999962635,
+          0.6309999999984939,
+          0.6194000000050437,
+          0.6253999999898952,
+          0.7087000000183252,
+          0.6561999999803447,
+          0.6226000000424392,
+          0.617099999999482,
+          0.6256000000348649,
+          0.6194999999706852,
+          0.6353999999646476,
+          0.6134000000201922,
+          0.6189000000631495,
+          0.8032000000639528,
+          0.5898000000570391,
+          0.548699999967539,
+          0.5409999999983484,
+          0.5449000000226079,
+          0.5421000000751519,
+          0.5313999999998487,
+          0.5313999999998487,
+          0.5303000000367319,
+          0.5328999999392181,
+          0.5357000000003609,
+          0.5425999999033593,
+          0.5459999999857246,
+          0.5319000000554297,
+          0.5248999999594162,
+          0.5821999999398031,
+          0.5280000000311702,
+          0.5406999999877371,
+          0.5414000000882879,
+          0.5389000000377564
+        ],
+        "medianMs": 0.6197499999984757,
+        "p95Ms": 0.7087000000183252
+      },
+      "references": {
+        "samplesMs": [
+          0.7770999999365813,
+          0.6055999999716732,
+          0.6027999999105305,
+          0.6082999999534877,
+          0.6033000000797983,
+          0.6079999999428765,
+          0.5880999999590131,
+          0.603899999987334,
+          0.5989999999655993,
+          0.60320000000047,
+          0.5983999999443768,
+          0.5950999999413398,
+          0.5990000000792861,
+          0.5942000000231928,
+          0.5917999999383028,
+          0.60079999991558,
+          0.6853999999520966,
+          0.6072999999560125,
+          0.6126000000676868,
+          0.6115999999565247,
+          0.7178999999268854,
+          0.630100000080347,
+          0.607199999990371,
+          0.5937000000812986,
+          0.5978000000368411,
+          0.607199999990371,
+          0.6869000000051528,
+          0.6114000000252418,
+          0.6161999999676482,
+          0.6225999999287524,
+          0.6118000000014945,
+          0.602500000013606,
+          0.5876000000171189,
+          0.5853000000115571,
+          0.6125999999539999,
+          0.6065999999691485,
+          0.6064000000378655,
+          0.6538000000091415,
+          0.5923999999595253,
+          0.5957999999282038,
+          0.6096999999272157,
+          0.5314999999654901,
+          0.5227000000331827,
+          0.5307000000129847,
+          0.5234999999856882,
+          0.5253000000493557,
+          0.5181999999877007,
+          0.5239999999275824,
+          0.5186000000776403,
+          0.5286000000523927,
+          0.5193000000645043,
+          0.51640000003772,
+          0.517800000011448,
+          0.5241999999725522,
+          0.5165000000033615,
+          0.5239000000756278,
+          0.5162999999583917,
+          0.5200000000513683,
+          0.515000000063992,
+          0.5330999999841879
+        ],
+        "medianMs": 0.598699999954988,
+        "p95Ms": 0.6853999999520966
+      },
+      "get_graph": {
+        "samplesMs": [
+          0.8784000000332526,
+          0.7673000000067987,
+          0.7525999999415944,
+          0.7497999999941385,
+          0.8024999999634019,
+          0.7890000000543296,
+          0.7585999999264459,
+          0.7489000000759916,
+          0.7679999999936626,
+          0.7798999999977241,
+          0.7600999999795022,
+          0.7339000000001761,
+          0.7460000000492073,
+          0.7464999999911015,
+          0.7249000000228989,
+          0.7325000000264481,
+          0.745199999983015,
+          0.7820000000720029,
+          0.7339000000001761,
+          0.7322999999814783,
+          0.9037000000944317,
+          0.7626999999956752,
+          0.805600000035156,
+          0.7709999999860884,
+          0.7537999999840395,
+          0.7335000000239233,
+          0.745899999969879,
+          0.7368999999926018,
+          0.7529999999178472,
+          0.7723999999598163,
+          0.762900000040645,
+          0.7459000000835658,
+          0.7239000000254237,
+          0.7276000000047134,
+          0.739299999963805,
+          0.8506000000352287,
+          0.7408999999825028,
+          0.7722999999941749,
+          0.7580999999845517,
+          0.7417000000486951,
+          0.789100000019971,
+          0.6418000000394386,
+          0.7448000000067623,
+          0.6525999999666965,
+          0.6815000000415239,
+          0.6393000001025939,
+          0.6407000000763219,
+          0.6329000000278029,
+          0.654599999961647,
+          0.6455000000187283,
+          0.6325000000515502,
+          0.6309999999984939,
+          0.6261999999424006,
+          0.6287999999585736,
+          0.6224999999631109,
+          0.6897999999182503,
+          0.6350999999540363,
+          0.6225999999287524,
+          0.6430999999338383,
+          0.6251999999449254
+        ],
+        "medianMs": 0.7432500000277287,
+        "p95Ms": 0.805600000035156
+      }
+    },
+    "bun": {
+      "search": {
+        "samplesMs": [
+          1.6920000000482105,
+          0.9226999999327745,
+          0.7672000000411572,
+          0.7696000000123604,
+          0.8106000000225322,
+          0.9577000000717817,
+          0.9166999999479231,
+          0.7177999999612439,
+          0.755600000047707,
+          0.9159999999610591,
+          0.6944000000430606,
+          0.755099999992126,
+          0.7466999999223844,
+          0.8482000000640255,
+          0.7496999999148102,
+          0.9238000000095781,
+          0.847600000042803,
+          0.7269999999834909,
+          0.757000000021435,
+          0.7888999999750013,
+          1.6069999999217544,
+          0.944300000014664,
+          0.8725000000140426,
+          0.8309999999482898,
+          0.785299999961353,
+          0.9344999999711945,
+          0.9155999999848063,
+          0.745199999983015,
+          0.6817999999384483,
+          0.7888999999750013,
+          0.7427000000461703,
+          0.7396999999400578,
+          0.7731999999123218,
+          0.8823000000575121,
+          0.7593000000269967,
+          0.947400000086418,
+          0.847799999974086,
+          0.7065999999440464,
+          0.8109999999987849,
+          0.8182000000260814,
+          1.7687999999225212,
+          0.933700000018689,
+          0.7837000000563421,
+          0.7597000000032494,
+          0.7461000000148488,
+          0.9483000000045649,
+          0.9429999998928906,
+          0.7145999999238484,
+          0.6748999999217631,
+          0.9047999999438616,
+          0.7150000000137879,
+          0.761500000066917,
+          0.8245999999871856,
+          0.8212999999841486,
+          0.7329999999683423,
+          0.8873000000448883,
+          0.8355999999594133,
+          0.7158000000799802,
+          0.8250999999290798,
+          0.8358999999700245
+        ],
+        "medianMs": 0.8108000000106586,
+        "p95Ms": 0.9577000000717817
+      },
+      "references": {
+        "samplesMs": [
+          0.801099999989674,
+          0.5446000000119966,
+          0.48370000001796143,
+          0.5170000000589425,
+          0.5008000000543689,
+          0.46970000005330803,
+          0.4942000000482949,
+          0.563100000022132,
+          0.4926999999952386,
+          0.7284000000709057,
+          0.8305000000063956,
+          0.5871999999271793,
+          0.8993999999802327,
+          0.5062000000179978,
+          0.5194999999957872,
+          0.48730000003160967,
+          0.551299999983712,
+          0.5307999999786261,
+          0.4369999999198626,
+          0.4428999999390726,
+          0.8417999999892345,
+          0.5837999999585008,
+          0.5045000000336586,
+          0.5280999999968117,
+          0.5116000000953136,
+          0.507399999946756,
+          0.5092000000104235,
+          0.5938000000469401,
+          0.48370000001796143,
+          0.755099999992126,
+          0.8700999999291525,
+          0.5741999999600012,
+          0.8771999999908076,
+          0.5320000000210712,
+          0.56449999999586,
+          0.5672999999433159,
+          0.5959999999731735,
+          0.5060999999386695,
+          0.4331999999749314,
+          0.40930000000116706,
+          0.8136999999805994,
+          0.6020000000717118,
+          0.4957999999533058,
+          0.5029000000149608,
+          0.49300000000584987,
+          0.515199999995275,
+          0.5101000000422573,
+          0.56449999999586,
+          0.46950000000833825,
+          0.8084999999482534,
+          0.7933999999067964,
+          0.5939999999782231,
+          0.8480999999846972,
+          0.5075000000260843,
+          0.5091000000447821,
+          0.662400000010166,
+          0.5779000000529777,
+          0.4687999999077874,
+          0.42529999996077095,
+          0.4275999999663327
+        ],
+        "medianMs": 0.5237999999962994,
+        "p95Ms": 0.8480999999846972
+      },
+      "get_graph": {
+        "samplesMs": [
+          1.066499999978987,
+          0.7137000000057014,
+          0.6638999999495354,
+          0.6673000000319007,
+          0.744699999927434,
+          0.762900000040645,
+          0.8047999999689637,
+          0.7522999999309832,
+          0.7742000000234839,
+          0.7841999999982363,
+          0.7058999999571824,
+          0.7470999998986372,
+          0.7342999999764288,
+          0.6806000000096901,
+          0.6287999999585736,
+          0.7322999999814783,
+          0.6733999999823936,
+          0.6430000000818836,
+          0.6393000001025939,
+          0.6499999999505235,
+          1.0902000000214684,
+          0.7100999999920532,
+          0.7371000000375716,
+          0.708400000007714,
+          0.7187999999587191,
+          0.7192000000486587,
+          0.7739000000128726,
+          0.7209000000329979,
+          0.721400000088579,
+          0.7587999999714157,
+          0.6639000000632223,
+          0.7256000000097629,
+          0.6498000000192405,
+          0.6450999999287887,
+          0.6271000000879212,
+          0.7126999998945394,
+          0.6509999999479987,
+          0.6315000000540749,
+          0.6304000000909582,
+          0.6392000000232656,
+          1.0367999999516542,
+          0.6611000000020795,
+          0.6227000000080807,
+          0.6534999999985303,
+          0.7425000000012005,
+          0.6798999999091393,
+          0.8599000000231172,
+          0.6896999999526088,
+          0.7751000000553177,
+          0.7602000000588305,
+          0.665000000026339,
+          0.7329000000027008,
+          0.6673000000319007,
+          0.6771000000753702,
+          0.6215000000793225,
+          0.7250999999541818,
+          0.650400000040463,
+          0.6372000000283151,
+          1.3368999999556763,
+          0.6472000000030675
+        ],
+        "medianMs": 0.7092499999998836,
+        "p95Ms": 1.0367999999516542
+      }
+    }
+  },
+  "incrementalExport": {
+    "rust": {
+      "samplesMs": [
+        40.25969999997869,
+        39.4263000000592,
+        40.90159999998377,
+        46.894199999997,
+        37.35720000008769,
+        40.691900000069836,
+        44.30019999995238,
+        37.81430000003638,
+        38.676499999951375,
+        39.87389999997504,
+        40.61509999996815,
+        44.56389999995736,
+        38.29130000008263,
+        43.90540000008514,
+        40.98709999993844,
+        43.616099999894686,
+        41.26980000000913,
+        42.66009999992093,
+        43.36560000001555,
+        40.34240000009959,
+        42.28570000009313,
+        49.64869999992061,
+        47.13630000003377,
+        42.79589999998734,
+        41.78309999997509,
+        44.52539999999772,
+        43.94170000000486,
+        43.94600000000537,
+        43.653400000039255,
+        42.039000000045235,
+        37.405000000035216,
+        41.27019999998538,
+        43.807299999912175,
+        42.114500000025146,
+        40.70139999998901,
+        45.76380000003155,
+        42.61810000002697,
+        42.93329999995876,
+        45.530500000040774,
+        43.09580000006008,
+        40.45299999995677,
+        45.25869999997667,
+        46.423399999980575,
+        37.030300000083116,
+        39.414999999962674,
+        37.205299999982344,
+        41.195799999968585,
+        40.19710000000032,
+        40.73879999998553,
+        39.04020000004493,
+        37.56039999996119,
+        37.7126999999291,
+        40.321699999935845,
+        45.40190000000166,
+        42.42260000000897,
+        44.03960000001916,
+        40.34230000002026,
+        41.928600000005645,
+        39.72369999996772,
+        36.55100000003131
+      ],
+      "medianMs": 41.526649999980236,
+      "p95Ms": 46.423399999980575
+    },
+    "bun": {
+      "samplesMs": [
+        1.8304999999827487,
+        1.7850000000407817,
+        1.5151000000059867,
+        1.5700000000151704,
+        1.5391000000590793,
+        1.6358000000309403,
+        1.5249000000494561,
+        1.586200000019744,
+        1.5763999999762746,
+        1.751300000023548,
+        1.760499999932108,
+        1.9144999999980428,
+        1.6878000000133397,
+        1.5656000000490167,
+        1.5726000000313434,
+        2.2320000000490836,
+        1.5819999999848733,
+        1.7074999999522333,
+        1.4724999999771171,
+        1.5476000000944623,
+        1.9168000000036045,
+        1.5866999999616382,
+        1.5425000000277578,
+        1.7252999999755048,
+        1.5660999999909109,
+        1.5842000000247936,
+        1.510199999984252,
+        1.5879999999697247,
+        1.558100000011109,
+        1.7126000000189379,
+        1.906100000041988,
+        1.8365999999332416,
+        1.5650000000277942,
+        1.5750000000025466,
+        1.6197999999576496,
+        2.0740999999588894,
+        1.5918999999939842,
+        1.544200000012097,
+        1.4863000000104876,
+        1.6325000000279033,
+        2.383300000019517,
+        2.009599999951206,
+        2.259399999957168,
+        1.7892000000756525,
+        1.9907999999304593,
+        2.141300000062074,
+        1.7204000000674569,
+        2.1494000000075175,
+        1.9243000000415122,
+        2.0176000000446948,
+        2.725600000076156,
+        2.3230000000467044,
+        1.6826999999466352,
+        1.5714999999545398,
+        1.648700000032477,
+        2.315799999905721,
+        1.6292999999905078,
+        1.5647999999828244,
+        1.566599999932805,
+        1.5906999999515392
+      ],
+      "medianMs": 1.6341500000294218,
+      "p95Ms": 2.315799999905721
+    }
+  },
+  "incrementalExportServer": {
+    "rust": {
+      "samplesMs": [
+        39,
+        38,
+        40,
+        46,
+        36,
+        40,
+        43,
+        37,
+        38,
+        39,
+        40,
+        43,
+        37,
+        43,
+        40,
+        43,
+        40,
+        42,
+        42,
+        39,
+        41,
+        49,
+        46,
+        42,
+        41,
+        43,
+        43,
+        43,
+        43,
+        41,
+        36,
+        40,
+        43,
+        41,
+        40,
+        45,
+        41,
+        42,
+        44,
+        42,
+        39,
+        44,
+        45,
+        36,
+        38,
+        36,
+        40,
+        39,
+        40,
+        38,
+        36,
+        37,
+        39,
+        44,
+        41,
+        43,
+        39,
+        41,
+        39,
+        36
+      ],
+      "medianMs": 40.5,
+      "p95Ms": 45
+    },
+    "bun": {
+      "samplesMs": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "medianMs": 1.0,
+      "p95Ms": 2
+    }
+  }
+}

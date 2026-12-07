@@ -33,7 +33,7 @@ Bun остаётся инструментом сборки и проверки R
 
 Локальный browser launch в этой среде завершился до UI assertions: `/usr/bin/chromium` указывает на отсутствующий executable. Это не успешный browser gate. Результат native browser на поддерживаемой платформе определяется CI с установленным Chromium.
 
-Checkpoint PR7 включён в общую ветку коммитом `352c9ed`; обе истории сохранены. [CI 47851577622](evidence/rust-complete/ci-47851577622/README.md) полностью прошёл на Linux; Windows прошёл product и upgrade/rollback, затем остановился на cold-child assertion парного benchmark. Его полный platform gate остаётся открытым. Точные исходные revisions, hashes и ограничения приведены в [индексе доказательств](evidence/rust-complete/README.md). Широкая строка parity matrix не получает `verified` только по наличию обработчика, количеству тестов или уменьшению бинарника.
+Checkpoint PR7 включён в общую ветку коммитом `352c9ed`; обе истории сохранены. Последующий head `6ba9991` прошёл весь [Windows/Linux CI 47857442835](evidence/rust-complete/ci-47857442835/README.md), включая browser, extracted archive, cleanup fault injection и public reset→unchanged reindex. Предыдущий cold-child failure Windows сохранён отдельно; он не воспроизвёлся при прежнем строгом verdict и новой process diagnostics, его причина не объявлена установленной. Точные исходные revisions, hashes и ограничения приведены в [индексе доказательств](evidence/rust-complete/README.md). Широкая строка parity matrix не получает `verified` только по наличию обработчика, количеству тестов или уменьшению бинарника.
 
 ## Границы
 

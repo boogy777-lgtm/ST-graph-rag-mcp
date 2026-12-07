@@ -1,0 +1,17 @@
+{
+  "scope": "Only the archive verifier's local TemporaryDirectory binding is replaced",
+  "cleanupRaised": true,
+  "extractionDirectory": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\stgraph-extracted-product-0096osdy",
+  "realCleanupCompleted": true,
+  "stdlibTempfileUnchanged": true,
+  "productPassedBeforeCleanupError": 595,
+  "verifierExitCode": 1,
+  "reportedPassed": false,
+  "reportedError": "injected outer extraction cleanup failure after successful product verification",
+  "productFailed": 0,
+  "siblingTrustPassed": true,
+  "closedExecutableHandles": true,
+  "forcedCleanupPids": [],
+  "verifierSha256": "2f947247ba5b455ba99edd3cba33709c33f8b0eb6e1827fce942285af60ccd34",
+  "passed": true
+}

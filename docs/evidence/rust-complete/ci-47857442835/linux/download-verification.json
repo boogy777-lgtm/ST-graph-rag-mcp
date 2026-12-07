@@ -1,0 +1,171 @@
+{
+  "scope": "Read-only downloaded CI evidence and archive byte verification; no rebuilt or rerun product",
+  "repository": "boogy777-lgtm/ST-graph-rag-mcp",
+  "run": 47857442835,
+  "job": 146762131804,
+  "candidateRevision": "6ba9991d07e3a75fb5a4befbe7a5aac00870d0f7",
+  "actualSourceRevision": "216db8cc69c0814df0c6ca13253498b039015356",
+  "actualSourceTree": "9c4865b63cd59e0962f281b8ee7d98cecca178a4",
+  "actualSourceParents": [
+    "f01737183274778a2845e57c3a7043597e8eb6c4",
+    "6ba9991d07e3a75fb5a4befbe7a5aac00870d0f7"
+  ],
+  "artifactDownloads": [
+    {
+      "id": 16077816498,
+      "path": "evidence-artifact.zip",
+      "bytes": 5620617,
+      "sha256": "67bd038c5d12fe559ef1ac8921e409099bc085b7ce59a00999d67c29c7826eea"
+    },
+    {
+      "id": 16077092984,
+      "path": "product-artifact.zip",
+      "bytes": 7650101,
+      "sha256": "b5c92af888e4cc422108a368c4948d07976640bd5272507f9cc25a72e3bb4826"
+    }
+  ],
+  "productArchive": {
+    "name": "st-graph-rag-mcp-3.0.0-rc.1-linux-x64.zip",
+    "bytes": 7659110,
+    "sha256": "2a747591ec5387a9811e7e4adfc5d984371cef6082a2901db1c4ebb520570c50"
+  },
+  "application": {
+    "name": "st-graph-rag-mcp",
+    "bytes": 11890808,
+    "sha256": "69311b8799813d1f202d18af113dedeb306efd9b8647178bd8da0240506bb8a9"
+  },
+  "trustLsp": {
+    "name": "trust-lsp",
+    "bytes": 6257176,
+    "sha256": "d543208f4c2a47539e76cdca5ebf7869a5211332d9811daa2ffd72fe12960509"
+  },
+  "rawReports": {
+    "upgrade-rollback.json": {
+      "bytes": 3703,
+      "sha256": "a43877653843ebde2607cee49822ad90be9e4d7fb9be94d152fc545c2f776c1a"
+    },
+    "store-cost.json": {
+      "bytes": 47218,
+      "sha256": "204e2d3e2482b5f55731e2f0d9a2202cb9ff3d970c581cc9eacc7c04d3e83325"
+    },
+    "sqlite-profile.json": {
+      "bytes": 1701,
+      "sha256": "7bf4f2bed1e2366508c9ebe1e841d63edf4a789afde167d005c693d030f525f8"
+    },
+    "shutdown-contract.json": {
+      "bytes": 69765,
+      "sha256": "7959684d38a59978a70abe418d25b2cc5005b2a99537fd1ce2700011a616e8f7"
+    },
+    "product-verification.json": {
+      "bytes": 87764,
+      "sha256": "d7cf59e7dda853d405320b4ca7fe12533d031760efe9ef36092a7bc211e04acb"
+    },
+    "paired-benchmark.json": {
+      "bytes": 71702,
+      "sha256": "643e9421bd5e36ec501f8b46137e35b2869121d195bdd424cb42fa6ecb2a8911"
+    },
+    "native-package.json": {
+      "bytes": 3195,
+      "sha256": "b93e79365d92bca48f4cf0998ab303a7d637e6b3c5cc0948b99f3be54f24d938"
+    },
+    "framing-contract.json": {
+      "bytes": 6313,
+      "sha256": "913e9a1db6e62446656dc2ff8cfaf00b040a96fd3cf5b56853f5e4c86a7a47f3"
+    },
+    "extracted-archive.product.json": {
+      "bytes": 83918,
+      "sha256": "a8ca3df7faecbe0270ad383c2bab283d93e5a8e339c11e6c0a981f5562525ea9"
+    },
+    "extracted-archive.json": {
+      "bytes": 99550,
+      "sha256": "c48203a1c034b9aa6ff6862cc41c71e09f8dbbf4cdfa137d4734ad7b9e8bd18d"
+    },
+    "build-profile.json": {
+      "bytes": 54176,
+      "sha256": "32f9888d61ec94bdfab8c47ca075c4ee652619a1c9a0452e9637f7570d3d360c"
+    },
+    "build-artifacts.json": {
+      "bytes": 2063,
+      "sha256": "83cef0a987802cab1dab2bf80e3f619e0b7308669267910508503c04cc2aca6b"
+    },
+    "archive-cleanup-failure.product.json": {
+      "bytes": 83919,
+      "sha256": "c34f407b767a856bedbdd678613893b22a5d83fddeffccedd1674a5b0cf2ed07"
+    },
+    "archive-cleanup-failure.json": {
+      "bytes": 99646,
+      "sha256": "84f5b75fc2fcf0009793eb57386b869b488c4dde0ca4d8ded372258e694c2557"
+    },
+    "archive-cleanup-failure.injection.json": {
+      "bytes": 666,
+      "sha256": "bb48b38512c048d577ccd3222318d26974fcfc10695ae2086014a65ecb7c1466"
+    }
+  },
+  "verification": {
+    "uploadedArtifactDigestsMatch": true,
+    "rawJsonBytesUnmodified": true,
+    "archiveSidecarSha256Matches": true,
+    "archiveBuildSidecarBytesMatch": true,
+    "containedBinaryHashesMatch": true,
+    "buildReportsAndProductArtifactMatch": true,
+    "normalArchivePassed": true,
+    "negativeOuterCleanupExitCode": 1,
+    "negativeOuterCleanupReportedPassed": false,
+    "negativeRegressionGatePassed": true
+  },
+  "counts": {
+    "uiTests": 35,
+    "uiAssertions": 116,
+    "cargoTests": 177,
+    "cargoIgnoredSeparatelyRun": 2,
+    "realTrustTests": 2,
+    "browserTests": 18,
+    "productPassed": 634,
+    "productFailed": 0,
+    "pairedComparisonsPassed": 9,
+    "framingPassed": 62,
+    "shutdownPassed": 6,
+    "extractedProductPassed": 595,
+    "extractedProductFailed": 0
+  },
+  "newResetChecks": [
+    {
+      "name": "real-reset/deleted-populated-graph",
+      "passed": true,
+      "detail": {
+        "success": true,
+        "deletedEntities": 7,
+        "deletedRelationships": 4,
+        "message": "Graph reset complete. Deleted 7 entities and 4 relationships."
+      }
+    },
+    {
+      "name": "real-reset/all-fact-tables-empty",
+      "passed": true
+    },
+    {
+      "name": "real-reset/unchanged-sources-reindexed",
+      "passed": true
+    },
+    {
+      "name": "real-reset/restored-all-semantic-rows",
+      "passed": true
+    },
+    {
+      "name": "real-reset/exactly-owned-trust-child",
+      "passed": true
+    },
+    {
+      "name": "real-reset/trust-child-reaped-on-EOF",
+      "passed": true
+    }
+  ],
+  "pairedCompletion": {
+    "passed": true,
+    "incomplete": false,
+    "phase": "complete",
+    "sampleCount": 6,
+    "allRawColdChildListsEmpty": true
+  },
+  "passed": true
+}
