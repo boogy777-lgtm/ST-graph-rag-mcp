@@ -55,3 +55,8 @@ bin/*.bin
 # Workspace untracked dirs (local drafts)
 .opencode/architecture/
 pipeline_app/
+
+# Rust build output
+/target/
+/artifacts/
+__pycache__/

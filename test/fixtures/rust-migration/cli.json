@@ -1,0 +1,134 @@
+[
+  {
+    "args": [
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: st-graph-rag-mcp [command]\n\n  serve\n    Run the MCP server over stdio (default when no command is given).\n  export-obsidian <workspace> <vault> [--full] [--no-mermaid]\n    Export an indexed workspace to an Obsidian vault.\n  help [command]\n    Show command usage.\n  version\n    Print the application version.\n\nOptions: --help, -h; --version, -v\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-h"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: st-graph-rag-mcp [command]\n\n  serve\n    Run the MCP server over stdio (default when no command is given).\n  export-obsidian <workspace> <vault> [--full] [--no-mermaid]\n    Export an indexed workspace to an Obsidian vault.\n  help [command]\n    Show command usage.\n  version\n    Print the application version.\n\nOptions: --help, -h; --version, -v\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "help",
+      "serve"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: st-graph-rag-mcp serve\n\nRun the MCP server over stdio (default when no command is given).\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "serve",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: st-graph-rag-mcp serve\n\nRun the MCP server over stdio (default when no command is given).\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "serve",
+      "extra",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: st-graph-rag-mcp serve\n\nRun the MCP server over stdio (default when no command is given).\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "serve",
+      "--",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: st-graph-rag-mcp serve\n\nRun the MCP server over stdio (default when no command is given).\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "help",
+      "export-obsidian"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: st-graph-rag-mcp export-obsidian <workspace> <vault> [--full] [--no-mermaid]\n\nExport an indexed workspace to an Obsidian vault.\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "version"
+    ],
+    "exitCode": 0,
+    "stdout": "3.0.0-rc.1\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "--version"
+    ],
+    "exitCode": 0,
+    "stdout": "3.0.0-rc.1\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-v"
+    ],
+    "exitCode": 0,
+    "stdout": "3.0.0-rc.1\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "version",
+      "extra"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "[st-graph-rag-mcp] Unexpected argument for version: extra\n"
+  },
+  {
+    "args": [
+      "missing"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "[st-graph-rag-mcp] Unknown command: missing\n"
+  },
+  {
+    "args": [
+      "help",
+      "missing"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "[st-graph-rag-mcp] Unknown command: missing\n"
+  },
+  {
+    "args": [
+      "export-obsidian"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "[st-graph-rag-mcp] export-obsidian requires exactly <workspace> and <vault>.\n"
+  },
+  {
+    "args": [
+      "export-obsidian",
+      "ws",
+      "vault",
+      "--typo"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "[st-graph-rag-mcp] Unknown option '--typo'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- \"--typo\"\n"
+  }
+]

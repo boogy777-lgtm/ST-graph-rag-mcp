@@ -1,0 +1,2150 @@
+[
+  {
+    "id": "initialize-old",
+    "method": "initialize",
+    "params": {
+      "protocolVersion": "2024-11-05",
+      "capabilities": {},
+      "clientInfo": {
+        "name": "stgraph-rust-baseline",
+        "version": "1"
+      }
+    },
+    "response": {
+      "result": {
+        "protocolVersion": "2024-11-05",
+        "capabilities": {
+          "tools": {},
+          "resources": {}
+        },
+        "serverInfo": {
+          "name": "st-only-mcp-server",
+          "version": "3.0.0-rc.1"
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": "initialize-old"
+    }
+  },
+  {
+    "id": "tools-list",
+    "method": "tools/list",
+    "response": {
+      "result": {
+        "tools": [
+          {
+            "name": "index",
+            "description": "Index(dir?, lspPath?) → stats(entities, edges). Full|incremental.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "lspPath": {
+                  "type": "string"
+                },
+                "incremental": {
+                  "type": "boolean",
+                  "default": true
+                },
+                "forceReindex": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "filePaths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "search",
+            "description": "Search(query, type?, varType?, direction?, pouType?) → POU/vars. Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string",
+                  "description": "search: entity name or free-text"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "FUNCTION_BLOCK",
+                    "PROGRAM",
+                    "METHOD",
+                    "TYPE",
+                    "ENUM",
+                    "VARIABLE"
+                  ]
+                },
+                "limit": {
+                  "type": "number",
+                  "default": 100
+                },
+                "varType": {
+                  "type": "string"
+                },
+                "direction": {
+                  "type": "string"
+                },
+                "pouType": {
+                  "type": "string"
+                },
+                "caseSensitive": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "useRegex": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "search",
+                    "resolve"
+                  ],
+                  "default": "search"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "references",
+            "description": "References(entityName) → edges(usage). Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "entityName": {
+                  "type": "string",
+                  "description": "entity name for references"
+                }
+              },
+              "required": [
+                "entityName"
+              ],
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "call_hierarchy",
+            "description": "CallHierarchy(entityName, direction?) → incoming|outgoing calls. Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "entityName": {
+                  "type": "string",
+                  "description": "entity name"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "incoming",
+                    "outgoing",
+                    "both"
+                  ],
+                  "default": "both"
+                }
+              },
+              "required": [
+                "entityName"
+              ],
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "batch_index",
+            "description": "BatchIndex(dir?, sessionId?, statusOnly?, abort?) → session|progress. Async.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "sessionId": {
+                  "type": "string"
+                },
+                "excludePatterns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "incremental": {
+                  "type": "boolean",
+                  "default": true
+                },
+                "fullScan": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "reset": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "maxFilesPerBatch": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "default": 25
+                },
+                "statusOnly": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "abort": {
+                  "type": "boolean",
+                  "default": false
+                }
+              },
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "health",
+            "description": "Health(mode?) → unified health/metrics/stats. mode: basic|extended|metrics|stats|full. Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "basic",
+                    "extended",
+                    "metrics",
+                    "stats",
+                    "full"
+                  ],
+                  "default": "full"
+                }
+              },
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "variable_flow",
+            "description": "VariableFlow(pouName) → inputs→outputs. Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "pouName": {
+                  "type": "string",
+                  "description": "POU name for variable flow"
+                }
+              },
+              "required": [
+                "pouName"
+              ],
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "fb_instances",
+            "description": "FBInstances(fbName) → instances(POU, varName, file). Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "fbName": {
+                  "type": "string",
+                  "description": "FB type name for instances"
+                }
+              },
+              "required": [
+                "fbName"
+              ],
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "call_chain",
+            "description": "CallChain(pouName, maxDepth?) → chain(caller, callee, depth). Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "pouName": {
+                  "type": "string",
+                  "description": "start POU for call chain"
+                },
+                "maxDepth": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 10
+                },
+                "limit": {
+                  "type": "number",
+                  "default": 50
+                }
+              },
+              "required": [
+                "pouName"
+              ],
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "global_vars",
+            "description": "GlobalVars(varName?) → globals(name, type, file). Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "varName": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "number",
+                  "default": 50
+                }
+              },
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "impact_analysis",
+            "description": "Impact(entityName) → direct+transitive dependents. Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "entityName": {
+                  "type": "string",
+                  "description": "entity name for impact analysis"
+                },
+                "limit": {
+                  "type": "number",
+                  "default": 50
+                }
+              },
+              "required": [
+                "entityName"
+              ],
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "metrics",
+            "description": "Metrics(pouName?, file?, mode?, metric?) → POU metrics or hotspots. mode: metrics|hotspots. Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "pouName": {
+                  "type": "string"
+                },
+                "filePath": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "number",
+                  "default": 50
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "metrics",
+                    "hotspots"
+                  ],
+                  "default": "metrics"
+                },
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "dependents",
+                    "complexity",
+                    "variables",
+                    "combined"
+                  ],
+                  "default": "combined"
+                }
+              },
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "state_machine",
+            "description": "StateMachine(pouName?) → CASE candidates. Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "pouName": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "data_flow_graph",
+            "description": "DataFlow(startPou) → OUTPUT→INPUT flow. Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "startPou": {
+                  "type": "string",
+                  "description": "start POU for data flow"
+                }
+              },
+              "required": [
+                "startPou"
+              ],
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "get_version",
+            "description": "Version() → server version, features list.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "reset_graph",
+            "description": "Reset(force?) → clear all. DESTRUCTIVE.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "force": {
+                  "type": "boolean",
+                  "default": false
+                }
+              },
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "list_file_entities",
+            "description": "FileEntities(filePath, types?) → POU/TYPE/VAR in file. Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "filePath": {
+                  "type": "string",
+                  "description": "ST file path"
+                },
+                "entityTypes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "filePath"
+              ],
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "get_graph",
+            "description": "Graph(limit?, cursor?, types?) → nodes+edges. Paginated.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "limit": {
+                  "type": "number",
+                  "default": 100
+                },
+                "cursor": {
+                  "type": "string"
+                },
+                "includeTypes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "get_entity_source",
+            "description": "Source(entityName, type?, context?) → ST code snippet. Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "entityName": {
+                  "type": "string",
+                  "description": "entity name for source"
+                },
+                "entityType": {
+                  "type": "string"
+                },
+                "contextLines": {
+                  "type": "number",
+                  "default": 5
+                }
+              },
+              "required": [
+                "entityName"
+              ],
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "detect_code_clones",
+            "description": "Clones(minVars?, scope?) → duplicate signatures. Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "minVariables": {
+                  "type": "number",
+                  "default": 3
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "pou",
+                    "type"
+                  ],
+                  "default": "all"
+                }
+              },
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          },
+          {
+            "name": "obsidian_export",
+            "description": "ObsidianExport(vaultPath, mode?, includeMermaid?) → stats. Writes ST graph to Obsidian vault as .md pages with wikilinks. Req: index.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "vaultPath": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Absolute path to the Obsidian vault root (directory containing the .obsidian folder)"
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "incremental"
+                  ],
+                  "default": "incremental",
+                  "description": "full: rewrite all pages. incremental: skip files whose SHA256 matches the cache (default)"
+                },
+                "includeMermaid": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Render Mermaid graph in the root index (default true)"
+                }
+              },
+              "required": [
+                "vaultPath"
+              ],
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-07/schema#"
+            }
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "tools-list"
+    }
+  },
+  {
+    "id": "resources-list",
+    "method": "resources/list",
+    "response": {
+      "result": {
+        "resources": [
+          {
+            "uri": "st://files/list",
+            "name": "Indexed Files List",
+            "description": "List of all indexed ST files with metadata (hash, last indexed, POU count). Use to see what files are tracked.",
+            "mimeType": "application/json"
+          },
+          {
+            "uri": "st://globals",
+            "name": "Global Variables",
+            "description": "All VAR_GLOBAL declarations with their types and locations. Use to understand shared state.",
+            "mimeType": "application/json"
+          }
+        ],
+        "resourceTemplates": [
+          {
+            "uriTemplate": "st://entity/{name}",
+            "name": "Entity Info",
+            "description": "Detailed information about a specific ST entity (POU or type). Includes variables, calls, and calledBy relationships. Example: st://entity/FB_Motor",
+            "mimeType": "application/json"
+          },
+          {
+            "uriTemplate": "st://calls/{pouName}",
+            "name": "Call Hierarchy",
+            "description": "Call hierarchy for a specific POU showing incoming and outgoing calls with depth. Example: st://calls/PLC_PRG",
+            "mimeType": "application/json"
+          },
+          {
+            "uriTemplate": "st://statechart/{pouName}",
+            "name": "Statechart",
+            "description": "State machine analysis for a POU. Supports ?view=full|flat|tree|transitions|dot|mermaid query parameter. Example: st://statechart/FB_StateMachine?view=mermaid",
+            "mimeType": "application/json"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "resources-list"
+    }
+  },
+  {
+    "id": "version",
+    "method": "tools/call",
+    "params": {
+      "name": "get_version",
+      "arguments": {}
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"version\":\"3.0.0-rc.1\",\"stTools\":true,\"features\":[\"index\",\"search\",\"references\",\"call_hierarchy\",\"batch_index\",\"health\",\"variable_flow\",\"fb_instances\",\"call_chain\",\"global_vars\",\"impact_analysis\",\"metrics\",\"state_machine\",\"data_flow_graph\",\"get_version\",\"reset_graph\",\"list_file_entities\",\"get_graph\",\"get_entity_source\",\"detect_code_clones\",\"obsidian_export\"]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "version"
+    }
+  },
+  {
+    "id": "version-missing-arguments",
+    "method": "tools/call",
+    "params": {
+      "name": "get_version"
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"version\":\"3.0.0-rc.1\",\"stTools\":true,\"features\":[\"index\",\"search\",\"references\",\"call_hierarchy\",\"batch_index\",\"health\",\"variable_flow\",\"fb_instances\",\"call_chain\",\"global_vars\",\"impact_analysis\",\"metrics\",\"state_machine\",\"data_flow_graph\",\"get_version\",\"reset_graph\",\"list_file_entities\",\"get_graph\",\"get_entity_source\",\"detect_code_clones\",\"obsidian_export\"]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "version-missing-arguments"
+    }
+  },
+  {
+    "id": "version-unknown-field",
+    "method": "tools/call",
+    "params": {
+      "name": "get_version",
+      "arguments": {
+        "unexpected": true
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"version\":\"3.0.0-rc.1\",\"stTools\":true,\"features\":[\"index\",\"search\",\"references\",\"call_hierarchy\",\"batch_index\",\"health\",\"variable_flow\",\"fb_instances\",\"call_chain\",\"global_vars\",\"impact_analysis\",\"metrics\",\"state_machine\",\"data_flow_graph\",\"get_version\",\"reset_graph\",\"list_file_entities\",\"get_graph\",\"get_entity_source\",\"detect_code_clones\",\"obsidian_export\"]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "version-unknown-field"
+    }
+  },
+  {
+    "id": "version-null",
+    "method": "tools/call",
+    "params": {
+      "name": "get_version",
+      "arguments": null
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "version-null",
+      "error": {
+        "code": -32603,
+        "message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"arguments\"\n    ],\n    \"message\": \"Invalid input: expected record, received null\"\n  }\n]"
+      }
+    }
+  },
+  {
+    "id": "unknown-method",
+    "method": "stgraph/unknown",
+    "params": {},
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "unknown-method",
+      "error": {
+        "code": -32601,
+        "message": "Method not found"
+      }
+    }
+  },
+  {
+    "id": "unknown-tool",
+    "method": "tools/call",
+    "params": {
+      "name": "stgraph_unknown",
+      "arguments": {}
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"success\":false,\"error\":\"Unknown ST tool: stgraph_unknown\"}"
+          }
+        ],
+        "isError": true
+      },
+      "jsonrpc": "2.0",
+      "id": "unknown-tool"
+    }
+  },
+  {
+    "id": "references-arguments-omitted",
+    "method": "tools/call",
+    "params": {
+      "name": "references"
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"success\":false,\"error\":\"[\\n  {\\n    \\\"code\\\": \\\"invalid_type\\\",\\n    \\\"expected\\\": \\\"object\\\",\\n    \\\"received\\\": \\\"undefined\\\",\\n    \\\"path\\\": [],\\n    \\\"message\\\": \\\"Required\\\"\\n  }\\n]\"}"
+          }
+        ],
+        "isError": true
+      },
+      "jsonrpc": "2.0",
+      "id": "references-arguments-omitted"
+    }
+  },
+  {
+    "id": "references-arguments-null",
+    "method": "tools/call",
+    "params": {
+      "name": "references",
+      "arguments": null
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "references-arguments-null",
+      "error": {
+        "code": -32603,
+        "message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"arguments\"\n    ],\n    \"message\": \"Invalid input: expected record, received null\"\n  }\n]"
+      }
+    }
+  },
+  {
+    "id": "references-arguments-string",
+    "method": "tools/call",
+    "params": {
+      "name": "references",
+      "arguments": "invalid"
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "references-arguments-string",
+      "error": {
+        "code": -32603,
+        "message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"arguments\"\n    ],\n    \"message\": \"Invalid input: expected record, received string\"\n  }\n]"
+      }
+    }
+  },
+  {
+    "id": "references-arguments-array",
+    "method": "tools/call",
+    "params": {
+      "name": "references",
+      "arguments": []
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "references-arguments-array",
+      "error": {
+        "code": -32603,
+        "message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"arguments\"\n    ],\n    \"message\": \"Invalid input: expected record, received array\"\n  }\n]"
+      }
+    }
+  },
+  {
+    "id": "reset_graph-arguments-omitted",
+    "method": "tools/call",
+    "params": {
+      "name": "reset_graph"
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"success\":false,\"error\":\"[\\n  {\\n    \\\"code\\\": \\\"invalid_type\\\",\\n    \\\"expected\\\": \\\"object\\\",\\n    \\\"received\\\": \\\"undefined\\\",\\n    \\\"path\\\": [],\\n    \\\"message\\\": \\\"Required\\\"\\n  }\\n]\"}"
+          }
+        ],
+        "isError": true
+      },
+      "jsonrpc": "2.0",
+      "id": "reset_graph-arguments-omitted"
+    }
+  },
+  {
+    "id": "reset_graph-arguments-null",
+    "method": "tools/call",
+    "params": {
+      "name": "reset_graph",
+      "arguments": null
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "reset_graph-arguments-null",
+      "error": {
+        "code": -32603,
+        "message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"arguments\"\n    ],\n    \"message\": \"Invalid input: expected record, received null\"\n  }\n]"
+      }
+    }
+  },
+  {
+    "id": "reset_graph-arguments-string",
+    "method": "tools/call",
+    "params": {
+      "name": "reset_graph",
+      "arguments": "invalid"
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "reset_graph-arguments-string",
+      "error": {
+        "code": -32603,
+        "message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"arguments\"\n    ],\n    \"message\": \"Invalid input: expected record, received string\"\n  }\n]"
+      }
+    }
+  },
+  {
+    "id": "reset_graph-arguments-array",
+    "method": "tools/call",
+    "params": {
+      "name": "reset_graph",
+      "arguments": []
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "reset_graph-arguments-array",
+      "error": {
+        "code": -32603,
+        "message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"arguments\"\n    ],\n    \"message\": \"Invalid input: expected record, received array\"\n  }\n]"
+      }
+    }
+  },
+  {
+    "id": "get_version-arguments-omitted",
+    "method": "tools/call",
+    "params": {
+      "name": "get_version"
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"version\":\"3.0.0-rc.1\",\"stTools\":true,\"features\":[\"index\",\"search\",\"references\",\"call_hierarchy\",\"batch_index\",\"health\",\"variable_flow\",\"fb_instances\",\"call_chain\",\"global_vars\",\"impact_analysis\",\"metrics\",\"state_machine\",\"data_flow_graph\",\"get_version\",\"reset_graph\",\"list_file_entities\",\"get_graph\",\"get_entity_source\",\"detect_code_clones\",\"obsidian_export\"]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "get_version-arguments-omitted"
+    }
+  },
+  {
+    "id": "get_version-arguments-null",
+    "method": "tools/call",
+    "params": {
+      "name": "get_version",
+      "arguments": null
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "get_version-arguments-null",
+      "error": {
+        "code": -32603,
+        "message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"arguments\"\n    ],\n    \"message\": \"Invalid input: expected record, received null\"\n  }\n]"
+      }
+    }
+  },
+  {
+    "id": "get_version-arguments-string",
+    "method": "tools/call",
+    "params": {
+      "name": "get_version",
+      "arguments": "invalid"
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "get_version-arguments-string",
+      "error": {
+        "code": -32603,
+        "message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"arguments\"\n    ],\n    \"message\": \"Invalid input: expected record, received string\"\n  }\n]"
+      }
+    }
+  },
+  {
+    "id": "get_version-arguments-array",
+    "method": "tools/call",
+    "params": {
+      "name": "get_version",
+      "arguments": []
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "get_version-arguments-array",
+      "error": {
+        "code": -32603,
+        "message": "[\n  {\n    \"expected\": \"record\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"arguments\"\n    ],\n    \"message\": \"Invalid input: expected record, received array\"\n  }\n]"
+      }
+    }
+  },
+  {
+    "id": "tools-call-params-string",
+    "method": "tools/call",
+    "params": "invalid",
+    "observation": {
+      "observedForMs": 1000,
+      "receivedResponses": []
+    }
+  },
+  {
+    "id": "recovery-after-tools-call-params-string",
+    "method": "tools/call",
+    "params": {
+      "name": "get_version",
+      "arguments": {}
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"version\":\"3.0.0-rc.1\",\"stTools\":true,\"features\":[\"index\",\"search\",\"references\",\"call_hierarchy\",\"batch_index\",\"health\",\"variable_flow\",\"fb_instances\",\"call_chain\",\"global_vars\",\"impact_analysis\",\"metrics\",\"state_machine\",\"data_flow_graph\",\"get_version\",\"reset_graph\",\"list_file_entities\",\"get_graph\",\"get_entity_source\",\"detect_code_clones\",\"obsidian_export\"]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "recovery-after-tools-call-params-string"
+    }
+  },
+  {
+    "id": "tools-call-params-array",
+    "method": "tools/call",
+    "params": [],
+    "observation": {
+      "observedForMs": 1000,
+      "receivedResponses": []
+    }
+  },
+  {
+    "id": "recovery-after-tools-call-params-array",
+    "method": "tools/call",
+    "params": {
+      "name": "get_version",
+      "arguments": {}
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"version\":\"3.0.0-rc.1\",\"stTools\":true,\"features\":[\"index\",\"search\",\"references\",\"call_hierarchy\",\"batch_index\",\"health\",\"variable_flow\",\"fb_instances\",\"call_chain\",\"global_vars\",\"impact_analysis\",\"metrics\",\"state_machine\",\"data_flow_graph\",\"get_version\",\"reset_graph\",\"list_file_entities\",\"get_graph\",\"get_entity_source\",\"detect_code_clones\",\"obsidian_export\"]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "recovery-after-tools-call-params-array"
+    }
+  },
+  {
+    "id": "references-valid",
+    "method": "tools/call",
+    "params": {
+      "name": "references",
+      "arguments": {
+        "entityName": "FB_Pump"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"entityName\":\"FB_Pump\",\"entityId\":\"pou-pump\",\"referenceCount\":3,\"references\":[{\"type\":\"CALLS\",\"file\":\"FB_Pump.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"PRG_Main.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"FC_Helper.st\",\"line\":5}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "references-valid"
+    }
+  },
+  {
+    "id": "references-not-found",
+    "method": "tools/call",
+    "params": {
+      "name": "references",
+      "arguments": {
+        "entityName": "Missing"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"entityName\":\"Missing\",\"referenceCount\":0,\"references\":[]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "references-not-found"
+    }
+  },
+  {
+    "id": "references-missing",
+    "method": "tools/call",
+    "params": {
+      "name": "references",
+      "arguments": {}
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"success\":false,\"error\":\"[\\n  {\\n    \\\"code\\\": \\\"invalid_type\\\",\\n    \\\"expected\\\": \\\"string\\\",\\n    \\\"received\\\": \\\"undefined\\\",\\n    \\\"path\\\": [\\n      \\\"entityName\\\"\\n    ],\\n    \\\"message\\\": \\\"Required\\\"\\n  }\\n]\"}"
+          }
+        ],
+        "isError": true
+      },
+      "jsonrpc": "2.0",
+      "id": "references-missing"
+    }
+  },
+  {
+    "id": "references-null",
+    "method": "tools/call",
+    "params": {
+      "name": "references",
+      "arguments": {
+        "entityName": null
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"success\":false,\"error\":\"[\\n  {\\n    \\\"code\\\": \\\"invalid_type\\\",\\n    \\\"expected\\\": \\\"string\\\",\\n    \\\"received\\\": \\\"null\\\",\\n    \\\"path\\\": [\\n      \\\"entityName\\\"\\n    ],\\n    \\\"message\\\": \\\"Expected string, received null\\\"\\n  }\\n]\"}"
+          }
+        ],
+        "isError": true
+      },
+      "jsonrpc": "2.0",
+      "id": "references-null"
+    }
+  },
+  {
+    "id": "references-unknown-field",
+    "method": "tools/call",
+    "params": {
+      "name": "references",
+      "arguments": {
+        "entityName": "FB_Pump",
+        "unexpected": true
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"entityName\":\"FB_Pump\",\"entityId\":\"pou-pump\",\"referenceCount\":3,\"references\":[{\"type\":\"CALLS\",\"file\":\"FB_Pump.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"PRG_Main.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"FC_Helper.st\",\"line\":5}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "references-unknown-field"
+    }
+  },
+  {
+    "id": "references-directory",
+    "method": "tools/call",
+    "params": {
+      "name": "references",
+      "arguments": {
+        "entityName": "FB_Pump",
+        "directory": "$WORKSPACE"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"entityName\":\"FB_Pump\",\"entityId\":\"pou-pump\",\"referenceCount\":3,\"references\":[{\"type\":\"CALLS\",\"file\":\"FB_Pump.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"PRG_Main.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"FC_Helper.st\",\"line\":5}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "references-directory"
+    }
+  },
+  {
+    "id": "call_hierarchy-valid",
+    "method": "tools/call",
+    "params": {
+      "name": "call_hierarchy",
+      "arguments": {
+        "entityName": "FB_Pump"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"entityName\":\"FB_Pump\",\"entityId\":\"pou-pump\",\"direction\":\"both\",\"incomingCount\":2,\"outgoingCount\":1,\"incoming\":[{\"file\":\"PRG_Main.st\",\"line\":5},{\"file\":\"FC_Helper.st\",\"line\":5}],\"outgoing\":[{\"file\":\"FB_Pump.st\",\"line\":5}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "call_hierarchy-valid"
+    }
+  },
+  {
+    "id": "call_hierarchy-not-found",
+    "method": "tools/call",
+    "params": {
+      "name": "call_hierarchy",
+      "arguments": {
+        "entityName": "Missing"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"entityName\":\"Missing\",\"direction\":\"both\",\"incomingCount\":0,\"outgoingCount\":0,\"incoming\":[],\"outgoing\":[]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "call_hierarchy-not-found"
+    }
+  },
+  {
+    "id": "call_hierarchy-missing",
+    "method": "tools/call",
+    "params": {
+      "name": "call_hierarchy",
+      "arguments": {}
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"success\":false,\"error\":\"[\\n  {\\n    \\\"code\\\": \\\"invalid_type\\\",\\n    \\\"expected\\\": \\\"string\\\",\\n    \\\"received\\\": \\\"undefined\\\",\\n    \\\"path\\\": [\\n      \\\"entityName\\\"\\n    ],\\n    \\\"message\\\": \\\"Required\\\"\\n  }\\n]\"}"
+          }
+        ],
+        "isError": true
+      },
+      "jsonrpc": "2.0",
+      "id": "call_hierarchy-missing"
+    }
+  },
+  {
+    "id": "call_hierarchy-null",
+    "method": "tools/call",
+    "params": {
+      "name": "call_hierarchy",
+      "arguments": {
+        "entityName": null
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"success\":false,\"error\":\"[\\n  {\\n    \\\"code\\\": \\\"invalid_type\\\",\\n    \\\"expected\\\": \\\"string\\\",\\n    \\\"received\\\": \\\"null\\\",\\n    \\\"path\\\": [\\n      \\\"entityName\\\"\\n    ],\\n    \\\"message\\\": \\\"Expected string, received null\\\"\\n  }\\n]\"}"
+          }
+        ],
+        "isError": true
+      },
+      "jsonrpc": "2.0",
+      "id": "call_hierarchy-null"
+    }
+  },
+  {
+    "id": "call_hierarchy-unknown-field",
+    "method": "tools/call",
+    "params": {
+      "name": "call_hierarchy",
+      "arguments": {
+        "entityName": "FB_Pump",
+        "unexpected": true
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"entityName\":\"FB_Pump\",\"entityId\":\"pou-pump\",\"direction\":\"both\",\"incomingCount\":2,\"outgoingCount\":1,\"incoming\":[{\"file\":\"PRG_Main.st\",\"line\":5},{\"file\":\"FC_Helper.st\",\"line\":5}],\"outgoing\":[{\"file\":\"FB_Pump.st\",\"line\":5}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "call_hierarchy-unknown-field"
+    }
+  },
+  {
+    "id": "call_hierarchy-directory",
+    "method": "tools/call",
+    "params": {
+      "name": "call_hierarchy",
+      "arguments": {
+        "entityName": "FB_Pump",
+        "directory": "$WORKSPACE"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"entityName\":\"FB_Pump\",\"entityId\":\"pou-pump\",\"direction\":\"both\",\"incomingCount\":2,\"outgoingCount\":1,\"incoming\":[{\"file\":\"PRG_Main.st\",\"line\":5},{\"file\":\"FC_Helper.st\",\"line\":5}],\"outgoing\":[{\"file\":\"FB_Pump.st\",\"line\":5}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "call_hierarchy-directory"
+    }
+  },
+  {
+    "id": "hierarchy-direction-incoming",
+    "method": "tools/call",
+    "params": {
+      "name": "call_hierarchy",
+      "arguments": {
+        "entityName": "FB_Pump",
+        "direction": "incoming"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"entityName\":\"FB_Pump\",\"entityId\":\"pou-pump\",\"direction\":\"incoming\",\"incomingCount\":2,\"outgoingCount\":0,\"incoming\":[{\"file\":\"PRG_Main.st\",\"line\":5},{\"file\":\"FC_Helper.st\",\"line\":5}],\"outgoing\":[]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "hierarchy-direction-incoming"
+    }
+  },
+  {
+    "id": "hierarchy-direction-outgoing",
+    "method": "tools/call",
+    "params": {
+      "name": "call_hierarchy",
+      "arguments": {
+        "entityName": "FB_Pump",
+        "direction": "outgoing"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"entityName\":\"FB_Pump\",\"entityId\":\"pou-pump\",\"direction\":\"outgoing\",\"incomingCount\":0,\"outgoingCount\":1,\"incoming\":[],\"outgoing\":[{\"file\":\"FB_Pump.st\",\"line\":5}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "hierarchy-direction-outgoing"
+    }
+  },
+  {
+    "id": "hierarchy-direction-both",
+    "method": "tools/call",
+    "params": {
+      "name": "call_hierarchy",
+      "arguments": {
+        "entityName": "FB_Pump",
+        "direction": "both"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"entityName\":\"FB_Pump\",\"entityId\":\"pou-pump\",\"direction\":\"both\",\"incomingCount\":2,\"outgoingCount\":1,\"incoming\":[{\"file\":\"PRG_Main.st\",\"line\":5},{\"file\":\"FC_Helper.st\",\"line\":5}],\"outgoing\":[{\"file\":\"FB_Pump.st\",\"line\":5}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "hierarchy-direction-both"
+    }
+  },
+  {
+    "id": "hierarchy-direction-null",
+    "method": "tools/call",
+    "params": {
+      "name": "call_hierarchy",
+      "arguments": {
+        "entityName": "FB_Pump",
+        "direction": null
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"success\":false,\"error\":\"[\\n  {\\n    \\\"expected\\\": \\\"'incoming' | 'outgoing' | 'both'\\\",\\n    \\\"received\\\": \\\"null\\\",\\n    \\\"code\\\": \\\"invalid_type\\\",\\n    \\\"path\\\": [\\n      \\\"direction\\\"\\n    ],\\n    \\\"message\\\": \\\"Expected 'incoming' | 'outgoing' | 'both', received null\\\"\\n  }\\n]\"}"
+          }
+        ],
+        "isError": true
+      },
+      "jsonrpc": "2.0",
+      "id": "hierarchy-direction-null"
+    }
+  },
+  {
+    "id": "hierarchy-direction-invalid",
+    "method": "tools/call",
+    "params": {
+      "name": "call_hierarchy",
+      "arguments": {
+        "entityName": "FB_Pump",
+        "direction": "invalid"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"success\":false,\"error\":\"[\\n  {\\n    \\\"received\\\": \\\"invalid\\\",\\n    \\\"code\\\": \\\"invalid_enum_value\\\",\\n    \\\"options\\\": [\\n      \\\"incoming\\\",\\n      \\\"outgoing\\\",\\n      \\\"both\\\"\\n    ],\\n    \\\"path\\\": [\\n      \\\"direction\\\"\\n    ],\\n    \\\"message\\\": \\\"Invalid enum value. Expected 'incoming' | 'outgoing' | 'both', received 'invalid'\\\"\\n  }\\n]\"}"
+          }
+        ],
+        "isError": true
+      },
+      "jsonrpc": "2.0",
+      "id": "hierarchy-direction-invalid"
+    }
+  },
+  {
+    "id": "search-fixture",
+    "method": "tools/call",
+    "params": {
+      "name": "search",
+      "arguments": {
+        "query": "Pump"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"method\":\"basic_search\",\"query\":\"Pump\",\"type\":\"all\",\"limit\":100,\"count\":1,\"entities\":[{\"name\":\"FB_Pump\",\"type\":\"FB\",\"file\":\"FB_Pump.st\",\"line\":1,\"parent\":null,\"signature\":null}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "search-fixture"
+    }
+  },
+  {
+    "id": "health-fixture",
+    "method": "tools/call",
+    "params": {
+      "name": "health",
+      "arguments": {}
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\":\"ready\",\"lastStats\":null,\"entities\":{\"total\":4,\"byType\":{\"FUNCTION\":1,\"FUNCTION_BLOCK\":1,\"PROGRAM\":1,\"ENUM\":1}},\"edges\":{\"total\":4,\"byType\":{\"CALLS\":3,\"USES_TYPE\":1}},\"files\":{\"total\":4,\"lastIndexed\":1735689600000},\"extended\":{\"orphanEntities\":[],\"staleFiles\":[{\"path\":\"PRG_Main.st\",\"lastIndexed\":1735689600000},{\"path\":\"FB_Pump.st\",\"lastIndexed\":1735689600000},{\"path\":\"FC_Helper.st\",\"lastIndexed\":1735689600000},{\"path\":\"T_Mode.st\",\"lastIndexed\":1735689600000}],\"stats\":{\"avgVarsPerPOU\":1,\"avgCallsPerPOU\":1,\"maxCallDepth\":50}},\"metrics\":{\"totalFiles\":4,\"totalPous\":3,\"totalTypes\":1,\"totalVariables\":3,\"totalRelationships\":4,\"avgVariablesPerPou\":1},\"stats\":{\"entityTypes\":[{\"type\":\"FC\",\"count\":1},{\"type\":\"FB\",\"count\":1},{\"type\":\"PRG\",\"count\":1},{\"type\":\"ENUM\",\"count\":1}],\"relationshipTypes\":[{\"type\":\"CALLS\",\"count\":3},{\"type\":\"USES_TYPE\",\"count\":1}],\"mostConnected\":[{\"name\":\"FB_Pump\",\"connections\":5},{\"name\":\"FC_Helper\",\"connections\":4},{\"name\":\"PRG_Main\",\"connections\":3},{\"name\":\"T_Mode\",\"connections\":2}]}}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "health-fixture"
+    }
+  },
+  {
+    "id": "variable_flow-fixture",
+    "method": "tools/call",
+    "params": {
+      "name": "variable_flow",
+      "arguments": {
+        "pouName": "FB_Pump"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"pouName\":\"FB_Pump\",\"pouType\":\"FUNCTION_BLOCK\",\"file\":\"FB_Pump.st\",\"inputCount\":1,\"outputCount\":0,\"internalCount\":0,\"inputs\":[{\"name\":\"Run\",\"type\":\"BOOL\",\"line\":3}],\"outputs\":[],\"internals\":[]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "variable_flow-fixture"
+    }
+  },
+  {
+    "id": "fb_instances-fixture",
+    "method": "tools/call",
+    "params": {
+      "name": "fb_instances",
+      "arguments": {
+        "fbName": "FB_Pump"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"fbName\":\"FB_Pump\",\"instanceCount\":2,\"instances\":[{\"pouName\":\"FC_Helper\",\"pouType\":\"FUNCTION\",\"file\":\"FC_Helper.st\",\"varName\":\"pump\",\"direction\":\"VAR\",\"line\":3},{\"pouName\":\"PRG_Main\",\"pouType\":\"PROGRAM\",\"file\":\"PRG_Main.st\",\"varName\":\"pump\",\"direction\":\"VAR\",\"line\":3}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "fb_instances-fixture"
+    }
+  },
+  {
+    "id": "call_chain-fixture",
+    "method": "tools/call",
+    "params": {
+      "name": "call_chain",
+      "arguments": {
+        "pouName": "PRG_Main"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"pouName\":\"PRG_Main\",\"pouId\":\"pou-main\",\"maxDepth\":10,\"chainLength\":10,\"totalCount\":10,\"hasMore\":false,\"limit\":50,\"chain\":[{\"caller\":\"pou-main\",\"callee\":\"pou-pump\",\"depth\":1,\"file\":\"PRG_Main.st\",\"line\":5},{\"caller\":\"pou-pump\",\"callee\":\"pou-helper\",\"depth\":2,\"file\":\"FB_Pump.st\",\"line\":5},{\"caller\":\"pou-helper\",\"callee\":\"pou-pump\",\"depth\":3,\"file\":\"FC_Helper.st\",\"line\":5},{\"caller\":\"pou-pump\",\"callee\":\"pou-helper\",\"depth\":4,\"file\":\"FB_Pump.st\",\"line\":5},{\"caller\":\"pou-helper\",\"callee\":\"pou-pump\",\"depth\":5,\"file\":\"FC_Helper.st\",\"line\":5},{\"caller\":\"pou-pump\",\"callee\":\"pou-helper\",\"depth\":6,\"file\":\"FB_Pump.st\",\"line\":5},{\"caller\":\"pou-helper\",\"callee\":\"pou-pump\",\"depth\":7,\"file\":\"FC_Helper.st\",\"line\":5},{\"caller\":\"pou-pump\",\"callee\":\"pou-helper\",\"depth\":8,\"file\":\"FB_Pump.st\",\"line\":5},{\"caller\":\"pou-helper\",\"callee\":\"pou-pump\",\"depth\":9,\"file\":\"FC_Helper.st\",\"line\":5},{\"caller\":\"pou-pump\",\"callee\":\"pou-helper\",\"depth\":10,\"file\":\"FB_Pump.st\",\"line\":5}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "call_chain-fixture"
+    }
+  },
+  {
+    "id": "global_vars-fixture",
+    "method": "tools/call",
+    "params": {
+      "name": "global_vars",
+      "arguments": {}
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"filter\":null,\"count\":0,\"totalCount\":0,\"hasMore\":false,\"limit\":50,\"globals\":[]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "global_vars-fixture"
+    }
+  },
+  {
+    "id": "impact_analysis-fixture",
+    "method": "tools/call",
+    "params": {
+      "name": "impact_analysis",
+      "arguments": {
+        "entityName": "FB_Pump"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"entityName\":\"FB_Pump\",\"directDependentCount\":2,\"transitiveDependentCount\":2,\"totalDirectDependents\":2,\"totalTransitiveDependents\":2,\"hasMore\":false,\"limit\":50,\"directDependents\":[{\"name\":\"FC_Helper\",\"type\":\"FC\",\"file\":\"FC_Helper.st\",\"relType\":\"CALLS\"},{\"name\":\"PRG_Main\",\"type\":\"PRG\",\"file\":\"PRG_Main.st\",\"relType\":\"CALLS\"}],\"transitiveDependents\":[{\"name\":\"FC_Helper\",\"type\":\"FC\",\"file\":\"FC_Helper.st\",\"relType\":\"CALLS\",\"depth\":1},{\"name\":\"PRG_Main\",\"type\":\"PRG\",\"file\":\"PRG_Main.st\",\"relType\":\"CALLS\",\"depth\":1}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "impact_analysis-fixture"
+    }
+  },
+  {
+    "id": "metrics-fixture",
+    "method": "tools/call",
+    "params": {
+      "name": "metrics",
+      "arguments": {}
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"filter\":\"all\",\"count\":3,\"totalCount\":3,\"hasMore\":false,\"limit\":50,\"metrics\":[{\"name\":\"FB_Pump\",\"type\":\"FB\",\"file\":\"FB_Pump.st\",\"lines\":6,\"inputVars\":1,\"outputVars\":0,\"internalVars\":0,\"totalVars\":1,\"calls\":1},{\"name\":\"FC_Helper\",\"type\":\"FC\",\"file\":\"FC_Helper.st\",\"lines\":6,\"inputVars\":0,\"outputVars\":0,\"internalVars\":1,\"totalVars\":1,\"calls\":1},{\"name\":\"PRG_Main\",\"type\":\"PRG\",\"file\":\"PRG_Main.st\",\"lines\":6,\"inputVars\":0,\"outputVars\":0,\"internalVars\":1,\"totalVars\":1,\"calls\":1}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "metrics-fixture"
+    }
+  },
+  {
+    "id": "state_machine-fixture",
+    "method": "tools/call",
+    "params": {
+      "name": "state_machine",
+      "arguments": {}
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"pouName\":\"all\",\"stateMachineCount\":2,\"note\":\"CASE...END_CASE parsing requires source file access. Use startLine/endLine to extract and parse manually.\",\"stateMachines\":[{},{}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "state_machine-fixture"
+    }
+  },
+  {
+    "id": "data_flow_graph-fixture",
+    "method": "tools/call",
+    "params": {
+      "name": "data_flow_graph",
+      "arguments": {
+        "startPou": "PRG_Main"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"startPou\":\"PRG_Main\",\"flow\":[],\"message\":\"No data flow found from 'PRG_Main'. POU may have no VAR_OUTPUT or no CALLS relationships.\"}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "data_flow_graph-fixture"
+    }
+  },
+  {
+    "id": "list_file_entities-fixture",
+    "method": "tools/call",
+    "params": {
+      "name": "list_file_entities",
+      "arguments": {
+        "filePath": "$WORKSPACE/PRG_Main.st"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"file\":\"PRG_Main.st\",\"entityCount\":1,\"entities\":[{\"name\":\"PRG_Main\",\"type\":\"PRG\",\"line\":1}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "list_file_entities-fixture"
+    }
+  },
+  {
+    "id": "get_graph-fixture",
+    "method": "tools/call",
+    "params": {
+      "name": "get_graph",
+      "arguments": {}
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"nodes\":[{\"name\":\"FB_Pump\",\"type\":\"FB\",\"file\":\"FB_Pump.st\"},{\"name\":\"FC_Helper\",\"type\":\"FC\",\"file\":\"FC_Helper.st\"},{\"name\":\"PRG_Main\",\"type\":\"PRG\",\"file\":\"PRG_Main.st\"},{\"name\":\"T_Mode\",\"type\":\"ENUM\",\"file\":\"T_Mode.st\"}],\"edges\":[{\"source\":\"pou-helper\",\"target\":\"pou-pump\",\"type\":\"CALLS\"},{\"source\":\"pou-main\",\"target\":\"pou-pump\",\"type\":\"CALLS\"},{\"source\":\"pou-main\",\"target\":\"type-mode\",\"type\":\"USES_TYPE\"},{\"source\":\"pou-pump\",\"target\":\"pou-helper\",\"type\":\"CALLS\"}],\"total\":4}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "get_graph-fixture"
+    }
+  },
+  {
+    "id": "get_entity_source-fixture",
+    "method": "tools/call",
+    "params": {
+      "name": "get_entity_source",
+      "arguments": {
+        "entityName": "FB_Pump"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"entity\":{\"name\":\"FB_Pump\",\"type\":\"FB\",\"file\":\"FB_Pump.st\",\"line\":1},\"source\":\"FUNCTION_BLOCK FB_Pump\\nVAR_INPUT\\n    Run : BOOL;\\nEND_VAR\\nFC_Helper();\\nEND_FUNCTION_BLOCK\\n\",\"startLine\":1,\"endLine\":7}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "get_entity_source-fixture"
+    }
+  },
+  {
+    "id": "detect_code_clones-fixture",
+    "method": "tools/call",
+    "params": {
+      "name": "detect_code_clones",
+      "arguments": {}
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"cloneGroupCount\":0,\"totalCloneEntities\":0,\"clones\":[]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "detect_code_clones-fixture"
+    }
+  },
+  {
+    "id": "resource-st://files/list",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://files/list"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://files/list",
+            "mimeType": "application/json",
+            "text": "{\"uri\":\"st://files/list\",\"totalFiles\":4,\"totalPOUs\":3,\"files\":[{\"path\":\"$WORKSPACE/FB_Pump.st\",\"hash\":\"2b4da2a827f9f5a27f10e8355e0f3581cf2ef1c21afab9aa4332f67dd3055d57\",\"lastIndexed\":\"2025-01-01T00:00:00.000Z\",\"pouCount\":1,\"varCount\":1},{\"path\":\"$WORKSPACE/FC_Helper.st\",\"hash\":\"3c5c7a46839b2073fdee71c4229d11c0a2a981de74e4225d1231d0ebe53a1865\",\"lastIndexed\":\"2025-01-01T00:00:00.000Z\",\"pouCount\":1,\"varCount\":1},{\"path\":\"$WORKSPACE/PRG_Main.st\",\"hash\":\"f7773219afb03eb2539af8f18977b2d62cdfca8ad6cd666c50cfeae1a1e861be\",\"lastIndexed\":\"2025-01-01T00:00:00.000Z\",\"pouCount\":1,\"varCount\":1},{\"path\":\"$WORKSPACE/T_Mode.st\",\"hash\":\"1eae6c796eff15049a139512e5d708ba3ff67858bcbc9983c77f31e743880b9f\",\"lastIndexed\":\"2025-01-01T00:00:00.000Z\",\"pouCount\":0,\"varCount\":0}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "resource-st://files/list"
+    }
+  },
+  {
+    "id": "resource-st://globals",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://globals"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://globals",
+            "mimeType": "application/json",
+            "text": "{\"uri\":\"st://globals\",\"count\":0,\"globals\":[]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "resource-st://globals"
+    }
+  },
+  {
+    "id": "resource-st://entity/FB_Pump",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://entity/FB_Pump"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://entity/FB_Pump",
+            "mimeType": "application/json",
+            "text": "{\"uri\":\"st://entity/FB_Pump\",\"id\":\"pou-pump\",\"name\":\"FB_Pump\",\"type\":\"FUNCTION_BLOCK\",\"file\":\"$WORKSPACE/FB_Pump.st\",\"line\":1,\"description\":null,\"variables\":[{\"name\":\"Run\",\"direction\":\"VAR_INPUT\",\"varType\":\"BOOL\"}],\"calls\":[\"pou-helper\"],\"calledBy\":[\"pou-main\",\"pou-helper\"]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "resource-st://entity/FB_Pump"
+    }
+  },
+  {
+    "id": "resource-st://calls/FB_Pump",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://calls/FB_Pump"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://calls/FB_Pump",
+            "mimeType": "application/json",
+            "text": "{\"uri\":\"st://calls/FB_Pump\",\"pouName\":\"FB_Pump\",\"pouType\":\"FUNCTION_BLOCK\",\"file\":\"$WORKSPACE/FB_Pump.st\",\"incomingCount\":2,\"outgoingCount\":1,\"limit\":50,\"incoming\":[{\"caller\":\"pou-main\",\"file\":\"$WORKSPACE/PRG_Main.st\",\"line\":5},{\"caller\":\"pou-helper\",\"file\":\"$WORKSPACE/FC_Helper.st\",\"line\":5}],\"outgoing\":[{\"callee\":\"pou-helper\",\"file\":\"$WORKSPACE/FB_Pump.st\",\"line\":5}],\"callChainDepth\":5}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "resource-st://calls/FB_Pump"
+    }
+  },
+  {
+    "id": "resource-st://calls/PRG_Main",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://calls/PRG_Main"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://calls/PRG_Main",
+            "mimeType": "application/json",
+            "text": "{\"uri\":\"st://calls/PRG_Main\",\"pouName\":\"PRG_Main\",\"pouType\":\"PROGRAM\",\"file\":\"$WORKSPACE/PRG_Main.st\",\"incomingCount\":0,\"outgoingCount\":1,\"limit\":50,\"incoming\":[],\"outgoing\":[{\"callee\":\"pou-pump\",\"file\":\"$WORKSPACE/PRG_Main.st\",\"line\":5}],\"callChainDepth\":5}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "resource-st://calls/PRG_Main"
+    }
+  },
+  {
+    "id": "resource-st://calls/Missing",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://calls/Missing"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://calls/Missing",
+            "mimeType": "application/json",
+            "text": "{\"error\":\"POU 'Missing' not found\"}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "resource-st://calls/Missing"
+    }
+  },
+  {
+    "id": "resource-st://calls/",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://calls/"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://calls/",
+            "mimeType": "application/json",
+            "text": "{\"error\":\"POU name is required\"}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "resource-st://calls/"
+    }
+  },
+  {
+    "id": "resource-st://calls/FB%5FPump",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://calls/FB%5FPump"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://calls/FB%5FPump",
+            "mimeType": "application/json",
+            "text": "{\"uri\":\"st://calls/FB_Pump\",\"pouName\":\"FB_Pump\",\"pouType\":\"FUNCTION_BLOCK\",\"file\":\"$WORKSPACE/FB_Pump.st\",\"incomingCount\":2,\"outgoingCount\":1,\"limit\":50,\"incoming\":[{\"caller\":\"pou-main\",\"file\":\"$WORKSPACE/PRG_Main.st\",\"line\":5},{\"caller\":\"pou-helper\",\"file\":\"$WORKSPACE/FC_Helper.st\",\"line\":5}],\"outgoing\":[{\"callee\":\"pou-helper\",\"file\":\"$WORKSPACE/FB_Pump.st\",\"line\":5}],\"callChainDepth\":5}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "resource-st://calls/FB%5FPump"
+    }
+  },
+  {
+    "id": "resource-st://calls/FB+Pump",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://calls/FB+Pump"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://calls/FB+Pump",
+            "mimeType": "application/json",
+            "text": "{\"error\":\"POU 'FB+Pump' not found\"}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "resource-st://calls/FB+Pump"
+    }
+  },
+  {
+    "id": "resource-st://calls/%FF",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://calls/%FF"
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": "resource-st://calls/%FF",
+      "error": {
+        "code": -32603,
+        "message": "URI error"
+      }
+    }
+  },
+  {
+    "id": "resource-st://unknown",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://unknown"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://unknown",
+            "mimeType": "application/json",
+            "text": "{\"error\":\"Unknown resource: st://unknown\"}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "resource-st://unknown"
+    }
+  },
+  {
+    "id": "statechart-full",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://statechart/FB_Pump?view=full"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://statechart/FB_Pump?view=full",
+            "mimeType": "application/json",
+            "text": "{\"uri\":\"st://statechart/FB_Pump\",\"view\":\"full\",\"states\":[],\"transitions\":[],\"metrics\":{\"totalStates\":0,\"maxDepth\":0,\"totalTransitions\":0,\"hasOrthogonalRegions\":false,\"compositeStates\":0},\"note\":\"Full statechart data requires source file parsing. Parse CASE...END_CASE constructs in the source file.\"}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "statechart-full"
+    }
+  },
+  {
+    "id": "statechart-flat",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://statechart/FB_Pump?view=flat"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://statechart/FB_Pump?view=flat",
+            "mimeType": "application/json",
+            "text": "{\"uri\":\"st://statechart/FB_Pump\",\"view\":\"flat\",\"states\":[],\"note\":\"Flat state list requires source parsing. Parse CASE statements in the source file for actual states.\"}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "statechart-flat"
+    }
+  },
+  {
+    "id": "statechart-tree",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://statechart/FB_Pump?view=tree"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://statechart/FB_Pump?view=tree",
+            "mimeType": "application/json",
+            "text": "{\"uri\":\"st://statechart/FB_Pump\",\"view\":\"tree\",\"hierarchy\":{\"children\":[]},\"note\":\"State hierarchy requires source parsing. Parse nested CASE statements for hierarchy.\"}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "statechart-tree"
+    }
+  },
+  {
+    "id": "statechart-transitions",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://statechart/FB_Pump?view=transitions"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://statechart/FB_Pump?view=transitions",
+            "mimeType": "application/json",
+            "text": "{\"uri\":\"st://statechart/FB_Pump\",\"view\":\"transitions\",\"transitions\":[],\"note\":\"Transition extraction requires source parsing. Parse CASE...END_CASE for state transitions.\"}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "statechart-transitions"
+    }
+  },
+  {
+    "id": "statechart-dot",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://statechart/FB_Pump?view=dot"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://statechart/FB_Pump?view=dot",
+            "mimeType": "application/json",
+            "text": "{\"error\":\"undefined is not an object (evaluating 'pouName.replace')\"}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "statechart-dot"
+    }
+  },
+  {
+    "id": "statechart-mermaid",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://statechart/FB_Pump?view=mermaid"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://statechart/FB_Pump?view=mermaid",
+            "mimeType": "application/json",
+            "text": "{\"uri\":\"st://statechart/FB_Pump\",\"view\":\"mermaid\",\"format\":\"mermaid\",\"content\":\"stateDiagram-v2\\n  // Statechart for undefined\\n  // Source: undefined:undefined\\n  // Parse CASE...END_CASE for actual states\\n  \\n  [*] --> State1\\n  State1 --> State2 : condition\\n  State2 --> State1 : reset\\n  \\n  // Nested states (if any):\\n  // state State1 {\\n  //   [*] --> SubState1\\n  //   SubState1 --> SubState2 : event\\n  // }\",\"note\":\"Mermaid diagram template. Parse CASE statements to populate actual states and transitions.\"}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "statechart-mermaid"
+    }
+  },
+  {
+    "id": "statechart-unknown",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://statechart/FB_Pump?view=unknown"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://statechart/FB_Pump?view=unknown",
+            "mimeType": "application/json",
+            "text": "{\"uri\":\"st://statechart/FB_Pump\",\"view\":\"unknown\",\"states\":[],\"transitions\":[],\"metrics\":{\"totalStates\":0,\"maxDepth\":0,\"totalTransitions\":0,\"hasOrthogonalRegions\":false,\"compositeStates\":0},\"note\":\"Full statechart data requires source file parsing. Parse CASE...END_CASE constructs in the source file.\"}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "statechart-unknown"
+    }
+  },
+  {
+    "id": "reset-default",
+    "method": "tools/call",
+    "params": {
+      "name": "reset_graph",
+      "arguments": {}
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"success\":false,\"deletedEntities\":0,\"deletedRelationships\":0,\"message\":\"WARNING: This will delete all graph data. Set force=true to confirm.\"}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "reset-default"
+    }
+  },
+  {
+    "id": "reset-false",
+    "method": "tools/call",
+    "params": {
+      "name": "reset_graph",
+      "arguments": {
+        "force": false
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"success\":false,\"deletedEntities\":0,\"deletedRelationships\":0,\"message\":\"WARNING: This will delete all graph data. Set force=true to confirm.\"}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "reset-false"
+    }
+  },
+  {
+    "id": "reset-null",
+    "method": "tools/call",
+    "params": {
+      "name": "reset_graph",
+      "arguments": {
+        "force": null
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"success\":false,\"error\":\"[\\n  {\\n    \\\"code\\\": \\\"invalid_type\\\",\\n    \\\"expected\\\": \\\"boolean\\\",\\n    \\\"received\\\": \\\"null\\\",\\n    \\\"path\\\": [\\n      \\\"force\\\"\\n    ],\\n    \\\"message\\\": \\\"Expected boolean, received null\\\"\\n  }\\n]\"}"
+          }
+        ],
+        "isError": true
+      },
+      "jsonrpc": "2.0",
+      "id": "reset-null"
+    }
+  },
+  {
+    "id": "reset-true",
+    "method": "tools/call",
+    "params": {
+      "name": "reset_graph",
+      "arguments": {
+        "force": true
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"success\":true,\"deletedEntities\":7,\"deletedRelationships\":4,\"message\":\"Graph reset complete. Deleted 7 entities and 4 relationships.\"}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "reset-true"
+    }
+  },
+  {
+    "id": "references-after-reset",
+    "method": "tools/call",
+    "params": {
+      "name": "references",
+      "arguments": {
+        "entityName": "FB_Pump"
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"entityName\":\"FB_Pump\",\"referenceCount\":0,\"references\":[]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "references-after-reset"
+    }
+  },
+  {
+    "id": "files-after-reset",
+    "method": "resources/read",
+    "params": {
+      "uri": "st://files/list"
+    },
+    "response": {
+      "result": {
+        "contents": [
+          {
+            "uri": "st://files/list",
+            "mimeType": "application/json",
+            "text": "{\"uri\":\"st://files/list\",\"totalFiles\":0,\"totalPOUs\":0,\"files\":[]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": "files-after-reset"
+    }
+  }
+]

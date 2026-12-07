@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "purpose": "Deterministic query fixture, populated through the baseline SQLite schema; this is not evidence of LSP extraction parity.",
+  "sourceFiles": {
+    "PRG_Main.st": "PROGRAM PRG_Main\nVAR\n    pump : FB_Pump;\nEND_VAR\npump();\nEND_PROGRAM\n",
+    "FB_Pump.st": "FUNCTION_BLOCK FB_Pump\nVAR_INPUT\n    Run : BOOL;\nEND_VAR\nFC_Helper();\nEND_FUNCTION_BLOCK\n",
+    "FC_Helper.st": "FUNCTION FC_Helper : BOOL\nVAR\n    pump : FB_Pump;\nEND_VAR\npump();\nEND_FUNCTION\n",
+    "T_Mode.st": "TYPE T_Mode : (Off, On);\nEND_TYPE\n"
+  },
+  "tables": {
+    "st_pous": [
+      { "id": "pou-main", "name": "PRG_Main", "pou_type": "PROGRAM", "file_path": "$WORKSPACE/PRG_Main.st", "start_line": 1, "end_line": 6, "created_at": 1735689600000, "updated_at": 1735689600000 },
+      { "id": "pou-pump", "name": "FB_Pump", "pou_type": "FUNCTION_BLOCK", "file_path": "$WORKSPACE/FB_Pump.st", "start_line": 1, "end_line": 6, "created_at": 1735689600000, "updated_at": 1735689600000 },
+      { "id": "pou-helper", "name": "FC_Helper", "pou_type": "FUNCTION", "file_path": "$WORKSPACE/FC_Helper.st", "start_line": 1, "end_line": 6, "created_at": 1735689600000, "updated_at": 1735689600000 }
+    ],
+    "st_variables": [
+      { "id": "var-main-pump", "pou_id": "pou-main", "name": "pump", "direction": "VAR", "var_type": "FB_Pump", "start_line": 3, "end_line": 3 },
+      { "id": "var-pump-run", "pou_id": "pou-pump", "name": "Run", "direction": "VAR_INPUT", "var_type": "BOOL", "start_line": 3, "end_line": 3 },
+      { "id": "var-helper-pump", "pou_id": "pou-helper", "name": "pump", "direction": "VAR", "var_type": "FB_Pump", "start_line": 3, "end_line": 3 }
+    ],
+    "st_variable_lists": [],
+    "st_types": [
+      { "id": "type-mode", "name": "T_Mode", "type_kind": "ENUM", "file_path": "$WORKSPACE/T_Mode.st", "start_line": 1, "end_line": 2, "definition": "(Off, On)", "created_at": 1735689600000 }
+    ],
+    "st_fields": [],
+    "st_relationships": [
+      { "id": "rel-main-pump", "from_id": "pou-main", "to_id": "pou-pump", "type": "CALLS", "file_path": "$WORKSPACE/PRG_Main.st", "line": 5 },
+      { "id": "rel-pump-helper", "from_id": "pou-pump", "to_id": "pou-helper", "type": "CALLS", "file_path": "$WORKSPACE/FB_Pump.st", "line": 5 },
+      { "id": "rel-helper-pump", "from_id": "pou-helper", "to_id": "pou-pump", "type": "CALLS", "file_path": "$WORKSPACE/FC_Helper.st", "line": 5 },
+      { "id": "rel-main-mode", "from_id": "pou-main", "to_id": "type-mode", "type": "USES_TYPE", "file_path": "$WORKSPACE/PRG_Main.st", "line": 3 }
+    ],
+    "st_symbolic_references": [
+      { "id": "ref-main-pump", "from_id": "pou-main", "target_name": "FB_Pump", "target_kind": "pou", "type": "CALLS", "file_path": "$WORKSPACE/PRG_Main.st", "line": 5 },
+      { "id": "ref-pump-helper", "from_id": "pou-pump", "target_name": "FC_Helper", "target_kind": "pou", "type": "CALLS", "file_path": "$WORKSPACE/FB_Pump.st", "line": 5 },
+      { "id": "ref-helper-pump", "from_id": "pou-helper", "target_name": "FB_Pump", "target_kind": "pou", "type": "CALLS", "file_path": "$WORKSPACE/FC_Helper.st", "line": 5 },
+      { "id": "ref-main-mode", "from_id": "pou-main", "target_name": "T_Mode", "target_kind": "type", "type": "USES_TYPE", "file_path": "$WORKSPACE/PRG_Main.st", "line": 3 }
+    ],
+    "st_diagnostics": [
+      { "id": "diagnostic-pump", "file_path": "$WORKSPACE/FB_Pump.st", "line": 3, "column": 5, "severity": 2, "code": "fixture", "message": "Fixture diagnostic", "source": "fixture", "created_at": 1735689600000 }
+    ]
+  }
+}

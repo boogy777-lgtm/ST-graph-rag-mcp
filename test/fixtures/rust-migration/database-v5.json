@@ -1,0 +1,447 @@
+{
+  "sqliteVersion": {
+    "version": "3.54.1"
+  },
+  "schema": [
+    {
+      "type": "index",
+      "name": "idx_st_diagnostics_file",
+      "tbl_name": "st_diagnostics",
+      "sql": "CREATE INDEX idx_st_diagnostics_file ON st_diagnostics(file_path)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_diagnostics_severity",
+      "tbl_name": "st_diagnostics",
+      "sql": "CREATE INDEX idx_st_diagnostics_severity ON st_diagnostics(severity)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_fields_file",
+      "tbl_name": "st_fields",
+      "sql": "CREATE INDEX idx_st_fields_file ON st_fields(file_path)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_fields_parent",
+      "tbl_name": "st_fields",
+      "sql": "CREATE INDEX idx_st_fields_parent ON st_fields(parent_type_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_files_indexed",
+      "tbl_name": "st_files",
+      "sql": "CREATE INDEX idx_st_files_indexed ON st_files(last_indexed)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_pous_file",
+      "tbl_name": "st_pous",
+      "sql": "CREATE INDEX idx_st_pous_file ON st_pous(file_path)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_pous_name",
+      "tbl_name": "st_pous",
+      "sql": "CREATE INDEX idx_st_pous_name ON st_pous(name)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_pous_name_nocase",
+      "tbl_name": "st_pous",
+      "sql": "CREATE INDEX idx_st_pous_name_nocase ON st_pous(name COLLATE NOCASE)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_pous_type",
+      "tbl_name": "st_pous",
+      "sql": "CREATE INDEX idx_st_pous_type ON st_pous(pou_type)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_rel_file",
+      "tbl_name": "st_relationships",
+      "sql": "CREATE INDEX idx_st_rel_file ON st_relationships(file_path)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_rel_from",
+      "tbl_name": "st_relationships",
+      "sql": "CREATE INDEX idx_st_rel_from ON st_relationships(from_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_rel_to",
+      "tbl_name": "st_relationships",
+      "sql": "CREATE INDEX idx_st_rel_to ON st_relationships(to_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_rel_type",
+      "tbl_name": "st_relationships",
+      "sql": "CREATE INDEX idx_st_rel_type ON st_relationships(type)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_symbolic_file",
+      "tbl_name": "st_symbolic_references",
+      "sql": "CREATE INDEX idx_st_symbolic_file ON st_symbolic_references(file_path)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_symbolic_from",
+      "tbl_name": "st_symbolic_references",
+      "sql": "CREATE INDEX idx_st_symbolic_from ON st_symbolic_references(from_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_symbolic_name",
+      "tbl_name": "st_symbolic_references",
+      "sql": "CREATE INDEX idx_st_symbolic_name ON st_symbolic_references(target_name COLLATE NOCASE)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_symbolic_target_file",
+      "tbl_name": "st_symbolic_references",
+      "sql": "CREATE INDEX idx_st_symbolic_target_file ON st_symbolic_references(target_file)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_types_file",
+      "tbl_name": "st_types",
+      "sql": "CREATE INDEX idx_st_types_file ON st_types(file_path)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_types_name",
+      "tbl_name": "st_types",
+      "sql": "CREATE INDEX idx_st_types_name ON st_types(name)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_types_name_nocase",
+      "tbl_name": "st_types",
+      "sql": "CREATE INDEX idx_st_types_name_nocase ON st_types(name COLLATE NOCASE)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_variable_lists_file",
+      "tbl_name": "st_variable_lists",
+      "sql": "CREATE INDEX idx_st_variable_lists_file ON st_variable_lists(file_path)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_variables_pou",
+      "tbl_name": "st_variables",
+      "sql": "CREATE INDEX idx_st_variables_pou ON st_variables(pou_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_st_variables_type",
+      "tbl_name": "st_variables",
+      "sql": "CREATE INDEX idx_st_variables_type ON st_variables(var_type)"
+    },
+    {
+      "type": "table",
+      "name": "st_diagnostics",
+      "tbl_name": "st_diagnostics",
+      "sql": "CREATE TABLE st_diagnostics (\n  id TEXT PRIMARY KEY,\n  file_path TEXT NOT NULL,\n  line INTEGER NOT NULL,\n  column INTEGER,\n  severity INTEGER,\n  code TEXT,\n  message TEXT NOT NULL,\n  source TEXT,\n  created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now') * 1000)\n)"
+    },
+    {
+      "type": "table",
+      "name": "st_fields",
+      "tbl_name": "st_fields",
+      "sql": "CREATE TABLE st_fields (\n  id TEXT PRIMARY KEY,\n  parent_type_id TEXT NOT NULL,\n  name TEXT NOT NULL,\n  field_type TEXT NOT NULL,\n  default_value TEXT,\n  start_line INTEGER,\n  end_line INTEGER,\n  file_path TEXT NOT NULL\n)"
+    },
+    {
+      "type": "table",
+      "name": "st_files",
+      "tbl_name": "st_files",
+      "sql": "CREATE TABLE st_files (\n  path TEXT PRIMARY KEY,\n  hash TEXT NOT NULL,\n  last_indexed INTEGER NOT NULL,\n  pou_count INTEGER NOT NULL DEFAULT 0,\n  var_count INTEGER NOT NULL DEFAULT 0,\n  index_version INTEGER NOT NULL DEFAULT 0\n)"
+    },
+    {
+      "type": "table",
+      "name": "st_meta",
+      "tbl_name": "st_meta",
+      "sql": "CREATE TABLE st_meta (\n  key TEXT PRIMARY KEY,\n  value TEXT NOT NULL\n)"
+    },
+    {
+      "type": "table",
+      "name": "st_pous",
+      "tbl_name": "st_pous",
+      "sql": "CREATE TABLE st_pous (\n  id TEXT PRIMARY KEY,\n  name TEXT NOT NULL,\n  pou_type TEXT NOT NULL,\n  file_path TEXT NOT NULL,\n  start_line INTEGER NOT NULL,\n  end_line INTEGER,\n  namespace TEXT,\n  extends TEXT,\n  implements TEXT,\n  signature TEXT,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL\n)"
+    },
+    {
+      "type": "table",
+      "name": "st_relationships",
+      "tbl_name": "st_relationships",
+      "sql": "CREATE TABLE st_relationships (\n  id TEXT PRIMARY KEY,\n  from_id TEXT NOT NULL,\n  to_id TEXT NOT NULL,\n  type TEXT NOT NULL,\n  file_path TEXT NOT NULL,\n  line INTEGER,\n  metadata TEXT\n)"
+    },
+    {
+      "type": "table",
+      "name": "st_symbolic_references",
+      "tbl_name": "st_symbolic_references",
+      "sql": "CREATE TABLE st_symbolic_references (\n  id TEXT PRIMARY KEY,\n  from_id TEXT NOT NULL,\n  target_name TEXT NOT NULL,\n  target_kind TEXT NOT NULL CHECK (target_kind IN ('pou', 'type', 'any')),\n  target_file TEXT,\n  type TEXT NOT NULL,\n  file_path TEXT NOT NULL,\n  line INTEGER,\n  metadata TEXT\n)"
+    },
+    {
+      "type": "table",
+      "name": "st_types",
+      "tbl_name": "st_types",
+      "sql": "CREATE TABLE st_types (\n  id TEXT PRIMARY KEY,\n  name TEXT NOT NULL,\n  type_kind TEXT NOT NULL,\n  file_path TEXT NOT NULL,\n  start_line INTEGER NOT NULL,\n  end_line INTEGER,\n  definition TEXT,\n  created_at INTEGER NOT NULL\n)"
+    },
+    {
+      "type": "table",
+      "name": "st_variable_lists",
+      "tbl_name": "st_variable_lists",
+      "sql": "CREATE TABLE st_variable_lists (\n  id TEXT PRIMARY KEY,\n  file_path TEXT NOT NULL,\n  name TEXT NOT NULL,\n  direction TEXT NOT NULL,\n  start_line INTEGER,\n  end_line INTEGER\n)"
+    },
+    {
+      "type": "table",
+      "name": "st_variables",
+      "tbl_name": "st_variables",
+      "sql": "CREATE TABLE st_variables (\n  id TEXT PRIMARY KEY,\n  pou_id TEXT NOT NULL,\n  name TEXT NOT NULL,\n  direction TEXT NOT NULL,\n  var_type TEXT NOT NULL,\n  default_value TEXT,\n  start_line INTEGER,\n  end_line INTEGER,\n  FOREIGN KEY (pou_id) REFERENCES st_pous(id) ON DELETE CASCADE\n)"
+    },
+    {
+      "type": "trigger",
+      "name": "trg_delete_pou_relationships",
+      "tbl_name": "st_pous",
+      "sql": "CREATE TRIGGER trg_delete_pou_relationships\nBEFORE DELETE ON st_pous\nFOR EACH ROW\nBEGIN\n  DELETE FROM st_relationships WHERE to_id = OLD.id;\n  DELETE FROM st_relationships WHERE from_id = OLD.id;\n  DELETE FROM st_symbolic_references WHERE from_id = OLD.id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "trg_delete_type_dependents",
+      "tbl_name": "st_types",
+      "sql": "CREATE TRIGGER trg_delete_type_dependents\nBEFORE DELETE ON st_types\nFOR EACH ROW\nBEGIN\n  DELETE FROM st_fields WHERE parent_type_id = OLD.id;\n  DELETE FROM st_symbolic_references WHERE from_id = OLD.id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "trg_delete_type_relationships",
+      "tbl_name": "st_types",
+      "sql": "CREATE TRIGGER trg_delete_type_relationships\nBEFORE DELETE ON st_types\nFOR EACH ROW\nBEGIN\n  DELETE FROM st_relationships WHERE to_id = OLD.id;\n  DELETE FROM st_relationships WHERE from_id = OLD.id;\nEND"
+    }
+  ],
+  "meta": [],
+  "rows": {
+    "st_pous": [
+      {
+        "id": "pou-main",
+        "name": "PRG_Main",
+        "pou_type": "PROGRAM",
+        "file_path": "$WORKSPACE/PRG_Main.st",
+        "start_line": 1,
+        "end_line": 6,
+        "namespace": null,
+        "extends": null,
+        "implements": null,
+        "signature": null,
+        "created_at": 1735689600000,
+        "updated_at": 1735689600000
+      },
+      {
+        "id": "pou-pump",
+        "name": "FB_Pump",
+        "pou_type": "FUNCTION_BLOCK",
+        "file_path": "$WORKSPACE/FB_Pump.st",
+        "start_line": 1,
+        "end_line": 6,
+        "namespace": null,
+        "extends": null,
+        "implements": null,
+        "signature": null,
+        "created_at": 1735689600000,
+        "updated_at": 1735689600000
+      },
+      {
+        "id": "pou-helper",
+        "name": "FC_Helper",
+        "pou_type": "FUNCTION",
+        "file_path": "$WORKSPACE/FC_Helper.st",
+        "start_line": 1,
+        "end_line": 6,
+        "namespace": null,
+        "extends": null,
+        "implements": null,
+        "signature": null,
+        "created_at": 1735689600000,
+        "updated_at": 1735689600000
+      }
+    ],
+    "st_variables": [
+      {
+        "id": "var-main-pump",
+        "pou_id": "pou-main",
+        "name": "pump",
+        "direction": "VAR",
+        "var_type": "FB_Pump",
+        "default_value": null,
+        "start_line": 3,
+        "end_line": 3
+      },
+      {
+        "id": "var-pump-run",
+        "pou_id": "pou-pump",
+        "name": "Run",
+        "direction": "VAR_INPUT",
+        "var_type": "BOOL",
+        "default_value": null,
+        "start_line": 3,
+        "end_line": 3
+      },
+      {
+        "id": "var-helper-pump",
+        "pou_id": "pou-helper",
+        "name": "pump",
+        "direction": "VAR",
+        "var_type": "FB_Pump",
+        "default_value": null,
+        "start_line": 3,
+        "end_line": 3
+      }
+    ],
+    "st_variable_lists": [],
+    "st_types": [
+      {
+        "id": "type-mode",
+        "name": "T_Mode",
+        "type_kind": "ENUM",
+        "file_path": "$WORKSPACE/T_Mode.st",
+        "start_line": 1,
+        "end_line": 2,
+        "definition": "(Off, On)",
+        "created_at": 1735689600000
+      }
+    ],
+    "st_fields": [],
+    "st_relationships": [
+      {
+        "id": "rel-main-pump",
+        "from_id": "pou-main",
+        "to_id": "pou-pump",
+        "type": "CALLS",
+        "file_path": "$WORKSPACE/PRG_Main.st",
+        "line": 5,
+        "metadata": null
+      },
+      {
+        "id": "rel-pump-helper",
+        "from_id": "pou-pump",
+        "to_id": "pou-helper",
+        "type": "CALLS",
+        "file_path": "$WORKSPACE/FB_Pump.st",
+        "line": 5,
+        "metadata": null
+      },
+      {
+        "id": "rel-helper-pump",
+        "from_id": "pou-helper",
+        "to_id": "pou-pump",
+        "type": "CALLS",
+        "file_path": "$WORKSPACE/FC_Helper.st",
+        "line": 5,
+        "metadata": null
+      },
+      {
+        "id": "rel-main-mode",
+        "from_id": "pou-main",
+        "to_id": "type-mode",
+        "type": "USES_TYPE",
+        "file_path": "$WORKSPACE/PRG_Main.st",
+        "line": 3,
+        "metadata": null
+      }
+    ],
+    "st_symbolic_references": [
+      {
+        "id": "ref-main-pump",
+        "from_id": "pou-main",
+        "target_name": "FB_Pump",
+        "target_kind": "pou",
+        "target_file": null,
+        "type": "CALLS",
+        "file_path": "$WORKSPACE/PRG_Main.st",
+        "line": 5,
+        "metadata": null
+      },
+      {
+        "id": "ref-pump-helper",
+        "from_id": "pou-pump",
+        "target_name": "FC_Helper",
+        "target_kind": "pou",
+        "target_file": null,
+        "type": "CALLS",
+        "file_path": "$WORKSPACE/FB_Pump.st",
+        "line": 5,
+        "metadata": null
+      },
+      {
+        "id": "ref-helper-pump",
+        "from_id": "pou-helper",
+        "target_name": "FB_Pump",
+        "target_kind": "pou",
+        "target_file": null,
+        "type": "CALLS",
+        "file_path": "$WORKSPACE/FC_Helper.st",
+        "line": 5,
+        "metadata": null
+      },
+      {
+        "id": "ref-main-mode",
+        "from_id": "pou-main",
+        "target_name": "T_Mode",
+        "target_kind": "type",
+        "target_file": null,
+        "type": "USES_TYPE",
+        "file_path": "$WORKSPACE/PRG_Main.st",
+        "line": 3,
+        "metadata": null
+      }
+    ],
+    "st_diagnostics": [
+      {
+        "id": "diagnostic-pump",
+        "file_path": "$WORKSPACE/FB_Pump.st",
+        "line": 3,
+        "column": 5,
+        "severity": 2,
+        "code": "fixture",
+        "message": "Fixture diagnostic",
+        "source": "fixture",
+        "created_at": 1735689600000
+      }
+    ],
+    "st_files": [
+      {
+        "path": "$WORKSPACE/PRG_Main.st",
+        "hash": "f7773219afb03eb2539af8f18977b2d62cdfca8ad6cd666c50cfeae1a1e861be",
+        "last_indexed": 1735689600000,
+        "pou_count": 1,
+        "var_count": 1,
+        "index_version": 1
+      },
+      {
+        "path": "$WORKSPACE/FB_Pump.st",
+        "hash": "2b4da2a827f9f5a27f10e8355e0f3581cf2ef1c21afab9aa4332f67dd3055d57",
+        "last_indexed": 1735689600000,
+        "pou_count": 1,
+        "var_count": 1,
+        "index_version": 1
+      },
+      {
+        "path": "$WORKSPACE/FC_Helper.st",
+        "hash": "3c5c7a46839b2073fdee71c4229d11c0a2a981de74e4225d1231d0ebe53a1865",
+        "last_indexed": 1735689600000,
+        "pou_count": 1,
+        "var_count": 1,
+        "index_version": 1
+      },
+      {
+        "path": "$WORKSPACE/T_Mode.st",
+        "hash": "1eae6c796eff15049a139512e5d708ba3ff67858bcbc9983c77f31e743880b9f",
+        "last_indexed": 1735689600000,
+        "pou_count": 0,
+        "var_count": 0,
+        "index_version": 1
+      }
+    ]
+  }
+}
