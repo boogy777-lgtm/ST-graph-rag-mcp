@@ -121,6 +121,7 @@ async fn symbols_calls_diagnostics_and_hash_publish_once_then_skip_without_analy
                 && reference.metadata.as_deref() == Some("{\"context\":\"lsp_callHierarchy\"}"))
     );
     assert_eq!(snapshot.files[0].index_version, 1);
+    #[cfg(target_os = "linux")]
     let process = engine.lsp_process_id().unwrap();
     engine.shutdown().await.unwrap();
     #[cfg(target_os = "linux")]
@@ -408,6 +409,7 @@ async fn scans_exclusions_selects_paths_and_cleans_only_missing_files() {
         .unwrap();
     assert_eq!(stats.indexed_files, 2, "{stats:?}");
     assert!(events.lock().unwrap()[0].starts_with("_common"));
+    #[cfg(target_os = "linux")]
     let process = engine.lsp_process_id().unwrap();
     let stats = engine
         .index(

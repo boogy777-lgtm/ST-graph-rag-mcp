@@ -3,6 +3,9 @@ use std::time::Duration;
 
 use super::*;
 
+mod graph_cost;
+mod publication_cost;
+
 fn publication_for_cancel(hash: &str) -> FilePublication {
     FilePublication {
         file: FileRow {

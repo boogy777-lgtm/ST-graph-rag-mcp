@@ -21,7 +21,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from contextlib import contextmanager
+from contextlib import ExitStack, closing, contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -59,8 +59,8 @@ class Server(BASE.Server):
 
 
 @contextmanager
-def serving(binary: Path, workspace: Path, timeout: float, checks: Any, label: str):
-    server = Server(binary, workspace, timeout)
+def serving(binary: Path, workspace: Path, timeout: float, checks: Any, label: str, *, environment_overrides: dict[str, str] | None = None):
+    server = Server(binary, workspace, timeout, environment_overrides=environment_overrides)
     try:
         yield server
     finally:
@@ -484,7 +484,7 @@ def source_files(workspace: Path) -> None:
 
 
 def facts(workspace: Path, omit_clocks: bool = True) -> dict[str, Any]:
-    with sqlite3.connect(workspace / ".code-graph-rag/st-graph.db") as connection:
+    with closing(sqlite3.connect(workspace / ".code-graph-rag/st-graph.db")) as connection:
         connection.row_factory = sqlite3.Row
         output = {}
         for table in FACT_TABLES:
@@ -495,8 +495,12 @@ def facts(workspace: Path, omit_clocks: bool = True) -> dict[str, Any]:
                     value["metadata"] = json.loads(value["metadata"])
                 rows.append(value)
             output[table] = sorted(rows, key=lambda row: json.dumps(row, ensure_ascii=False, sort_keys=True))
-    connection.close()
     return output
+
+
+def persisted_lsp_path(workspace: Path) -> list[tuple[str]]:
+    with closing(sqlite3.connect(workspace / ".code-graph-rag/st-graph.db")) as connection:
+        return connection.execute("SELECT value FROM st_meta WHERE key='lspPath'").fetchall()
 
 
 def require_success(response: dict[str, Any]) -> dict[str, Any]:
@@ -514,26 +518,6 @@ def wait_batch(server: Server, identity: str, directory: Path, timeout: float) -
             return value
         time.sleep(0.02)
     raise TimeoutError(f"Batch {identity} did not reach a terminal outcome")
-
-
-def linux_children(pid: int) -> list[int]:
-    if not sys.platform.startswith("linux"):
-        return []
-    children = set()
-    for path in Path(f"/proc/{pid}/task").glob("*/children"):
-        try:
-            children.update(map(int, path.read_text().split()))
-        except FileNotFoundError:
-            pass
-    if not children:
-        for path in Path("/proc").glob("[0-9]*/status"):
-            try:
-                parent = re.search(r"^PPid:\s+(\d+)$", path.read_text(), re.MULTILINE)
-                if parent and int(parent.group(1)) == pid:
-                    children.add(int(path.parent.name))
-            except (FileNotFoundError, PermissionError):
-                pass
-    return sorted(children)
 
 
 def verify_export_cli(binary: Path, workspace: Path, timeout: float, checks: Any) -> None:
@@ -554,10 +538,10 @@ def verify_export_cli(binary: Path, workspace: Path, timeout: float, checks: Any
 
 
 def verify_real_product(binary: Path, trust: Path, timeout: float, checks: Any) -> dict[str, Any]:
-    with tempfile.TemporaryDirectory(prefix="st-product-real-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="st-product-real-") as temporary, ExitStack() as process_handles:
         workspace = Path(temporary).resolve()
         source_files(workspace)
-        children = []
+        observed_processes = {}
         with serving(binary, workspace, timeout, checks, "real-product") as server:
             initialize(server)
             info = server.wait_port()
@@ -565,7 +549,7 @@ def verify_real_product(binary: Path, trust: Path, timeout: float, checks: Any) 
             assets = verify_assets(base, checks)
             status, _, body = http(base + "/healthz")
             checks.equal("http/health-cold", (status, json.loads(body)), (200, {"ok": True, "clients": 0}))
-            checks.equal("D-RUNTIME/no-child-on-health", linux_children(server.process.pid), [])
+            checks.equal("D-RUNTIME/no-child-on-health", BASE.child_process_ids(server.process.pid), [])
             ws = WebSocket(info["port"], timeout)
             try:
                 envelopes, events = telemetry_until(ws, lambda _, events: any(event["kind"] == "server_started" for event in events), timeout)
@@ -577,14 +561,16 @@ def verify_real_product(binary: Path, trust: Path, timeout: float, checks: Any) 
                 first = require_success(call(server, "index", {"lspPath": str(trust), "directory": str(workspace)}, "real-index", progress=True))
                 checks.equal("real-index/parsed-files", first["stats"]["indexedFiles"], len(SOURCES))
                 checks.equal("real-index/errors", first["stats"]["errors"], 0)
+                checks.equal("real-index/exact-persisted-lsp-path", persisted_lsp_path(workspace), [(str(trust),)])
                 snapshot = facts(workspace)
                 checks.equal("real-index/actual-pou-symbols", sorted((row["name"], row["pou_type"]) for row in snapshot["st_pous"]), [("Child", "FUNCTION_BLOCK"), ("Idle", "ENUM_MEMBER"), ("Main", "PROGRAM"), ("Running", "ENUM_MEMBER")])
                 checks.equal("real-index/actual-type-symbols", [row["name"] for row in snapshot["st_types"]], ["T_Mode"])
                 checks.require("real-index/semantic-calls", any(row["type"] == "CALLS" for row in snapshot["st_relationships"]), snapshot["st_relationships"])
                 checks.require("real-index/progress-notifications", any(item["method"] == "notifications/progress" for item in server.notifications))
-                children = linux_children(server.process.pid)
-                if sys.platform.startswith("linux"):
-                    checks.equal("D-RUNTIME/exactly-owned-trust-child", len(children), 1)
+                children = BASE.child_process_ids(server.process.pid)
+                checks.equal("D-RUNTIME/exactly-owned-trust-child", len(children), 1)
+                for pid in children:
+                    observed_processes[pid] = process_handles.enter_context(BASE.watch_process(pid))
                 envelopes, events = telemetry_until(ws, lambda _, events: any(event["kind"] == "index_done" for event in events), timeout)
                 checks.require("D-TELEMETRY/events-schema", all(item.get("schemaVersion") == 2 and item.get("streamId") == stream_id for item in envelopes))
                 storage = next(event for event in events if event["kind"] == "sqlite_stats")
@@ -601,6 +587,7 @@ def verify_real_product(binary: Path, trust: Path, timeout: float, checks: Any) 
             unchanged = require_success(call(server, "index", {}, "real-noop"))
             checks.equal("real-index/unchanged-skip", (unchanged["stats"]["indexedFiles"], unchanged["stats"]["skippedFiles"]), (0, len(SOURCES)))
             checks.equal("real-index/unchanged-facts", facts(workspace), snapshot)
+            checks.equal("real-index/unchanged-lsp-path", persisted_lsp_path(workspace), [(str(trust),)])
             started = require_success(call(server, "batch_index", {"sessionId": "acceptance-full", "fullScan": True, "maxFilesPerBatch": 1}, "batch-full"))
             completed = wait_batch(server, started["sessionId"], workspace, timeout)
             checks.equal("batch/completed-status", completed["status"], "completed")
@@ -673,9 +660,22 @@ def verify_real_product(binary: Path, trust: Path, timeout: float, checks: Any) 
             graph = payload(call(server, "get_graph", {}, "active-after-invalid-http"))
             checks.equal("D-WORKSPACE/failed-action-preserves-active", graph["total"], 5)
             checks.equal("coverage/complete-tool-count", len({tool["name"] for tool in CATALOG["tools"]}), 21)
-            children = sorted(set(children + linux_children(server.process.pid)))
-        if sys.platform.startswith("linux"):
-            checks.equal("D-RUNTIME/trust-child-reaped-on-EOF", [pid for pid in children if Path(f"/proc/{pid}").exists()], [])
+            for pid in BASE.child_process_ids(server.process.pid):
+                if pid not in observed_processes:
+                    observed_processes[pid] = process_handles.enter_context(BASE.watch_process(pid))
+        checks.equal("D-RUNTIME/trust-child-reaped-on-EOF", [pid for pid, running in observed_processes.items() if running()], [])
+        checks.equal("D-RUNTIME/no-orphan-after-EOF", BASE.child_process_ids(server.process.pid), [])
+        before_restart = facts(workspace, omit_clocks=False)
+        with serving(binary, workspace, timeout, checks, "real-product-restart", environment_overrides={"TRUST_LSP_PATH": ""}) as server:
+            initialize(server)
+            unchanged = require_success(call(server, "index", {}, "cold-noop-stored-lsp"))
+            checks.equal("real-index/cold-noop-stored-lsp-skip", (unchanged["stats"]["indexedFiles"], unchanged["stats"]["skippedFiles"]), (0, len(SOURCES)))
+            checks.equal("real-index/cold-noop-stored-lsp-facts-and-timestamps", facts(workspace, omit_clocks=False), before_restart)
+            checks.equal("real-index/cold-noop-exact-persisted-lsp-path", persisted_lsp_path(workspace), [(str(trust),)])
+            unchanged = require_success(call(server, "index", {"lspPath": str(trust)}, "cold-noop-explicit-lsp"))
+            checks.equal("real-index/cold-noop-explicit-lsp-skip", (unchanged["stats"]["indexedFiles"], unchanged["stats"]["skippedFiles"]), (0, len(SOURCES)))
+            checks.equal("real-index/cold-noop-explicit-lsp-facts-and-timestamps", facts(workspace, omit_clocks=False), before_restart)
+            checks.equal("D-RUNTIME/cold-noop-keeps-analyzer-lazy", BASE.child_process_ids(server.process.pid), [])
         verify_export_cli(binary, workspace, timeout, checks)
         BASE.verify_database_release(workspace / ".code-graph-rag/st-graph.db", checks)
         return {"embeddedUi": assets, "realTrustTools": ["index", "batch_index", "obsidian_export"], "realTrustSourceFiles": list(SOURCES)}
@@ -712,17 +712,26 @@ def verify_source_limits(binary: Path, trust: Path, timeout: float, checks: Any)
     with tempfile.TemporaryDirectory(prefix="st-product-source-budget-") as temporary:
         workspace = Path(temporary).resolve()
         database = BASE.restore_database(workspace)
-        with sqlite3.connect(database) as connection:
+        with closing(sqlite3.connect(database)) as connection, connection:
+            for table in FACT_TABLES:
+                columns = {row[1] for row in connection.execute("PRAGMA table_info(" + table + ")")}
+                for column in ("path", "file_path", "target_file"):
+                    if column not in columns:
+                        continue
+                    for rowid, value in connection.execute(f"SELECT rowid,{column} FROM {table} WHERE {column} IS NOT NULL").fetchall():
+                        connection.execute(f"UPDATE {table} SET {column}=? WHERE rowid=?", (str(Path(value)), rowid))
             connection.execute("INSERT OR REPLACE INTO st_meta (key,value) VALUES ('lspPath',?)", (str(trust),))
             for name, source in SEED["sourceFiles"].items():
-                connection.execute("UPDATE st_files SET hash=? WHERE path=?", (
+                updated = connection.execute("UPDATE st_files SET hash=? WHERE path=?", (
                     hashlib.sha256(source.encode("utf-8")).hexdigest(), str(workspace / name)))
+                checks.equal("D-SOURCE-LIMIT/seed-hash-update/" + name, updated.rowcount, 1)
+            checks.equal("D-SOURCE-LIMIT/seed-native-file-keys", sorted(row[0] for row in connection.execute("SELECT path FROM st_files")), sorted(str(workspace / name) for name in SEED["sourceFiles"]))
         path = workspace / "FB_Pump.st"
         original = path.read_bytes()
         path.write_bytes(original + b" " * (maximum - len(original)))
 
         def persisted() -> dict:
-            with sqlite3.connect(database) as connection:
+            with closing(sqlite3.connect(database)) as connection:
                 connection.row_factory = sqlite3.Row
                 return {table: sorted([dict(row) for row in connection.execute(f"SELECT * FROM {table}")],
                                       key=lambda row: json.dumps(row, sort_keys=True)) for table in FACT_TABLES}

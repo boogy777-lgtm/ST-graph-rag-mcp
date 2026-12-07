@@ -12,6 +12,8 @@ pub(super) enum ReadCommand {
     VariableFlow(String, Job<VariableFlow>),
     FbInstances(String, Job<Vec<FbInstance>>),
     CallChain(String, u64, u64, Job<CallChain>),
+    Inheritance(String, InheritanceDirection, u64, Job<Vec<InheritanceRow>>),
+    InterfaceImplementers(String, Job<Vec<InterfaceImplementer>>),
     GlobalVariables(Option<String>, u64, Job<LimitedRows<VariableListRow>>),
     ImpactAnalysis(String, u64, Job<ImpactAnalysis>),
     PouMetrics(
@@ -66,6 +68,14 @@ impl ReadCommand {
                     analysis::call_chain(state, name, max_depth, limit, control)
                 })
             }
+            Self::Inheritance(id, direction, max_depth, job) => {
+                job.run(state, closing, |state, control| {
+                    analysis::inheritance(state, id, direction, max_depth, control)
+                })
+            }
+            Self::InterfaceImplementers(name, job) => job.run(state, closing, |state, control| {
+                analysis::interface_implementers(state, name, control)
+            }),
             Self::GlobalVariables(name, limit, job) => job.run(state, closing, |state, control| {
                 analysis::global_variables(state, name, limit, control)
             }),
@@ -105,6 +115,8 @@ impl ReadCommand {
             Self::VariableFlow(_, job) => job.reject(),
             Self::FbInstances(_, job) => job.reject(),
             Self::CallChain(_, _, _, job) => job.reject(),
+            Self::Inheritance(_, _, _, job) => job.reject(),
+            Self::InterfaceImplementers(_, job) => job.reject(),
             Self::GlobalVariables(_, _, job) => job.reject(),
             Self::ImpactAnalysis(_, _, job) => job.reject(),
             Self::PouMetrics(_, _, _, job) => job.reject(),
@@ -243,6 +255,50 @@ impl DbHandle {
     ) -> StoreResult<LimitedRows<VariableListRow>> {
         self.submit(token, |job| {
             Command::Read(ReadCommand::GlobalVariables(name, limit, job))
+        })
+        .await
+    }
+
+    pub async fn ancestors(
+        &self,
+        id: String,
+        max_depth: u64,
+        token: CancellationToken,
+    ) -> StoreResult<Vec<InheritanceRow>> {
+        self.inheritance(id, InheritanceDirection::Ancestors, max_depth, token)
+            .await
+    }
+
+    pub async fn descendants(
+        &self,
+        id: String,
+        max_depth: u64,
+        token: CancellationToken,
+    ) -> StoreResult<Vec<InheritanceRow>> {
+        self.inheritance(id, InheritanceDirection::Descendants, max_depth, token)
+            .await
+    }
+
+    async fn inheritance(
+        &self,
+        id: String,
+        direction: InheritanceDirection,
+        max_depth: u64,
+        token: CancellationToken,
+    ) -> StoreResult<Vec<InheritanceRow>> {
+        self.submit(token, |job| {
+            Command::Read(ReadCommand::Inheritance(id, direction, max_depth, job))
+        })
+        .await
+    }
+
+    pub async fn interface_implementers(
+        &self,
+        name: String,
+        token: CancellationToken,
+    ) -> StoreResult<Vec<InterfaceImplementer>> {
+        self.submit(token, |job| {
+            Command::Read(ReadCommand::InterfaceImplementers(name, job))
         })
         .await
     }

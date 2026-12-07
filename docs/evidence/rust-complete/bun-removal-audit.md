@@ -87,6 +87,10 @@ Keep `trust-platform`, its exact gitlink, Cargo files, native package/import ver
 | `GATE-COST`, `GATE-PRODUCT` | Native app builds and embedded UI tests; paired benchmark/package scripts are being integrated | Store exact artifact/ZIP sizes, source/Trust revisions and hashes, startup/RSS plus full/no-op/edit/delete/query/export median/p95 and SQL/write evidence on declared corpus. A three-file smoke or old R1 size figure is not the whole cost gate. |
 | `D-IDENTITY`, `D-SEMANTIC` | Existing identity scheme retained; delete/rename retires Trust; new facts/UTF16 tests | Preserve documented nested-name/semantic-freshness limitations. A relink is not proof of complete caller reanalysis after every signature or type change. |
 
+## Follow-up from the graph review
+
+The representative graph and publication-write evidence is now recorded in [store-cost.md](store-cost.md) and [store-cost-linux.json](store-cost-linux.json). The review found and fixed recursive SQL adjacency scans, added the internal inheritance/interface APIs, and tested active query cancellation. The R5 table above records the earlier audit point; this follow-up closes its graph workload gap without changing unrelated gate statuses.
+
 ## Exact tracked backend deletion list
 
 ```text

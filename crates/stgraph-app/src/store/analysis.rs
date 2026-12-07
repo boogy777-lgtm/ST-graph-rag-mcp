@@ -8,8 +8,9 @@ use super::{
     CallChain, CallChainRow, CloneEntity, CloneGroup, CloneScope, CodeMetrics, ConnectedEntity,
     DataFlow, DataFlowRow, DbState, DependentRow, FbInstance, FileCounts, GraphHealth,
     GraphHealthExtended, GraphStats, HealthReport, HealthStats, HotspotMetric, HotspotRow,
-    ImpactAnalysis, JobControl, LimitedRows, OrphanEntity, PouMetricsRow, StaleFile, StoreError,
-    StoreResult, TransitiveDependentRow, TypeCount, TypeCounts, VariableListRow,
+    ImpactAnalysis, InheritanceDirection, InheritanceRow, InterfaceImplementer, JobControl,
+    LimitedRows, OrphanEntity, PouMetricsRow, StaleFile, StoreError, StoreResult,
+    TransitiveDependentRow, TypeCount, TypeCounts, VariableListRow,
 };
 
 fn validate_limit(limit: u64) -> StoreResult<()> {
@@ -70,6 +71,15 @@ pub(super) fn fb_instances(
     )
 }
 
+pub(super) const CALL_CHAIN_SQL: &str = "WITH RECURSIVE callers(id,depth) AS (
+    SELECT ?1,1 UNION SELECT r.to_id,c.depth+1 FROM callers c
+    CROSS JOIN st_relationships r INDEXED BY idx_st_rel_from ON r.from_id=c.id
+    WHERE r.type='CALLS' AND c.depth<?2)
+ SELECT from_id,to_id,file_path,line,depth,COUNT(*) OVER() FROM (
+    SELECT DISTINCT r.from_id,r.to_id,r.file_path,r.line,c.depth FROM callers c
+    CROSS JOIN st_relationships r INDEXED BY idx_st_rel_from ON r.from_id=c.id WHERE r.type='CALLS')
+ ORDER BY depth,from_id,to_id,file_path,line LIMIT ?3";
+
 pub(super) fn call_chain(
     state: &mut DbState,
     name: String,
@@ -87,16 +97,26 @@ pub(super) fn call_chain(
     let pou_id = pou_id(&transaction, &name)?;
     let mut total = 0;
     let rows = if let Some(id) = &pou_id {
-        collect(&transaction,
-            "WITH RECURSIVE callers(id,depth) AS (
-                SELECT ?1,1 UNION SELECT r.to_id,c.depth+1 FROM callers c INNER JOIN st_relationships r ON r.from_id=c.id WHERE r.type='CALLS' AND c.depth<?2)
-             SELECT from_id,to_id,file_path,line,depth,COUNT(*) OVER() FROM (
-                SELECT DISTINCT r.from_id,r.to_id,r.file_path,r.line,c.depth FROM callers c INNER JOIN st_relationships r ON r.from_id=c.id WHERE r.type='CALLS')
-             ORDER BY depth,from_id,to_id,file_path,line LIMIT ?3",
-            params![id,max_depth as i64,if limit == 0 { -1 } else { limit as i64 }], control, |row| {
-                total = count(row,5)? as usize;
-                Ok(CallChainRow { caller:row.get(0)?,callee:row.get(1)?,file:row.get(2)?,line:row.get(3)?,depth:count(row,4)?, })
-            })?
+        collect(
+            &transaction,
+            CALL_CHAIN_SQL,
+            params![
+                id,
+                max_depth as i64,
+                if limit == 0 { -1 } else { limit as i64 }
+            ],
+            control,
+            |row| {
+                total = count(row, 5)? as usize;
+                Ok(CallChainRow {
+                    caller: row.get(0)?,
+                    callee: row.get(1)?,
+                    file: row.get(2)?,
+                    line: row.get(3)?,
+                    depth: count(row, 4)?,
+                })
+            },
+        )?
     } else {
         Vec::new()
     };
@@ -107,6 +127,72 @@ pub(super) fn call_chain(
         rows,
         total,
     })
+}
+
+pub(super) fn inheritance(
+    state: &mut DbState,
+    id: String,
+    direction: InheritanceDirection,
+    max_depth: u64,
+    control: &JobControl,
+) -> StoreResult<Vec<InheritanceRow>> {
+    if !(1..=100).contains(&max_depth) {
+        return Err(StoreError::InvalidInput(
+            "maxDepth must be between 1 and 100".to_owned(),
+        ));
+    }
+    let (source, target, index) = match direction {
+        InheritanceDirection::Ancestors => ("from_id", "to_id", "idx_st_rel_from"),
+        InheritanceDirection::Descendants => ("to_id", "from_id", "idx_st_rel_to"),
+    };
+    collect(
+        &state.connection,
+        &format!(
+            "WITH RECURSIVE relatives(id,depth) AS (
+                SELECT p.id,1 FROM st_relationships r INDEXED BY {index} CROSS JOIN st_pous p ON p.id=r.{target}
+                WHERE r.{source}=?1 AND r.type='EXTENDS'
+                UNION SELECT p.id,a.depth+1 FROM relatives a
+                CROSS JOIN st_relationships r INDEXED BY {index} ON r.{source}=a.id
+                CROSS JOIN st_pous p ON p.id=r.{target}
+                WHERE r.type='EXTENDS' AND a.depth<?2)
+             SELECT p.id,p.name,p.file_path,a.depth FROM relatives a
+             CROSS JOIN st_pous p ON p.id=a.id ORDER BY a.depth,p.id"
+        ),
+        params![id, max_depth as i64],
+        control,
+        |row| {
+            Ok(InheritanceRow {
+                id: row.get(0)?,
+                name: row.get(1)?,
+                file_path: row.get(2)?,
+                depth: count(row, 3)?,
+            })
+        },
+    )
+}
+
+pub(super) fn interface_implementers(
+    state: &mut DbState,
+    name: String,
+    control: &JobControl,
+) -> StoreResult<Vec<InterfaceImplementer>> {
+    collect(
+        &state.connection,
+        "SELECT p.id,p.name,p.file_path,p.pou_type FROM st_pous p
+         INNER JOIN st_relationships r ON r.from_id=p.id
+         WHERE r.type='IMPLEMENTS' AND r.to_id=(SELECT id FROM st_types WHERE name=?1 LIMIT 1)
+         ORDER BY p.name",
+        [name],
+        control,
+        |row| {
+            Ok(InterfaceImplementer {
+                id: row.get(0)?,
+                name: row.get(1)?,
+                file_path: row.get(2)?,
+                pou_type: row.get(3)?,
+            })
+        },
+    )
 }
 
 pub(super) fn global_variables(
@@ -193,7 +279,10 @@ pub(super) fn impact_analysis(
                     control,
                     dependent_row,
                 )?;
-                for row in rows {
+                for (index, row) in rows.into_iter().enumerate() {
+                    if index % 128 == 0 {
+                        control.check()?;
+                    }
                     if row.id == id {
                         continue;
                     }
@@ -463,23 +552,31 @@ fn round_average(total: u64, items: u64) -> f64 {
     }
 }
 
-fn call_depth(edges: Vec<(String, String)>, control: &JobControl) -> StoreResult<u64> {
+pub(super) fn call_depth(edges: Vec<(String, String)>, control: &JobControl) -> StoreResult<u64> {
+    control.check()?;
     #[derive(Default)]
     struct Node {
         incoming: usize,
         outgoing: Vec<String>,
         depth: u64,
     }
-    let mut nodes = BTreeMap::<String, Node>::new();
-    for (from, to) in edges {
+    let mut nodes = HashMap::<String, Node>::new();
+    for (index, (from, to)) in edges.into_iter().enumerate() {
+        if index % 128 == 0 {
+            control.check()?;
+        }
         nodes.entry(from).or_default().outgoing.push(to.clone());
         nodes.entry(to).or_default().incoming += 1;
     }
-    let mut queue: VecDeque<_> = nodes
-        .iter()
-        .filter(|(_, node)| node.incoming == 0)
-        .map(|(id, _)| id.clone())
-        .collect();
+    let mut queue = VecDeque::new();
+    for (index, (id, node)) in nodes.iter().enumerate() {
+        if index % 128 == 0 {
+            control.check()?;
+        }
+        if node.incoming == 0 {
+            queue.push_back(id.clone());
+        }
+    }
     let mut processed = 0;
     let mut maximum = 0;
     while let Some(id) = queue.pop_front() {
@@ -490,7 +587,10 @@ fn call_depth(edges: Vec<(String, String)>, control: &JobControl) -> StoreResult
         let node = nodes.get_mut(&id).expect("queue IDs originate in node map");
         let depth = node.depth;
         let outgoing = std::mem::take(&mut node.outgoing);
-        for target in outgoing {
+        for (index, target) in outgoing.into_iter().enumerate() {
+            if index % 128 == 0 {
+                control.check()?;
+            }
             let next = nodes.get_mut(&target).expect("edge targets are inserted");
             next.depth = next.depth.max(depth + 1);
             maximum = maximum.max(next.depth);

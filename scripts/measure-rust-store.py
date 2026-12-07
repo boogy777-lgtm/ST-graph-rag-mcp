@@ -28,6 +28,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Verify and measure typed Rust graph queries and per-file SQLite writes.")
     parser.add_argument("--cargo", default="cargo")
     parser.add_argument("--profile", choices=["debug", "release"], default="release")
+    parser.add_argument("--target", help="Native Cargo target triple matching the current runner")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--test-timeout", type=float, default=180)
     args = parser.parse_args()
@@ -37,6 +38,8 @@ def main() -> None:
     build = [cargo, "test", "--locked", "-p", "stgraph-app", "--lib", "--no-run", "--message-format=json"]
     if args.profile == "release":
         build.append("--release")
+    if args.target:
+        build.extend(["--target", args.target])
     print(f"Building {args.profile} native store verifier", flush=True)
     result = subprocess.run(build, cwd=ROOT, stdout=subprocess.PIPE, text=True, encoding="utf-8", check=True)
     artifacts = []
@@ -64,6 +67,7 @@ def main() -> None:
             "revision": command("git", "rev-parse", "HEAD"),
             "workingTree": command("git", "status", "--porcelain"),
             "profile": args.profile,
+            "target": args.target,
             "platform": {"system": platform.system(), "release": platform.release(), "machine": platform.machine(), "logicalCpus": os.cpu_count()},
             "rustc": command(str(rustc) if rustc.is_file() else "rustc", "--version", "--verbose"),
             "cargo": command(cargo, "--version"),

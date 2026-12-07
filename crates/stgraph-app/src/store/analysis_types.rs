@@ -43,6 +43,20 @@ pub struct CallChain {
     pub total: usize,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum InheritanceDirection {
+    Ancestors,
+    Descendants,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct InterfaceImplementer {
+    pub id: String,
+    pub name: String,
+    pub file_path: String,
+    pub pou_type: String,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct DependentRow {
     pub id: String,

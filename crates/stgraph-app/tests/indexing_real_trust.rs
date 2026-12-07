@@ -1,7 +1,7 @@
-use std::{
-    path::{Path, PathBuf},
-    time::Duration,
-};
+use std::{path::PathBuf, time::Duration};
+
+#[cfg(target_os = "linux")]
+use std::path::Path;
 
 use stgraph_app::{
     indexing::{IndexConfig, IndexEngine, IndexOptions},
@@ -198,6 +198,7 @@ async fn real_trust_indexes_utf16_incremental_edits_rename_delete_and_relinks() 
         graph(&incremental),
         graph(&db.snapshot(CancellationToken::new()).await.unwrap())
     );
+    #[cfg(target_os = "linux")]
     let final_process = engine.lsp_process_id().unwrap();
     engine.shutdown().await.unwrap();
     #[cfg(target_os = "linux")]
