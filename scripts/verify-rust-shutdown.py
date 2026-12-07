@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
 import hashlib
 import json
 import os
@@ -203,7 +204,7 @@ def run_case(binary: Path, case: str, timeout: float) -> dict:
                 require(probe.connect_ex(("127.0.0.1", port)) != 0, "HTTP listener is still active")
             database = state / "st-graph.db"
             if database.exists():
-                with sqlite3.connect(database, timeout=0.1) as db:
+                with closing(sqlite3.connect(database, timeout=0.1)) as db:
                     db.execute("BEGIN IMMEDIATE")
                     db.rollback()
                 renamed = database.with_suffix(".closed")
