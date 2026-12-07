@@ -84,6 +84,7 @@ async fn shutdown_handles_server_requests_and_joins_bounded_stderr() {
 #[tokio::test]
 async fn unresponsive_child_is_killed_and_reaped_before_success() {
     let child = child("hang").await;
+    #[cfg(target_os = "linux")]
     let id = child.process_id();
     let exit = tokio::time::timeout(Duration::from_secs(5), child.shutdown(fast_policy()))
         .await
