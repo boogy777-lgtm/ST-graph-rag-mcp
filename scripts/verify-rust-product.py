@@ -737,8 +737,7 @@ def verify_paired(binary: Path, baseline: Path, trust: Path, timeout: float, che
                 snapshots[name]["edit"] = facts(workspace)
                 (workspace / "types.st").unlink()
                 deleted = require_success(call(server, "index", {"lspPath": str(trust)}, "paired-delete"))
-                expected_removed = str(workspace / "types.st") if name == "bun" else "types.st"
-                checks.equal("paired/" + name + "/removed-file" + ("/D-WORKSPACE-relative-path" if name == "rust" else "/captured-absolute-path"), deleted["stats"]["removedFiles"], [expected_removed])
+                checks.equal("paired/" + name + "/removed-file/captured-absolute-path", deleted["stats"]["removedFiles"], [str(workspace / "types.st")])
                 snapshots[name]["delete"] = facts(workspace)
     for stage in ("full", "edit", "delete"):
         for table in FACT_TABLES:

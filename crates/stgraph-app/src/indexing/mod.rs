@@ -114,6 +114,7 @@ pub struct IndexStats {
     pub total_time: u64,
     pub errors: usize,
     pub failed_files: Vec<FailedFile>,
+    /// Absolute persisted source paths, matching the index and batch statistics contract.
     pub removed_files: Vec<String>,
     pub aborted: bool,
 }
@@ -367,11 +368,7 @@ impl IndexEngine {
             if !removed.is_empty() {
                 self.stop_lsp().await?;
                 let result = self.db.remove_files(removed, cancel.clone()).await?;
-                stats.removed_files = result
-                    .removed_files
-                    .iter()
-                    .map(|path| relative_path(&self.root, Path::new(path)))
-                    .collect();
+                stats.removed_files = result.removed_files;
             }
         }
         let rebuild = options.reset || options.force_reindex || !options.incremental;

@@ -2,6 +2,7 @@ mod analysis;
 mod analysis_types;
 mod api;
 mod catalog;
+mod projections;
 mod query;
 mod query_types;
 mod read;
@@ -20,6 +21,7 @@ use tokio::sync::{mpsc, oneshot};
 use tokio_util::sync::CancellationToken;
 
 pub use analysis_types::*;
+pub use projections::{CallsOverview, DashboardHealth, DashboardHotspot, EntityOverview};
 pub use query_types::*;
 pub use rows::*;
 pub use types::{

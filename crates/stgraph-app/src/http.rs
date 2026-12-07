@@ -19,11 +19,12 @@ use futures_util::{SinkExt, StreamExt};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use tokio::{net::TcpListener, task::JoinHandle};
-use tokio_util::sync::CancellationToken;
+use tokio_util::{sync::CancellationToken, task::TaskTracker};
 
 use crate::{
     application::{
         Application,
+        dashboard::{DashboardData, DashboardQuery},
         requests::{ExportArgs, ExportMode},
         response::Response as AppResponse,
     },
@@ -127,6 +128,7 @@ pub struct HttpServer {
     task: Option<JoinHandle<io::Result<()>>>,
     files: Option<PortFiles>,
     telemetry_task: Option<JoinHandle<()>>,
+    sockets: TaskTracker,
 }
 
 impl HttpServer {
@@ -162,11 +164,14 @@ impl HttpServer {
             .await
             .map_err(io::Error::other)??;
         let token = CancellationToken::new();
+        let sockets = TaskTracker::new();
         let stopped = token.clone();
         let telemetry_task = tokio::spawn(telemetry.clone().run(token.clone()));
         let routes = router_with_state(HttpState {
             application: Some(application),
             telemetry: Some(telemetry.clone()),
+            stopped: token.clone(),
+            sockets: sockets.clone(),
         });
         let task = tokio::spawn(async move {
             axum::serve(listener, routes)
@@ -180,11 +185,14 @@ impl HttpServer {
             task: Some(task),
             files: Some(files),
             telemetry_task: Some(telemetry_task),
+            sockets,
         })
     }
 
     pub fn shutdown(mut self) -> impl Future<Output = io::Result<()>> + Send + 'static {
         self.token.cancel();
+        self.sockets.close();
+        let sockets = self.sockets.clone();
         let mut task = self.task.take().expect("HTTP task owned until shutdown");
         let mut files = self.files.take().expect("Port files owned until shutdown");
         let telemetry_task = self.telemetry_task.take();
@@ -192,7 +200,11 @@ impl HttpServer {
             if let Some(task) = telemetry_task {
                 let _ = task.await;
             }
-            let result = match tokio::time::timeout(Duration::from_secs(5), &mut task).await {
+            let (http, websocket) = tokio::join!(
+                tokio::time::timeout(Duration::from_secs(5), &mut task),
+                tokio::time::timeout(Duration::from_secs(5), sockets.wait()),
+            );
+            let result = match http {
                 Ok(result) => result.map_err(io::Error::other).and_then(|result| result),
                 Err(_) => {
                     task.abort();
@@ -203,6 +215,12 @@ impl HttpServer {
                     ))
                 }
             };
+            let websocket = websocket.map_err(|_| {
+                io::Error::new(
+                    io::ErrorKind::TimedOut,
+                    "WebSocket shutdown deadline exceeded",
+                )
+            });
             let restored = tokio::task::spawn_blocking(move || files.restore())
                 .await
                 .map_err(io::Error::other)
@@ -213,7 +231,10 @@ impl HttpServer {
             if let Err(error) = &restored {
                 tracing::warn!(%error, "Owned discovery cleanup failed");
             }
-            result.and(restored)
+            if let Err(error) = &websocket {
+                tracing::warn!(%error, "Owned WebSocket shutdown failed");
+            }
+            result.and(websocket).and(restored)
         });
         async move { cleanup.await.map_err(io::Error::other)? }
     }
@@ -222,6 +243,7 @@ impl HttpServer {
 impl Drop for HttpServer {
     fn drop(&mut self) {
         self.token.cancel();
+        self.sockets.close();
         if let Some(task) = &self.task {
             task.abort();
         }
@@ -235,6 +257,8 @@ pub fn router() -> Router {
     router_with_state(HttpState {
         application: None,
         telemetry: None,
+        stopped: CancellationToken::new(),
+        sockets: TaskTracker::new(),
     })
 }
 
@@ -242,6 +266,8 @@ pub fn router() -> Router {
 struct HttpState {
     application: Option<Application>,
     telemetry: Option<Telemetry>,
+    stopped: CancellationToken,
+    sockets: TaskTracker,
 }
 
 fn router_with_state(state: HttpState) -> Router {
@@ -411,8 +437,13 @@ async fn respond(
                     Err(error) => error_response(StatusCode::INTERNAL_SERVER_ERROR, error),
                 };
             }
-            return match application.snapshot(Some(&directory), token).await {
-                Ok(snapshot) => dashboard_response(path, snapshot.value),
+            let query = match path {
+                "/api/analytics/hotspots" => DashboardQuery::Hotspots,
+                "/api/analytics/health" => DashboardQuery::Health,
+                _ => DashboardQuery::Graph,
+            };
+            return match application.dashboard(Some(&directory), query, token).await {
+                Ok(data) => dashboard_response(data),
                 Err(error) => error_response(StatusCode::INTERNAL_SERVER_ERROR, error),
             };
         }
@@ -430,73 +461,12 @@ async fn respond(
     }
 }
 
-fn dashboard_response(path: &str, snapshot: crate::store::GraphSnapshot) -> Response {
-    if path == "/api/analytics/hotspots" {
-        #[derive(Serialize)]
-        struct Hotspot {
-            name: String,
-            dependents_count: u64,
-        }
-        let mut counts = std::collections::BTreeMap::<String, u64>::new();
-        for edge in snapshot.relationships {
-            *counts.entry(edge.to_id).or_default() += 1;
-        }
-        let mut rows: Vec<_> = counts
-            .into_iter()
-            .map(|(name, dependents_count)| Hotspot {
-                name,
-                dependents_count,
-            })
-            .collect();
-        rows.sort_by_key(|row| std::cmp::Reverse(row.dependents_count));
-        rows.truncate(10);
-        return json_response(StatusCode::OK, &rows);
-    }
-    if path == "/api/analytics/health" {
-        #[derive(Serialize)]
-        #[serde(rename_all = "camelCase")]
-        struct Health {
-            score: u64,
-            fb_count: usize,
-            prg_count: usize,
-            total_nodes: usize,
-            isolated_nodes: usize,
-        }
-        let connected: std::collections::HashSet<_> = snapshot
-            .relationships
-            .iter()
-            .flat_map(|edge| [edge.from_id.as_str(), edge.to_id.as_str()])
-            .collect();
-        let total_nodes = snapshot.pous.len();
-        let isolated_nodes = snapshot
-            .pous
-            .iter()
-            .filter(|pou| !connected.contains(pou.id.as_str()))
-            .count();
-        let score = if total_nodes == 0 {
-            100
-        } else {
-            (((total_nodes - isolated_nodes) as f64 / total_nodes as f64) * 100.0).round() as u64
-        };
-        return json_response(
-            StatusCode::OK,
-            &Health {
-                score,
-                fb_count: snapshot
-                    .pous
-                    .iter()
-                    .filter(|pou| pou.pou_type == "FUNCTION_BLOCK")
-                    .count(),
-                prg_count: snapshot
-                    .pous
-                    .iter()
-                    .filter(|pou| pou.pou_type == "PROGRAM")
-                    .count(),
-                total_nodes,
-                isolated_nodes,
-            },
-        );
-    }
+fn dashboard_response(data: DashboardData) -> Response {
+    let snapshot = match data {
+        DashboardData::Hotspots(rows) => return json_response(StatusCode::OK, &rows),
+        DashboardData::Health(health) => return json_response(StatusCode::OK, &health),
+        DashboardData::Graph(snapshot) => *snapshot,
+    };
     #[derive(Serialize)]
     struct Position {
         x: u8,
@@ -559,6 +529,10 @@ fn dashboard_response(path: &str, snapshot: crate::store::GraphSnapshot) -> Resp
 }
 
 async fn upgrade(State(state): State<HttpState>, upgrade: WebSocketUpgrade) -> Response {
+    let registration = state.sockets.token();
+    if state.stopped.is_cancelled() {
+        return error_response(StatusCode::SERVICE_UNAVAILABLE, "Server is shutting down");
+    }
     let Some(bus) = state.telemetry else {
         return error_response(
             StatusCode::SERVICE_UNAVAILABLE,
@@ -574,38 +548,46 @@ async fn upgrade(State(state): State<HttpState>, upgrade: WebSocketUpgrade) -> R
         .max_frame_size(MESSAGE_BYTES)
         .write_buffer_size(0)
         .max_write_buffer_size(MESSAGE_BYTES + 16)
-        .on_upgrade(move |socket| serve_socket(socket, subscription, bus))
+        .on_upgrade(move |socket| async move {
+            let _registration = registration;
+            serve_socket(socket, subscription, bus, state.stopped).await;
+        })
 }
 
-async fn serve_socket(socket: WebSocket, subscription: Subscription, bus: Telemetry) {
+async fn serve_socket(
+    socket: WebSocket,
+    subscription: Subscription,
+    bus: Telemetry,
+    stopped: CancellationToken,
+) {
     bus.publish(EventDraft::WsClientConnected {
         remote: "127.0.0.1".to_owned(),
     });
     let (mut output, mut input) = socket.split();
     let closed = subscription.closed();
-    let mut backpressure = false;
-    loop {
+    let close = loop {
         tokio::select! {biased;
-            ()=closed.cancelled()=>{backpressure=true;break;},
+            ()=stopped.cancelled()=>break Some((1001, "server_shutdown")),
+            ()=closed.cancelled()=>break Some((1013, "telemetry_backpressure")),
             message=input.next()=>match message{
                 Some(Ok(Message::Text(text)))=>if let Ok(ClientMessage::Replay{stream_id,since_id})=serde_json::from_str::<ClientMessage>(&text){subscription.replay(stream_id.as_deref(),since_id);},
                 Some(Ok(Message::Binary(bytes)))=>if let Ok(ClientMessage::Replay{stream_id,since_id})=serde_json::from_slice::<ClientMessage>(&bytes){subscription.replay(stream_id.as_deref(),since_id);},
-                Some(Ok(Message::Close(_)))|None|Some(Err(_))=>break,
+                Some(Ok(Message::Close(_)))|None|Some(Err(_))=>break None,
                 _=>{},
             },
             message=subscription.next_message()=>{
-                let Some(message)=message else{backpressure=true;break;};
-                let sent=tokio::select!{biased;()=closed.cancelled()=>false,result=tokio::time::timeout(Duration::from_secs(5),output.send(Message::Text(message.into())))=>matches!(result,Ok(Ok(())))};
-                if !sent{backpressure=true;break;}
+                let Some(message)=message else{break Some((1013, "telemetry_backpressure"));};
+                let sent=tokio::select!{biased;()=stopped.cancelled()=>break Some((1001, "server_shutdown")),()=closed.cancelled()=>false,result=tokio::time::timeout(Duration::from_secs(5),output.send(Message::Text(message.into())))=>matches!(result,Ok(Ok(())))};
+                if !sent{break Some((1013, "telemetry_backpressure"));}
             }
         }
-    }
-    if backpressure {
+    };
+    if let Some((code, reason)) = close {
         let _ = tokio::time::timeout(
             Duration::from_millis(250),
             output.send(Message::Close(Some(CloseFrame {
-                code: 1013,
-                reason: "telemetry_backpressure".into(),
+                code,
+                reason: reason.into(),
             }))),
         )
         .await;
@@ -614,4 +596,30 @@ async fn serve_socket(socket: WebSocket, subscription: Subscription, bus: Teleme
     bus.publish(EventDraft::WsClientDisconnected {
         remote: "127.0.0.1".to_owned(),
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn shutdown_waits_for_an_admitted_upgrade_before_discovery_cleanup() {
+        let directory = tempfile::tempdir().unwrap();
+        let port_file = directory.path().join("ui.port");
+        let server = HttpServer::start(port_file.clone()).await.unwrap();
+        let sockets = server.sockets.clone();
+        let registration = sockets.token();
+        let mut shutdown = Box::pin(server.shutdown());
+        assert!(
+            tokio::time::timeout(Duration::from_millis(50), &mut shutdown)
+                .await
+                .is_err()
+        );
+        assert!(port_file.exists());
+        assert_eq!(sockets.len(), 1);
+        drop(registration);
+        shutdown.await.unwrap();
+        assert!(sockets.is_empty());
+        assert!(!port_file.exists());
+    }
 }

@@ -9,6 +9,10 @@ pub(super) enum ReadCommand {
     Diagnostics(DiagnosticFilter, Job<Vec<DiagnosticRow>>),
     FsmCandidates(Option<String>, Job<Vec<FsmCandidate>>),
     PouDetails(String, Job<PouDetails>),
+    EntityOverview(String, Job<EntityOverview>),
+    CallsOverview(String, Job<CallsOverview>),
+    DashboardHotspots(Job<Vec<DashboardHotspot>>),
+    DashboardHealth(Job<DashboardHealth>),
     VariableFlow(String, Job<VariableFlow>),
     FbInstances(String, Job<Vec<FbInstance>>),
     CallChain(String, u64, u64, Job<CallChain>),
@@ -56,6 +60,18 @@ impl ReadCommand {
             }),
             Self::PouDetails(name, job) => job.run(state, closing, |state, control| {
                 catalog::pou_details(state, name, control)
+            }),
+            Self::EntityOverview(name, job) => job.run(state, closing, |state, control| {
+                projections::entity_overview(state, name, control)
+            }),
+            Self::CallsOverview(name, job) => job.run(state, closing, |state, control| {
+                projections::calls_overview(state, name, control)
+            }),
+            Self::DashboardHotspots(job) => {
+                job.run(state, closing, projections::dashboard_hotspots)
+            }
+            Self::DashboardHealth(job) => job.run(state, closing, |state, _| {
+                projections::dashboard_health(state)
             }),
             Self::VariableFlow(name, job) => job.run(state, closing, |state, control| {
                 catalog::variable_flow(state, name, control)
@@ -112,6 +128,10 @@ impl ReadCommand {
             Self::Diagnostics(_, job) => job.reject(),
             Self::FsmCandidates(_, job) => job.reject(),
             Self::PouDetails(_, job) => job.reject(),
+            Self::EntityOverview(_, job) => job.reject(),
+            Self::CallsOverview(_, job) => job.reject(),
+            Self::DashboardHotspots(job) => job.reject(),
+            Self::DashboardHealth(job) => job.reject(),
             Self::VariableFlow(_, job) => job.reject(),
             Self::FbInstances(_, job) => job.reject(),
             Self::CallChain(_, _, _, job) => job.reject(),
@@ -208,6 +228,45 @@ impl DbHandle {
     ) -> StoreResult<PouDetails> {
         self.submit(token, |job| {
             Command::Read(ReadCommand::PouDetails(name, job))
+        })
+        .await
+    }
+
+    pub async fn entity_overview(
+        &self,
+        name: String,
+        token: CancellationToken,
+    ) -> StoreResult<EntityOverview> {
+        self.submit(token, |job| {
+            Command::Read(ReadCommand::EntityOverview(name, job))
+        })
+        .await
+    }
+
+    pub async fn calls_overview(
+        &self,
+        name: String,
+        token: CancellationToken,
+    ) -> StoreResult<CallsOverview> {
+        self.submit(token, |job| {
+            Command::Read(ReadCommand::CallsOverview(name, job))
+        })
+        .await
+    }
+
+    pub async fn dashboard_hotspots(
+        &self,
+        token: CancellationToken,
+    ) -> StoreResult<Vec<DashboardHotspot>> {
+        self.submit(token, |job| {
+            Command::Read(ReadCommand::DashboardHotspots(job))
+        })
+        .await
+    }
+
+    pub async fn dashboard_health(&self, token: CancellationToken) -> StoreResult<DashboardHealth> {
+        self.submit(token, |job| {
+            Command::Read(ReadCommand::DashboardHealth(job))
         })
         .await
     }

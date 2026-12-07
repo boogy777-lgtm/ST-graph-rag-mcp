@@ -87,18 +87,31 @@ pub(super) fn call_chain(
     limit: u64,
     control: &JobControl,
 ) -> StoreResult<CallChain> {
+    let transaction = state.connection.transaction()?;
+    let result = call_chain_from(&transaction, &name, max_depth, limit, control)?;
+    control.check()?;
+    transaction.commit()?;
+    Ok(result)
+}
+
+pub(super) fn call_chain_from(
+    connection: &Connection,
+    name: &str,
+    max_depth: u64,
+    limit: u64,
+    control: &JobControl,
+) -> StoreResult<CallChain> {
     validate_limit(limit)?;
     if !(1..=100).contains(&max_depth) {
         return Err(StoreError::InvalidInput(
             "maxDepth must be between 1 and 100".to_owned(),
         ));
     }
-    let transaction = state.connection.transaction()?;
-    let pou_id = pou_id(&transaction, &name)?;
+    let pou_id = pou_id(connection, name)?;
     let mut total = 0;
     let rows = if let Some(id) = &pou_id {
         collect(
-            &transaction,
+            connection,
             CALL_CHAIN_SQL,
             params![
                 id,
@@ -120,8 +133,6 @@ pub(super) fn call_chain(
     } else {
         Vec::new()
     };
-    control.check()?;
-    transaction.commit()?;
     Ok(CallChain {
         pou_id,
         rows,

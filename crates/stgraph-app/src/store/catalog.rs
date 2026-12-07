@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use rusqlite::{OptionalExtension, params, params_from_iter};
+use rusqlite::{Connection, OptionalExtension, params, params_from_iter};
 
 use super::read::{
     DIAGNOSTIC_COLUMNS, POU_COLUMNS, REL_COLUMNS, VARIABLE_COLUMNS, collect, count, diagnostic_row,
@@ -219,7 +219,18 @@ pub(super) fn pou_details(
     control: &JobControl,
 ) -> StoreResult<PouDetails> {
     let transaction = state.connection.transaction()?;
-    let pou = transaction
+    let details = pou_details_from(&transaction, &name, control)?;
+    control.check()?;
+    transaction.commit()?;
+    Ok(details)
+}
+
+pub(super) fn pou_details_from(
+    connection: &Connection,
+    name: &str,
+    control: &JobControl,
+) -> StoreResult<PouDetails> {
+    let pou = connection
         .prepare_cached(&format!(
             "SELECT {POU_COLUMNS} FROM st_pous WHERE name=?1 LIMIT 1"
         ))?
@@ -230,7 +241,7 @@ pub(super) fn pou_details(
     let mut outgoing = Vec::new();
     if let Some(pou) = &pou {
         variables = collect(
-            &transaction,
+            connection,
             &format!(
                 "SELECT {VARIABLE_COLUMNS} FROM st_variables WHERE pou_id=?1 ORDER BY direction,name"
             ),
@@ -239,14 +250,14 @@ pub(super) fn pou_details(
             variable_row,
         )?;
         incoming = collect(
-            &transaction,
+            connection,
             &format!("SELECT {REL_COLUMNS} FROM st_relationships WHERE to_id=?1 AND type='CALLS'"),
             [&pou.id],
             control,
             relationship_row,
         )?;
         outgoing = collect(
-            &transaction,
+            connection,
             &format!(
                 "SELECT {REL_COLUMNS} FROM st_relationships WHERE from_id=?1 AND type='CALLS'"
             ),
@@ -255,8 +266,6 @@ pub(super) fn pou_details(
             relationship_row,
         )?;
     }
-    control.check()?;
-    transaction.commit()?;
     Ok(PouDetails {
         pou,
         variables,

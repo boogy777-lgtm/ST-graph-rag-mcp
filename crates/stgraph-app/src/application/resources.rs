@@ -30,34 +30,12 @@ impl Application {
                 ResourceData::Globals(db.global_variables(None, 50, token).await?.rows)
             }
             ResourceQuery::Entity(name) => {
-                let resolved = db
-                    .search(
-                        SearchRequest {
-                            query: name.clone(),
-                            limit: 1,
-                            mode: SearchMode::Resolve,
-                            ..Default::default()
-                        },
-                        token.clone(),
-                    )
-                    .await?;
-                let entity = match resolved {
-                    SearchResult::Resolve(mut entities) => {
-                        if entities.is_empty() {
-                            None
-                        } else {
-                            Some(entities.remove(0))
-                        }
-                    }
-                    _ => None,
-                };
-                let details = db.pou_details(name.clone(), token).await?;
-                ResourceData::Entity(name, entity, details)
+                let overview = db.entity_overview(name.clone(), token).await?;
+                ResourceData::Entity(name, overview.entity, overview.details)
             }
             ResourceQuery::Calls(name) => {
-                let details = db.pou_details(name.clone(), token.clone()).await?;
-                let chain = db.call_chain(name.clone(), 5, 0, token).await?;
-                ResourceData::Calls(name, details, chain.total)
+                let overview = db.calls_overview(name.clone(), token).await?;
+                ResourceData::Calls(name, overview.details, overview.chain_length)
             }
             ResourceQuery::Statechart(name, view) => {
                 let candidates = db.fsm_candidates(Some(name.clone()), token).await?;
