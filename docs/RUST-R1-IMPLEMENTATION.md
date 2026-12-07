@@ -2,6 +2,8 @@
 
 Дата: 7 декабря 2026 года. **R1 выполняется. Это разработческая сборка, а не полная замена production backend.** Основной план: [RUST-MIGRATION-PLAN.md](RUST-MIGRATION-PLAN.md).
 
+Проверенный Linux результат: **61 Rust-тест и 131 внешняя проверка release executable прошли**; fmt, Clippy, TypeScript typecheck и lint также прошли. Release artifact текущего среза — **7 055 080 bytes (6,728 MiB)**. Точные revision/hash, raw reports, SQLite profile и ограничения измерений сохранены в [Linux evidence](evidence/rust-r1/linux/README.md).
+
 ## Реализованный интерфейс
 
 Корневой Cargo workspace содержит только `stgraph-core` и `stgraph-app`; `trust-platform` остаётся отдельным закреплённым submodule. Toolchain — Rust 1.100.1, edition 2024. Версии прямых зависимостей закреплены точно, транзитивный граф — в Cargo.lock.

@@ -1,0 +1,135 @@
+    Blocking waiting for file lock on package cache
+   Compiling stgraph-app v3.0.0-rc.1 (/workspace/scratch/1e3329c67dc2/ST-graph-rag-mcp/crates/stgraph-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.72s
+     Running unittests src/lib.rs (target/debug/build/stgraph-app/15e6165f23169253/out/stgraph_app-15e6165f23169253)
+
+running 9 tests
+test lsp::requests::tests::rejects_before_the_library_counter_can_overflow ... ok
+test store::tests::active_sql_cancellation_rolls_back_and_cannot_poison_next_job ... ok
+test store::tests::foreign_keys_reject_invalid_ownership_without_poisoning_connection ... ok
+test store::tests::dropped_receiver_does_not_cancel_accepted_transaction ... ok
+test workspace::tests::shutdown_failure_is_shared_and_database_is_still_closed ... ok
+test store::tests::queued_and_pre_admission_cancellation_do_not_execute_work ... ok
+test store::tests::shutdown_cancels_active_sql_rejects_queue_and_joins_with_live_handles ... ok
+test store::tests::cancellation_after_commit_preserves_success ... ok
+test workspace::tests::shutdown_waits_for_startup_and_survives_cancelled_waiter ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src/main.rs (target/debug/build/stgraph-app/4033be1be494e492/out/st_graph_rag_mcp-4033be1be494e492)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/dependency_mechanisms.rs (target/debug/build/stgraph-app/b8adb08a167e91b8/out/dependency_mechanisms-b8adb08a167e91b8)
+
+running 8 tests
+test file_urls_round_trip_unicode_spaces_and_fragment_characters ... ok
+test no_clobber_preserves_existing_bytes_and_returns_staged_file ... ok
+test same_directory_replacement_preserves_siblings_and_failed_targets ... ok
+test file_walk_returns_real_files_and_does_not_follow_symlink_targets ... ok
+test typed_markdown_template_keeps_literal_source_characters ... ok
+test selected_clap_features_parse_optional_serve_and_typed_export_options ... ok
+test tower_body_limit_rejects_oversized_content_with_or_without_length_header ... ok
+test regex_case_unicode_syntax_and_compilation_budgets_are_explicit ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/http_lifecycle.rs (target/debug/build/stgraph-app/5eb3637651819cfc/out/http_lifecycle-5eb3637651819cfc)
+
+running 8 tests
+test cancelled_application_requests_have_no_workspace_creation_effects ... ok
+test cancelled_shutdown_waiter_does_not_abandon_discovery_cleanup ... ok
+test http_serves_health_and_stops_cleanly_after_a_real_connection ... ok
+test discovery_parent_file_failure_preserves_existing_bytes ... ok
+test http_shutdown_restores_previous_port_files_and_releases_listener ... ok
+test partial_discovery_publication_restores_previous_port_and_retains_foreign_directory ... ok
+test partial_publication_removes_new_owned_port_file_and_successful_stop_removes_both ... ok
+test shutdown_preserves_foreign_replacements_of_discovery_files ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/lsp_process.rs (target/debug/build/stgraph-app/a16a108ca04f86bf/out/lsp_process-a16a108ca04f86bf)
+
+running 4 tests
+test already_exited_child_is_reaped_without_waiting_for_protocol_deadline ... ok
+test shutdown_handles_server_requests_and_joins_bounded_stderr ... ok
+test protocol_error_and_rejected_shutdown_still_reap_owned_child ... ok
+test unresponsive_child_is_killed_and_reaped_before_success ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/lsp_protocol.rs (target/debug/build/stgraph-app/4e018a6755e1a2dc/out/lsp_protocol-4e018a6755e1a2dc)
+
+running 13 tests
+test deadlines_cancellation_late_replies_and_next_request_remain_isolated ... ok
+test bounded_admission_duplicates_and_close_are_explicit ... ok
+test encoder_leaves_destination_unchanged_when_body_exceeds_budget ... ok
+test incoming_and_outgoing_with_numeric_zero_or_string_zero_never_collide ... ok
+test lsp_positions_cross_the_core_boundary_without_byte_or_scalar_narrowing ... ok
+test encoder_uses_utf8_bytes_and_required_jsonrpc_version ... ok
+test eof_distinguishes_clean_close_from_partial_header_and_body ... ok
+test malformed_envelopes_do_not_become_notifications ... ok
+test response_at_deadline_is_timeout_even_before_expiry_poll ... ok
+test invalid_headers_are_rejected_without_panics_or_length_truncation ... ok
+test previous_generation_cannot_finish_or_cancel_new_numeric_zero ... ok
+test rejects_oversized_length_before_reserving_body_memory ... ok
+test all_frame_split_points_and_coalesced_messages_decode ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mcp_contract.rs (target/debug/build/stgraph-app/a5686927c3613f65/out/mcp_contract-a5686927c3613f65)
+
+running 4 tests
+test sdk_keeps_nonempty_legacy_resource_templates_in_the_same_list_result ... ok
+test sdk_preserves_progress_zero_and_string_and_omits_progress_without_token ... ok
+test real_handler_keeps_legacy_result_envelope_on_old_and_current_protocols ... ok
+test legacy_transport_distinguishes_omitted_and_malformed_arguments_and_recovers ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/store_contract.rs (target/debug/build/stgraph-app/ed54e8f6cb5ebfce/out/store_contract-ed54e8f6cb5ebfce)
+
+running 7 tests
+test failed_startup_returns_error_and_zero_capacity_is_rejected ... ok
+test failed_migration_does_not_publish_partial_schema_or_legacy_cleanup ... ok
+test queries_preserve_exact_lookup_directions_nulls_and_self_reference_duplicates ... ok
+test unavailable_legacy_vec0_is_reported_without_losing_current_schema ... ok
+test legacy_migration_preserves_rows_metadata_and_is_idempotent ... ok
+test actual_sqlite_profile_and_backup_include_wal_data_and_do_not_clobber ... ok
+test reset_is_atomic_preserves_metadata_and_releases_windows_handles ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/workspace_contract.rs (target/debug/build/stgraph-app/0dca38f25cebebf9/out/workspace_contract-0dca38f25cebebf9)
+
+running 5 tests
+test logical_paths_survive_canonical_keys_and_missing_directory_creation ... ok
+test symlink_aliases_share_owner_but_keep_distinct_logical_prefixes ... ok
+test failed_startups_can_retry_and_do_not_consume_workspace_capacity ... ok
+test concurrent_open_returns_one_owner_and_shutdown_closes_all_live_handles ... ok
+test workspace_capacity_is_bounded_and_closed_manager_has_no_new_filesystem_effects ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/debug/build/stgraph-core/cc760db2180034f8/out/stgraph_core-cc760db2180034f8)
+
+running 3 tests
+test source::tests::invalid_positions_do_not_silently_clamp_or_panic ... ok
+test source::tests::utf16_bom_cyrillic_non_bmp_and_crlf_have_exact_coordinates ... ok
+test source::tests::every_representable_boundary_round_trips ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests stgraph_app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests stgraph_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
