@@ -36,6 +36,61 @@ class BenchmarkFailureEvidence(unittest.TestCase):
         self.assertTrue(value["errors"])
         self.assertTrue(value["errors"][0]["operation"])
 
+    def test_full_index_extra_child_retains_the_exact_observation_before_refusal(self):
+        server = SimpleNamespace(process=SimpleNamespace(pid=202), stderr=["index completed"])
+        observation = {
+            "observedChildPids": [303, 404], "childPids": [303, 404],
+            "parent": {"pid": 202, "creationTime": {"clock": "fixture", "value": 10}},
+            "children": [{"pid": 303, "image": "trust-lsp", "creationTime": {"clock": "fixture", "value": 20}},
+                         {"pid": 404, "image": "other-child", "creationTime": {"clock": "fixture", "value": 30}}],
+            "rawSnapshot": [{"pid": 303, "parentPid": 202}, {"pid": 404, "parentPid": 202}],
+            "excludedOlderProcesses": [], "errors": [],
+        }
+
+        def probe(pid, captured):
+            self.assertEqual(pid, 202)
+            captured.update(observation)
+            return [303, 404]
+
+        full = {"success": True, "stats": {"indexedFiles": len(BENCHMARK.SOURCES)}}
+        with patch.object(BENCHMARK.transport, "Server", return_value=server), patch.object(BENCHMARK, "initialize", return_value=0), patch.object(BENCHMARK, "call", return_value=(1, full)), patch.object(BENCHMARK, "facts", return_value={"st_files": [{"path": "retained"}]}), patch.object(BENCHMARK, "children", side_effect=probe), patch.object(BENCHMARK, "close", return_value={"exitCode": 0}):
+            with self.assertRaises(BENCHMARK.SampleFailure) as caught:
+                BENCHMARK.sample(Path("unused"), Path("unused"), 0, "rust")
+        output = caught.exception.output
+        self.assertIs(output["passed"], False)
+        self.assertEqual(output["failure"]["phase"], "full-index")
+        self.assertIn("Expected one retained Trust child", output["failure"]["message"])
+        self.assertEqual(output["childrenAfterFullIndex"], [303, 404])
+        self.assertEqual(output["processesAfterFullIndex"], observation)
+        self.assertEqual(caught.exception.snapshots["full"], {"st_files": [{"path": "retained"}]})
+        self.assertEqual(output["lastShutdown"], {"exitCode": 0})
+
+    def test_full_index_identity_error_retains_raw_candidates_before_cleanup(self):
+        server = SimpleNamespace(process=SimpleNamespace(pid=202), stderr=[])
+        observation = {
+            "observedChildPids": [303], "childPids": [303],
+            "parent": {"pid": 202, "creationTime": {"clock": "fixture", "value": 10}},
+            "children": [{"pid": 303, "creationTime": None}],
+            "rawSnapshot": [{"pid": 303, "parentPid": 202}],
+            "excludedOlderProcesses": [],
+            "errors": [{"operation": "GetProcessTimes", "winerror": 5}],
+        }
+
+        def probe(pid, captured):
+            captured.update(observation)
+            raise RuntimeError("GetProcessTimes denied")
+
+        full = {"success": True, "stats": {"indexedFiles": len(BENCHMARK.SOURCES)}}
+        with patch.object(BENCHMARK.transport, "Server", return_value=server), patch.object(BENCHMARK, "initialize", return_value=0), patch.object(BENCHMARK, "call", return_value=(1, full)), patch.object(BENCHMARK, "facts", return_value={}), patch.object(BENCHMARK, "children", side_effect=probe), patch.object(BENCHMARK, "close", return_value={"exitCode": 0}):
+            with self.assertRaises(BENCHMARK.SampleFailure) as caught:
+                BENCHMARK.sample(Path("unused"), Path("unused"), 0, "rust")
+        output = caught.exception.output
+        self.assertIs(output["passed"], False)
+        self.assertEqual(output["failure"]["phase"], "full-index")
+        self.assertEqual(output["failure"]["message"], "GetProcessTimes denied")
+        self.assertEqual(output["processesAfterFullIndex"], observation)
+        self.assertEqual(output["lastShutdown"], {"exitCode": 0})
+
     def test_workspace_cleanup_does_not_replace_primary_failure(self):
         original_directory = tempfile.TemporaryDirectory
 

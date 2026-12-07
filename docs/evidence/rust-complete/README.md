@@ -12,6 +12,10 @@ The [performance review](performance-review.md) retains substantial export regre
 
 [CI #64](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47861612426) passed on both platforms for exact source `3a0ffdd44b5d1654cd9435158168f98f02f2e85b`. It retains strict path suffix comparisons, restores two independent HTTP/WS regressions, adds native startup error context and partial-publication recovery coverage, and orders discovery-file observation after the native startup banner. Linux/Windows passed 180/183 Cargo tests, 634 product checks, 28 upgrade checks, nine paired comparisons, 18 browser cases and 595 extracted-product checks. [PR8](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/pull/8) records exact artifact hashes, raw evidence links and the separate same-run performance review. Neither this run nor a later integration relabels the checked-in `6ba9991` evidence.
 
+## Integrated follow-up observations
+
+The coordinated head `3de2deb` has two distinct results: [PR CI #68](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47867289549) passed both platforms, while [push CI #67](ci-47867276427-windows-failed/README.md) passed Linux and failed the Windows full-index child-count assertion after product 634/0 and upgrade 28/28. The failed Rust sample has no creation-time identity; the exact PID match to `vctip` in cleanup is retained without claiming a proven cause. [Windows process-probe correction](windows-process-probe.md) documents the separate PPID-only model defect, conservative creation-time checks and unchanged cardinality requirements. The failed raw evidence remains unchanged and is not superseded by the successful parallel run.
+
 ## Windows and Linux acceptance at aa9d7b1
 
 [CI #59](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47849225306) completed successfully on the exact pushed commit `aa9d7b122a6c5cf25716a3a56e5731a778938f3b`. [The continuation evidence](continuation/README.md) preserves raw reports, source/artifact hashes, the separate clean local build, and the measured export regressions.

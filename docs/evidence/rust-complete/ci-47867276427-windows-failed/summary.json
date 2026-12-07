@@ -1,0 +1,97 @@
+{
+  "scope": "Failed Windows paired acceptance on PR8; preserved failure evidence, with no established PID-reuse cause",
+  "run": {
+    "id": 47867276427,
+    "event": "push",
+    "jobId": 146796898980,
+    "head": "3de2deb144c5753e5c429c6ed2e9a20d3d403021",
+    "url": "https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47867276427"
+  },
+  "evidenceArtifact": {
+    "id": 16081332912,
+    "sha256": "4ed48b893520a5e7f59527b0843e6df74db84a1421a6861ba1f755e43936f559"
+  },
+  "buildSource": {
+    "revision": "3de2deb144c5753e5c429c6ed2e9a20d3d403021",
+    "dirty": false,
+    "cargoLockSha256": "cd1fae59f138d53d9ebe7a282f5dbf7fb55514ee841ba8cab25c893186b2a69c"
+  },
+  "application": {
+    "path": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\st-graph-rag-mcp.exe",
+    "name": "st-graph-rag-mcp.exe",
+    "bytes": 13615104,
+    "sha256": "e67db1bd645b4d91b1ab40e70767a208530cbe0b5de67c41725be9dc32b2f7d5"
+  },
+  "trustLsp": {
+    "path": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\trust-lsp.exe",
+    "name": "trust-lsp.exe",
+    "bytes": 5899264,
+    "sha256": "bc93bf6e89971fc5c467414cc423934944c75966789da6bbfbf9c8e469708763"
+  },
+  "failure": {
+    "runtime": "rust",
+    "pair": 0,
+    "phase": "full-index",
+    "parentPid": 3472,
+    "reportedChildPids": [
+      3740,
+      5304
+    ],
+    "message": "Expected one retained Trust child after full indexing: [3740, 5304]",
+    "pairedPassed": false,
+    "pairedIncomplete": true,
+    "lastShutdown": {
+      "exitCode": 0,
+      "forcedKill": false,
+      "readerThreadsStopped": true,
+      "readerError": null,
+      "unexpectedMessages": []
+    }
+  },
+  "cleanupObservation": {
+    "pid": 5304,
+    "executable": "vctip",
+    "jobLogEntry": "2026-12-07T16:39:20.1951562Z Terminate orphan process: pid (5304) (vctip)",
+    "samePidAsReportedChild": true
+  },
+  "missingEvidence": {
+    "failedParentIdentity": null,
+    "failedChildIdentityRecords": null,
+    "failedParentCreationTime": null,
+    "failedChildCreationTimes": null,
+    "failedRawSnapshotPPIDs": null,
+    "failedIdentityApiErrors": null,
+    "reason": "The full-index cardinality assertion ran before the rich process observations, which were collected only around cold no-op. Identity records for the preceding successful Bun sample do not describe the failed Rust process."
+  },
+  "qualification": "The exact PID match identifies vctip in runner cleanup. This run does not establish process creation order, ownership, or PID reuse. Do not describe PID reuse as the proven cause, interpret missing API observations as successful queries, or report this Windows run as green.",
+  "priorGates": {
+    "fullProduct": {
+      "passed": 634,
+      "failed": 0
+    },
+    "upgradeRollback": {
+      "passed": true,
+      "checks": 28
+    }
+  },
+  "laterGates": "Framing, signal shutdown, native package, browser, distribution packaging, extracted archive and archive-cleanup regression were skipped after the paired failure.",
+  "rawBytesPreserved": true,
+  "logRepresentation": "Complete decoded GitHub job log, encoded as UTF-8 with retrieved line endings preserved",
+  "files": [
+    {
+      "path": "paired-benchmark.json",
+      "bytes": 15863,
+      "sha256": "51a3a15257d1e8621fcd3b48762441416d24cfb3f26e55f47c257a9bbdb9f3dc"
+    },
+    {
+      "path": "build-artifacts.json",
+      "bytes": 2114,
+      "sha256": "82b1a004486cbeb8467a2aa82c75f9771f3357437080cd00b75f6da7337fa994"
+    },
+    {
+      "path": "windows-job.txt",
+      "bytes": 162620,
+      "sha256": "ce42cbd8ead6d39e87216fe9cd26a286f0867c6ae9fa23abb421cf1ecf4455f6"
+    }
+  ]
+}
