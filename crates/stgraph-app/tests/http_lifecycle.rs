@@ -1,4 +1,4 @@
-use std::{net::Ipv4Addr, path::PathBuf, time::Duration};
+use std::{io, net::Ipv4Addr, path::PathBuf, time::Duration};
 
 use stgraph_app::{
     application::{Application, EntityRequest},
@@ -35,6 +35,21 @@ async fn health(port: u16) -> String {
 fn assert_released(port: u16) {
     let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, port)).unwrap();
     assert_eq!(listener.local_addr().unwrap().port(), port);
+}
+
+fn describe_file_read(result: &io::Result<Vec<u8>>) -> String {
+    match result {
+        Ok(bytes) => format!(
+            "{} bytes, prefix {:?}",
+            bytes.len(),
+            String::from_utf8_lossy(&bytes[..bytes.len().min(256)])
+        ),
+        Err(error) => format!(
+            "read error: {error}; kind={:?}, os_code={:?}",
+            error.kind(),
+            error.raw_os_error()
+        ),
+    }
 }
 
 #[tokio::test]
@@ -195,23 +210,54 @@ async fn cancelled_shutdown_waiter_does_not_abandon_discovery_cleanup() {
     std::fs::write(&url_file, b"prior url").unwrap();
     let server = HttpServer::start(port_file.clone()).await.unwrap();
     let port = server.port;
+    assert_ne!(std::fs::read(&port_file).unwrap(), b"prior port");
+    assert_ne!(std::fs::read(&url_file).unwrap(), b"prior url");
     let mut shutdown = Box::pin(server.shutdown());
     let observed =
         std::future::poll_fn(|context| std::task::Poll::Ready(shutdown.as_mut().poll(context)))
             .await;
     assert!(observed.is_pending());
     drop(shutdown);
-    tokio::time::timeout(Duration::from_secs(3), async {
+    let started = tokio::time::Instant::now();
+    let mut last_port = Err(io::Error::other("not observed yet"));
+    let mut last_url = Err(io::Error::other("not observed yet"));
+    let restored = tokio::time::timeout(Duration::from_secs(10), async {
         loop {
-            if std::fs::read(&port_file).ok().as_deref() == Some(b"prior port")
-                && std::fs::read(&url_file).ok().as_deref() == Some(b"prior url")
+            last_port = tokio::fs::read(&port_file).await;
+            last_url = tokio::fs::read(&url_file).await;
+            if last_port
+                .as_deref()
+                .is_ok_and(|bytes| bytes == b"prior port")
+                && last_url.as_deref().is_ok_and(|bytes| bytes == b"prior url")
             {
                 break;
             }
-            tokio::task::yield_now().await;
+            tokio::time::sleep(Duration::from_millis(50)).await;
         }
     })
-    .await
-    .expect("cancelled shutdown waiter abandoned its owned discovery files");
+    .await;
+    if restored.is_err() {
+        let listener = match std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, port)) {
+            Ok(listener) => {
+                drop(listener);
+                "released".to_owned()
+            }
+            Err(error) => format!(
+                "bind failed: {error}; kind={:?}, os_code={:?}",
+                error.kind(),
+                error.raw_os_error()
+            ),
+        };
+        panic!(
+            "cancelled HTTP shutdown did not restore exact prior bytes after {:?} \
+             (10s observation budget, server graceful deadline 5s); \
+             {}: {}; {}: {}; listener {port}: {listener}",
+            started.elapsed(),
+            port_file.display(),
+            describe_file_read(&last_port),
+            url_file.display(),
+            describe_file_read(&last_url),
+        );
+    }
     assert_released(port);
 }

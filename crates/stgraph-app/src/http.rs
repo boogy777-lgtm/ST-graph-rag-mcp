@@ -172,6 +172,12 @@ impl HttpServer {
                 .await
                 .map_err(io::Error::other)
                 .and_then(|result| result);
+            if let Err(error) = &result {
+                tracing::warn!(%error, "Owned HTTP shutdown failed");
+            }
+            if let Err(error) = &restored {
+                tracing::warn!(%error, "Owned discovery cleanup failed");
+            }
             result.and(restored)
         });
         async move { cleanup.await.map_err(io::Error::other)? }
