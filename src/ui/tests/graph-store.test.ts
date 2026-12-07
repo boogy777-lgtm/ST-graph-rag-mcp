@@ -158,7 +158,7 @@ test("no active workspace clears previous entities and differs from an empty ind
 	expect(useGraphStore.getState().refreshing).toBe(false);
 });
 
-test("overlapping refreshes make one request", async () => {
+test("same-generation and manual overlapping refreshes make one request", async () => {
 	let requests = 0;
 	let finish: (value: Response) => void = () => {};
 	mockFetch(() => {
@@ -167,12 +167,41 @@ test("overlapping refreshes make one request", async () => {
 			finish = resolve;
 		});
 	});
-	const first = useGraphStore.getState().fetchGraph();
+	const first = useGraphStore.getState().fetchGraph(7);
+	await useGraphStore.getState().fetchGraph(7);
 	await useGraphStore.getState().fetchGraph();
 	expect(requests).toBe(1);
 	expect(useGraphStore.getState().refreshing).toBe(true);
 	finish(jsonResponse(snapshot()));
 	await first;
+	expect(useGraphStore.getState().refreshing).toBe(false);
+});
+
+test("a new telemetry generation supersedes a pending refresh and rejects its late snapshot", async () => {
+	let oldSignal: AbortSignal | undefined;
+	let finishOld: (value: Response) => void = () => {};
+	mockFetch((_input, init) => {
+		oldSignal = init?.signal ?? undefined;
+		return new Promise((resolve) => {
+			finishOld = resolve;
+		});
+	});
+	const oldRequest = useGraphStore.getState().fetchGraph(11);
+	mockFetch(async () => jsonResponse(snapshot("Authoritative snapshot")));
+	await useGraphStore.getState().fetchGraph(12);
+	expect(oldSignal?.aborted).toBe(true);
+	expect(
+		useGraphStore.getState().nodes.find((node) => node.id === "main")?.data
+			.label,
+	).toBe("Authoritative snapshot");
+	finishOld(jsonResponse(snapshot("Obsolete snapshot")));
+	await oldRequest;
+	expect(
+		useGraphStore.getState().nodes.find((node) => node.id === "main")?.data
+			.label,
+	).toBe("Authoritative snapshot");
+	expect(useGraphStore.getState().status).toBe("ready");
+	expect(useGraphStore.getState().error).toBeNull();
 	expect(useGraphStore.getState().refreshing).toBe(false);
 });
 

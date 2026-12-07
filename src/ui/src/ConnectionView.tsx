@@ -8,7 +8,11 @@ import {
 } from "lucide-react";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import { connectionLabel } from "./StatusBar.js";
-import { runtimeInfo, type TelemetryEvent, type WsConnectionState } from "./types.js";
+import {
+	runtimeInfo,
+	type TelemetryEvent,
+	type WsConnectionState,
+} from "./types.js";
 
 export function ConnectionView({
 	state,
@@ -31,7 +35,11 @@ export function ConnectionView({
 	const [copyStatus, setCopyStatus] = useState("");
 	const controller = useRef<AbortController | null>(null);
 	const wsEndpoint = `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/ws`;
-	const runtime = [...events].reverse().map(runtimeInfo).find((value) => value !== null) ?? null;
+	const runtime =
+		[...events]
+			.reverse()
+			.map(runtimeInfo)
+			.find((value) => value !== null) ?? null;
 	useEffect(
 		() => () => {
 			controller.current?.abort();
@@ -102,12 +110,30 @@ export function ConnectionView({
 					<dl className="connection-details mt-5">
 						{runtime && (
 							<>
-								<div><dt>Backend runtime</dt><dd>{runtime.kind} · {runtime.version}</dd></div>
+								<div>
+									<dt>Backend runtime</dt>
+									<dd>
+										{runtime.kind} · {runtime.version}
+									</dd>
+								</div>
 								{runtime.build && (
 									<>
-										<div><dt>Application version</dt><dd>{runtime.build.applicationVersion}</dd></div>
-										<div><dt>Build revision</dt><dd className="font-mono break-all">{runtime.build.revision}</dd></div>
-										<div><dt>Build target</dt><dd className="font-mono break-all">{runtime.build.target}</dd></div>
+										<div>
+											<dt>Application version</dt>
+											<dd>{runtime.build.applicationVersion}</dd>
+										</div>
+										<div>
+											<dt>Build revision</dt>
+											<dd className="font-mono break-all">
+												{runtime.build.revision}
+											</dd>
+										</div>
+										<div>
+											<dt>Build target</dt>
+											<dd className="font-mono break-all">
+												{runtime.build.target}
+											</dd>
+										</div>
 									</>
 								)}
 							</>

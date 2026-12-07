@@ -98,6 +98,7 @@ def load_product_verifier():
     if specification is None or specification.loader is None:
         raise RuntimeError("Complete product verifier is unavailable")
     module = importlib.util.module_from_spec(specification)
+    sys.modules[specification.name] = module
     specification.loader.exec_module(module)
     return module
 
@@ -106,7 +107,7 @@ def verify_sibling_lookup(product, binary: Path, workspace: Path) -> dict:
     workspace.mkdir()
     (workspace / "ArchiveMain.st").write_text("PROGRAM ArchiveMain\nVAR\n    count : INT;\nEND_VAR\ncount := count + 1;\nEND_PROGRAM\n", encoding="utf-8", newline="")
     checks = product.BASE.Checks()
-    server = product.Server(binary, workspace, 60, environment_overrides={"TRUST_LSP_PATH": ""})
+    server = product.Server(binary, workspace, 60, environment_overrides={"TRUST_LSP_PATH": None})
     try:
         product.initialize(server)
         result = product.require_success(product.call(server, "index", {}, "archive-sibling-index"))
@@ -118,7 +119,8 @@ def verify_sibling_lookup(product, binary: Path, workspace: Path) -> dict:
         checks.failure("sibling-trust/verification", error)
     finally:
         product.BASE.verify_close(server, checks, "sibling-trust/shutdown")
-    return {"scope": "Fresh workspace, no lspPath, empty TRUST_LSP_PATH, PATH names a missing directory; analyzer resolves beside the extracted application", "checks": checks.items, "passed": all(item["passed"] for item in checks.items)}
+    product.BASE.verify_database_release(workspace / ".code-graph-rag" / "st-graph.db", checks)
+    return {"scope": "Fresh workspace, no lspPath or TRUST_LSP_PATH, PATH names a missing directory; analyzer resolves beside the extracted application", "checks": checks.items, "passed": all(item["passed"] for item in checks.items)}
 
 
 def main() -> int:
@@ -149,17 +151,40 @@ def main() -> int:
             report["build"] = build
             report["extractedHashes"] = {role: digest(path) for role, path in binaries.items()}
             product = load_product_verifier()
-            report["siblingTrust"] = verify_sibling_lookup(product, binaries["application"], directory / "sibling-workspace")
-            previous_arguments = sys.argv
             try:
-                sys.argv = [str(ROOT / "scripts/verify-rust-product.py"), str(binaries["application"]), "--trust-lsp", str(binaries["trustLsp"]), "--evidence", str(product_evidence)]
-                with product_log.open("w", encoding="utf-8") as output, contextlib.redirect_stdout(output):
-                    code = product.main()
+                report["siblingTrust"] = verify_sibling_lookup(product, binaries["application"], directory / "sibling-workspace")
+                previous_arguments, previous_directory = sys.argv, Path.cwd()
+                leaked = []
+                try:
+                    sys.argv = [str(ROOT / "scripts/verify-rust-product.py"), str(binaries["application"]), "--trust-lsp", str(binaries["trustLsp"]), "--evidence", str(product_evidence)]
+                    os.chdir(extracted)
+                    with product_log.open("w", encoding="utf-8") as output, contextlib.redirect_stdout(output):
+                        code = product.main()
+                finally:
+                    sys.argv = previous_arguments
+                    os.chdir(previous_directory)
+                    for process in product.BASE.OWNED_PROCESSES:
+                        if process.poll() is None:
+                            leaked.append(process.pid)
+                            process.kill()
+                            process.wait(timeout=60)
+                report["product"] = json.loads(product_evidence.read_text(encoding="utf-8"))
+                report["forcedCleanupPids"] = leaked
+                for path in binaries.values():
+                    closed = path.with_name(path.name + ".closed")
+                    path.rename(closed)
+                    closed.unlink()
+                report["closedExecutableHandles"] = True
+                report["passed"] = code == 0 and report["siblingTrust"]["passed"] and report["product"]["failed"] == 0 and not leaked
             finally:
-                sys.argv = previous_arguments
-            report["product"] = json.loads(product_evidence.read_text(encoding="utf-8"))
-            report["passed"] = code == 0 and report["siblingTrust"]["passed"] and report["product"]["failed"] == 0
+                for process in product.BASE.OWNED_PROCESSES:
+                    if process.poll() is None:
+                        report.setdefault("forcedCleanupPids", []).append(process.pid)
+                        report["passed"] = False
+                        process.kill()
+                        process.wait(timeout=60)
     except Exception as error:
+        report["passed"] = False
         report["error"] = str(error)
     evidence.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"passed": report["passed"], "archive": report["archive"], "siblingTrustPassed": report.get("siblingTrust", {}).get("passed"), "productPassed": report.get("product", {}).get("passed"), "productFailed": report.get("product", {}).get("failed"), "error": report.get("error")}, ensure_ascii=False))

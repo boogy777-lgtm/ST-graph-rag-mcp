@@ -1,78 +1,56 @@
 # ST-Graph-RAG-MCP
 
-Native Rust backend for ST/CODESYS analysis: 21 MCP tools, resources, an embedded React dashboard and Obsidian export. The product runs `st-graph-rag-mcp` plus the separate pinned `trust-lsp` executable. Bun builds/tests the UI and the isolated historical comparison artifact; user operations do not invoke Bun, Node or Python.
+## Boundaries
 
-## Authority and scope
+- Backend: Rust (`crates/stgraph-core`, `crates/stgraph-app`). No TypeScript/Bun subprocess, RPC fallback or placeholder success for an unimplemented operation.
+- Authority: [Rust plan](docs/RUST-MIGRATION-PLAN.md) → [target contracts](docs/RUST-R1-TARGET-CONTRACT.md) → [architecture](docs/RUST-BACKEND-ARCHITECTURE.md). Go documents are historical alternatives.
+- Acceptance: [parity matrix](docs/RUST-PARITY-MATRIX.md) and [implementation evidence](docs/RUST-COMPLETE-IMPLEMENTATION.md) and its [artifact index](docs/evidence/rust-complete/README.md). Registration, test count and smaller binaries do not establish functional parity.
+- Baseline: immutable historical Git revision and captured fixtures. Compare independent executables/workspace copies; do not restore a runtime TypeScript fallback. Preserve baseline observations.
+- Preserve unrelated edits. Do not edit generated `dist/`, `src/ui/dist/`, `node_modules/`, release archives or binaries manually.
+- `trust-platform/`: pinned submodule; no source changes or revision updates in a backend migration. Build the pinned executable; never substitute a mutable latest release.
+- `*.local.md`: private, ignored; do not edit or commit.
 
-- Implemented scope and evidence: [RUST-COMPLETE-IMPLEMENTATION.md](docs/RUST-COMPLETE-IMPLEMENTATION.md). Architecture: [RUST-BACKEND-ARCHITECTURE.md](docs/RUST-BACKEND-ARCHITECTURE.md).
-- Public behavior: [RUST-R1-TARGET-CONTRACT.md](docs/RUST-R1-TARGET-CONTRACT.md), [RUST-PARITY-MATRIX.md](docs/RUST-PARITY-MATRIX.md), immutable fixtures in `test/fixtures/rust-migration/` and named D-* corrections. Historical R1/Go documents do not define current implementation coverage.
-- Versions and features come from `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml` and `src/ui/bun.lock`. Use the recorded `trust-platform` gitlink.
-- Release readiness requires evidence for the exact artifact and OS. Registered tools, compiled code and a planned CI workflow are not completed acceptance checks.
-- Apply `.opencode/rules/*.md` by each file's `paths` scope. TypeScript rules apply to `src/ui`; the backend follows Rust module boundaries.
+## Routing
 
-## Architecture
-
-| Owner | Responsibility |
+| Change | Read |
 |---|---|
-| `crates/stgraph-core` | Pure source snapshots, UTF-16 positions, facts, extraction, planning and reference resolution. No runtime, SQL, transport, filesystem or environment access. |
-| `stgraph-app::application` | Typed use cases shared by MCP, CLI and HTTP; request capture and batch sessions. |
-| `stgraph-app::workspace` | Shared workspace startup, one mutation queue for index/reset/export, active context and shutdown. |
-| `stgraph-app::store` | Typed `DbHandle` operations and a bounded queue to the sole SQLite owner thread. |
-| `stgraph-app::indexing` / `lsp` | Scan/read/hash, actual Trust protocol, per-file publication and owned analyzer lifecycle. |
-| `stgraph-app::mcp` / `http` / `cli` | Transport adapters, codecs and presentation. No direct SQL or alternate mutation path. |
-| `stgraph-app::export` | Checked DB/source snapshots, Askama pages, ownership manifest, staging and recovery. |
-| `stgraph-app::telemetry` / `assets` | Bounded WebSocket stream and genuine embedded `src/ui/dist` assets. |
+| Rust code, native build or package | [.opencode/rules/rust-backend.md](.opencode/rules/rust-backend.md) |
+| MCP schemas, descriptions, codecs or result paths | [target contracts](docs/RUST-R1-TARGET-CONTRACT.md), `crates/stgraph-app/src/mcp/`, `test/fixtures/rust-migration/` |
+| SQLite, extraction or indexing | [architecture](docs/RUST-BACKEND-ARCHITECTURE.md), [incremental scope](docs/BACKEND-INCREMENTAL-AUDIT.md) |
+| `.st`, `.pou` | [.opencode/rules/st-pou-types.md](.opencode/rules/st-pou-types.md), [.opencode/rules/st-indexing-strategy.md](.opencode/rules/st-indexing-strategy.md) |
+| Dashboard | `src/ui/README.md`, `biome.json`, `src/ui/tests/` |
+| Distribution | [release pipeline](docs/release-pipeline.md), `scripts/build-rust.py`, `scripts/package-rust.py` |
 
-Keep these two application crates; `trust-platform` remains a separate workspace and process. Use public module APIs, concrete owners, typed requests/results and explicit conversions. Do not spread transport JSON or SQLite rows through pure core.
+## Invariants
 
-## Contracts to preserve
+- `stgraph-core`: pure domain/extraction/planning. `stgraph-app`: application services and owned I/O. Transport handlers decode → application → presenter; no raw SQLite connection or independent indexer.
+- Workspace: capture at admission; carry canonical storage identity and lexical presentation root through completion. Explicit batch status/abort directory selects that workspace's sessions; control requests do not change active workspace.
+- Mutations: one bounded coordinator per workspace. Batch, HTTP, MCP, reset and deletion share it. A committed file remains committed after late cancellation; dropped callers do not abandon accepted work.
+- SQLite: one owner thread; one transaction per file snapshot and one read snapshot per logical projection. Publish definitions, children, references, edges, diagnostics and hash/version together. Upsert surviving IDs; relink only affected references.
+- Indexing: skip only matching source hash **and** extraction version. Cold no-op does not launch LSP. Scan/hash cost remains; do not claim O(changed files) for a full workspace scan.
+- LSP: one owned child per workspace, bounded frames/queues, separate request-ID namespaces, explicit deadlines/cancellation and joined cleanup. Original source offsets and UTF-16 conversions remain consistent.
+- Export: verify source revision; stage bytes and durable intent before replacing owned pages. Recover pending publication before new rendering. Preserve unowned/manual files according to the target contract.
+- Shutdown: reject admission, cancel jobs, resolve commit/rollback, close/join LSP, SQLite, HTTP and WebSocket owners. Timeout is failure, not proof of cleanup.
+- Public semantics: preserve supported facts, IDs, field presence, ordering and error envelopes; register intentional changes in the D-* contract before claiming parity. Keep tool descriptions concise and truthful about analysis limits.
 
-- `mcp/catalog.json` is the authoritative 21-tool catalog and shared initialize instructions. Keep descriptions short and directive; put shared rules once in instructions. Verify schema and decoder together.
-- Tool names, IDs, numeric bounds, missing/null behavior, array order and JSON inside `content[].text` are contracts. New differences need named fixtures; do not strip fields to make comparisons pass.
-- Workspace requests capture an existing directory before awaiting work. Physical aliases share an owner; logical paths remain presentation/identity inputs. Invalid directories do not create workspaces or change the active context.
-- DB path: `<workspace>/.code-graph-rag/st-graph.db`; schema v5; bundled SQLite through `rusqlite`. A successful file transaction publishes definitions, child rows, references, resolved edges, diagnostics and hash/version together.
-- `INDEX_FORMAT_VERSION` is an extraction contract, separate from schema migration. Skip only matching hash and version; failures remain eligible for retry. Deletions invalidate pinned callers and retire stale LSP state.
-- Trust provides symbols and semantic calls. Source scanning enriches confirmed symbols; it never replaces failed LSP analysis with invented definitions or successful empty results.
-- Source reads are bounded at 4 MiB per file. Unknown diagnostics cannot publish a file. Confirmed empty diagnostics clear old rows; pull reports and push observations retain document/generation ownership.
-- All admitted mutations and child tasks remain owned through completion. Cancellation does not discard cleanup or a known commit outcome. Abort waits for the final batch outcome; shutdown joins mutations/LSP before closing SQLite.
-- Export respects page ownership and source hashes. Incremental mode preserves edited pages through explicit conflicts; full repair applies to owned pages. `_index.md` and cache are written each export. Preserve recoverable publication, safe names and complete relations.
+## Build and verification
 
-## Development and delivery
+| Purpose | Command |
+|---|---|
+| Native app + embedded UI + pinned Trust | `python scripts/build-rust.py` |
+| Existing Bun command alias | `bun run build` |
+| Rust formatting | `cargo fmt --all -- --check` |
+| Rust lint | `cargo clippy --workspace --all-targets --locked -- -D warnings` |
+| Rust contracts | `cargo test --workspace --locked` |
+| Real Trust contract | Set `STGRAPH_REAL_TRUST_LSP`; `cargo test --locked -p stgraph-app --test indexing_real_trust -- --ignored` |
+| Dashboard unit/build | In `src/ui`: `bun run test:unit`; `bun run build` |
+| Dashboard lint | `bun run lint:ui` |
+| Native browser | Set `STGRAPH_TEST_BINARY` and `STGRAPH_REAL_TRUST_LSP`; in `src/ui`: `bun run test:e2e` |
+| Extracted distribution | `python scripts/package-rust.py` |
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for prerequisites, Windows syntax and full acceptance commands.
-
-```bash
-python scripts/build-rust.py --debug
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo test --workspace --locked
-python scripts/verify-rust-product.py bin/st-graph-rag-mcp --trust-lsp bin/trust-lsp --evidence artifacts/product.json
-```
-
-Use `.exe` names on Windows. The build script builds the genuine UI, app and clean pinned Trust, stages both executables in `bin/`, and records hashes. `--skip-ui` requires existing built assets. Release delivery uses `--release --require-clean`, then `scripts/package-rust.py --require-clean`; verify the resulting archive and preserve reports. Bun/Node are absent from the product runtime.
-
-MCP uses stdio; no arguments or `serve` starts the server. `export-obsidian <workspace> <vault> [--full] [--no-mermaid]` exports and exits. Dashboard binds loopback ports 61131–61200. LSP selection: explicit path, `TRUST_LSP_PATH`, stored path, sibling executable, then PATH. Reads and unchanged runs do not launch LSP. Restart the MCP client after replacing its executables or changing cached tool metadata/configuration.
-
-## Cognitive asymmetry and change discipline
-
-An agent sees only part of the project. Read the applicable contract and owner before changing a boundary. A locally green test does not justify bypassing `application`, adding a second DB writer, weakening fixtures or dropping behavior.
-
-- Preserve other contributors' changes. Never use blanket `git checkout .`, `git reset --hard` or destructive cleanup to solve build/type errors; repair the specific cause.
-- Keep deterministic public identities; do not generate random graph IDs or canonicalize stored identities as a convenience.
-- Verify the executable with real assets, SQLite and pinned Trust. Fake peers test failures and protocol ownership; they do not prove semantic parity.
-- Keep generated `target/`, `bin/`, `src/ui/dist/`, release archives and dependency directories out of manual source edits. Preserve local Trust changes; use a clean pinned checkout for builds, never reset it silently.
-- Keep historical captures immutable. Report infrastructure failures and unsupported behavior explicitly. Do not claim Windows, browser, release or performance gates passed without their reports.
-
-## Scoped rules
-
-@.opencode/rules/ai-architecture.md
-@.opencode/rules/ai-architecture-stories.md
-@.opencode/rules/mcp-tool-definition.md
-@.opencode/rules/mcp-input-validation.md
-@.opencode/rules/mcp-error-handling.md
-@.opencode/rules/st-pou-types.md
-@.opencode/rules/st-indexing-strategy.md
-@.opencode/rules/sqlite-rust.md
-@.opencode/rules/sqlite-connection-lifecycle.md
-@.opencode/rules/sqlite-schema-migrations.md
-@.opencode/rules/ui-typescript.md
+- Use pinned toolchain/lockfiles. Bun builds the dashboard; the shipped application requires no Bun/Node runtime or external SQLite library.
+- Run relevant contracts for the changed mechanism. Final package gates require Linux and Windows evidence, real Trust, native browser interactions, protocol/failure checks and exact artifact hashes.
+- Do not add code comments unless requested.
+- Rust: rustfmt/Clippy. TypeScript: strict ESM, static imports, public module exports, `biome.json`; no dynamic `require()` or runtime backend imports from the UI.
+- Put scope-specific policies in `.opencode/rules/<topic>.md` with an accurate `paths:` marker. OpenCode loads the files listed in `opencode.json.instructions`; the marker describes scope, not automatic discovery.
+- Restart the affected OpenCode session after executable replacement or changes to `opencode.json`, `.opencode/rules/`, `.opencode/skills/` or `.opencode/agents/`.

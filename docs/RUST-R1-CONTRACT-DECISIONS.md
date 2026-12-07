@@ -28,7 +28,7 @@ Corpus получен запуском настоящего `src/index.ts` че�
 
 Нормализуется только точный временный префикс workspace в `$WORKSPACE`. Сохраняются ID, порядок массивов, отсутствующие поля, null, текст ошибок и внутренние JSON-строки. Seed создан через baseline SQLite schema и явную транзакцию; он доказывает ожидаемый query/reset contract, **но не извлечение данных настоящим Trust LSP**. `index`, `batch_index` и `obsidian_export` имеют schema/codec fixtures, но не заявлены выполненными wire-сценариями этого corpus.
 
-Повторная запись corpus:
+Историческая повторная запись corpus выполняется в отдельном checkout указанной capture revision; в текущей native-ветке production TypeScript backend удалён. Существующие fixtures не перезаписываются при проверке Rust. Команды для исторического checkout:
 
 ```bash
 bun install --frozen-lockfile

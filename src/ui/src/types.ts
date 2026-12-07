@@ -8,8 +8,18 @@
 
 /** Backend → client notification envelope. */
 export type ServerMessage =
-	| { readonly type: "events"; readonly events: readonly TelemetryEvent[]; readonly schemaVersion?: 2; readonly streamId?: string }
-	| { readonly type: "telemetry_reset"; readonly schemaVersion: 2; readonly streamId: string; readonly reason: "stream_changed" }
+	| {
+			readonly type: "events";
+			readonly events: readonly TelemetryEvent[];
+			readonly schemaVersion?: 2;
+			readonly streamId?: string;
+	  }
+	| {
+			readonly type: "telemetry_reset";
+			readonly schemaVersion: 2;
+			readonly streamId: string;
+			readonly reason: "stream_changed";
+	  }
 	| TelemetryGap
 	| {
 			readonly type: "hello";
@@ -38,22 +48,47 @@ export interface TelemetryGap {
 export interface RuntimeInfo {
 	readonly kind: "rust" | "bun";
 	readonly version: string;
-	readonly build?: { readonly applicationVersion: string; readonly revision: string; readonly target: string };
+	readonly build?: {
+		readonly applicationVersion: string;
+		readonly revision: string;
+		readonly target: string;
+	};
 }
 
 export function runtimeInfo(event: TelemetryEvent): RuntimeInfo | null {
 	if (event.kind !== "server_started") return null;
-	if (event.schemaVersion === 2 && event.runtime && typeof event.runtime === "object") {
+	if (
+		event.schemaVersion === 2 &&
+		event.runtime &&
+		typeof event.runtime === "object"
+	) {
 		const runtime = event.runtime as Record<string, unknown>;
-		if (runtime.kind !== "rust" || typeof runtime.version !== "string") return null;
-		const build = runtime.build && typeof runtime.build === "object" ? runtime.build as Record<string, unknown> : {};
-		return { kind: "rust", version: runtime.version, build: {
-			applicationVersion: typeof build.applicationVersion === "string" ? build.applicationVersion : "unknown",
-			revision: typeof build.revision === "string" && build.revision ? build.revision : "unknown",
-			target: typeof build.target === "string" ? build.target : "unknown",
-		} };
+		if (runtime.kind !== "rust" || typeof runtime.version !== "string")
+			return null;
+		const build =
+			runtime.build && typeof runtime.build === "object"
+				? (runtime.build as Record<string, unknown>)
+				: {};
+		return {
+			kind: "rust",
+			version: runtime.version,
+			build: {
+				applicationVersion:
+					typeof build.applicationVersion === "string"
+						? build.applicationVersion
+						: "unknown",
+				revision:
+					typeof build.revision === "string" && build.revision
+						? build.revision
+						: "unknown",
+				target: typeof build.target === "string" ? build.target : "unknown",
+			},
+		};
 	}
-	if (event.schemaVersion === undefined && typeof event.bunVersion === "string") {
+	if (
+		event.schemaVersion === undefined &&
+		typeof event.bunVersion === "string"
+	) {
 		return { kind: "bun", version: event.bunVersion };
 	}
 	return null;
@@ -176,7 +211,11 @@ export function parseServerMessage(raw: unknown): ServerMessage | null {
 	if (typeof raw !== "object" || raw === null) return null;
 	const v = raw as Record<string, unknown>;
 	if (v.type === "events" && Array.isArray(v.events)) {
-		if (v.schemaVersion !== undefined && (v.schemaVersion !== 2 || !validStreamId(v.streamId))) return null;
+		if (
+			v.schemaVersion !== undefined &&
+			(v.schemaVersion !== 2 || !validStreamId(v.streamId))
+		)
+			return null;
 		const events: TelemetryEvent[] = [];
 		for (const ev of v.events) {
 			if (isTelemetryEvent(ev)) events.push(ev);
@@ -187,13 +226,34 @@ export function parseServerMessage(raw: unknown): ServerMessage | null {
 	}
 	if (v.schemaVersion === 2 && validStreamId(v.streamId)) {
 		if (v.type === "telemetry_reset" && v.reason === "stream_changed") {
-			return { type: "telemetry_reset", schemaVersion: 2, streamId: v.streamId, reason: "stream_changed" };
+			return {
+				type: "telemetry_reset",
+				schemaVersion: 2,
+				streamId: v.streamId,
+				reason: "stream_changed",
+			};
 		}
-		if (v.type === "telemetry_gap" && validEventId(v.firstDroppedId) && validEventId(v.lastDroppedId)
-			&& v.firstDroppedId <= v.lastDroppedId && validEventId(v.oldestAvailableId) && validEventId(v.newestAvailableId)
-			&& (v.reason === "replay_overflow" || v.reason === "pending_overflow" || v.reason === "event_too_large")) {
-			return { type: "telemetry_gap", schemaVersion: 2, streamId: v.streamId, firstDroppedId: v.firstDroppedId,
-				lastDroppedId: v.lastDroppedId, oldestAvailableId: v.oldestAvailableId, newestAvailableId: v.newestAvailableId, reason: v.reason };
+		if (
+			v.type === "telemetry_gap" &&
+			validEventId(v.firstDroppedId) &&
+			validEventId(v.lastDroppedId) &&
+			v.firstDroppedId <= v.lastDroppedId &&
+			validEventId(v.oldestAvailableId) &&
+			validEventId(v.newestAvailableId) &&
+			(v.reason === "replay_overflow" ||
+				v.reason === "pending_overflow" ||
+				v.reason === "event_too_large")
+		) {
+			return {
+				type: "telemetry_gap",
+				schemaVersion: 2,
+				streamId: v.streamId,
+				firstDroppedId: v.firstDroppedId,
+				lastDroppedId: v.lastDroppedId,
+				oldestAvailableId: v.oldestAvailableId,
+				newestAvailableId: v.newestAvailableId,
+				reason: v.reason,
+			};
 		}
 	}
 	if (v.type === "hello" && typeof v.serverVersion === "string") {

@@ -27,7 +27,7 @@ def main() -> None:
         workspace = Path(temporary).resolve()
         (workspace / "Motor.st").write_text("FUNCTION_BLOCK FB_Motor\nVAR_INPUT\n  Enable : BOOL;\nEND_VAR\nVAR_OUTPUT\n  Running : BOOL;\nEND_VAR\nRunning := Enable;\nEND_FUNCTION_BLOCK\n", encoding="utf-8")
         (workspace / "Main.st").write_text("PROGRAM BrowserMain\nVAR\n  motor : FB_Motor;\nEND_VAR\nmotor(Enable := TRUE);\nEND_PROGRAM\n", encoding="utf-8")
-        server = transport.Server(binary, workspace, 30)
+        server = transport.Server(binary, workspace, 30, environment_overrides={"TRUST_LSP_PATH": str(trust)})
         try:
             initialized = server.request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "native-browser-fixture", "version": "1"}}})
             if "error" in initialized:

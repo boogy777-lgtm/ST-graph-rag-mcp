@@ -25,12 +25,13 @@ jobs:
             target: x86_64-pc-windows-msvc
             executable: st-graph-rag-mcp.exe
             trust_executable: trust-lsp.exe
-            browser: false
+            browser: true
     defaults:
       run:
         shell: bash
     env:
       CARGO_TERM_COLOR: never
+      PYTHONUTF8: "1"
       RUSTUP_TOOLCHAIN: 1.100.1
       STGRAPH_SQLITE_EVIDENCE: ${{ github.workspace }}/artifacts/sqlite-profile.json
       STGRAPH_REAL_TRUST_LSP: ${{ github.workspace }}/bin/${{ matrix.trust_executable }}
@@ -53,6 +54,7 @@ jobs:
       - name: Cache application and Trust dependencies
         uses: Swatinem/rust-cache@v2
         with:
+          cache-on-failure: true
           workspaces: |
             . -> target
             trust-platform -> target
@@ -68,8 +70,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Verify comparison harness normalization
+        run: python -m unittest discover -s scripts/tests
+
       - name: Prepare evidence directory
         run: mkdir -p artifacts
+
+      - name: Install locked source tooling
+        run: bun install --frozen-lockfile
 
       - name: Install locked frontend dependencies
         working-directory: src/ui
@@ -80,6 +88,9 @@ jobs:
         run: |
           bun run test:unit 2>&1 | tee ../../artifacts/ui-unit.txt
           bun run build
+
+      - name: Verify dashboard formatting and lint
+        run: bun run lint:ui
 
       - name: Verify Cargo formatting and Clippy
         run: |
@@ -169,6 +180,9 @@ jobs:
 
       - name: Run the extracted archive and discover its sibling Trust without external runtimes
         run: python scripts/verify-rust-archive.py dist-release/*.zip --evidence artifacts/extracted-archive.json
+
+      - name: Reject an archive cleanup error after otherwise successful verification
+        run: python scripts/test-rust-archive-cleanup.py scripts/verify-rust-archive.py dist-release/*.zip artifacts/archive-cleanup-failure.json
 
       - name: Upload verified native product archives
         uses: actions/upload-artifact@v4

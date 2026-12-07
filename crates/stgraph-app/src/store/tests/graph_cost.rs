@@ -1106,3 +1106,17 @@ async fn graph_cost_bounded_traversals_and_active_cancellation() {
         std::fs::write(path, serde_json::to_string_pretty(&report).unwrap() + "\n").unwrap();
     }
 }
+
+#[test]
+fn empty_call_depth_checks_cancellation() {
+    let request = CancellationToken::new();
+    request.cancel();
+    let control = JobControl {
+        request,
+        closing: CancellationToken::new(),
+    };
+    assert!(matches!(
+        analysis::call_depth(Vec::new(), &control),
+        Err(StoreError::Cancelled)
+    ));
+}

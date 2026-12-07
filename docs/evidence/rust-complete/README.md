@@ -15,6 +15,14 @@ Linux release ZIP from that CI run: 7,647,067 bytes, SHA256 `5307537c8810dcee844
 
 Follow-up [run 47842376741](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47842376741) tests head `cebccb46de438f6be2838032fec37d888ca84931`. Windows Clippy and every Cargo target except `source_contract` passed. Its remaining fixture used the Windows device name `nul.st`; prefixing only the temporary filename preserves the source bytes/hash under test. Further reviewed fixes cover coherent multi-query resources, WebSocket upgrade/shutdown ownership, bounded dashboard aggregates and exact absolute `removedFiles` parity. Their final run must replace this pending status before claiming completed cutover acceptance.
 
+## Reviewed native integration checkpoint
+
+[Run 47844307265](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47844307265), PR head `36ad8533d452293ad1b7f16abf6f69eadd70bc9b`, includes the coherent-resource, WebSocket lifetime, SQL aggregate, absolute removed-file and Windows NUL-fixture fixes. Its complete Linux job passed: 627 product assertions, 18 browser cases, extracted archive 588 assertions plus sibling Trust, real Trust, upgrade, cost, framing and shutdown. Cargo reported 174 passed / 0 failed / 2 ignored; both real-Trust cases were run explicitly in the separate gate.
+
+The CI source manifest records the synthetic PR merge revision `1097e94a5c2820e881359eac5193b3cb5e316431`; it must not be relabelled as the branch head. The [CI build manifest](ci-47844307265-linux-build.json) and [paired report](ci-47844307265-linux-paired.json) preserve that provenance. CI ZIP: 7,658,531 bytes, SHA256 `763eb3b8ed47aad8aafb682ee1ec97662446902a0891cd8c64c1f1e08f33e4ae`. [Complete CI evidence](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47844307265/artifacts/16072255501).
+
+The separate clean local branch-head build is [build-release-linux-36ad.json](build-release-linux-36ad.json), with [627/0 product replay](product-release-linux-36ad.json) and [nine paired semantic comparisons](paired-release-linux-36ad.json). These are distinct executables from the CI artifact. Windows on this source passed Clippy, all Cargo targets, store cost and real Trust. Product replay reached 624 successful assertions; three paired comparisons exposed the lowercase temporary-root spelling returned by Trust in symbolic-reference target paths. The [captured failures](windows-36ad-normalization-failures.json), five committed unittest cases and [38 additional normalization checks](windows-root-normalization-checks.json) show the scoped fix. Only `path`, `file_path` and `target_file` fact columns receive Windows-aware temporary-root matching. Suffixes remain exact; opaque IDs and metadata retain the original case-sensitive prefix logic. All three captured failures become equal, changing only the affected `target_file` on each side. The following full PR7 integration includes that harness fix plus UI/delivery changes and requires its own Windows/Linux CI result.
+
 ## Checked-in reports
 
 | File | What it establishes |
@@ -28,6 +36,12 @@ Follow-up [run 47842376741](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/ac
 | [upgrade-debug-linux.json](upgrade-debug-linux.json) | 28 upgrade/rollback checks using a real Bun-created v5 database, closed SQLite backup, Rust operations, restore and original-runtime reopen. The file records the exact compared binaries. |
 | [mcp-metadata.json](mcp-metadata.json) | Token proxy for complete tool metadata: baseline 2,037; native 1,810 plus 46 for JSON-serialized initialize instructions. This is not a Claude-tokenizer or end-to-end agent benchmark. |
 | [delivery-negative-linux.json](delivery-negative-linux.json) | Dirty Trust, stale/wrong build metadata and corrupted archive refusals. |
+
+## Late archive-cleanup regression
+
+The integrated archive verifier fails explicitly if final extraction-directory cleanup raises after otherwise successful product checks. [Fault-injection evidence](archive-cleanup-failure-linux.json) records an actual verifier exit 1 / `passed:false` following 589 successful product assertions, sibling Trust and closed executable handles, with no forcibly killed processes. The [fixture provenance](archive-cleanup-fixture-provenance.json) identifies the clean 36ad ZIP and the matching genuine UI assets used for that harness review. It does not claim that ZIP contains the later merged UI.
+
+`scripts/test-rust-archive-cleanup.py` preserves this executable regression in CI. It changes only the verifier module's local `TemporaryDirectory` binding, performs real cleanup, then raises the recorded exception. The test passes only if the underlying verifier reports failure after successful product checks; it never converts an unrelated product failure into acceptance.
 
 ## Earlier local checkpoints
 

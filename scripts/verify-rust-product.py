@@ -59,8 +59,15 @@ class Server(BASE.Server):
 
 
 @contextmanager
-def serving(binary: Path, workspace: Path, timeout: float, checks: Any, label: str, *, environment_overrides: dict[str, str] | None = None):
-    server = Server(binary, workspace, timeout, environment_overrides=environment_overrides)
+def serving(
+    binary: Path, workspace: Path, timeout: float, checks: Any, label: str,
+    trust: Path | None = None, *,
+    environment_overrides: dict[str, str | None] | None = None,
+):
+    overrides = dict(environment_overrides or {})
+    if trust is not None:
+        overrides.setdefault("TRUST_LSP_PATH", str(trust))
+    server = Server(binary, workspace, timeout, environment_overrides=overrides or None)
     try:
         yield server
     finally:
@@ -281,7 +288,7 @@ def verify_codecs(server: Server, checks: Any) -> None:
 
 
 def verify_search(server: Server, database: Path, workspace: Path, checks: Any) -> None:
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         for case in TARGET["search"]["cases"]:
             connection.execute("INSERT INTO st_pous(id,name,pou_type,file_path,start_line,created_at,updated_at) VALUES('search-probe',?,'PROGRAM',?,1,1,1)", (case["subject"], str(workspace / "probe.st")))
             connection.commit()
@@ -301,7 +308,6 @@ def verify_search(server: Server, database: Path, workspace: Path, checks: Any) 
         for pattern in TARGET["search"]["invalidRegex"]:
             response = call(server, "search", {"query": pattern, "useRegex": True}, "regex-error/" + pattern)
             checks.require("D-SEARCH-FLAGS/invalid/" + pattern, response.get("result", {}).get("isError") is True, response)
-    connection.close()
 
 
 def verify_pagination(server: Server, checks: Any) -> None:
@@ -344,22 +350,25 @@ def verify_targets(binary: Path, timeout: float, checks: Any) -> None:
 
 
 def verify_negotiation_and_early_eof(binary: Path, timeout: float, checks: Any) -> None:
-    for case in BASE.load("negotiation.json"):
+    for fixture in BASE.load("negotiation.json"):
+        version = fixture["requestedProtocolVersion"]
         with tempfile.TemporaryDirectory(prefix="st-product-negotiate-") as temporary:
             server = Server(binary, Path(temporary).resolve(), timeout, explicit_serve=False)
             try:
-                expected = copy.deepcopy(case["response"])
-                expected["result"]["instructions"] = CATALOG["instructions"]
-                actual = server.request({"jsonrpc": "2.0", "id": expected["id"], "method": "initialize", "params": case["request"]})
-                checks.equal("negotiation/" + str(case["requestedProtocolVersion"]), actual, expected)
+                expected = target_response({"response": fixture["response"], "method": "initialize", "id": "initialize"})
+                actual = server.request({"jsonrpc": "2.0", "id": expected["id"], "method": "initialize", "params": fixture["request"]})
+                checks.equal(f"negotiation/{version}", actual, expected)
                 server.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
             finally:
-                BASE.verify_close(server, checks, "shutdown/negotiation-" + str(case["requestedProtocolVersion"]))
-    for wait_for_port in (False, True):
+                BASE.verify_close(server, checks, f"shutdown/no-args-{version}")
+    for ready in (False, True):
         with tempfile.TemporaryDirectory(prefix="st-product-eof-") as temporary:
-            with serving(binary, Path(temporary).resolve(), timeout, checks, "early-eof-" + str(wait_for_port)) as server:
-                if wait_for_port:
+            server = Server(binary, Path(temporary).resolve(), timeout)
+            try:
+                if ready:
                     server.wait_port()
+            finally:
+                BASE.verify_close(server, checks, f"shutdown/early-eof-port-ready-{ready}")
 
 
 def http(url: str, method: str = "GET", body: Any = None) -> tuple[int, str, bytes]:
@@ -420,7 +429,7 @@ class WebSocket:
             while b"\r\n\r\n" not in self.buffer:
                 chunk = self.socket.recv(4096)
                 if not chunk:
-                    raise EOFError("Server closed during WebSocket upgrade")
+                    raise EOFError("WebSocket closed during upgrade")
                 self.buffer.extend(chunk)
                 if len(self.buffer) > 65536:
                     raise ValueError("WebSocket handshake exceeds bound")
@@ -523,13 +532,13 @@ def source_files(workspace: Path) -> None:
 
 
 def facts(workspace: Path, omit_clocks: bool = True) -> dict[str, Any]:
-    with closing(sqlite3.connect(workspace / ".code-graph-rag/st-graph.db")) as connection:
+    with closing(sqlite3.connect(workspace / ".code-graph-rag/st-graph.db")) as connection, connection:
         connection.row_factory = sqlite3.Row
         output = {}
         for table in FACT_TABLES:
             rows = []
             for row in connection.execute("SELECT * FROM " + table):
-                value = {key: BASE.normalized(row[key], workspace) for key in row.keys() if not omit_clocks or key not in {"created_at", "updated_at", "last_indexed"}}
+                value = {key: BASE.normalized_fact_field(key, row[key], workspace) for key in row.keys() if not omit_clocks or key not in {"created_at", "updated_at", "last_indexed"}}
                 if isinstance(value.get("metadata"), str):
                     value["metadata"] = json.loads(value["metadata"])
                 rows.append(value)
@@ -581,7 +590,7 @@ def verify_real_product(binary: Path, trust: Path, timeout: float, checks: Any) 
         workspace = Path(temporary).resolve()
         source_files(workspace)
         observed_processes = {}
-        with serving(binary, workspace, timeout, checks, "real-product") as server:
+        with serving(binary, workspace, timeout, checks, "real-product", trust) as server:
             initialize(server)
             info = server.wait_port()
             base = f"http://127.0.0.1:{info['port']}"
@@ -642,8 +651,10 @@ def verify_real_product(binary: Path, trust: Path, timeout: float, checks: Any) 
             missing = workspace / "missing-workspace"
             wrong = call(server, "batch_index", {"sessionId": started["sessionId"], "statusOnly": True, "directory": str(missing)}, "batch-poll-missing")
             checks.require("D-WORKSPACE/batch-poll-validates-directory", wrong.get("result", {}).get("isError") is True and not missing.exists(), wrong)
-            aborted = payload(call(server, "batch_index", {"sessionId": started["sessionId"], "abort": True, "directory": str(workspace)}, "batch-abort"))
+            abort_reply = call(server, "batch_index", {"sessionId": started["sessionId"], "abort": True, "directory": str(workspace)}, "batch-abort")
+            aborted = payload(abort_reply)
             checks.equal("D-CANCEL/abort-stable-outcome", aborted["status"], "aborted")
+            checks.require("D-CANCEL/abort-error-envelope", abort_reply.get("result", {}).get("isError") is True and aborted.get("error") == "Indexing aborted by user", abort_reply)
             stable = facts(workspace, omit_clocks=False)
             time.sleep(0.1)
             checks.equal("D-CANCEL/no-file-commit-after-abort-return", facts(workspace, omit_clocks=False), stable)
@@ -657,9 +668,9 @@ def verify_real_product(binary: Path, trust: Path, timeout: float, checks: Any) 
             pages = {path.relative_to(vault).as_posix(): path.read_bytes() for path in vault.rglob("*.md")}
             checks.require("real-export/source-and-links", any(b"instance(Value := 3)" in content for content in pages.values()) and any(b"[[" in content for content in pages.values()))
             incremental = require_success(call(server, "obsidian_export", {**export_args, "mode": "incremental"}, "export-unchanged"))
-            checks.equal("real-export/unchanged-index-written", (incremental["filesWritten"], incremental["indexWritten"]), (1, True))
-            checks.equal("real-export/unchanged-entity-pages", (incremental["pousExported"], incremental["typesExported"]), (0, 0))
-            checks.require("real-export/unchanged-files-skipped", incremental["filesSkipped"] >= 3, incremental)
+            checks.equal("real-export/unchanged-index-rewritten", (incremental["filesWritten"], incremental["indexWritten"]), (1, True))
+            checks.equal("real-export/unchanged-entities-skipped", (incremental["filesSkipped"], incremental["pousExported"], incremental["typesExported"]), (5, 0, 0))
+            checks.equal("real-export/unchanged-page-bytes", {path.relative_to(vault).as_posix(): path.read_bytes() for path in vault.rglob("*.md")}, pages)
             owned_name = next(name for name, content in pages.items() if b"instance(Value := 3)" in content)
             owned = vault / owned_name
             edited = owned.read_bytes() + b"\nUser edit\n"
@@ -693,7 +704,7 @@ def verify_real_product(binary: Path, trust: Path, timeout: float, checks: Any) 
                     checks.equal("http/index-action-completion", value["status"], "completed")
             status, _, body = http(base + "/api/actions/obsidian?" + urllib.parse.urlencode({"vaultPath": str(workspace / "http-vault")}), "POST")
             value = json.loads(body)
-            checks.require("http/export-action", status == 200 and value.get("ok") is True and value.get("filesWritten", 0) >= 4, value)
+            checks.require("http/export-action", status == 200 and value.get("ok") is True and value.get("filesWritten", 0) >= 6, value)
             status, _, body = http(base + "/api/actions/index?" + urllib.parse.urlencode({"directory": str(missing)}), "POST", {"mode": "full"})
             checks.require("D-WORKSPACE/http-invalid-no-create", status >= 400 and not missing.exists() and "error" in json.loads(body), body)
             graph = payload(call(server, "get_graph", {}, "active-after-invalid-http"))
@@ -726,13 +737,13 @@ def verify_paired(binary: Path, baseline: Path, trust: Path, timeout: float, che
         with tempfile.TemporaryDirectory(prefix="st-product-paired-" + name + "-") as temporary:
             workspace = Path(temporary).resolve()
             source_files(workspace)
-            with serving(executable, workspace, timeout, checks, "paired-" + name) as server:
+            with serving(executable, workspace, timeout, checks, "paired-" + name, trust) as server:
                 initialize(server)
                 first = require_success(call(server, "index", {"lspPath": str(trust)}, "paired-index"))
                 checks.equal("paired/" + name + "/indexed-files", first["stats"]["indexedFiles"], len(SOURCES))
                 snapshots[name] = {"full": facts(workspace)}
                 (workspace / "main.st").write_bytes(SOURCES["main.st"].replace("3)", "4)").encode("utf-8"))
-                edited = require_success(call(server, "index", {"lspPath": str(trust)}, "paired-edit"))
+                edited = require_success(call(server, "index", {}, "paired-edit"))
                 checks.equal("paired/" + name + "/edited-files", edited["stats"]["indexedFiles"], 1)
                 snapshots[name]["edit"] = facts(workspace)
                 (workspace / "types.st").unlink()
@@ -761,7 +772,7 @@ def verify_source_limits(binary: Path, trust: Path, timeout: float, checks: Any)
         path.write_bytes(original + b" " * (maximum - len(original)))
 
         def persisted() -> dict:
-            with closing(sqlite3.connect(database)) as connection:
+            with closing(sqlite3.connect(database)) as connection, connection:
                 connection.row_factory = sqlite3.Row
                 return {table: sorted([dict(row) for row in connection.execute(f"SELECT * FROM {table}")],
                                       key=lambda row: json.dumps(row, sort_keys=True)) for table in FACT_TABLES}

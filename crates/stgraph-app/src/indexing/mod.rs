@@ -56,25 +56,38 @@ impl Default for IndexConfig {
 }
 
 pub fn resolve_lsp_path(explicit: Option<&Path>, stored: Option<&str>) -> PathBuf {
+    let environment = std::env::var_os("TRUST_LSP_PATH");
+    let executable = std::env::current_exe().ok();
+    select_lsp_path(
+        explicit,
+        environment.as_deref(),
+        stored,
+        executable.as_deref(),
+    )
+}
+
+fn select_lsp_path(
+    explicit: Option<&Path>,
+    environment: Option<&std::ffi::OsStr>,
+    stored: Option<&str>,
+    executable: Option<&Path>,
+) -> PathBuf {
     explicit
         .filter(|path| !path.as_os_str().is_empty())
         .map(Path::to_path_buf)
         .or_else(|| {
-            std::env::var_os("TRUST_LSP_PATH")
+            environment
                 .filter(|value| !value.is_empty())
                 .map(PathBuf::from)
         })
         .or_else(|| stored.filter(|value| !value.is_empty()).map(PathBuf::from))
-        .unwrap_or_else(|| default_lsp_path(std::env::current_exe().ok().as_deref()))
-}
-
-fn default_lsp_path(executable: Option<&Path>) -> PathBuf {
-    let name = format!("trust-lsp{}", std::env::consts::EXE_SUFFIX);
-    executable
-        .and_then(Path::parent)
-        .map(|parent| parent.join(&name))
-        .filter(|candidate| candidate.is_file())
-        .unwrap_or_else(|| PathBuf::from(name))
+        .or_else(|| {
+            executable
+                .and_then(Path::parent)
+                .map(|parent| parent.join(format!("trust-lsp{}", std::env::consts::EXE_SUFFIX)))
+                .filter(|candidate| candidate.is_file())
+        })
+        .unwrap_or_else(|| PathBuf::from(format!("trust-lsp{}", std::env::consts::EXE_SUFFIX)))
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -837,17 +850,68 @@ fn check_cancel(cancel: &CancellationToken) -> Result<(), IndexError> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use std::{ffi::OsStr, path::Path};
+
+    use super::select_lsp_path;
 
     #[test]
-    fn bundled_trust_is_preferred_to_path_without_launching_analyzer() {
-        let temporary = tempfile::tempdir().unwrap();
-        let application = temporary.path().join("st-graph-rag-mcp");
-        let name = format!("trust-lsp{}", std::env::consts::EXE_SUFFIX);
-        assert_eq!(default_lsp_path(Some(&application)), PathBuf::from(&name));
-        let trust = temporary.path().join(&name);
-        std::fs::write(&trust, b"owned test executable placeholder").unwrap();
-        assert_eq!(default_lsp_path(Some(&application)), trust);
-        assert_eq!(default_lsp_path(None), PathBuf::from(name));
+    fn packaged_analyzer_is_selected_without_cwd_or_path_lookup() {
+        let package = tempfile::tempdir().unwrap();
+        let executable = package
+            .path()
+            .join(format!("st-graph-rag-mcp{}", std::env::consts::EXE_SUFFIX));
+        let sibling = package
+            .path()
+            .join(format!("trust-lsp{}", std::env::consts::EXE_SUFFIX));
+        std::fs::write(&sibling, []).unwrap();
+        assert_eq!(
+            select_lsp_path(None, None, None, Some(&executable)),
+            sibling
+        );
+        assert_eq!(
+            select_lsp_path(
+                Some(Path::new("")),
+                Some(OsStr::new("")),
+                Some(""),
+                Some(&executable)
+            ),
+            sibling
+        );
+        std::fs::remove_file(&sibling).unwrap();
+        std::fs::create_dir(&sibling).unwrap();
+        assert_eq!(
+            select_lsp_path(None, None, None, Some(&executable)),
+            sibling.file_name().unwrap()
+        );
+    }
+
+    #[test]
+    fn configured_analyzer_precedence_does_not_fall_back_when_missing() {
+        let package = tempfile::tempdir().unwrap();
+        let executable = package.path().join("app");
+        let sibling = package
+            .path()
+            .join(format!("trust-lsp{}", std::env::consts::EXE_SUFFIX));
+        std::fs::write(sibling, []).unwrap();
+        let explicit = Path::new("missing/explicit-analyzer");
+        let environment = OsStr::new("missing/environment-analyzer");
+        let stored = "missing/stored-analyzer";
+        assert_eq!(
+            select_lsp_path(
+                Some(explicit),
+                Some(environment),
+                Some(stored),
+                Some(&executable)
+            ),
+            explicit
+        );
+        assert_eq!(
+            select_lsp_path(None, Some(environment), Some(stored), Some(&executable)),
+            Path::new(environment)
+        );
+        assert_eq!(
+            select_lsp_path(None, None, Some(stored), Some(&executable)),
+            Path::new(stored)
+        );
     }
 }

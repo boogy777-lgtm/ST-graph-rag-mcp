@@ -53,6 +53,7 @@ bin/*.exe
 bin/*.bin
 /bin/st-graph-rag-mcp
 /bin/trust-lsp
+/bin/BUILD.json
 /dist-release/
 /baseline-bun/
 

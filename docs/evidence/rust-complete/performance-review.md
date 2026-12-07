@@ -41,3 +41,28 @@ The graph query retains deterministic ordering, complete results and typed owner
 Incremental export now validates ownership and source snapshots and publishes through staged intent/manifest recovery. It also retains the baseline requirement to write `_index.md` on each successful export. These guarantees are kept despite the observed sub-millisecond incremental cost. The server-reported export duration is integer milliseconds: repeat medians are Rust 0 / Bun 1 and both p95 1. This coarse counter cannot isolate actor scheduling, transport, publication or filesystem costs, so the end-to-end difference is not attributed to one unmeasured cause.
 
 The greater-than-10% differences have therefore been reviewed and retained explicitly, with the original report and the repeat both available. Size, startup and application memory show large improvements on this corpus; correctness and bounded work remain the cutover conditions. Neither this three-file experiment nor the CI runner measurements establish an industrial-project performance SLA.
+
+## Integrated source and CI comparison
+
+After the coherent-resource, socket-lifetime and aggregate fixes, clean branch head `36ad853` was measured again locally. [The raw report](paired-release-linux-36ad.json) records the new executable hash and all nine passing semantic comparisons. Application size is 11,932,776 bytes; startup median/p95 is Rust 3.136/3.771 ms versus Bun 105.593/171.421 ms. Application RSS medians are 12.281 versus 62.223 MiB. Incremental-export median remains 11.62% slower (0.907 versus 0.813 ms); its p95 is 1.222 versus 1.259 ms. These measurements do not replace the earlier observations.
+
+The [actual Linux CI paired report](ci-47844307265-linux-paired.json) is more demanding for export: first-export median is Rust **24.991 ms** versus Bun **2.170 ms**; incremental-export median/p95 is Rust **3.303/7.279 ms** versus Bun **0.555/0.735 ms**. Startup is 2.585/2.816 versus 68.481/74.737 ms, and application RSS is 13.699 versus 69.699 MiB. All nine semantic comparisons pass. CI used its own clean executable, runner and synthetic PR merge revision, recorded in [the CI manifest](ci-47844307265-linux-build.json).
+
+The CI export slowdown is retained as a real cost observation. It is not dismissed as noise because a local run was faster. The publisher preserves source/ownership checks and recoverable staged intent, while the baseline writes final files directly. The migration therefore accepts a measured export latency tradeoff to retain these required guarantees; it does not advertise an export speedup. The evidence supports lower application size/startup/memory on the declared corpora, not uniformly lower operation latency or a production throughput guarantee.
+
+### Storage qualification and publication cost
+
+The local harness used `TemporaryDirectory` under `/tmp`. `/proc/self/mountinfo` and filesystem inspection identify that mount as **tmpfs**. Those runs do not measure the same cost of durable writes to a block filesystem. The CI mount/storage profile was not recorded, so no particular CI disk or mount is asserted. Absolute timings from different machines/filesystems are not pooled.
+
+The CI incremental regression recurs in all three pairs: native medians are 3.366, 3.294 and 3.269 ms. Its two largest end-to-end delays, 142.581 and 419.919 ms, have server-reported export durations 142 and 419 ms. This places those waits inside the export operation (including blocking-worker scheduling); the current telemetry does not attribute them to individual filesystem calls. Rust truncates `Instant` to integer milliseconds, while Bun measures the difference between `Date.now()` values, so their sub-millisecond `durationMs` counters are not interchangeable clocks.
+
+The baseline writes final Markdown/cache files without explicit sync, ownership manifest or recovery journal. The native publisher stages pages, syncs intent before replacing targets, publishes the manifest after pages, derives the cache, then clears recovery data. Each current `atomic_write` syncs its temporary file, publishes it, syncs the returned file handle and syncs the parent directory on Unix. For this single-batch corpus, the code paths imply:
+
+| Operation | Atomic writes | File sync calls | Directory sync calls | Total explicit sync calls |
+|---|---:|---:|---:|---:|
+| First full export, four pages | 11 | 22 | 13 | 35 |
+| Unchanged incremental, index only | 5 | 10 | 7 | 17 |
+
+These are **counts derived from the implementation**, not an observed syscall trace. They explain the additional fixed I/O work; they do not prove the duration of a particular sync or a universal power-loss guarantee.
+
+A future optimization can investigate the second file sync on Unix while retaining data synchronization before rename and directory synchronization afterward. Windows persist also changes file attributes and must be reviewed separately. Such an optimization requires the existing crash/recovery checks and a disk-filesystem measurement; this migration keeps the accepted publication guarantees intact. The paired report's `passed: true` denotes functional comparisons, not automatic acceptance of a latency threshold.

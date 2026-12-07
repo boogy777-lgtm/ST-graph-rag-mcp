@@ -246,19 +246,28 @@ def run(command, entries, capture):
 
 def main():
     parser = argparse.ArgumentParser(description="Capture Bun malformed stdio frames or replay their bounded Rust contract")
-    parser.add_argument("--capture", metavar="BUN")
-    parser.add_argument("--verify", metavar="RUST_EXECUTABLE")
+    operation = parser.add_mutually_exclusive_group(required=True)
+    operation.add_argument("--capture", metavar="BUN")
+    operation.add_argument("--verify", metavar="RUST_EXECUTABLE")
+    parser.add_argument("--baseline-root", type=Path, help="Separate pinned TypeScript checkout required with --capture")
     parser.add_argument("--evidence", type=Path)
     args = parser.parse_args()
-    assert bool(args.capture) != bool(args.verify), "Choose --capture BUN or --verify RUST_EXECUTABLE"
+    if args.capture and args.baseline_root is None:
+        parser.error("--capture requires --baseline-root pointing to a separate pinned baseline checkout")
+    if args.verify and args.baseline_root is not None:
+        parser.error("--baseline-root is only valid with --capture")
     started = time.monotonic()
     if args.capture:
-        subprocess.run(["git", "diff", "--exit-code", BASELINE, "--", "src", "package.json", "bun.lock"], cwd=ROOT, check=True, stdout=subprocess.PIPE)
+        baseline_root = args.baseline_root.resolve(strict=True)
+        if baseline_root == ROOT or not (baseline_root / "src/index.ts").is_file():
+            parser.error("--baseline-root must contain the old server in a separate pinned checkout")
+        subprocess.run(["git", "diff", "--exit-code", BASELINE, "--", "src", "package.json", "bun.lock"], cwd=baseline_root, check=True, stdout=subprocess.PIPE)
         bun = str(Path(args.capture).resolve())
         entries = cases()
-        result = run([bun, str(ROOT / "src/index.ts")], entries, capture=True)
+        result = run([bun, str(baseline_root / "src/index.ts")], entries, capture=True)
         sources = ["src/cli/serve.ts", "node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js", "node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js", "node_modules/@modelcontextprotocol/sdk/dist/esm/types.js"]
-        document = {"baseline": BASELINE, "bunVersion": subprocess.check_output([bun, "--version"], text=True).strip(), "platform": platform.platform(), "sourceHashes": {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in sources}, "lineLimitBytes": LIMIT, "cases": entries, "capture": result}
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=baseline_root, text=True).strip()
+        document = {"baseline": BASELINE, "captureRevision": revision, "bunVersion": subprocess.check_output([bun, "--version"], text=True).strip(), "platform": platform.platform(), "sourceHashes": {path: hashlib.sha256((baseline_root / path).read_bytes()).hexdigest() for path in sources}, "lineLimitBytes": LIMIT, "cases": entries, "capture": result}
         CORPUS.write_text(json.dumps(document, indent=2, ensure_ascii=True) + "\n")
     else:
         document = json.loads(CORPUS.read_text())

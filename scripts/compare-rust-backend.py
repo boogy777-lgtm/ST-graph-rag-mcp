@@ -57,14 +57,14 @@ def call(server, name, arguments):
     return elapsed, payload
 
 
-def facts(workspace):
+def facts(workspace, omit_clocks=True):
     with closing(sqlite3.connect(workspace / ".code-graph-rag/st-graph.db")) as connection:
         connection.row_factory = sqlite3.Row
         result = {}
         for table in TABLES:
             rows = []
             for row in connection.execute(f"SELECT * FROM {table}"):
-                item = {key: transport.normalized(row[key], workspace) for key in row.keys() if key not in CLOCK_COLUMNS}
+                item = {key: transport.normalized_fact_field(key, row[key], workspace) for key in row.keys() if not omit_clocks or key not in CLOCK_COLUMNS}
                 if isinstance(item.get("metadata"), str):
                     item["metadata"] = json.loads(item["metadata"])
                 rows.append(item)
@@ -86,11 +86,14 @@ def noop(server, trust, workspace):
     database = workspace / ".code-graph-rag/st-graph.db"
     wal = database.with_name(database.name + "-wal")
     with closing(sqlite3.connect(database)) as observer:
+        before_facts = facts(workspace, omit_clocks=False)
         before = observer.execute("PRAGMA data_version").fetchone()[0]
         before_wal = hashlib.sha256(wal.read_bytes()).hexdigest() if wal.exists() else None
         elapsed, result = call(server, "index", {"lspPath": str(trust)})
         after = observer.execute("PRAGMA data_version").fetchone()[0]
         after_wal = hashlib.sha256(wal.read_bytes()).hexdigest() if wal.exists() else None
+    if facts(workspace, omit_clocks=False) != before_facts:
+        raise RuntimeError("No-op changed persisted facts or database clock columns")
     if before != after or before_wal != after_wal:
         raise RuntimeError("No-op modified the database/WAL")
     return elapsed, result, {"dataVersionBefore": before, "dataVersionAfter": after,
@@ -110,7 +113,7 @@ def sample(binary, trust, number, label):
         workspace = Path(temporary).resolve()
         for name, content in SOURCES.items():
             (workspace / name).write_text(content, encoding="utf-8", newline="")
-        server = transport.Server(binary, workspace, 60)
+        server = transport.Server(binary, workspace, 60, environment_overrides={"TRUST_LSP_PATH": str(trust)})
         try:
             output["launchToCatalogMs"] = initialize(server)
             output["fullIndexMs"], full = call(server, "index", {"lspPath": str(trust)})
@@ -149,7 +152,7 @@ def sample(binary, trust, number, label):
             snapshots["delete"] = facts(workspace)
             output["memoryAfterIndex"] = process_metrics.resident_memory(server.process.pid)
             output["shutdown"] = close(server)
-            server = transport.Server(binary, workspace, 60)
+            server = transport.Server(binary, workspace, 60, environment_overrides={"TRUST_LSP_PATH": str(trust)})
             initialize(server)
             before = facts(workspace)
             output["coldNoopMs"], cold, output["coldNoopDatabase"] = noop(server, trust, workspace)

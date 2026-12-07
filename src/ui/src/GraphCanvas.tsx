@@ -49,7 +49,13 @@ export function GraphCanvas({
 	);
 }
 
-function GraphExplorer({ theme, snapshotVersion }: { theme: "light" | "dark"; snapshotVersion: number }): ReactElement {
+function GraphExplorer({
+	theme,
+	snapshotVersion,
+}: {
+	theme: "light" | "dark";
+	snapshotVersion: number;
+}): ReactElement {
 	const graph = useGraphStore();
 	const [filters, setFilters] = useState(readFilters);
 	const [page, setPage] = useState(0);
@@ -59,9 +65,9 @@ function GraphExplorer({ theme, snapshotVersion }: { theme: "light" | "dark"; sn
 	const { fetchGraph, cancelFetch } = graph;
 
 	useEffect(() => {
-		void fetchGraph();
+		void fetchGraph(snapshotVersion);
 		const interval = setInterval(() => {
-			if (!document.hidden) void fetchGraph();
+			if (!document.hidden) void fetchGraph(snapshotVersion);
 		}, 10_000);
 		return () => {
 			clearInterval(interval);
