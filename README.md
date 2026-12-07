@@ -4,7 +4,7 @@
 
 Connect OpenCode or another MCP client to your PLC project. Index `.st` and `.pou` files through the Rust-based Trust LSP, explore semantic relationships in SQLite, and inspect what the AI is doing in the embedded web dashboard.
 
-[![CI](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/rust-ci.yml/badge.svg)](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/rust-ci.yml)
+[![CI](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml)
 ![Rust](https://img.shields.io/badge/Rust-native%20backend-dea584)
 ![MCP](https://img.shields.io/badge/Protocol-MCP-blue)
 ![IEC](https://img.shields.io/badge/IEC%2061131--3-ST-337759)
@@ -46,7 +46,7 @@ Open [Native product CI](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actio
 
 Extract the package into one directory, for example `D:\ST-graph-rag-mcp\bin`. Keep `st-graph-rag-mcp.exe` and `trust-lsp.exe` together on Windows; Linux uses the same names without `.exe`. The application discovers its sibling Trust executable automatically. Running the package requires no Bun, Node, Python or source checkout.
 
-This branch implements the complete Rust interface. Acceptance status and platform evidence are recorded in the [migration implementation report](docs/RUST-MIGRATION-IMPLEMENTATION.md); only a successful native package run verifies that revision for its target platform.
+The native application implements the complete Rust interface. Acceptance status and platform evidence are recorded in the [implementation report](docs/RUST-COMPLETE-IMPLEMENTATION.md); each native package run verifies its recorded revision and target platform.
 
 ### 2. Configure OpenCode
 
@@ -72,7 +72,7 @@ With the MCP server running, open the URL announced as `Telemetry UI available a
 
 ### Build from source
 
-Install the pinned Rust toolchain from `rust-toolchain.toml`, the native C build tools required for bundled SQLite, Python 3.12 and Bun ≥ 1.4.5. Bun builds the React dashboard; Rust implements the runtime application.
+Install the pinned Rust toolchain from `rust-toolchain.toml`, the native C build tools required for bundled SQLite, Python 3.12 and Bun 1.4.5. Bun builds the React dashboard; Rust implements the runtime application.
 
 ```sh
 git clone --recurse-submodules https://github.com/boogy777-lgtm/ST-graph-rag-mcp.git
@@ -88,7 +88,7 @@ python scripts/package-rust.py
 
 The root Cargo workspace contains `stgraph-core` for pure extraction/planning and `stgraph-app` for typed application services, SQLite ownership, MCP, HTTP/WebSocket and export. All 21 MCP tools, two static resources, three resource templates and both CLI modes execute in Rust. Trust remains a separately owned analyzer process. The existing React dashboard is embedded as bytes in the application.
 
-See the [current implementation and remaining acceptance gates](docs/RUST-MIGRATION-IMPLEMENTATION.md), [target contracts](docs/RUST-R1-TARGET-CONTRACT.md), [architecture](docs/RUST-BACKEND-ARCHITECTURE.md) and [parity matrix](docs/RUST-PARITY-MATRIX.md). The [R1 report](docs/RUST-R1-IMPLEMENTATION.md) records the historical four-tool foundation. The former Go proposal remains historical.
+See the [current implementation and acceptance evidence](docs/RUST-COMPLETE-IMPLEMENTATION.md), [target contracts](docs/RUST-R1-TARGET-CONTRACT.md), [architecture](docs/RUST-BACKEND-ARCHITECTURE.md) and [parity matrix](docs/RUST-PARITY-MATRIX.md). The [R1 report](docs/RUST-R1-IMPLEMENTATION.md) records the historical four-tool foundation. The former Go proposal remains historical.
 
 ```mermaid
 flowchart TD
@@ -150,7 +150,7 @@ The exporter generates:
 | [Architecture](docs/ARCHITECTURE.md) | Indexing, storage and MCP layers |
 | [Backend incremental audit](docs/BACKEND-INCREMENTAL-AUDIT.md) | Legacy cleanup, incremental persistence, correctness checks and scoped benchmarks |
 | [Primary Rust migration plan](docs/RUST-MIGRATION-PLAN.md) | Delivery stages, complete feature coverage, acceptance and rollout |
-| [Current Rust implementation](docs/RUST-MIGRATION-IMPLEMENTATION.md) | Full native interface, verification, installation and remaining acceptance gates |
+| [Current Rust implementation](docs/RUST-COMPLETE-IMPLEMENTATION.md) | Full native interface, verified artifacts, measurements and scope |
 | [Rust R1 implementation](docs/RUST-R1-IMPLEMENTATION.md) | Historical foundation and its Windows/Linux evidence |
 | [Rust backend architecture](docs/RUST-BACKEND-ARCHITECTURE.md) | Ownership, typed operations, SQLite/LSP lifecycle and standard mechanisms |
 | [Rust dependencies](docs/RUST-DEPENDENCIES.md) | Selected crates, release/API research, features and compatibility gates |

@@ -24,7 +24,11 @@ Rust не вызывает Bun, TypeScript или Node для выполнени
 
 `scripts/verify-rust-upgrade.py` создаёт БД настоящим Bun, закрывает всех владельцев, выполняет SQLite backup, открывает прежнюю БД Rust и проверяет query/no-op/change/delete/export. Затем восстанавливает backup и исходники, запускает прежний Bun и сравнивает запросы и полный восстановленный снимок. Старая программа не используется как fallback Rust.
 
-Статус всей широкой матрицы определяется отчётами конкретного revision и OS, а не числом зарегистрированных tools. На revision `41997ef` полный Linux CI прошёл: 622 проверки продукта, 18 браузерных тестов и 583 проверки извлечённого архива; отдельно подтверждён запуск sibling Trust. [CI run](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47839177899). Ранее локальная загрузка Chromium была заблокирована HTTP 403; это ограничение локального окружения не относится к прошедшему CI. Полный Windows run остаётся отдельным обязательным gate до переключения.
+Статус широкой матрицы определяется отчётами конкретного revision и OS. На объединённом head `352c9ed` [CI 47851577622](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47851577622) полностью прошёл на Linux: 177 Rust tests и два отдельно выполненных real-Trust теста, 35 UI unit tests, 18 browser cases, 628 проверок продукта, 28 upgrade/rollback проверок, девять paired semantic comparisons и 589 проверок распакованного архива. Подтверждены sibling Trust, освобождение handles и отказ verifier при поздней ошибке cleanup.
+
+Windows того же дерева прошёл 180 Rust tests, один платформенный real-Trust тест, UI, 628 проверок продукта и 28 upgrade/rollback проверок. Затем paired benchmark обнаружил непустой список дочерних PID после cold no-op. Старый отчёт не сохранил runtime/pair/image/creation time и не позволяет установить причину; следующие Windows gates были пропущены после ошибки. Новый diagnostic harness сохраняет этот контекст и partial failure evidence, сохраняя строгую проверку. Полный Windows run остаётся обязательным до переключения. [Точные manifests, raw reports и исходный failure](evidence/rust-complete/ci-47851577622/README.md).
+
+Дополнен внешний сценарий `reset_graph(force=true) → index` на неизменённых исходниках: он проверяет очистку всех девяти таблиц, повторное индексирование без skip, восстановление semantic rows и закрытие нового Trust child. Узкий локальный запуск прошёл 96 проверок на уже собранном Linux executable `36ad853`; следующие product/archive CI runs выполняют этот сценарий на своей точной сборке. Старые reports не получают его покрытие задним числом.
 
 ## Контракт и известные границы анализа
 
@@ -36,9 +40,9 @@ Rust не вызывает Bun, TypeScript или Node для выполнени
 
 ## Размер и производительность
 
-Чистая Linux release-сборка приложения занимает 11 900 776 байт (11,35 MiB) против 110 561 456 байт (105,44 MiB) Bun baseline. В повторном парном замере startup median — 3,930 против 133,479 мс, application RSS после полной индексации — 12,043 против 61,035 MiB. Это один трёхфайловый корпус на общей машине; отдельный Trust учитывается отдельно.
+Linux artifact CI 47851577622 занимает **11 890 808 байт** (11,34 MiB) против 110 561 456 байт (105,44 MiB) Bun baseline. Startup median — **2,239 против 65,616 мс**, application RSS после полной индексации — **13,777 против 69,551 MiB**. Отдельный Trust занимает 6 257 176 байт и измеряется отдельно от приложения. Это один трёхфайловый корпус на CI runner, не промышленный benchmark.
 
-Ускорение не универсально: graph median вырос на 0,107 мс, incremental export median/p95 — на 0,343/0,333 мс. Сохранены исходный прогон с большими хвостами задержек, повторный прогон на тех же executable hashes и [разбор регрессий](evidence/rust-complete/performance-review.md). Никакие гарантии публикации или полнота графа ради измерений не убирались.
+Экспорт медленнее: first-export median **3,988 против 2,151 мс**, incremental median/p95 — **2,054/2,284 против 0,559/0,745 мс**. Сохраняются staged publication, ownership/source checks и recovery. Предыдущий CI показал ещё большие задержки; его raw samples не исключены из [разбора регрессий](evidence/rust-complete/performance-review.md). Новый запуск не доказывает исчезновение прежних хвостов. Windows timing report этого checkpoint отсутствует из-за описанного выше failure, поэтому Linux результаты на Windows не переносятся.
 
 ## Экономия метаданных для code mode
 

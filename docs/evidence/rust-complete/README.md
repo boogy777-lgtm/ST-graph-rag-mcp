@@ -2,6 +2,16 @@
 
 Evidence is tied to the source revision, executable hash, harness and platform recorded in each file. A successful old report does not verify subsequent fixes. The native backend has been implemented and the Bun runtime sources/dependencies removed; final Windows/Linux acceptance of the integrated cutover revision is tracked separately.
 
+## Coordinated candidate
+
+The histories of PR #6 and PR #7 are preserved in candidate `352c9ed`. [CI 47851577622 and its checked-in raw reports](ci-47851577622/README.md) establish complete Linux acceptance (628 product checks, 18 browser cases, 589 extracted-product checks plus sibling Trust and the cleanup-failure regression). Windows passed all Cargo/real-Trust tests, 628 product checks and 28 upgrade checks, then failed the paired benchmark's cold-child assertion. Its downstream browser/archive gates did not run. The old benchmark lost the runtime/pair/process identity on failure; a diagnostic follow-up retains those observations and partial JSON without weakening the assertion. This checkpoint does not establish complete Windows acceptance.
+
+## Focused follow-up checks
+
+The new [reset/reindex scenario](reset-reindex-linux-36ad.json) executed 96 real-product checks successfully on the already built clean 36ad Linux executable. It explicitly clears all nine fact tables, reindexes unchanged source bytes, compares every semantic row and awaits the new Trust child. This is harness verification on the recorded older executable, not a relabelled final candidate build.
+
+The diagnostic benchmark change preserves strict child assertions and records partial failure evidence atomically. [One actual Linux Rust sample](benchmark-diagnostics-linux.json) passes; [controlled child-PID injection](benchmark-diagnostics-injected-failure.json) fails with unknown process state and API errors retained. The committed unittest suite also verifies a nonzero subprocess exit with durable failed JSON and preservation of the primary failure when workspace cleanup fails. These checks do not determine the cause of the earlier Windows observation; the next real Windows run provides process identity.
+
 ## CI observations
 
 [Run 47839177899](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47839177899), PR head `41997efd623249b86ff2f03ab36647b7564e00e1`:

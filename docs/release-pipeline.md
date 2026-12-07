@@ -4,7 +4,7 @@ The active distribution is a ZIP containing the native Rust application, its sep
 
 ## One pinned product build
 
-The application repository records an exact trust-platform gitlink. Both regular CI and release CI build that revision with locked dependencies. They do not download releases/latest or silently move an existing Trust checkout. The explicit --init-submodules option initializes a missing submodule; an initialized mismatched or dirty checkout is rejected without reset.
+The application repository records an exact trust-platform gitlink. Both regular CI and release CI build that revision with locked dependencies. They do not download releases/latest or silently move an existing Trust checkout. The builder initializes a missing or empty submodule automatically. The explicit --init-submodules option also initializes nested submodules after verifying an existing Trust checkout. An initialized mismatched or dirty checkout is rejected without reset.
 
 | Input | Owner |
 |---|---|

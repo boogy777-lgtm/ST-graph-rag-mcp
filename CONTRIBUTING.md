@@ -2,7 +2,7 @@
 
 ## Setup
 
-Clone with submodules, install the pinned Rust toolchain and native C build tools, Python 3.12 and Bun ≥ 1.4.5. Run `bun install --frozen-lockfile`, then `python scripts/build-rust.py`. Trust is built from the repository gitlink; do not update it as a side effect of setup.
+Clone with submodules, install the pinned Rust toolchain and native C build tools, Python 3.12 and Bun 1.4.5. Run `bun install --frozen-lockfile`, then `python scripts/build-rust.py`. Trust is built from the repository gitlink; do not update it as a side effect of setup.
 
 ## Development routes
 

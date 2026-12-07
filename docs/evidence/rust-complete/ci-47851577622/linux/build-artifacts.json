@@ -1,0 +1,55 @@
+{
+  "formatVersion": 1,
+  "version": "3.0.0-rc.1",
+  "target": "x86_64-unknown-linux-gnu",
+  "profile": "release",
+  "source": {
+    "revision": "23e9a924437ee318a9c50a92928c9ccb66eb61b5",
+    "dirty": false,
+    "cargoLockSha256": "b27a0503fee1cad6c99794136c380365bc75d05bde024cbef0467cfe65cb14ac"
+  },
+  "trust": {
+    "revision": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "gitlink": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "dirty": false,
+    "cargoLockSha256": "b0cc0b06c7cc9123e84df6fd860eecc9a541a40b7d4521b251039128b7e96256"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "bunBuildOnly": null,
+    "rustToolchainSha256": "a28f5dcc5cbeb3fe45425efaf10a4bb1a46cd22b50af04328f394b39a3fd1636"
+  },
+  "application": {
+    "path": "/home/runner/work/ST-graph-rag-mcp/ST-graph-rag-mcp/bin/st-graph-rag-mcp",
+    "name": "st-graph-rag-mcp",
+    "bytes": 11890808,
+    "sha256": "cfaecdfa7fc3a42d663a243de549e2dadbb494f4af3ee9fa913114518f4063f2"
+  },
+  "trustLsp": {
+    "path": "/home/runner/work/ST-graph-rag-mcp/ST-graph-rag-mcp/bin/trust-lsp",
+    "name": "trust-lsp",
+    "bytes": 6257176,
+    "sha256": "d543208f4c2a47539e76cdca5ebf7869a5211332d9811daa2ffd72fe12960509"
+  },
+  "ui": {
+    "lockSha256": "8d1a6b355d02fcd18d9fa556e55825f8bc49f352815114f9e3de8b9da7f70112",
+    "assets": [
+      {
+        "path": "assets/index-BWC90gOI.js",
+        "bytes": 468565,
+        "sha256": "b2533d3cc32e6d6530d6428b483b30fceedf30efae018ff6b60c7dab2709ccec"
+      },
+      {
+        "path": "assets/index-BisbS-nE.css",
+        "bytes": 51983,
+        "sha256": "2b8618e40ab07d2866554a35b0e728ccc551299c9c68db6e48f134a6a81bbf2b"
+      },
+      {
+        "path": "index.html",
+        "bytes": 501,
+        "sha256": "edada67e455f2c0d5a78a4f1c301f53f3914e88d607de8c61bed1b168ff919d8"
+      }
+    ]
+  }
+}

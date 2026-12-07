@@ -1,0 +1,10 @@
+2026-12-07T15:28:43.7040950Z Traceback (most recent call last):
+2026-12-07T15:28:43.7048465Z   File "D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\scripts\compare-rust-backend.py", line 225, in <module>
+2026-12-07T15:28:43.7049040Z     main()
+2026-12-07T15:28:43.7104494Z   File "D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\scripts\compare-rust-backend.py", line 200, in main
+2026-12-07T15:28:43.7106390Z     result, snapshots = sample(binaries[label], args.trust_lsp.resolve(), number, label)
+2026-12-07T15:28:43.7165395Z                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-07T15:28:43.7166019Z   File "D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\scripts\compare-rust-backend.py", line 165, in sample
+2026-12-07T15:28:43.7167831Z     raise RuntimeError("Cold no-op started an analyzer child")
+2026-12-07T15:28:43.7168235Z RuntimeError: Cold no-op started an analyzer child
+2026-12-07T15:28:43.7384087Z ##[error]Process completed with exit code 1.
