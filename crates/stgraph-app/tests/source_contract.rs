@@ -129,7 +129,7 @@ fn immutable_source_and_file_reader_match_actual_bun_decoding_hash_and_positions
     for case in &corpus.cases {
         let bytes = decode_hex(&case.raw_hex);
         assert_snapshot(&SourceSnapshot::from_utf8_bytes(bytes.clone()), case);
-        let path = directory.path().join(format!("{}.st", case.name));
+        let path = directory.path().join(format!("source-{}.st", case.name));
         fs::write(&path, &bytes).unwrap();
         assert_snapshot(&read_source_snapshot(&path, bytes.len()).unwrap(), case);
         fs::remove_file(path).unwrap();
