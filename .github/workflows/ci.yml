@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, "migration/*", "v3.*"]
-  pull_request:
     branches: [main, "v3.*"]
+  pull_request:
+    branches: [main, "migration/*", "v3.*"]
   workflow_dispatch:
 
 permissions:

@@ -96,6 +96,9 @@ jobs:
       - name: Verify store, transports, source, export recovery and lifecycle contracts
         run: cargo test --workspace --locked --target ${{ matrix.target }} 2>&1 | tee artifacts/rust-tests.txt
 
+      - name: Record actual SQLite work for affected-reference relinking
+        run: python scripts/measure-rust-store.py --profile debug --target ${{ matrix.target }} --output artifacts/store-cost.json
+
       - name: Build native application and the exact pinned Trust LSP
         run: python scripts/build-rust.py --release --skip-ui --target ${{ matrix.target }} --require-clean --evidence artifacts/build-artifacts.json
 

@@ -128,6 +128,7 @@ Verifier создаёт реальную Bun v5 БД, закрывает writer,
 | Gate | Артефакт проверки |
 |---|---|
 | Cargo fmt, Clippy, unit/integration, crash recovery | `rust-tests.txt` и логи workflow |
+| Фактические SQLite VM steps/write counts и cancellation для графовых запросов и relink в debug profile | `store-cost.json` |
 | Реальная закреплённая Trust LSP, unchanged/edit/delete | `real-trust-tests.txt` |
 | Все MCP tools, HTTP, CLI, export, сравнение baseline | `product-verification.json` |
 | Существующая БД, закрытый backup и откат | `upgrade-rollback.json` |

@@ -4,14 +4,11 @@ from __future__ import annotations
 
 import argparse
 from contextlib import closing
-import ctypes
 import hashlib
 import importlib.util
 import json
-import os
 from pathlib import Path
 import platform
-import re
 import sqlite3
 import statistics
 import tempfile
@@ -81,55 +78,7 @@ def close(server):
     return result
 
 
-def children(pid):
-    if platform.system() == "Linux":
-        found = set()
-        for path in Path(f"/proc/{pid}/task").glob("*/children"):
-            try:
-                found.update(map(int, path.read_text().split()))
-            except FileNotFoundError:
-                pass
-        if not found:
-            for path in Path("/proc").glob("[0-9]*/status"):
-                try:
-                    parent = re.search(r"^PPid:\s+(\d+)$", path.read_text(), re.MULTILINE)
-                    if parent and int(parent.group(1)) == pid:
-                        found.add(int(path.parent.name))
-                except (FileNotFoundError, PermissionError):
-                    pass
-        return sorted(found)
-    if os.name == "nt":
-        from ctypes import wintypes
-
-        class ProcessEntry(ctypes.Structure):
-            _fields_ = [("size", wintypes.DWORD), ("usage", wintypes.DWORD),
-                        ("pid", wintypes.DWORD), ("heap", ctypes.c_size_t),
-                        ("module", wintypes.DWORD), ("threads", wintypes.DWORD),
-                        ("parent", wintypes.DWORD), ("priority", wintypes.LONG),
-                        ("flags", wintypes.DWORD), ("executable", wintypes.WCHAR * 260)]
-
-        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-        kernel.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
-        kernel.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
-        kernel.Process32FirstW.argtypes = [wintypes.HANDLE, ctypes.POINTER(ProcessEntry)]
-        kernel.Process32NextW.argtypes = [wintypes.HANDLE, ctypes.POINTER(ProcessEntry)]
-        kernel.CloseHandle.argtypes = [wintypes.HANDLE]
-        snapshot = kernel.CreateToolhelp32Snapshot(2, 0)
-        if snapshot == ctypes.c_void_p(-1).value:
-            raise ctypes.WinError(ctypes.get_last_error())
-        found = []
-        try:
-            entry = ProcessEntry()
-            entry.size = ctypes.sizeof(entry)
-            more = kernel.Process32FirstW(snapshot, ctypes.byref(entry))
-            while more:
-                if entry.parent == pid:
-                    found.append(entry.pid)
-                more = kernel.Process32NextW(snapshot, ctypes.byref(entry))
-        finally:
-            kernel.CloseHandle(snapshot)
-        return sorted(found)
-    raise RuntimeError("Native process measurements require Windows or Linux")
+children = transport.child_process_ids
 
 
 def noop(server, trust, workspace):
