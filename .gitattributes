@@ -4,3 +4,6 @@
 *.js text eol=lf
 *.mjs text eol=lf
 *.cjs text eol=lf
+
+# These Markdown fixtures are byte-exact exported pages on every platform.
+crates/stgraph-app/src/export/fixtures/*.md text eol=lf

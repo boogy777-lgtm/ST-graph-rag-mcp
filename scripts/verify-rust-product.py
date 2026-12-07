@@ -150,10 +150,49 @@ def target_response(exchange: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def restore_native_database(workspace: Path, checks: Any, label: str) -> Path:
+    """Prepare filesystem keys for this OS; captured IDs and non-path facts stay exact."""
+    database = BASE.restore_database(workspace)
+    with closing(sqlite3.connect(database)) as connection, connection:
+        retained = {table: [row[1] for row in connection.execute("PRAGMA table_info(" + table + ")")
+                            if row[1] not in {"path", "file_path", "target_file"}] for table in FACT_TABLES}
+        def non_path_facts() -> dict:
+            return {table: connection.execute(f"SELECT {','.join(columns)} FROM {table} ORDER BY rowid").fetchall()
+                    for table, columns in retained.items()}
+        before = non_path_facts()
+        for table in FACT_TABLES:
+            columns = {row[1] for row in connection.execute("PRAGMA table_info(" + table + ")")}
+            for column in ("path", "file_path", "target_file"):
+                if column not in columns:
+                    continue
+                for rowid, value in connection.execute(f"SELECT rowid,{column} FROM {table} WHERE {column} IS NOT NULL").fetchall():
+                    updated = connection.execute(f"UPDATE {table} SET {column}=? WHERE rowid=?", (str(Path(value)), rowid))
+                    if updated.rowcount != 1:
+                        raise AssertionError(f"Fixture path update did not match exactly one row: {table}.{column}/{rowid}")
+        checks.equal(label + "/native-file-keys", sorted(row[0] for row in connection.execute("SELECT path FROM st_files")), sorted(str(workspace / name) for name in SEED["sourceFiles"]))
+        checks.equal(label + "/preserved-non-path-facts", non_path_facts(), before)
+    return database
+
+
+def native_expected_file_paths(value: Any) -> Any:
+    """Instantiate only known fixture filesystem coordinates; IDs remain opaque."""
+    if isinstance(value, dict):
+        result = {}
+        for key, item in value.items():
+            if key in {"path", "file", "filePath"} and isinstance(item, str) and item.startswith("$WORKSPACE/") and item.removeprefix("$WORKSPACE/") in SEED["sourceFiles"]:
+                result[key] = "$WORKSPACE" + os.sep + str(Path(item.removeprefix("$WORKSPACE/")))
+            else:
+                result[key] = native_expected_file_paths(item)
+        return result
+    if isinstance(value, list):
+        return [native_expected_file_paths(item) for item in value]
+    return value
+
+
 def verify_corpus(binary: Path, timeout: float, checks: Any) -> None:
     with tempfile.TemporaryDirectory(prefix="st-product-corpus-") as temporary:
         workspace = Path(temporary).resolve()
-        database = BASE.restore_database(workspace)
+        database = restore_native_database(workspace, checks, "corpus-fixture")
         with serving(binary, workspace, timeout, checks, "full-corpus") as server:
             server.wait_port()
             executed = set()
@@ -168,8 +207,8 @@ def verify_corpus(binary: Path, timeout: float, checks: Any) -> None:
                         checks.equal(f"corpus/{exchange['id']}", BASE.normalized(actual, workspace), observation["receivedResponses"])
                         continue
                     actual = server.request(request)
-                    expected = target_response(exchange)
-                    checks.equal(f"corpus/{exchange['id']}", comparable(BASE.normalized(actual, workspace)), comparable(expected))
+                    expected = native_expected_file_paths(comparable(target_response(exchange)))
+                    checks.equal(f"corpus/{exchange['id']}", comparable(BASE.normalized(actual, workspace)), expected)
                     if exchange["method"] == "initialize":
                         server.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
                     if exchange["method"] == "tools/call" and isinstance(exchange.get("params"), dict):
@@ -291,7 +330,7 @@ def verify_pagination(server: Server, checks: Any) -> None:
 def verify_targets(binary: Path, timeout: float, checks: Any) -> None:
     with tempfile.TemporaryDirectory(prefix="st-product-targets-") as temporary:
         workspace = Path(temporary).resolve()
-        database = BASE.restore_database(workspace)
+        database = restore_native_database(workspace, checks, "target-fixture")
         with serving(binary, workspace, timeout, checks, "target-contracts") as server:
             initialize(server)
             verify_codecs(server, checks)
@@ -711,21 +750,13 @@ def verify_source_limits(binary: Path, trust: Path, timeout: float, checks: Any)
     maximum = 4 * 1024 * 1024
     with tempfile.TemporaryDirectory(prefix="st-product-source-budget-") as temporary:
         workspace = Path(temporary).resolve()
-        database = BASE.restore_database(workspace)
+        database = restore_native_database(workspace, checks, "D-SOURCE-LIMIT/seed")
         with closing(sqlite3.connect(database)) as connection, connection:
-            for table in FACT_TABLES:
-                columns = {row[1] for row in connection.execute("PRAGMA table_info(" + table + ")")}
-                for column in ("path", "file_path", "target_file"):
-                    if column not in columns:
-                        continue
-                    for rowid, value in connection.execute(f"SELECT rowid,{column} FROM {table} WHERE {column} IS NOT NULL").fetchall():
-                        connection.execute(f"UPDATE {table} SET {column}=? WHERE rowid=?", (str(Path(value)), rowid))
             connection.execute("INSERT OR REPLACE INTO st_meta (key,value) VALUES ('lspPath',?)", (str(trust),))
             for name, source in SEED["sourceFiles"].items():
                 updated = connection.execute("UPDATE st_files SET hash=? WHERE path=?", (
                     hashlib.sha256(source.encode("utf-8")).hexdigest(), str(workspace / name)))
                 checks.equal("D-SOURCE-LIMIT/seed-hash-update/" + name, updated.rowcount, 1)
-            checks.equal("D-SOURCE-LIMIT/seed-native-file-keys", sorted(row[0] for row in connection.execute("SELECT path FROM st_files")), sorted(str(workspace / name) for name in SEED["sourceFiles"]))
         path = workspace / "FB_Pump.st"
         original = path.read_bytes()
         path.write_bytes(original + b" " * (maximum - len(original)))
@@ -796,6 +827,7 @@ def main() -> int:
     report = {
         "scope": "Complete external Rust MCP/HTTP/CLI product acceptance with pinned Trust LSP; OS evidence is limited to this host",
         "comparison": "Outer JSON and separately decoded inner JSON; arrays, IDs, field presence and nulls are preserved; object-key order is insignificant",
+        "fixtureInstantiation": "Known seed filesystem coordinates use native separators in DB path/file_path/target_file columns and expected path/file/filePath fields; captured IDs and all non-path facts remain exact",
         "artifact": artifact(binary), "trustLsp": artifact(trust),
         "platform": {"sysPlatform": sys.platform, "python": sys.version.split()[0]},
         "baseline": BASE.load("provenance.json"), "namedCorrections": CORRECTIONS,
