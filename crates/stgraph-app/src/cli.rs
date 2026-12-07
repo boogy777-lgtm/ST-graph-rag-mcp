@@ -1,9 +1,15 @@
 use std::{io, path::PathBuf};
 
-use rmcp::{ServiceExt, service::ServerInitializeError};
+use rmcp::{
+    ServiceExt,
+    service::{QuitReason, ServerInitializeError},
+};
 use tokio_util::sync::CancellationToken;
 
 use crate::{application::Application, buildinfo, http::HttpServer, mcp::McpServer};
+
+#[path = "stdio.rs"]
+mod stdio;
 
 struct CommandSpec {
     name: &'static str,
@@ -73,6 +79,16 @@ pub enum Action {
     Serve,
 }
 
+fn service_result(reason: QuitReason) -> Result<(), String> {
+    match reason {
+        QuitReason::Closed | QuitReason::Cancelled => Ok(()),
+        QuitReason::JoinError(error) => Err(format!("MCP service worker failed: {error}")),
+        other => Err(format!(
+            "MCP service ended with an unexpected reason: {other:?}"
+        )),
+    }
+}
+
 pub fn parse(args: &[String]) -> Result<Action, String> {
     let (requested, rest) = args
         .split_first()
@@ -99,6 +115,7 @@ pub fn parse(args: &[String]) -> Result<Action, String> {
 }
 
 pub async fn serve(root: PathBuf, port_file: PathBuf, absolute_paths: bool) -> Result<(), String> {
+    let shutdown_signal = shutdown_signal().map_err(|error| error.to_string())?;
     let app = Application::new(root);
     let http = HttpServer::start(port_file)
         .await
@@ -112,46 +129,95 @@ pub async fn serve(root: PathBuf, port_file: PathBuf, absolute_paths: bool) -> R
     let signal_task = tokio::spawn(async move {
         tokio::select! {
             () = signals.cancelled() => {},
-            result = shutdown_signal() => {
-                if let Err(error) = result { tracing::warn!(%error, "Signal handler unavailable"); }
+            () = shutdown_signal => {
                 signals.cancel();
             }
         }
     });
     let service = McpServer::new(app.clone(), absolute_paths).service();
-    let (read, write) = rmcp::transport::stdio_pipes();
-    let transport = crate::mcp::wire::LegacyTransport::new(read, write);
-    let result = match service.serve_with_ct(transport, stopped.clone()).await {
-        Ok(service) => service
-            .waiting()
-            .await
-            .map(|_| ())
-            .map_err(|error| error.to_string()),
-        Err(
-            ServerInitializeError::ConnectionClosed(_)
-            | ServerInitializeError::Cancelled
-            | ServerInitializeError::ExpectedInitializeRequest(None),
-        ) => Ok(()),
+    let mut stdio_owner = None;
+    let result = match stdio::open(stopped.clone()).await {
+        Ok((read, write, owner)) => {
+            stdio_owner = Some(owner);
+            let transport = crate::mcp::wire::LegacyTransport::new(read, write);
+            match service.serve_with_ct(transport, stopped.clone()).await {
+                Ok(service) => service
+                    .waiting()
+                    .await
+                    .map_err(|error| error.to_string())
+                    .and_then(service_result),
+                Err(
+                    ServerInitializeError::ConnectionClosed(_)
+                    | ServerInitializeError::Cancelled
+                    | ServerInitializeError::ExpectedInitializeRequest(None),
+                ) => Ok(()),
+                Err(error) => Err(error.to_string()),
+            }
+        }
         Err(error) => Err(error.to_string()),
     };
     stopped.cancel();
     let app_result = app.shutdown().await.map_err(|error| error.to_string());
     let http_result = http.shutdown().await.map_err(|error| error.to_string());
     let signal_result = signal_task.await.map_err(|error| error.to_string());
-    result.and(app_result).and(http_result).and(signal_result)
+    let stdio_result = match stdio_owner {
+        Some(owner) => owner.shutdown().await.map_err(|error| error.to_string()),
+        None => Ok(()),
+    };
+    result
+        .and(app_result)
+        .and(http_result)
+        .and(signal_result)
+        .and(stdio_result)
 }
 
 #[cfg(unix)]
-async fn shutdown_signal() -> io::Result<()> {
+fn shutdown_signal() -> io::Result<impl Future<Output = ()> + Send> {
     use tokio::signal::unix::{SignalKind, signal};
+    let mut interrupt = signal(SignalKind::interrupt())?;
     let mut terminate = signal(SignalKind::terminate())?;
-    tokio::select! {
-        result = tokio::signal::ctrl_c() => result,
-        _ = terminate.recv() => Ok(()),
-    }
+    Ok(async move {
+        tokio::select! {
+            _ = interrupt.recv() => {},
+            _ = terminate.recv() => {},
+        }
+    })
 }
 
-#[cfg(not(unix))]
-async fn shutdown_signal() -> io::Result<()> {
-    tokio::signal::ctrl_c().await
+#[cfg(windows)]
+fn shutdown_signal() -> io::Result<impl Future<Output = ()> + Send> {
+    let mut interrupt = tokio::signal::windows::ctrl_c()?;
+    let mut terminate = tokio::signal::windows::ctrl_break()?;
+    Ok(async move {
+        tokio::select! {
+            _ = interrupt.recv() => {},
+            _ = terminate.recv() => {},
+        }
+    })
+}
+
+#[cfg(not(any(unix, windows)))]
+fn shutdown_signal() -> io::Result<impl Future<Output = ()> + Send> {
+    Ok(async {
+        if let Err(error) = tokio::signal::ctrl_c().await {
+            tracing::warn!(%error, "Signal handler unavailable");
+        }
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn worker_failure_is_not_reported_as_normal_service_shutdown() {
+        assert!(service_result(QuitReason::Closed).is_ok());
+        assert!(service_result(QuitReason::Cancelled).is_ok());
+        let failed = tokio::spawn(async { panic!("response worker failed") })
+            .await
+            .unwrap_err();
+        let error = service_result(QuitReason::JoinError(failed)).unwrap_err();
+        assert!(error.contains("MCP service worker failed"));
+        assert!(error.contains("response worker failed"));
+    }
 }

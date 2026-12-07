@@ -1,4 +1,55 @@
+use std::{fmt, sync::Arc};
+
+use sha2::{Digest, Sha256};
 use thiserror::Error;
+
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+pub struct SourceRevision([u8; 32]);
+
+impl SourceRevision {
+    pub fn as_bytes(&self) -> &[u8; 32] {
+        &self.0
+    }
+}
+
+impl fmt::Display for SourceRevision {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for byte in self.0 {
+            write!(formatter, "{byte:02x}")?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct SourceSnapshot {
+    text: Arc<str>,
+    revision: SourceRevision,
+}
+
+impl SourceSnapshot {
+    pub fn from_utf8_bytes(bytes: Vec<u8>) -> Self {
+        let text = String::from_utf8(bytes)
+            .unwrap_or_else(|error| String::from_utf8_lossy(error.as_bytes()).into_owned());
+        let revision = SourceRevision(Sha256::digest(text.as_bytes()).into());
+        Self {
+            text: Arc::from(text),
+            revision,
+        }
+    }
+
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+
+    pub fn revision(&self) -> SourceRevision {
+        self.revision
+    }
+
+    pub fn positions(&self) -> Utf16LineIndex<'_> {
+        Utf16LineIndex::new(&self.text)
+    }
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Utf16Position {

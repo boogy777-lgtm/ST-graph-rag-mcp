@@ -1,0 +1,3442 @@
+{
+  "formatVersion": 1,
+  "baselineRevision": "85296773d02bd1dd9ac0df482e27b785be55faa1",
+  "reader": {
+    "path": "src/st/pipeline/prepare-stage.ts",
+    "sha256": "337da2c3647065f4b95919de572884fcca153cd4418884d65f610c39909b60d1"
+  },
+  "runtime": {
+    "bun": "1.4.5",
+    "platform": "linux",
+    "architecture": "x64"
+  },
+  "captureMode": "Actual readSourceSnapshot file reads through the public pipeline module",
+  "sourceComparison": "Reader source identical to pinned baseline",
+  "positionOracle": "JavaScript UTF-16 code units; LF and CRLF line boundaries; bare CR is a character",
+  "cases": [
+    {
+      "name": "empty",
+      "rawHex": "",
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "text": "",
+      "textSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "utf16Units": [],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        }
+      ]
+    },
+    {
+      "name": "ascii",
+      "rawHex": "50524f4752414d204d61696e0a454e445f50524f4752414d",
+      "rawSha256": "32bdf542f288452730061fc5f06f19e87eb5e9c762311204ba7d3874a7592f47",
+      "text": "PROGRAM Main\nEND_PROGRAM",
+      "textSha256": "32bdf542f288452730061fc5f06f19e87eb5e9c762311204ba7d3874a7592f47",
+      "utf16Units": [
+        80,
+        82,
+        79,
+        71,
+        82,
+        65,
+        77,
+        32,
+        77,
+        97,
+        105,
+        110,
+        10,
+        69,
+        78,
+        68,
+        95,
+        80,
+        82,
+        79,
+        71,
+        82,
+        65,
+        77
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 1,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 2,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 3
+        },
+        {
+          "byteOffset": 4,
+          "line": 0,
+          "character": 4
+        },
+        {
+          "byteOffset": 5,
+          "line": 0,
+          "character": 5
+        },
+        {
+          "byteOffset": 6,
+          "line": 0,
+          "character": 6
+        },
+        {
+          "byteOffset": 7,
+          "line": 0,
+          "character": 7
+        },
+        {
+          "byteOffset": 8,
+          "line": 0,
+          "character": 8
+        },
+        {
+          "byteOffset": 9,
+          "line": 0,
+          "character": 9
+        },
+        {
+          "byteOffset": 10,
+          "line": 0,
+          "character": 10
+        },
+        {
+          "byteOffset": 11,
+          "line": 0,
+          "character": 11
+        },
+        {
+          "byteOffset": 12,
+          "line": 0,
+          "character": 12
+        },
+        {
+          "byteOffset": 13,
+          "line": 1,
+          "character": 0
+        },
+        {
+          "byteOffset": 14,
+          "line": 1,
+          "character": 1
+        },
+        {
+          "byteOffset": 15,
+          "line": 1,
+          "character": 2
+        },
+        {
+          "byteOffset": 16,
+          "line": 1,
+          "character": 3
+        },
+        {
+          "byteOffset": 17,
+          "line": 1,
+          "character": 4
+        },
+        {
+          "byteOffset": 18,
+          "line": 1,
+          "character": 5
+        },
+        {
+          "byteOffset": 19,
+          "line": 1,
+          "character": 6
+        },
+        {
+          "byteOffset": 20,
+          "line": 1,
+          "character": 7
+        },
+        {
+          "byteOffset": 21,
+          "line": 1,
+          "character": 8
+        },
+        {
+          "byteOffset": 22,
+          "line": 1,
+          "character": 9
+        },
+        {
+          "byteOffset": 23,
+          "line": 1,
+          "character": 10
+        },
+        {
+          "byteOffset": 24,
+          "line": 1,
+          "character": 11
+        }
+      ]
+    },
+    {
+      "name": "lf-empty-lines",
+      "rawHex": "610a0a620a",
+      "rawSha256": "770423513bd0765c18e500000baec91976bcd8267a245437b32572665c6ac370",
+      "text": "a\n\nb\n",
+      "textSha256": "770423513bd0765c18e500000baec91976bcd8267a245437b32572665c6ac370",
+      "utf16Units": [
+        97,
+        10,
+        10,
+        98,
+        10
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 1,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 2,
+          "line": 1,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 2,
+          "character": 0
+        },
+        {
+          "byteOffset": 4,
+          "line": 2,
+          "character": 1
+        },
+        {
+          "byteOffset": 5,
+          "line": 3,
+          "character": 0
+        }
+      ]
+    },
+    {
+      "name": "crlf",
+      "rawHex": "610d0a0d0a620d0a",
+      "rawSha256": "cc221980ce7d0388d921c5eb188ce1a680f65a14afd012e262790ac4509e827f",
+      "text": "a\r\n\r\nb\r\n",
+      "textSha256": "cc221980ce7d0388d921c5eb188ce1a680f65a14afd012e262790ac4509e827f",
+      "utf16Units": [
+        97,
+        13,
+        10,
+        13,
+        10,
+        98,
+        13,
+        10
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 1,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 3,
+          "line": 1,
+          "character": 0
+        },
+        {
+          "byteOffset": 5,
+          "line": 2,
+          "character": 0
+        },
+        {
+          "byteOffset": 6,
+          "line": 2,
+          "character": 1
+        },
+        {
+          "byteOffset": 8,
+          "line": 3,
+          "character": 0
+        }
+      ]
+    },
+    {
+      "name": "bare-cr",
+      "rawHex": "610d620d",
+      "rawSha256": "95214dcabd7c592744f2ed461262a22b05fc1b2fd6f332bc83d0acf23193f15b",
+      "text": "a\rb\r",
+      "textSha256": "95214dcabd7c592744f2ed461262a22b05fc1b2fd6f332bc83d0acf23193f15b",
+      "utf16Units": [
+        97,
+        13,
+        98,
+        13
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 1,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 2,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 3
+        },
+        {
+          "byteOffset": 4,
+          "line": 0,
+          "character": 4
+        }
+      ]
+    },
+    {
+      "name": "utf8-bom",
+      "rawHex": "efbbbf50524f4752414d204d61696e0d0a454e445f50524f4752414d",
+      "rawSha256": "25cd202f1f19eadee926a0120e1746347432e5085f28934e86569bf37df330ee",
+      "text": "﻿PROGRAM Main\r\nEND_PROGRAM",
+      "textSha256": "25cd202f1f19eadee926a0120e1746347432e5085f28934e86569bf37df330ee",
+      "utf16Units": [
+        65279,
+        80,
+        82,
+        79,
+        71,
+        82,
+        65,
+        77,
+        32,
+        77,
+        97,
+        105,
+        110,
+        13,
+        10,
+        69,
+        78,
+        68,
+        95,
+        80,
+        82,
+        79,
+        71,
+        82,
+        65,
+        77
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 4,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 5,
+          "line": 0,
+          "character": 3
+        },
+        {
+          "byteOffset": 6,
+          "line": 0,
+          "character": 4
+        },
+        {
+          "byteOffset": 7,
+          "line": 0,
+          "character": 5
+        },
+        {
+          "byteOffset": 8,
+          "line": 0,
+          "character": 6
+        },
+        {
+          "byteOffset": 9,
+          "line": 0,
+          "character": 7
+        },
+        {
+          "byteOffset": 10,
+          "line": 0,
+          "character": 8
+        },
+        {
+          "byteOffset": 11,
+          "line": 0,
+          "character": 9
+        },
+        {
+          "byteOffset": 12,
+          "line": 0,
+          "character": 10
+        },
+        {
+          "byteOffset": 13,
+          "line": 0,
+          "character": 11
+        },
+        {
+          "byteOffset": 14,
+          "line": 0,
+          "character": 12
+        },
+        {
+          "byteOffset": 15,
+          "line": 0,
+          "character": 13
+        },
+        {
+          "byteOffset": 17,
+          "line": 1,
+          "character": 0
+        },
+        {
+          "byteOffset": 18,
+          "line": 1,
+          "character": 1
+        },
+        {
+          "byteOffset": 19,
+          "line": 1,
+          "character": 2
+        },
+        {
+          "byteOffset": 20,
+          "line": 1,
+          "character": 3
+        },
+        {
+          "byteOffset": 21,
+          "line": 1,
+          "character": 4
+        },
+        {
+          "byteOffset": 22,
+          "line": 1,
+          "character": 5
+        },
+        {
+          "byteOffset": 23,
+          "line": 1,
+          "character": 6
+        },
+        {
+          "byteOffset": 24,
+          "line": 1,
+          "character": 7
+        },
+        {
+          "byteOffset": 25,
+          "line": 1,
+          "character": 8
+        },
+        {
+          "byteOffset": 26,
+          "line": 1,
+          "character": 9
+        },
+        {
+          "byteOffset": 27,
+          "line": 1,
+          "character": 10
+        },
+        {
+          "byteOffset": 28,
+          "line": 1,
+          "character": 11
+        }
+      ]
+    },
+    {
+      "name": "bom-only",
+      "rawHex": "efbbbf",
+      "rawSha256": "f1945cd6c19e56b3c1c78943ef5ec18116907a4ca1efc40a57d48ab1db7adfc5",
+      "text": "﻿",
+      "textSha256": "f1945cd6c19e56b3c1c78943ef5ec18116907a4ca1efc40a57d48ab1db7adfc5",
+      "utf16Units": [
+        65279
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        }
+      ]
+    },
+    {
+      "name": "double-bom",
+      "rawHex": "efbbbfefbbbf78",
+      "rawSha256": "aa9d9d8ad7a736cb08a7f3fff0e5429898dbfa9abefe332f3c598f75c63ae0e5",
+      "text": "﻿﻿x",
+      "textSha256": "aa9d9d8ad7a736cb08a7f3fff0e5429898dbfa9abefe332f3c598f75c63ae0e5",
+      "utf16Units": [
+        65279,
+        65279,
+        120
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 6,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 7,
+          "line": 0,
+          "character": 3
+        }
+      ]
+    },
+    {
+      "name": "interior-bom",
+      "rawHex": "61efbbbf62",
+      "rawSha256": "47a12dcb64e9ad8dc2c0819464d72388679ea0da7811edea2acedaf2f13deda7",
+      "text": "a﻿b",
+      "textSha256": "47a12dcb64e9ad8dc2c0819464d72388679ea0da7811edea2acedaf2f13deda7",
+      "utf16Units": [
+        97,
+        65279,
+        98
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 1,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 4,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 5,
+          "line": 0,
+          "character": 3
+        }
+      ]
+    },
+    {
+      "name": "cyrillic",
+      "rawHex": "d09fd0a0d09ed093d0a0d090d09cd09cd0900ad09dd0b0d181d0bed181",
+      "rawSha256": "d1745a6a98cce6b05e8afdf75eb01a3c648c1a5a224dcf9de19cf0847fd2adc9",
+      "text": "ПРОГРАММА\nНасос",
+      "textSha256": "d1745a6a98cce6b05e8afdf75eb01a3c648c1a5a224dcf9de19cf0847fd2adc9",
+      "utf16Units": [
+        1055,
+        1056,
+        1054,
+        1043,
+        1056,
+        1040,
+        1052,
+        1052,
+        1040,
+        10,
+        1053,
+        1072,
+        1089,
+        1086,
+        1089
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 2,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 4,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 6,
+          "line": 0,
+          "character": 3
+        },
+        {
+          "byteOffset": 8,
+          "line": 0,
+          "character": 4
+        },
+        {
+          "byteOffset": 10,
+          "line": 0,
+          "character": 5
+        },
+        {
+          "byteOffset": 12,
+          "line": 0,
+          "character": 6
+        },
+        {
+          "byteOffset": 14,
+          "line": 0,
+          "character": 7
+        },
+        {
+          "byteOffset": 16,
+          "line": 0,
+          "character": 8
+        },
+        {
+          "byteOffset": 18,
+          "line": 0,
+          "character": 9
+        },
+        {
+          "byteOffset": 19,
+          "line": 1,
+          "character": 0
+        },
+        {
+          "byteOffset": 21,
+          "line": 1,
+          "character": 1
+        },
+        {
+          "byteOffset": 23,
+          "line": 1,
+          "character": 2
+        },
+        {
+          "byteOffset": 25,
+          "line": 1,
+          "character": 3
+        },
+        {
+          "byteOffset": 27,
+          "line": 1,
+          "character": 4
+        },
+        {
+          "byteOffset": 29,
+          "line": 1,
+          "character": 5
+        }
+      ]
+    },
+    {
+      "name": "astral-crlf",
+      "rawHex": "efbbbfd090f09f98805a0d0ad0b10a",
+      "rawSha256": "8f4d1389daf023e2d339812d8ae62d05a461b931ca7d50033984b3816718393f",
+      "text": "﻿А😀Z\r\nб\n",
+      "textSha256": "8f4d1389daf023e2d339812d8ae62d05a461b931ca7d50033984b3816718393f",
+      "utf16Units": [
+        65279,
+        1040,
+        55357,
+        56832,
+        90,
+        13,
+        10,
+        1073,
+        10
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 5,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 9,
+          "line": 0,
+          "character": 4
+        },
+        {
+          "byteOffset": 10,
+          "line": 0,
+          "character": 5
+        },
+        {
+          "byteOffset": 12,
+          "line": 1,
+          "character": 0
+        },
+        {
+          "byteOffset": 14,
+          "line": 1,
+          "character": 1
+        },
+        {
+          "byteOffset": 15,
+          "line": 2,
+          "character": 0
+        }
+      ]
+    },
+    {
+      "name": "combining",
+      "rawHex": "65cc810d0ad081",
+      "rawSha256": "55024cdccaee76e5f297e0f47d9d35474c66de2724d77c674849ca2d32c6caf0",
+      "text": "é\r\nЁ",
+      "textSha256": "55024cdccaee76e5f297e0f47d9d35474c66de2724d77c674849ca2d32c6caf0",
+      "utf16Units": [
+        101,
+        769,
+        13,
+        10,
+        1025
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 1,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 5,
+          "line": 1,
+          "character": 0
+        },
+        {
+          "byteOffset": 7,
+          "line": 1,
+          "character": 1
+        }
+      ]
+    },
+    {
+      "name": "unicode-separators",
+      "rawHex": "61e280a862e280a963",
+      "rawSha256": "f697df1f62230dd3adc456189e505808442665173789316624f2b00133b4d679",
+      "text": "a b c",
+      "textSha256": "f697df1f62230dd3adc456189e505808442665173789316624f2b00133b4d679",
+      "utf16Units": [
+        97,
+        8232,
+        98,
+        8233,
+        99
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 1,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 4,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 5,
+          "line": 0,
+          "character": 3
+        },
+        {
+          "byteOffset": 8,
+          "line": 0,
+          "character": 4
+        },
+        {
+          "byteOffset": 9,
+          "line": 0,
+          "character": 5
+        }
+      ]
+    },
+    {
+      "name": "nul",
+      "rawHex": "6100620a",
+      "rawSha256": "3a100994c4e38751871e6e8eef9adad2b20177fdeaf650daacdcd74f4c9421e3",
+      "text": "a\u0000b\n",
+      "textSha256": "3a100994c4e38751871e6e8eef9adad2b20177fdeaf650daacdcd74f4c9421e3",
+      "utf16Units": [
+        97,
+        0,
+        98,
+        10
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 1,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 2,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 3
+        },
+        {
+          "byteOffset": 4,
+          "line": 1,
+          "character": 0
+        }
+      ]
+    },
+    {
+      "name": "invalid-continuations",
+      "rawHex": "80bf",
+      "rawSha256": "61a880ef11d872e988b3a98595ef2efed9e040e304fbc43381a54e20a9970328",
+      "text": "��",
+      "textSha256": "52793f8dc1d85e409f8c88be99d8b31d58f676246340150f406289e04a11151e",
+      "utf16Units": [
+        65533,
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 6,
+          "line": 0,
+          "character": 2
+        }
+      ]
+    },
+    {
+      "name": "invalid-leads",
+      "rawHex": "fffef8fc",
+      "rawSha256": "d255076c21bcd9bd23d3b6563e882d548e9c615355517809161d449fa2f794e7",
+      "text": "����",
+      "textSha256": "c22917d19a6656769f72fb7090d6590cb857aa735ef9e646a4ef15d78e7d2317",
+      "utf16Units": [
+        65533,
+        65533,
+        65533,
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 6,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 9,
+          "line": 0,
+          "character": 3
+        },
+        {
+          "byteOffset": 12,
+          "line": 0,
+          "character": 4
+        }
+      ]
+    },
+    {
+      "name": "overlong-two",
+      "rawHex": "c0af",
+      "rawSha256": "caf573f0daa6960ecb26f8eddbc4e2059277ad5afc6f72ffd59a0ecead602a22",
+      "text": "��",
+      "textSha256": "52793f8dc1d85e409f8c88be99d8b31d58f676246340150f406289e04a11151e",
+      "utf16Units": [
+        65533,
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 6,
+          "line": 0,
+          "character": 2
+        }
+      ]
+    },
+    {
+      "name": "overlong-three",
+      "rawHex": "e080af",
+      "rawSha256": "c1c020b08264a9ef66fde0912fb69314dbb8bb166276d9eb16b36e28596880da",
+      "text": "���",
+      "textSha256": "a73f4cb996ceb6ee097888d897ae1004c9b1faab6c97629214139b9639aaf1af",
+      "utf16Units": [
+        65533,
+        65533,
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 6,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 9,
+          "line": 0,
+          "character": 3
+        }
+      ]
+    },
+    {
+      "name": "overlong-four",
+      "rawHex": "f08080af",
+      "rawSha256": "ae301af0c63dbf63a26c35c08c9d6224f7babf9173fbd78922635977e5630976",
+      "text": "����",
+      "textSha256": "c22917d19a6656769f72fb7090d6590cb857aa735ef9e646a4ef15d78e7d2317",
+      "utf16Units": [
+        65533,
+        65533,
+        65533,
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 6,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 9,
+          "line": 0,
+          "character": 3
+        },
+        {
+          "byteOffset": 12,
+          "line": 0,
+          "character": 4
+        }
+      ]
+    },
+    {
+      "name": "surrogate-high",
+      "rawHex": "eda080",
+      "rawSha256": "91a681b998555fb475479817b126c94e57e52011fa1842c5d188795a4a05226b",
+      "text": "���",
+      "textSha256": "a73f4cb996ceb6ee097888d897ae1004c9b1faab6c97629214139b9639aaf1af",
+      "utf16Units": [
+        65533,
+        65533,
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 6,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 9,
+          "line": 0,
+          "character": 3
+        }
+      ]
+    },
+    {
+      "name": "surrogate-low",
+      "rawHex": "edbfbf",
+      "rawSha256": "8a8821b226fa468b6fadc951dad490315bf41b4761d6f3f56917f1d0e50d4dae",
+      "text": "���",
+      "textSha256": "a73f4cb996ceb6ee097888d897ae1004c9b1faab6c97629214139b9639aaf1af",
+      "utf16Units": [
+        65533,
+        65533,
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 6,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 9,
+          "line": 0,
+          "character": 3
+        }
+      ]
+    },
+    {
+      "name": "above-unicode",
+      "rawHex": "f4908080",
+      "rawSha256": "fb16995ef3b5d7c2c81b153f945979f1db35ebc62b17616cdc896f8e7836d371",
+      "text": "����",
+      "textSha256": "c22917d19a6656769f72fb7090d6590cb857aa735ef9e646a4ef15d78e7d2317",
+      "utf16Units": [
+        65533,
+        65533,
+        65533,
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 6,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 9,
+          "line": 0,
+          "character": 3
+        },
+        {
+          "byteOffset": 12,
+          "line": 0,
+          "character": 4
+        }
+      ]
+    },
+    {
+      "name": "truncated-two",
+      "rawHex": "c2",
+      "rawSha256": "c557e71380112b980eaf1145fa80621130dfbdfa1e375d87ae0018b7c60ac16b",
+      "text": "�",
+      "textSha256": "83d544ccc223c057d2bf80d3f2a32982c32c3c0db8e2674820da5064783fb097",
+      "utf16Units": [
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        }
+      ]
+    },
+    {
+      "name": "truncated-three",
+      "rawHex": "e282",
+      "rawSha256": "eed0eb1f664e53388c1f00a4a9ba9b8da60fe792af9eb5f6f4b5ee852a91f03f",
+      "text": "�",
+      "textSha256": "83d544ccc223c057d2bf80d3f2a32982c32c3c0db8e2674820da5064783fb097",
+      "utf16Units": [
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        }
+      ]
+    },
+    {
+      "name": "truncated-four",
+      "rawHex": "f09080",
+      "rawSha256": "8482f657e9aef9b2687570e8b49ea21becd8fee6def3fe4ac45903c91f7bc8f3",
+      "text": "�",
+      "textSha256": "83d544ccc223c057d2bf80d3f2a32982c32c3c0db8e2674820da5064783fb097",
+      "utf16Units": [
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        }
+      ]
+    },
+    {
+      "name": "truncated-bom",
+      "rawHex": "efbb",
+      "rawSha256": "f257f0501a5e137710e26f1c35ddd32ce2b5752f20274a648cb6d0347849a5a9",
+      "text": "�",
+      "textSha256": "83d544ccc223c057d2bf80d3f2a32982c32c3c0db8e2674820da5064783fb097",
+      "utf16Units": [
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        }
+      ]
+    },
+    {
+      "name": "interrupted-scalar",
+      "rawHex": "f09f4180",
+      "rawSha256": "63d2386d25e230f86fbef35cc9a74bc23d2589dfa1951db7592a1f7a2631c2ef",
+      "text": "�A�",
+      "textSha256": "7d8f797a3f379491d5e9875af60892e79e27c46f7f0ded8d046e143869ae3816",
+      "utf16Units": [
+        65533,
+        65,
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 4,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 7,
+          "line": 0,
+          "character": 3
+        }
+      ]
+    },
+    {
+      "name": "restarted-scalar",
+      "rawHex": "c2c2a9",
+      "rawSha256": "5b5488164bb1a76ac1529b38fdb30f8aad9d62e561dadc2bacdad2bd332baa5d",
+      "text": "�©",
+      "textSha256": "7aceb97f021830d2ef1ef35db9a9ca815cba74c1bc1c3627d8e2844ab3135ab0",
+      "utf16Units": [
+        65533,
+        169
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 5,
+          "line": 0,
+          "character": 2
+        }
+      ]
+    },
+    {
+      "name": "unicode-boundaries",
+      "rawHex": "c280dfbfe0a080efbfbff0908080f48fbfbf",
+      "rawSha256": "adb8302169a6a194f79a6f79ca6c39d2bbf79362d0c737e80f44d3de0d751f57",
+      "text": "߿ࠀ￿𐀀􏿿",
+      "textSha256": "adb8302169a6a194f79a6f79ca6c39d2bbf79362d0c737e80f44d3de0d751f57",
+      "utf16Units": [
+        128,
+        2047,
+        2048,
+        65535,
+        55296,
+        56320,
+        56319,
+        57343
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 2,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 4,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 7,
+          "line": 0,
+          "character": 3
+        },
+        {
+          "byteOffset": 10,
+          "line": 0,
+          "character": 4
+        },
+        {
+          "byteOffset": 14,
+          "line": 0,
+          "character": 6
+        },
+        {
+          "byteOffset": 18,
+          "line": 0,
+          "character": 8
+        }
+      ]
+    },
+    {
+      "name": "all-byte-values",
+      "rawHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "rawSha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+      "text": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~��������������������������������������������������������������������������������������������������������������������������������",
+      "textSha256": "0f1a0d9c96b61c6dd842f73714f9e10c01c40383217f0a095c08145ef36b081b",
+      "utf16Units": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533,
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 1,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 2,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 3
+        },
+        {
+          "byteOffset": 4,
+          "line": 0,
+          "character": 4
+        },
+        {
+          "byteOffset": 5,
+          "line": 0,
+          "character": 5
+        },
+        {
+          "byteOffset": 6,
+          "line": 0,
+          "character": 6
+        },
+        {
+          "byteOffset": 7,
+          "line": 0,
+          "character": 7
+        },
+        {
+          "byteOffset": 8,
+          "line": 0,
+          "character": 8
+        },
+        {
+          "byteOffset": 9,
+          "line": 0,
+          "character": 9
+        },
+        {
+          "byteOffset": 10,
+          "line": 0,
+          "character": 10
+        },
+        {
+          "byteOffset": 11,
+          "line": 1,
+          "character": 0
+        },
+        {
+          "byteOffset": 12,
+          "line": 1,
+          "character": 1
+        },
+        {
+          "byteOffset": 13,
+          "line": 1,
+          "character": 2
+        },
+        {
+          "byteOffset": 14,
+          "line": 1,
+          "character": 3
+        },
+        {
+          "byteOffset": 15,
+          "line": 1,
+          "character": 4
+        },
+        {
+          "byteOffset": 16,
+          "line": 1,
+          "character": 5
+        },
+        {
+          "byteOffset": 17,
+          "line": 1,
+          "character": 6
+        },
+        {
+          "byteOffset": 18,
+          "line": 1,
+          "character": 7
+        },
+        {
+          "byteOffset": 19,
+          "line": 1,
+          "character": 8
+        },
+        {
+          "byteOffset": 20,
+          "line": 1,
+          "character": 9
+        },
+        {
+          "byteOffset": 21,
+          "line": 1,
+          "character": 10
+        },
+        {
+          "byteOffset": 22,
+          "line": 1,
+          "character": 11
+        },
+        {
+          "byteOffset": 23,
+          "line": 1,
+          "character": 12
+        },
+        {
+          "byteOffset": 24,
+          "line": 1,
+          "character": 13
+        },
+        {
+          "byteOffset": 25,
+          "line": 1,
+          "character": 14
+        },
+        {
+          "byteOffset": 26,
+          "line": 1,
+          "character": 15
+        },
+        {
+          "byteOffset": 27,
+          "line": 1,
+          "character": 16
+        },
+        {
+          "byteOffset": 28,
+          "line": 1,
+          "character": 17
+        },
+        {
+          "byteOffset": 29,
+          "line": 1,
+          "character": 18
+        },
+        {
+          "byteOffset": 30,
+          "line": 1,
+          "character": 19
+        },
+        {
+          "byteOffset": 31,
+          "line": 1,
+          "character": 20
+        },
+        {
+          "byteOffset": 32,
+          "line": 1,
+          "character": 21
+        },
+        {
+          "byteOffset": 33,
+          "line": 1,
+          "character": 22
+        },
+        {
+          "byteOffset": 34,
+          "line": 1,
+          "character": 23
+        },
+        {
+          "byteOffset": 35,
+          "line": 1,
+          "character": 24
+        },
+        {
+          "byteOffset": 36,
+          "line": 1,
+          "character": 25
+        },
+        {
+          "byteOffset": 37,
+          "line": 1,
+          "character": 26
+        },
+        {
+          "byteOffset": 38,
+          "line": 1,
+          "character": 27
+        },
+        {
+          "byteOffset": 39,
+          "line": 1,
+          "character": 28
+        },
+        {
+          "byteOffset": 40,
+          "line": 1,
+          "character": 29
+        },
+        {
+          "byteOffset": 41,
+          "line": 1,
+          "character": 30
+        },
+        {
+          "byteOffset": 42,
+          "line": 1,
+          "character": 31
+        },
+        {
+          "byteOffset": 43,
+          "line": 1,
+          "character": 32
+        },
+        {
+          "byteOffset": 44,
+          "line": 1,
+          "character": 33
+        },
+        {
+          "byteOffset": 45,
+          "line": 1,
+          "character": 34
+        },
+        {
+          "byteOffset": 46,
+          "line": 1,
+          "character": 35
+        },
+        {
+          "byteOffset": 47,
+          "line": 1,
+          "character": 36
+        },
+        {
+          "byteOffset": 48,
+          "line": 1,
+          "character": 37
+        },
+        {
+          "byteOffset": 49,
+          "line": 1,
+          "character": 38
+        },
+        {
+          "byteOffset": 50,
+          "line": 1,
+          "character": 39
+        },
+        {
+          "byteOffset": 51,
+          "line": 1,
+          "character": 40
+        },
+        {
+          "byteOffset": 52,
+          "line": 1,
+          "character": 41
+        },
+        {
+          "byteOffset": 53,
+          "line": 1,
+          "character": 42
+        },
+        {
+          "byteOffset": 54,
+          "line": 1,
+          "character": 43
+        },
+        {
+          "byteOffset": 55,
+          "line": 1,
+          "character": 44
+        },
+        {
+          "byteOffset": 56,
+          "line": 1,
+          "character": 45
+        },
+        {
+          "byteOffset": 57,
+          "line": 1,
+          "character": 46
+        },
+        {
+          "byteOffset": 58,
+          "line": 1,
+          "character": 47
+        },
+        {
+          "byteOffset": 59,
+          "line": 1,
+          "character": 48
+        },
+        {
+          "byteOffset": 60,
+          "line": 1,
+          "character": 49
+        },
+        {
+          "byteOffset": 61,
+          "line": 1,
+          "character": 50
+        },
+        {
+          "byteOffset": 62,
+          "line": 1,
+          "character": 51
+        },
+        {
+          "byteOffset": 63,
+          "line": 1,
+          "character": 52
+        },
+        {
+          "byteOffset": 64,
+          "line": 1,
+          "character": 53
+        },
+        {
+          "byteOffset": 65,
+          "line": 1,
+          "character": 54
+        },
+        {
+          "byteOffset": 66,
+          "line": 1,
+          "character": 55
+        },
+        {
+          "byteOffset": 67,
+          "line": 1,
+          "character": 56
+        },
+        {
+          "byteOffset": 68,
+          "line": 1,
+          "character": 57
+        },
+        {
+          "byteOffset": 69,
+          "line": 1,
+          "character": 58
+        },
+        {
+          "byteOffset": 70,
+          "line": 1,
+          "character": 59
+        },
+        {
+          "byteOffset": 71,
+          "line": 1,
+          "character": 60
+        },
+        {
+          "byteOffset": 72,
+          "line": 1,
+          "character": 61
+        },
+        {
+          "byteOffset": 73,
+          "line": 1,
+          "character": 62
+        },
+        {
+          "byteOffset": 74,
+          "line": 1,
+          "character": 63
+        },
+        {
+          "byteOffset": 75,
+          "line": 1,
+          "character": 64
+        },
+        {
+          "byteOffset": 76,
+          "line": 1,
+          "character": 65
+        },
+        {
+          "byteOffset": 77,
+          "line": 1,
+          "character": 66
+        },
+        {
+          "byteOffset": 78,
+          "line": 1,
+          "character": 67
+        },
+        {
+          "byteOffset": 79,
+          "line": 1,
+          "character": 68
+        },
+        {
+          "byteOffset": 80,
+          "line": 1,
+          "character": 69
+        },
+        {
+          "byteOffset": 81,
+          "line": 1,
+          "character": 70
+        },
+        {
+          "byteOffset": 82,
+          "line": 1,
+          "character": 71
+        },
+        {
+          "byteOffset": 83,
+          "line": 1,
+          "character": 72
+        },
+        {
+          "byteOffset": 84,
+          "line": 1,
+          "character": 73
+        },
+        {
+          "byteOffset": 85,
+          "line": 1,
+          "character": 74
+        },
+        {
+          "byteOffset": 86,
+          "line": 1,
+          "character": 75
+        },
+        {
+          "byteOffset": 87,
+          "line": 1,
+          "character": 76
+        },
+        {
+          "byteOffset": 88,
+          "line": 1,
+          "character": 77
+        },
+        {
+          "byteOffset": 89,
+          "line": 1,
+          "character": 78
+        },
+        {
+          "byteOffset": 90,
+          "line": 1,
+          "character": 79
+        },
+        {
+          "byteOffset": 91,
+          "line": 1,
+          "character": 80
+        },
+        {
+          "byteOffset": 92,
+          "line": 1,
+          "character": 81
+        },
+        {
+          "byteOffset": 93,
+          "line": 1,
+          "character": 82
+        },
+        {
+          "byteOffset": 94,
+          "line": 1,
+          "character": 83
+        },
+        {
+          "byteOffset": 95,
+          "line": 1,
+          "character": 84
+        },
+        {
+          "byteOffset": 96,
+          "line": 1,
+          "character": 85
+        },
+        {
+          "byteOffset": 97,
+          "line": 1,
+          "character": 86
+        },
+        {
+          "byteOffset": 98,
+          "line": 1,
+          "character": 87
+        },
+        {
+          "byteOffset": 99,
+          "line": 1,
+          "character": 88
+        },
+        {
+          "byteOffset": 100,
+          "line": 1,
+          "character": 89
+        },
+        {
+          "byteOffset": 101,
+          "line": 1,
+          "character": 90
+        },
+        {
+          "byteOffset": 102,
+          "line": 1,
+          "character": 91
+        },
+        {
+          "byteOffset": 103,
+          "line": 1,
+          "character": 92
+        },
+        {
+          "byteOffset": 104,
+          "line": 1,
+          "character": 93
+        },
+        {
+          "byteOffset": 105,
+          "line": 1,
+          "character": 94
+        },
+        {
+          "byteOffset": 106,
+          "line": 1,
+          "character": 95
+        },
+        {
+          "byteOffset": 107,
+          "line": 1,
+          "character": 96
+        },
+        {
+          "byteOffset": 108,
+          "line": 1,
+          "character": 97
+        },
+        {
+          "byteOffset": 109,
+          "line": 1,
+          "character": 98
+        },
+        {
+          "byteOffset": 110,
+          "line": 1,
+          "character": 99
+        },
+        {
+          "byteOffset": 111,
+          "line": 1,
+          "character": 100
+        },
+        {
+          "byteOffset": 112,
+          "line": 1,
+          "character": 101
+        },
+        {
+          "byteOffset": 113,
+          "line": 1,
+          "character": 102
+        },
+        {
+          "byteOffset": 114,
+          "line": 1,
+          "character": 103
+        },
+        {
+          "byteOffset": 115,
+          "line": 1,
+          "character": 104
+        },
+        {
+          "byteOffset": 116,
+          "line": 1,
+          "character": 105
+        },
+        {
+          "byteOffset": 117,
+          "line": 1,
+          "character": 106
+        },
+        {
+          "byteOffset": 118,
+          "line": 1,
+          "character": 107
+        },
+        {
+          "byteOffset": 119,
+          "line": 1,
+          "character": 108
+        },
+        {
+          "byteOffset": 120,
+          "line": 1,
+          "character": 109
+        },
+        {
+          "byteOffset": 121,
+          "line": 1,
+          "character": 110
+        },
+        {
+          "byteOffset": 122,
+          "line": 1,
+          "character": 111
+        },
+        {
+          "byteOffset": 123,
+          "line": 1,
+          "character": 112
+        },
+        {
+          "byteOffset": 124,
+          "line": 1,
+          "character": 113
+        },
+        {
+          "byteOffset": 125,
+          "line": 1,
+          "character": 114
+        },
+        {
+          "byteOffset": 126,
+          "line": 1,
+          "character": 115
+        },
+        {
+          "byteOffset": 127,
+          "line": 1,
+          "character": 116
+        },
+        {
+          "byteOffset": 128,
+          "line": 1,
+          "character": 117
+        },
+        {
+          "byteOffset": 131,
+          "line": 1,
+          "character": 118
+        },
+        {
+          "byteOffset": 134,
+          "line": 1,
+          "character": 119
+        },
+        {
+          "byteOffset": 137,
+          "line": 1,
+          "character": 120
+        },
+        {
+          "byteOffset": 140,
+          "line": 1,
+          "character": 121
+        },
+        {
+          "byteOffset": 143,
+          "line": 1,
+          "character": 122
+        },
+        {
+          "byteOffset": 146,
+          "line": 1,
+          "character": 123
+        },
+        {
+          "byteOffset": 149,
+          "line": 1,
+          "character": 124
+        },
+        {
+          "byteOffset": 152,
+          "line": 1,
+          "character": 125
+        },
+        {
+          "byteOffset": 155,
+          "line": 1,
+          "character": 126
+        },
+        {
+          "byteOffset": 158,
+          "line": 1,
+          "character": 127
+        },
+        {
+          "byteOffset": 161,
+          "line": 1,
+          "character": 128
+        },
+        {
+          "byteOffset": 164,
+          "line": 1,
+          "character": 129
+        },
+        {
+          "byteOffset": 167,
+          "line": 1,
+          "character": 130
+        },
+        {
+          "byteOffset": 170,
+          "line": 1,
+          "character": 131
+        },
+        {
+          "byteOffset": 173,
+          "line": 1,
+          "character": 132
+        },
+        {
+          "byteOffset": 176,
+          "line": 1,
+          "character": 133
+        },
+        {
+          "byteOffset": 179,
+          "line": 1,
+          "character": 134
+        },
+        {
+          "byteOffset": 182,
+          "line": 1,
+          "character": 135
+        },
+        {
+          "byteOffset": 185,
+          "line": 1,
+          "character": 136
+        },
+        {
+          "byteOffset": 188,
+          "line": 1,
+          "character": 137
+        },
+        {
+          "byteOffset": 191,
+          "line": 1,
+          "character": 138
+        },
+        {
+          "byteOffset": 194,
+          "line": 1,
+          "character": 139
+        },
+        {
+          "byteOffset": 197,
+          "line": 1,
+          "character": 140
+        },
+        {
+          "byteOffset": 200,
+          "line": 1,
+          "character": 141
+        },
+        {
+          "byteOffset": 203,
+          "line": 1,
+          "character": 142
+        },
+        {
+          "byteOffset": 206,
+          "line": 1,
+          "character": 143
+        },
+        {
+          "byteOffset": 209,
+          "line": 1,
+          "character": 144
+        },
+        {
+          "byteOffset": 212,
+          "line": 1,
+          "character": 145
+        },
+        {
+          "byteOffset": 215,
+          "line": 1,
+          "character": 146
+        },
+        {
+          "byteOffset": 218,
+          "line": 1,
+          "character": 147
+        },
+        {
+          "byteOffset": 221,
+          "line": 1,
+          "character": 148
+        },
+        {
+          "byteOffset": 224,
+          "line": 1,
+          "character": 149
+        },
+        {
+          "byteOffset": 227,
+          "line": 1,
+          "character": 150
+        },
+        {
+          "byteOffset": 230,
+          "line": 1,
+          "character": 151
+        },
+        {
+          "byteOffset": 233,
+          "line": 1,
+          "character": 152
+        },
+        {
+          "byteOffset": 236,
+          "line": 1,
+          "character": 153
+        },
+        {
+          "byteOffset": 239,
+          "line": 1,
+          "character": 154
+        },
+        {
+          "byteOffset": 242,
+          "line": 1,
+          "character": 155
+        },
+        {
+          "byteOffset": 245,
+          "line": 1,
+          "character": 156
+        },
+        {
+          "byteOffset": 248,
+          "line": 1,
+          "character": 157
+        },
+        {
+          "byteOffset": 251,
+          "line": 1,
+          "character": 158
+        },
+        {
+          "byteOffset": 254,
+          "line": 1,
+          "character": 159
+        },
+        {
+          "byteOffset": 257,
+          "line": 1,
+          "character": 160
+        },
+        {
+          "byteOffset": 260,
+          "line": 1,
+          "character": 161
+        },
+        {
+          "byteOffset": 263,
+          "line": 1,
+          "character": 162
+        },
+        {
+          "byteOffset": 266,
+          "line": 1,
+          "character": 163
+        },
+        {
+          "byteOffset": 269,
+          "line": 1,
+          "character": 164
+        },
+        {
+          "byteOffset": 272,
+          "line": 1,
+          "character": 165
+        },
+        {
+          "byteOffset": 275,
+          "line": 1,
+          "character": 166
+        },
+        {
+          "byteOffset": 278,
+          "line": 1,
+          "character": 167
+        },
+        {
+          "byteOffset": 281,
+          "line": 1,
+          "character": 168
+        },
+        {
+          "byteOffset": 284,
+          "line": 1,
+          "character": 169
+        },
+        {
+          "byteOffset": 287,
+          "line": 1,
+          "character": 170
+        },
+        {
+          "byteOffset": 290,
+          "line": 1,
+          "character": 171
+        },
+        {
+          "byteOffset": 293,
+          "line": 1,
+          "character": 172
+        },
+        {
+          "byteOffset": 296,
+          "line": 1,
+          "character": 173
+        },
+        {
+          "byteOffset": 299,
+          "line": 1,
+          "character": 174
+        },
+        {
+          "byteOffset": 302,
+          "line": 1,
+          "character": 175
+        },
+        {
+          "byteOffset": 305,
+          "line": 1,
+          "character": 176
+        },
+        {
+          "byteOffset": 308,
+          "line": 1,
+          "character": 177
+        },
+        {
+          "byteOffset": 311,
+          "line": 1,
+          "character": 178
+        },
+        {
+          "byteOffset": 314,
+          "line": 1,
+          "character": 179
+        },
+        {
+          "byteOffset": 317,
+          "line": 1,
+          "character": 180
+        },
+        {
+          "byteOffset": 320,
+          "line": 1,
+          "character": 181
+        },
+        {
+          "byteOffset": 323,
+          "line": 1,
+          "character": 182
+        },
+        {
+          "byteOffset": 326,
+          "line": 1,
+          "character": 183
+        },
+        {
+          "byteOffset": 329,
+          "line": 1,
+          "character": 184
+        },
+        {
+          "byteOffset": 332,
+          "line": 1,
+          "character": 185
+        },
+        {
+          "byteOffset": 335,
+          "line": 1,
+          "character": 186
+        },
+        {
+          "byteOffset": 338,
+          "line": 1,
+          "character": 187
+        },
+        {
+          "byteOffset": 341,
+          "line": 1,
+          "character": 188
+        },
+        {
+          "byteOffset": 344,
+          "line": 1,
+          "character": 189
+        },
+        {
+          "byteOffset": 347,
+          "line": 1,
+          "character": 190
+        },
+        {
+          "byteOffset": 350,
+          "line": 1,
+          "character": 191
+        },
+        {
+          "byteOffset": 353,
+          "line": 1,
+          "character": 192
+        },
+        {
+          "byteOffset": 356,
+          "line": 1,
+          "character": 193
+        },
+        {
+          "byteOffset": 359,
+          "line": 1,
+          "character": 194
+        },
+        {
+          "byteOffset": 362,
+          "line": 1,
+          "character": 195
+        },
+        {
+          "byteOffset": 365,
+          "line": 1,
+          "character": 196
+        },
+        {
+          "byteOffset": 368,
+          "line": 1,
+          "character": 197
+        },
+        {
+          "byteOffset": 371,
+          "line": 1,
+          "character": 198
+        },
+        {
+          "byteOffset": 374,
+          "line": 1,
+          "character": 199
+        },
+        {
+          "byteOffset": 377,
+          "line": 1,
+          "character": 200
+        },
+        {
+          "byteOffset": 380,
+          "line": 1,
+          "character": 201
+        },
+        {
+          "byteOffset": 383,
+          "line": 1,
+          "character": 202
+        },
+        {
+          "byteOffset": 386,
+          "line": 1,
+          "character": 203
+        },
+        {
+          "byteOffset": 389,
+          "line": 1,
+          "character": 204
+        },
+        {
+          "byteOffset": 392,
+          "line": 1,
+          "character": 205
+        },
+        {
+          "byteOffset": 395,
+          "line": 1,
+          "character": 206
+        },
+        {
+          "byteOffset": 398,
+          "line": 1,
+          "character": 207
+        },
+        {
+          "byteOffset": 401,
+          "line": 1,
+          "character": 208
+        },
+        {
+          "byteOffset": 404,
+          "line": 1,
+          "character": 209
+        },
+        {
+          "byteOffset": 407,
+          "line": 1,
+          "character": 210
+        },
+        {
+          "byteOffset": 410,
+          "line": 1,
+          "character": 211
+        },
+        {
+          "byteOffset": 413,
+          "line": 1,
+          "character": 212
+        },
+        {
+          "byteOffset": 416,
+          "line": 1,
+          "character": 213
+        },
+        {
+          "byteOffset": 419,
+          "line": 1,
+          "character": 214
+        },
+        {
+          "byteOffset": 422,
+          "line": 1,
+          "character": 215
+        },
+        {
+          "byteOffset": 425,
+          "line": 1,
+          "character": 216
+        },
+        {
+          "byteOffset": 428,
+          "line": 1,
+          "character": 217
+        },
+        {
+          "byteOffset": 431,
+          "line": 1,
+          "character": 218
+        },
+        {
+          "byteOffset": 434,
+          "line": 1,
+          "character": 219
+        },
+        {
+          "byteOffset": 437,
+          "line": 1,
+          "character": 220
+        },
+        {
+          "byteOffset": 440,
+          "line": 1,
+          "character": 221
+        },
+        {
+          "byteOffset": 443,
+          "line": 1,
+          "character": 222
+        },
+        {
+          "byteOffset": 446,
+          "line": 1,
+          "character": 223
+        },
+        {
+          "byteOffset": 449,
+          "line": 1,
+          "character": 224
+        },
+        {
+          "byteOffset": 452,
+          "line": 1,
+          "character": 225
+        },
+        {
+          "byteOffset": 455,
+          "line": 1,
+          "character": 226
+        },
+        {
+          "byteOffset": 458,
+          "line": 1,
+          "character": 227
+        },
+        {
+          "byteOffset": 461,
+          "line": 1,
+          "character": 228
+        },
+        {
+          "byteOffset": 464,
+          "line": 1,
+          "character": 229
+        },
+        {
+          "byteOffset": 467,
+          "line": 1,
+          "character": 230
+        },
+        {
+          "byteOffset": 470,
+          "line": 1,
+          "character": 231
+        },
+        {
+          "byteOffset": 473,
+          "line": 1,
+          "character": 232
+        },
+        {
+          "byteOffset": 476,
+          "line": 1,
+          "character": 233
+        },
+        {
+          "byteOffset": 479,
+          "line": 1,
+          "character": 234
+        },
+        {
+          "byteOffset": 482,
+          "line": 1,
+          "character": 235
+        },
+        {
+          "byteOffset": 485,
+          "line": 1,
+          "character": 236
+        },
+        {
+          "byteOffset": 488,
+          "line": 1,
+          "character": 237
+        },
+        {
+          "byteOffset": 491,
+          "line": 1,
+          "character": 238
+        },
+        {
+          "byteOffset": 494,
+          "line": 1,
+          "character": 239
+        },
+        {
+          "byteOffset": 497,
+          "line": 1,
+          "character": 240
+        },
+        {
+          "byteOffset": 500,
+          "line": 1,
+          "character": 241
+        },
+        {
+          "byteOffset": 503,
+          "line": 1,
+          "character": 242
+        },
+        {
+          "byteOffset": 506,
+          "line": 1,
+          "character": 243
+        },
+        {
+          "byteOffset": 509,
+          "line": 1,
+          "character": 244
+        },
+        {
+          "byteOffset": 512,
+          "line": 1,
+          "character": 245
+        }
+      ]
+    },
+    {
+      "name": "replacement-byte-80",
+      "rawHex": "80",
+      "rawSha256": "76be8b528d0075f7aae98d6fa57a6d3c83ae480a8469e668d7b0af968995ac71",
+      "text": "�",
+      "textSha256": "83d544ccc223c057d2bf80d3f2a32982c32c3c0db8e2674820da5064783fb097",
+      "utf16Units": [
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        }
+      ]
+    },
+    {
+      "name": "replacement-byte-ff",
+      "rawHex": "ff",
+      "rawSha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89",
+      "text": "�",
+      "textSha256": "83d544ccc223c057d2bf80d3f2a32982c32c3c0db8e2674820da5064783fb097",
+      "utf16Units": [
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        }
+      ]
+    },
+    {
+      "name": "replacement-character",
+      "rawHex": "efbfbd",
+      "rawSha256": "83d544ccc223c057d2bf80d3f2a32982c32c3c0db8e2674820da5064783fb097",
+      "text": "�",
+      "textSha256": "83d544ccc223c057d2bf80d3f2a32982c32c3c0db8e2674820da5064783fb097",
+      "utf16Units": [
+        65533
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 1
+        }
+      ]
+    },
+    {
+      "name": "revision-before",
+      "rawHex": "50524f4752414d204d61696e0a76616c7565203a3d20313b0a454e445f50524f4752414d",
+      "rawSha256": "16c2f8d5f9f8c59bdfdc9dd3ce07ffe4229805eb6ca631fc1f062539a79214ea",
+      "text": "PROGRAM Main\nvalue := 1;\nEND_PROGRAM",
+      "textSha256": "16c2f8d5f9f8c59bdfdc9dd3ce07ffe4229805eb6ca631fc1f062539a79214ea",
+      "utf16Units": [
+        80,
+        82,
+        79,
+        71,
+        82,
+        65,
+        77,
+        32,
+        77,
+        97,
+        105,
+        110,
+        10,
+        118,
+        97,
+        108,
+        117,
+        101,
+        32,
+        58,
+        61,
+        32,
+        49,
+        59,
+        10,
+        69,
+        78,
+        68,
+        95,
+        80,
+        82,
+        79,
+        71,
+        82,
+        65,
+        77
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 1,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 2,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 3
+        },
+        {
+          "byteOffset": 4,
+          "line": 0,
+          "character": 4
+        },
+        {
+          "byteOffset": 5,
+          "line": 0,
+          "character": 5
+        },
+        {
+          "byteOffset": 6,
+          "line": 0,
+          "character": 6
+        },
+        {
+          "byteOffset": 7,
+          "line": 0,
+          "character": 7
+        },
+        {
+          "byteOffset": 8,
+          "line": 0,
+          "character": 8
+        },
+        {
+          "byteOffset": 9,
+          "line": 0,
+          "character": 9
+        },
+        {
+          "byteOffset": 10,
+          "line": 0,
+          "character": 10
+        },
+        {
+          "byteOffset": 11,
+          "line": 0,
+          "character": 11
+        },
+        {
+          "byteOffset": 12,
+          "line": 0,
+          "character": 12
+        },
+        {
+          "byteOffset": 13,
+          "line": 1,
+          "character": 0
+        },
+        {
+          "byteOffset": 14,
+          "line": 1,
+          "character": 1
+        },
+        {
+          "byteOffset": 15,
+          "line": 1,
+          "character": 2
+        },
+        {
+          "byteOffset": 16,
+          "line": 1,
+          "character": 3
+        },
+        {
+          "byteOffset": 17,
+          "line": 1,
+          "character": 4
+        },
+        {
+          "byteOffset": 18,
+          "line": 1,
+          "character": 5
+        },
+        {
+          "byteOffset": 19,
+          "line": 1,
+          "character": 6
+        },
+        {
+          "byteOffset": 20,
+          "line": 1,
+          "character": 7
+        },
+        {
+          "byteOffset": 21,
+          "line": 1,
+          "character": 8
+        },
+        {
+          "byteOffset": 22,
+          "line": 1,
+          "character": 9
+        },
+        {
+          "byteOffset": 23,
+          "line": 1,
+          "character": 10
+        },
+        {
+          "byteOffset": 24,
+          "line": 1,
+          "character": 11
+        },
+        {
+          "byteOffset": 25,
+          "line": 2,
+          "character": 0
+        },
+        {
+          "byteOffset": 26,
+          "line": 2,
+          "character": 1
+        },
+        {
+          "byteOffset": 27,
+          "line": 2,
+          "character": 2
+        },
+        {
+          "byteOffset": 28,
+          "line": 2,
+          "character": 3
+        },
+        {
+          "byteOffset": 29,
+          "line": 2,
+          "character": 4
+        },
+        {
+          "byteOffset": 30,
+          "line": 2,
+          "character": 5
+        },
+        {
+          "byteOffset": 31,
+          "line": 2,
+          "character": 6
+        },
+        {
+          "byteOffset": 32,
+          "line": 2,
+          "character": 7
+        },
+        {
+          "byteOffset": 33,
+          "line": 2,
+          "character": 8
+        },
+        {
+          "byteOffset": 34,
+          "line": 2,
+          "character": 9
+        },
+        {
+          "byteOffset": 35,
+          "line": 2,
+          "character": 10
+        },
+        {
+          "byteOffset": 36,
+          "line": 2,
+          "character": 11
+        }
+      ]
+    },
+    {
+      "name": "revision-after",
+      "rawHex": "50524f4752414d204d61696e0a76616c7565203a3d20323b0a454e445f50524f4752414d",
+      "rawSha256": "9c25a92520462553d3e91885ed7d8345754f5cb6e206d912c87f915e4db3d466",
+      "text": "PROGRAM Main\nvalue := 2;\nEND_PROGRAM",
+      "textSha256": "9c25a92520462553d3e91885ed7d8345754f5cb6e206d912c87f915e4db3d466",
+      "utf16Units": [
+        80,
+        82,
+        79,
+        71,
+        82,
+        65,
+        77,
+        32,
+        77,
+        97,
+        105,
+        110,
+        10,
+        118,
+        97,
+        108,
+        117,
+        101,
+        32,
+        58,
+        61,
+        32,
+        50,
+        59,
+        10,
+        69,
+        78,
+        68,
+        95,
+        80,
+        82,
+        79,
+        71,
+        82,
+        65,
+        77
+      ],
+      "positions": [
+        {
+          "byteOffset": 0,
+          "line": 0,
+          "character": 0
+        },
+        {
+          "byteOffset": 1,
+          "line": 0,
+          "character": 1
+        },
+        {
+          "byteOffset": 2,
+          "line": 0,
+          "character": 2
+        },
+        {
+          "byteOffset": 3,
+          "line": 0,
+          "character": 3
+        },
+        {
+          "byteOffset": 4,
+          "line": 0,
+          "character": 4
+        },
+        {
+          "byteOffset": 5,
+          "line": 0,
+          "character": 5
+        },
+        {
+          "byteOffset": 6,
+          "line": 0,
+          "character": 6
+        },
+        {
+          "byteOffset": 7,
+          "line": 0,
+          "character": 7
+        },
+        {
+          "byteOffset": 8,
+          "line": 0,
+          "character": 8
+        },
+        {
+          "byteOffset": 9,
+          "line": 0,
+          "character": 9
+        },
+        {
+          "byteOffset": 10,
+          "line": 0,
+          "character": 10
+        },
+        {
+          "byteOffset": 11,
+          "line": 0,
+          "character": 11
+        },
+        {
+          "byteOffset": 12,
+          "line": 0,
+          "character": 12
+        },
+        {
+          "byteOffset": 13,
+          "line": 1,
+          "character": 0
+        },
+        {
+          "byteOffset": 14,
+          "line": 1,
+          "character": 1
+        },
+        {
+          "byteOffset": 15,
+          "line": 1,
+          "character": 2
+        },
+        {
+          "byteOffset": 16,
+          "line": 1,
+          "character": 3
+        },
+        {
+          "byteOffset": 17,
+          "line": 1,
+          "character": 4
+        },
+        {
+          "byteOffset": 18,
+          "line": 1,
+          "character": 5
+        },
+        {
+          "byteOffset": 19,
+          "line": 1,
+          "character": 6
+        },
+        {
+          "byteOffset": 20,
+          "line": 1,
+          "character": 7
+        },
+        {
+          "byteOffset": 21,
+          "line": 1,
+          "character": 8
+        },
+        {
+          "byteOffset": 22,
+          "line": 1,
+          "character": 9
+        },
+        {
+          "byteOffset": 23,
+          "line": 1,
+          "character": 10
+        },
+        {
+          "byteOffset": 24,
+          "line": 1,
+          "character": 11
+        },
+        {
+          "byteOffset": 25,
+          "line": 2,
+          "character": 0
+        },
+        {
+          "byteOffset": 26,
+          "line": 2,
+          "character": 1
+        },
+        {
+          "byteOffset": 27,
+          "line": 2,
+          "character": 2
+        },
+        {
+          "byteOffset": 28,
+          "line": 2,
+          "character": 3
+        },
+        {
+          "byteOffset": 29,
+          "line": 2,
+          "character": 4
+        },
+        {
+          "byteOffset": 30,
+          "line": 2,
+          "character": 5
+        },
+        {
+          "byteOffset": 31,
+          "line": 2,
+          "character": 6
+        },
+        {
+          "byteOffset": 32,
+          "line": 2,
+          "character": 7
+        },
+        {
+          "byteOffset": 33,
+          "line": 2,
+          "character": 8
+        },
+        {
+          "byteOffset": 34,
+          "line": 2,
+          "character": 9
+        },
+        {
+          "byteOffset": 35,
+          "line": 2,
+          "character": 10
+        },
+        {
+          "byteOffset": 36,
+          "line": 2,
+          "character": 11
+        }
+      ]
+    }
+  ]
+}

@@ -7,5 +7,6 @@ pub mod cli;
 pub mod http;
 pub mod lsp;
 pub mod mcp;
+pub mod source;
 pub mod store;
 pub mod workspace;

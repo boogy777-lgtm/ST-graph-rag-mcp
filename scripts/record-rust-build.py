@@ -52,6 +52,7 @@ def main() -> None:
         "platform": {"system": platform.system(), "release": platform.release(), "machine": platform.machine()},
         "cargoLockSha256": digest(ROOT / "Cargo.lock"),
         "toolchainSha256": digest(ROOT / "rust-toolchain.toml"),
+        "cargoConfigSha256": digest(ROOT / ".cargo" / "config.toml"),
         "trustGitlink": command("git", "ls-tree", "HEAD", "trust-platform"),
         "artifact": {"name": binary.name, "bytes": binary.stat().st_size, "sha256": digest(binary)},
         "uiAssets": [
