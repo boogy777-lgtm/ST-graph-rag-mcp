@@ -538,7 +538,7 @@ def facts(workspace: Path, omit_clocks: bool = True) -> dict[str, Any]:
         for table in FACT_TABLES:
             rows = []
             for row in connection.execute("SELECT * FROM " + table):
-                value = {key: BASE.normalized(row[key], workspace) for key in row.keys() if not omit_clocks or key not in {"created_at", "updated_at", "last_indexed"}}
+                value = {key: BASE.normalized_fact_field(key, row[key], workspace) for key in row.keys() if not omit_clocks or key not in {"created_at", "updated_at", "last_indexed"}}
                 if isinstance(value.get("metadata"), str):
                     value["metadata"] = json.loads(value["metadata"])
                 rows.append(value)
@@ -747,8 +747,8 @@ def verify_paired(binary: Path, baseline: Path, trust: Path, timeout: float, che
                 checks.equal("paired/" + name + "/edited-files", edited["stats"]["indexedFiles"], 1)
                 snapshots[name]["edit"] = facts(workspace)
                 (workspace / "types.st").unlink()
-                deleted = require_success(call(server, "index", {}, "paired-delete"))
-                checks.equal("paired/" + name + "/removed-file", BASE.normalized(deleted["stats"]["removedFiles"], workspace), ["$WORKSPACE/types.st"])
+                deleted = require_success(call(server, "index", {"lspPath": str(trust)}, "paired-delete"))
+                checks.equal("paired/" + name + "/removed-file/captured-absolute-path", deleted["stats"]["removedFiles"], [str(workspace / "types.st")])
                 snapshots[name]["delete"] = facts(workspace)
     for stage in ("full", "edit", "delete"):
         for table in FACT_TABLES:

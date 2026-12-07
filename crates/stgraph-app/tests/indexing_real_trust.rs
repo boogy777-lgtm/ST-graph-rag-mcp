@@ -125,7 +125,7 @@ async fn real_trust_indexes_utf16_incremental_edits_rename_delete_and_relinks() 
         .index(IndexOptions::default(), CancellationToken::new(), None)
         .await
         .unwrap();
-    assert_eq!(moved.removed_files, [child.to_str().unwrap()]);
+    assert_eq!(moved.removed_files, [child.to_string_lossy().into_owned()]);
     assert_eq!(moved.indexed_files, 2, "{moved:?}");
     assert_eq!(moved.errors, 0, "{moved:?}");
     assert_ne!(engine.lsp_process_id(), Some(first_process));
@@ -155,7 +155,10 @@ async fn real_trust_indexes_utf16_incremental_edits_rename_delete_and_relinks() 
         .index(IndexOptions::default(), CancellationToken::new(), None)
         .await
         .unwrap();
-    assert_eq!(deleted.removed_files, [renamed.to_str().unwrap()]);
+    assert_eq!(
+        deleted.removed_files,
+        [renamed.to_string_lossy().into_owned()]
+    );
     assert_eq!(deleted.indexed_files, 1, "{deleted:?}");
     assert_eq!(deleted.errors, 0, "{deleted:?}");
     let deleted_snapshot = db.snapshot(CancellationToken::new()).await.unwrap();

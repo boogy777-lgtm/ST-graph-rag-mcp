@@ -64,7 +64,7 @@ def facts(workspace, omit_clocks=True):
         for table in TABLES:
             rows = []
             for row in connection.execute(f"SELECT * FROM {table}"):
-                item = {key: transport.normalized(row[key], workspace) for key in row.keys() if not omit_clocks or key not in CLOCK_COLUMNS}
+                item = {key: transport.normalized_fact_field(key, row[key], workspace) for key in row.keys() if not omit_clocks or key not in CLOCK_COLUMNS}
                 if isinstance(item.get("metadata"), str):
                     item["metadata"] = json.loads(item["metadata"])
                 rows.append(item)

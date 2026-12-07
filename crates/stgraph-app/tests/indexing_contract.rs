@@ -440,7 +440,20 @@ async fn scans_exclusions_selects_paths_and_cleans_only_missing_files() {
         .await
         .unwrap();
     assert_eq!(stats.total_files, 1);
-    assert_eq!(stats.removed_files, [main.to_str().unwrap()]);
+    let removed = main.to_string_lossy().into_owned();
+    assert_eq!(
+        stats.removed_files.as_slice(),
+        std::slice::from_ref(&removed)
+    );
+    let public = stgraph_app::mcp::presentation::present_response(
+        stgraph_app::application::response::Response::Index(stats),
+        temporary.path(),
+        false,
+    );
+    assert_eq!(
+        public["stats"]["removedFiles"],
+        serde_json::json!([removed])
+    );
     assert!(engine.lsp_process_id().is_none());
     #[cfg(target_os = "linux")]
     assert!(!Path::new(&format!("/proc/{process}")).exists());

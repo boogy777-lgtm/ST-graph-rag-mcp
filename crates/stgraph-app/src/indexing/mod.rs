@@ -127,6 +127,7 @@ pub struct IndexStats {
     pub total_time: u64,
     pub errors: usize,
     pub failed_files: Vec<FailedFile>,
+    /// Absolute persisted source paths, matching the index and batch statistics contract.
     pub removed_files: Vec<String>,
     pub aborted: bool,
 }

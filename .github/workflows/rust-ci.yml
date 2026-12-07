@@ -54,6 +54,7 @@ jobs:
       - name: Cache application and Trust dependencies
         uses: Swatinem/rust-cache@v2
         with:
+          cache-on-failure: true
           workspaces: |
             . -> target
             trust-platform -> target
@@ -68,6 +69,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Verify comparison harness normalization
+        run: python -m unittest discover -s scripts/tests
 
       - name: Prepare evidence directory
         run: mkdir -p artifacts

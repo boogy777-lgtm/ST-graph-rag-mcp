@@ -23,7 +23,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import deque
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 
@@ -153,6 +153,25 @@ def normalized(value: Any, workspace: Path) -> Any:
     if isinstance(value, dict):
         return {key: normalized(item, workspace) for key, item in value.items()}
     return value
+
+
+def normalized_fact_field(field: str, value: Any, workspace: Path | PureWindowsPath) -> Any:
+    if field not in {"path", "file_path", "target_file"} or not isinstance(value, str) or not isinstance(workspace, PureWindowsPath):
+        return normalized(value, workspace)
+    candidate = PureWindowsPath(value)
+    if not workspace.is_absolute() or not candidate.is_absolute():
+        return value
+    try:
+        relative = candidate.relative_to(workspace)
+    except ValueError:
+        return value
+    if ".." in relative.parts:
+        return value
+    if not relative.parts:
+        return "$WORKSPACE"
+    separator = "\\" if "\\" in value else "/"
+    suffix = str(relative) if separator == "\\" else relative.as_posix()
+    return "$WORKSPACE" + separator + suffix
 
 
 def json_text(value: Any) -> str:
