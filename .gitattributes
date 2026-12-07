@@ -4,3 +4,4 @@
 *.js text eol=lf
 *.mjs text eol=lf
 *.cjs text eol=lf
+crates/stgraph-app/src/export/fixtures/*.md text eol=lf
