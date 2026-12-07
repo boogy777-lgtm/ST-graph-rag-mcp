@@ -153,7 +153,7 @@ class Checks:
 
 
 class Server:
-    def __init__(self, binary: Path, workspace: Path, timeout: float, explicit_serve: bool = True) -> None:
+    def __init__(self, binary: Path, workspace: Path, timeout: float, explicit_serve: bool = True, *, environment_overrides: dict[str, str] | None = None) -> None:
         self.workspace = workspace
         self.timeout = timeout
         self.port_file = workspace / ".code-graph-rag" / "ui.port"
@@ -172,6 +172,8 @@ class Server:
             MCP_PROGRESS_JSON="",
             RUST_LOG="warn",
         )
+        if environment_overrides is not None:
+            environment.update(environment_overrides)
         args = [str(binary)] + (["serve"] if explicit_serve else [])
         self.process = subprocess.Popen(
             args, cwd=workspace, env=environment,

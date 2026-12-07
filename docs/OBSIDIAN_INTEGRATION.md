@@ -1,100 +1,65 @@
-# Obsidian Vault Integration
+# Obsidian vault export
 
-ST-Graph-RAG-MCP includes a powerful feature to export your entire PLC codebase into an [Obsidian](https://obsidian.md/) Markdown vault. This turns abstract code into a highly visual, navigable knowledge base.
+The native Rust exporter reads an indexed SQLite workspace and generates linked Markdown pages with YAML metadata and optional Mermaid diagrams. CLI, MCP and dashboard actions use the same export operation.
 
-## How It Works
+## Run an export
 
-The exporter reads the semantic graph from the local SQLite database (`.code-graph-rag/st-graph.db`) and generates a folder structure filled with Markdown files.
+The MCP tool is obsidian_export with a required vaultPath, optional mode (incremental or full) and includeMermaid. It uses the captured active workspace. The dashboard offers export for that same workspace.
 
-It operates incrementally: it caches the SHA-256 hash of the generated markdown. If the underlying code hasn't changed, the file write is skipped, making repeated exports nearly instantaneous (usually <20ms).
-
-## Triggering an Export
-
-You can trigger the export in two ways:
-
-### 1. Via AI Assistant (MCP)
-Simply ask your LLM (OpenCode, Claude, Cursor):
-> *"Export the current project to an Obsidian vault at D:\MyVault"*
-
-The LLM will call the `obsidian_export` tool.
-
-### 2. Via CLI
-
-The main executable includes an export command for CI/CD pipelines and build scripts:
+From the command line:
 
 ```powershell
-.\bin\st-graph-rag-mcp.exe export-obsidian "D:\Path\To\Workspace" "D:\Path\To\Vault_Output"
+.\bin\st-graph-rag-mcp.exe export-obsidian "D:\Project" "D:\Vault"
 ```
 
-It reads the existing workspace database, exports incrementally by default, then exits without starting MCP, the dashboard or the LSP. Add `--full` to rewrite all exported entities and `--no-mermaid` to omit Mermaid diagrams. Index the workspace before exporting it.
+Linux uses st-graph-rag-mcp without the .exe suffix. Add --full to rewrite known owned pages, or --no-mermaid to omit diagrams. The command opens the existing workspace database, exports and exits; it does not start MCP, HTTP or Trust. Index the source before exporting. A missing database is an error.
 
-**Upgrade from the separate exporter:** replace `obsidian-export.exe <workspace> <vault>` (or the old npm `obsidian-export` command) with `st-graph-rag-mcp.exe export-obsidian <workspace> <vault>`. The separate executable and npm bin alias are no longer shipped. The `obsidian:export`, `obsidian:export:build` and `obsidian:export:force` source scripts remain available and use the unified CLI.
+The old separate obsidian-export executable and Bun source aliases are retired. Build the native product with python scripts/build-rust.py --release.
 
-When running from source, the package script invokes the same command:
+## Generated files
 
-```bash
-bun run obsidian:export "D:\Path\To\Workspace" "D:\Path\To\Vault_Output"
-```
+| Path | Content |
+|---|---|
+| _index.md | Navigation, entity groups, counts and optional CALLS diagram |
+| pous/&lt;name&gt;.md | POU metadata, variables, relationships and captured source |
+| types/&lt;name&gt;.md | TYPE definition, USES_TYPE dependents and source |
+| .code-graph-rag-manifest.json | Authoritative ownership, identity/path mapping and published hashes |
+| .code-graph-rag-cache.json | Compatibility cache derived from the manifest |
+| Export journal/staging files | Temporary durable publication state; recovered before a new render |
 
-## Vault Structure
+Ordinary unique portable names keep the familiar filenames and wikilinks. Reserved names, Unicode, collisions and unsafe syntax use the deterministic encoded/suffixed mapping defined in [the target contract](RUST-R1-TARGET-CONTRACT.md). Once published, a page keeps its manifest mapping. The exporter never treats a familiar basename as proof that it owns a user's file.
 
-The generated vault looks like this:
-
-```text
-MyVault/
-├── _index.md            # Root entry point with Mermaid graph and high-level stats
-├── pous/
-│   ├── PRG_Main.md      # A Program
-│   ├── FB_Motor.md      # A Function Block
-│   └── ...
-├── types/
-│   ├── ST_Config.md     # A Struct/DUT
-│   ├── E_State.md       # An Enum
-│   └── ...
-└── .code-graph-rag-cache.json # Incremental cache (do not edit)
-```
-
-## Anatomy of a Generated Markdown File
-
-Every `.md` file is richly formatted for both human reading and machine querying.
-
-### 1. YAML Frontmatter
-Designed for the [Obsidian Dataview](https://github.com/blacksmithgu/obsidian-dataview) plugin.
+Frontmatter version 2 quotes strings and tags:
 
 ```yaml
 ---
-name: FB_PID
-type: FUNCTION_BLOCK
-file: D:\workspace\src\FB_PID.st
+name: "FB_PID"
+type: "FUNCTION_BLOCK"
+file: "D:/workspace/FB_PID.st"
 start_line: 10
 end_line: 45
 variable_count: 8
 dependencies_count: 2
 dependents_count: 5
 tags: ["function_block", "pou"]
-schema_version: 1
+schema_version: 2
 ---
 ```
 
-**Dataview Example:** Find the most complex Function Blocks:
-```sql
-TABLE dependencies_count, variable_count
-FROM "pous"
-WHERE type = "FUNCTION_BLOCK"
-SORT dependencies_count DESC
-LIMIT 10
-```
+All prior metadata fields remain. TYPE Used By follows actual USES_TYPE edges. The root index includes the other recorded POU categories and uses deterministic UTF-16 ordering. Mermaid CALLS output is bounded at 200 edges; it illustrates recorded relationships and is not a formal program proof.
 
-### 2. Wikilinks (`[[ ]]`)
-Every time a POU calls another POU, or extends a base class, it is rendered as an Obsidian wikilink. 
+## Incremental behavior and conflicts
 
-```markdown
-## Calls
-Outgoing CALLS (1) from [[PRG_Main]]:
-- [[FB_Motor]]
-```
+An unchanged generated entity page is skipped. The root index is written on each successful export; therefore repeated export can report filesWritten: 1 even when every entity page was skipped. No fixed latency is promised.
 
-Clicking `FB_Motor` in Obsidian instantly navigates to its definition. If two entities share the same name in different files, the exporter automatically disambiguates them using the `[[Slug|Display Name]]` alias syntax.
+A missing known generated page is repaired. An existing generated page whose bytes differ from the last published hash causes an incremental conflict. Explicit full mode may replace a known owned page using its observed content as the expected prior state. Unowned files are not overwritten or deleted. Keep personal notes in separate pages linked to generated content.
 
-### 3. Source Code Embeds
-The actual Structured Text source code is appended at the bottom of the file in a standard `st` code block, allowing the LLM or developer to read the implementation without leaving Obsidian.
+A Bun-era vault lacks the ownership manifest required by the new publisher. It is not adopted automatically, including in full mode. Export to a fresh directory, retain the old vault, and merge personal notes separately as described in [the cutover guide](RUST-CUTOVER.md).
+
+## Snapshot and recovery
+
+Export captures one consistent database snapshot, closes that read transaction, and captures source bytes whose hashes match the index. A modified, missing or dirty source produces an explicit conflict. Re-index before retrying. Each source file is limited to 4 MiB raw bytes; total captured sources with line indexes are limited to 256 MiB.
+
+Publication uses bounded batches, staged bytes and typed intents. Recovery completes an interrupted recorded publication before rendering a newer source revision. The manifest is the final authoritative checkpoint; the compatibility cache follows it. A conflicting external edit or missing required staging is reported rather than silently replaced.
+
+This provides tested process-crash recovery. It does not make the entire vault one atomic transaction, provide compare-and-swap against every external editor, or guarantee recovery after arbitrary storage/power failure. Preserve manual notes and follow reported conflict paths.

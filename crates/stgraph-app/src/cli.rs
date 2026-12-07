@@ -77,6 +77,10 @@ fn no_arguments(args: &[String], name: &str) -> Result<(), String> {
 pub enum Action {
     Print(String),
     Serve,
+    Export {
+        workspace: PathBuf,
+        options: crate::export::ExportOptions,
+    },
 }
 
 fn service_result(reason: QuitReason) -> Result<(), String> {
@@ -104,24 +108,72 @@ pub fn parse(args: &[String]) -> Result<Action, String> {
     }
     match name {
         "help" => {
-            if rest.len() > 1 { return Err("help accepts at most one command.".into()); }
+            if rest.len() > 1 {
+                return Err("help accepts at most one command.".into());
+            }
             help(rest.first().map(String::as_str)).map(Action::Print)
         }
-        "version" => { no_arguments(rest, name)?; Ok(Action::Print(buildinfo::VERSION.into())) },
-        "serve" => { no_arguments(rest, name)?; Ok(Action::Serve) },
-        "export-obsidian" => Err("export-obsidian is not implemented in the Rust R1 development slice; production export remains in the Bun release.".into()),
+        "version" => {
+            no_arguments(rest, name)?;
+            Ok(Action::Print(buildinfo::VERSION.into()))
+        }
+        "serve" => {
+            no_arguments(rest, name)?;
+            Ok(Action::Serve)
+        }
+        "export-obsidian" => {
+            let mut paths = Vec::new();
+            let mut full = false;
+            let mut mermaid = true;
+            let mut positional = false;
+            for argument in rest {
+                if positional {
+                    paths.push(argument.clone());
+                    continue;
+                }
+                match argument.as_str() {
+                    "--" => positional = true,
+                    "--full" => full = true,
+                    "--no-mermaid" => mermaid = false,
+                    value if value.starts_with('-') => {
+                        return Err(format!(
+                            "Unknown option '{value}'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- \"{value}\""
+                        ));
+                    }
+                    _ => paths.push(argument.clone()),
+                }
+            }
+            if paths.len() != 2 {
+                return Err("export-obsidian requires exactly <workspace> and <vault>.".into());
+            }
+            let workspace = std::path::absolute(&paths[0]).map_err(|error| error.to_string())?;
+            let vault_path = std::path::absolute(&paths[1]).map_err(|error| error.to_string())?;
+            Ok(Action::Export {
+                workspace,
+                options: crate::export::ExportOptions {
+                    vault_path,
+                    mode: if full {
+                        crate::export::ExportMode::Full
+                    } else {
+                        crate::export::ExportMode::Incremental
+                    },
+                    include_mermaid: mermaid,
+                },
+            })
+        }
         _ => unreachable!("command validated by registry"),
     }
 }
 
 pub async fn serve(root: PathBuf, port_file: PathBuf, absolute_paths: bool) -> Result<(), String> {
     let shutdown_signal = shutdown_signal().map_err(|error| error.to_string())?;
-    let app = Application::new(root);
-    let http = HttpServer::start(port_file)
+    let telemetry = crate::telemetry::Telemetry::new().map_err(|error| error.to_string())?;
+    let app = Application::new(root).with_telemetry(telemetry.clone());
+    let http = HttpServer::start_with_app(port_file, app.clone())
         .await
         .map_err(|error| error.to_string())?;
     eprintln!(
-        "Rust R1 development slice: 4 implemented tools; dashboard http://127.0.0.1:{}",
+        "Rust backend: 21 tools; dashboard http://127.0.0.1:{}",
         http.port
     );
     let stopped = CancellationToken::new();
@@ -158,6 +210,7 @@ pub async fn serve(root: PathBuf, port_file: PathBuf, absolute_paths: bool) -> R
     };
     stopped.cancel();
     let app_result = app.shutdown().await.map_err(|error| error.to_string());
+    telemetry.server_stopped("shutdown".into());
     let http_result = http.shutdown().await.map_err(|error| error.to_string());
     let signal_result = signal_task.await.map_err(|error| error.to_string());
     let stdio_result = match stdio_owner {
@@ -203,6 +256,39 @@ fn shutdown_signal() -> io::Result<impl Future<Output = ()> + Send> {
             tracing::warn!(%error, "Signal handler unavailable");
         }
     })
+}
+
+pub async fn export_workspace(
+    workspace: PathBuf,
+    options: crate::export::ExportOptions,
+) -> Result<(), String> {
+    let database = workspace.join(".code-graph-rag/st-graph.db");
+    if !database.is_file() {
+        return Err(format!(
+            "Database not found: {}. Run index first to build the graph.",
+            database.display()
+        ));
+    }
+    let app = Application::new(workspace);
+    let result = async {
+        let (_, workspace) = app
+            .capture(None, &CancellationToken::new())
+            .await
+            .map_err(|error| error.to_string())?;
+        workspace
+            .export(options, CancellationToken::new())
+            .await
+            .map_err(|error| error.to_string())
+    }
+    .await;
+    let shutdown = app.shutdown().await.map_err(|error| error.to_string());
+    let stats = result?;
+    shutdown?;
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&stats).map_err(|error| error.to_string())?
+    );
+    Ok(())
 }
 
 #[cfg(test)]

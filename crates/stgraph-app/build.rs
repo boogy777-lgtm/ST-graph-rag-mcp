@@ -1,6 +1,10 @@
 use std::{env, path::PathBuf, process::Command};
 
 fn main() {
+    println!(
+        "cargo:rustc-env=STGRAPH_TARGET={}",
+        std::env::var("TARGET").expect("Cargo target")
+    );
     let root = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../..");
     let ui = root.join("src/ui/dist");
     assert!(

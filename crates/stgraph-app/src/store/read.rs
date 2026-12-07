@@ -29,6 +29,21 @@ pub(super) fn count(row: &Row<'_>, index: usize) -> rusqlite::Result<u64> {
         .map_err(|_| rusqlite::Error::IntegralValueOutOfRange(index, value))
 }
 
+pub(super) fn statistics(state: &mut DbState) -> StoreResult<super::StoreStatistics> {
+    let db_bytes = state
+        .connection
+        .path()
+        .filter(|path| !path.is_empty())
+        .map(std::fs::metadata)
+        .transpose()?
+        .map_or(0, |metadata| metadata.len());
+    Ok(state.connection.query_row(
+        "SELECT (SELECT COUNT(*) FROM st_pous),(SELECT COUNT(*) FROM st_variables),
+         (SELECT COUNT(*) FROM st_types),(SELECT COUNT(*) FROM st_relationships),(SELECT COUNT(*) FROM st_files)",
+        [], |row| Ok(super::StoreStatistics { pous:count(row,0)?,variables:count(row,1)?,types:count(row,2)?,relationships:count(row,3)?,files:count(row,4)?,db_bytes })
+    )?)
+}
+
 pub(super) fn pou_row(row: &Row<'_>) -> rusqlite::Result<PouRow> {
     Ok(PouRow {
         id: row.get(0)?,

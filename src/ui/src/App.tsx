@@ -42,6 +42,11 @@ export function App(): ReactElement {
 	const previousSection = useRef(active);
 	const state = useWsState(client);
 	const events = useWsEvents(client);
+	const snapshotVersion = useSyncExternalStore(
+		useCallback((listener: () => void) => client.subscribeSync(listener), [client]),
+		() => client.snapshotVersion,
+		() => client.snapshotVersion,
+	);
 	const workspace = useMemo(() => observedWorkspace(events), [events]);
 
 	useEffect(() => {
@@ -89,6 +94,11 @@ export function App(): ReactElement {
 			</button>
 			<Sidebar active={active} workspace={workspace} />
 			<div className="workspace-region">
+				{client.lastGap && (
+					<p className="border-b border-warning/40 bg-warning/10 px-4 py-2 text-sm text-warning" role="status">
+						Some telemetry events were not retained. The workspace snapshot has been requested again.
+					</p>
+				)}
 				<MainPanel
 					active={active}
 					events={events}
@@ -97,6 +107,7 @@ export function App(): ReactElement {
 					theme={theme}
 					onToggleTheme={() => setTheme(theme === "dark" ? "light" : "dark")}
 					onReconnect={() => client.reconnect()}
+					snapshotVersion={snapshotVersion}
 				/>
 				<StatusBar
 					state={state}

@@ -1,8 +1,8 @@
-# Architecture Reference
+# Historical Bun architecture reference
 
-This document outlines the internal architecture of **ST-Graph-RAG-MCP** (v3.0).
+This document records the former TypeScript/Bun implementation of **ST-Graph-RAG-MCP** (v3.0). Its source paths refer to the immutable baseline, not the current native tree.
 
-The primary migration target is defined in the [Rust migration plan](RUST-MIGRATION-PLAN.md), [Rust architecture](RUST-BACKEND-ARCHITECTURE.md), [dependency catalog](RUST-DEPENDENCIES.md) and [parity matrix](RUST-PARITY-MATRIX.md). Those documents describe planned Rust behavior; the current implementation described here remains TypeScript/Bun.
+The current backend is described in the [full Rust implementation report](RUST-COMPLETE-IMPLEMENTATION.md), [Rust architecture](RUST-BACKEND-ARCHITECTURE.md), [dependency catalog](RUST-DEPENDENCIES.md) and [parity matrix](RUST-PARITY-MATRIX.md). This historical document preserves the comparison context and does not authorize restoring a Bun runtime fallback.
 
 ## System Context
 

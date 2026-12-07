@@ -1,25 +1,16 @@
 ---
-paths: ["src/**/*.ts"]
+paths: ["crates/**/*.rs", "crates/**/Cargo.toml", "Cargo.toml", "scripts/**/*.py"]
 topic: ai-architecture
 ---
-# AI Architecture
+# Native backend architecture
 
-## Rules
-```yaml
-R1: "∀ module_access ⇒ ∈ public index.ts. ¬ direct_internal_import"
-R2: "∀ imports ⇒ static. ¬ require(), ¬ dynamic_import. ∃ bun_build_compile_compatibility"
-R3: "∀ exports ⇒ complete_object ∧ Object.freeze(). ¬ mutable_exports, ¬ DCE_vulnerable"
-R4: "∀ logic ∈ domain ⇒ ¬ framework. ∀ use_case ∈ application. ∀ io ∈ infrastructure ⇒ Bun.serve()"
-```
+- Keep two root workspace crates: `stgraph-core` and `stgraph-app`. Trust stays a pinned external LSP process and separate workspace.
+- Core is pure: typed source snapshots/facts/planning/resolution; no Tokio, SQLite, transport DTOs, filesystem, clocks or environment reads.
+- MCP, CLI and HTTP call `application`. Application captures workspace context and invokes public owner APIs; transport formatting stays in adapters.
+- Workspace serializes index/reset/export. Store owns SQL on one bounded owner thread; callers use typed `DbHandle` operations.
+- Use concrete owners, enums, `Option`, `Result` and explicit conversions. Do not pass untyped JSON through domain logic or invent a general callback/DI framework.
+- Bound queues, source buffers, pending requests and retained sessions. Keep JoinHandles/completions owned; cancelled waiters do not abandon mutations or cleanup.
+- Read target contracts before changing boundaries. New behavior requires real implementation and precise fixtures, not a placeholder, hidden fallback or disabled gate.
+- Rust style follows rustfmt/Clippy. TypeScript rules belong only to `src/ui`; there is no backend barrel-file convention.
 
-## Anti-patterns
-```yaml
-- p: "Однажды агент импортировал внутренний сервис напрямую, и при рефакторинге все сломалось"
-  fix: "Теперь мы импортируем только из index.ts. ¬ direct_internal_import"
-- p: "Однажды мы использовали require(...) внутри обработчика, и bun build --compile упал с ошибкой 500, так как файлов не было на диске"
-  fix: "Теперь используем только статические import"
-- p: "Однажды мы сгенерировали файл с const A = {}; A.key = 1;. Минификатор Bun вырезал это (DCE), и UI не загрузился"
-  fix: "Теперь всегда используем один цельный Object.freeze({ key: 1 })"
-- p: "Mixing I/O with domain logic"
-  fix: "Strict layers: domain (pure logic), application (use cases), infrastructure (I/O, Bun.serve)"
-```
+References: `docs/RUST-BACKEND-ARCHITECTURE.md`, `docs/RUST-COMPLETE-IMPLEMENTATION.md`, `crates/stgraph-app/src/application.rs`.

@@ -3,7 +3,7 @@
  *
  * URL discovery: `ws://${window.location.host}/ws`
  *   - Same-origin → no config, no env vars, works in any bundled binary.
- *   - The MCP server (ws-server.ts) accepts only upgrades on `/ws`.
+ *   - The MCP server accepts WebSocket upgrades on `/ws`.
  *
  * Auto-reconnect: exponential backoff capped at 30s, with full jitter.
  * Replay: on each (re)connect we send `{type:"replay", sinceId}` to get
@@ -18,6 +18,7 @@ import {
 	parseServerMessage,
 	type ServerMessage,
 	type TelemetryEvent,
+	type TelemetryGap,
 	type WsConnectionState,
 } from "./types.js";
 
@@ -45,6 +46,9 @@ export class WsClient {
 	#socket: WebSocket | null = null;
 	#attempt = 0;
 	#lastEventId = 0;
+	#streamId: string | null = null;
+	#snapshotVersion = 0;
+	#lastGap: TelemetryGap | null = null;
 	#retryTimer: ReturnType<typeof setTimeout> | null = null;
 	#closedByUser = false;
 	#awaitingSnapshot = true;
@@ -53,6 +57,7 @@ export class WsClient {
 	#events: TelemetryEvent[] = [];
 	readonly #stateListeners = new Set<Listener<WsConnectionState>>();
 	readonly #eventListeners = new Set<Listener<readonly TelemetryEvent[]>>();
+	readonly #syncListeners = new Set<Listener<number>>();
 
 	constructor(opts: WsClientOptions = {}) {
 		this.#url = opts.url ?? defaultWsUrl();
@@ -73,6 +78,15 @@ export class WsClient {
 
 	get lastEventId(): number {
 		return this.#lastEventId;
+	}
+
+	get streamId(): string | null { return this.#streamId; }
+	get snapshotVersion(): number { return this.#snapshotVersion; }
+	get lastGap(): TelemetryGap | null { return this.#lastGap; }
+	subscribeSync(listener: Listener<number>): () => void {
+		this.#syncListeners.add(listener);
+		listener(this.#snapshotVersion);
+		return () => this.#syncListeners.delete(listener);
 	}
 
 	subscribeState(listener: Listener<WsConnectionState>): () => void {
@@ -153,8 +167,8 @@ export class WsClient {
 			if (this.#socket !== socket || this.#closedByUser) return;
 			this.#attempt = 0;
 			this.#setState({ status: "open", since: Date.now() });
-			if (this.#replayOnReconnect && this.#lastEventId > 0) {
-				this.#send({ type: "replay", sinceId: this.#lastEventId });
+			if (this.#replayOnReconnect) {
+				this.#send({ type: "replay", sinceId: this.#lastEventId, ...(this.#streamId ? { streamId: this.#streamId } : {}) });
 			}
 		});
 
@@ -182,6 +196,8 @@ export class WsClient {
 	#handleRaw(data: unknown): void {
 		// WebSocket message data is either string or Blob; we only expect strings.
 		if (typeof data !== "string") return;
+		const messageLimit = 1024 * 1024;
+		if (data.length > messageLimit || new TextEncoder().encode(data).length > messageLimit) return;
 		let parsed: unknown;
 		try {
 			parsed = JSON.parse(data);
@@ -190,10 +206,41 @@ export class WsClient {
 		}
 		const message: ServerMessage | null = parseServerMessage(parsed);
 		if (message === null) return;
+		if (message.type === "telemetry_reset") {
+			this.#resetStream(message.streamId);
+			return;
+		}
+		if (message.type === "telemetry_gap") {
+			if (this.#streamId !== message.streamId) this.#resetStream(message.streamId);
+			this.#lastGap = message;
+			this.#refreshSnapshot();
+			return;
+		}
 		if (message.type === "events") {
+			if (message.streamId) {
+				if (this.#streamId !== message.streamId) this.#resetStream(message.streamId);
+				this.#awaitingSnapshot = false;
+			} else if (this.#streamId !== null) {
+				this.#resetStream(null);
+			}
 			this.#ingestEvents(message.events);
 		}
 		// `hello` envelope is reserved for future use.
+	}
+
+	#resetStream(streamId: string | null): void {
+		this.#streamId = streamId;
+		this.#lastEventId = 0;
+		this.#events = [];
+		this.#lastGap = null;
+		this.#awaitingSnapshot = false;
+		this.#emitEvents();
+		this.#refreshSnapshot();
+	}
+
+	#refreshSnapshot(): void {
+		this.#snapshotVersion++;
+		for (const listener of this.#syncListeners) listener(this.#snapshotVersion);
 	}
 
 	#ingestEvents(batch: readonly TelemetryEvent[]): void {
@@ -208,9 +255,18 @@ export class WsClient {
 		}
 		// Cap memory: keep last 1000 events on the UI side too.
 		const MAX_EVENTS = 1000;
-		this.#events = [...merged.values()]
+		const ordered = [...merged.values()]
 			.sort((a, b) => a.id - b.id)
 			.slice(-MAX_EVENTS);
+		let bytes = 0;
+		let start = ordered.length;
+		for (let index = ordered.length - 1; index >= 0; index--) {
+			const size = new TextEncoder().encode(JSON.stringify(ordered[index])).length;
+			if (bytes + size > 4 * 1024 * 1024) break;
+			bytes += size;
+			start = index;
+		}
+		this.#events = ordered.slice(start);
 		this.#lastEventId = this.#events.at(-1)?.id ?? 0;
 		this.#emitEvents();
 	}

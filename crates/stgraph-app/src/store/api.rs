@@ -1,6 +1,7 @@
 use super::*;
 
 pub(super) enum ReadCommand {
+    Statistics(Job<StoreStatistics>),
     Search(SearchRequest, Job<SearchResult>),
     GraphPage(GraphPageRequest, Job<GraphPage>),
     EntityLocation(String, Option<String>, Job<Option<EntityLocation>>),
@@ -28,6 +29,7 @@ pub(super) enum ReadCommand {
 impl ReadCommand {
     pub(super) fn run(self, state: &mut DbState, closing: &CancellationToken) {
         match self {
+            Self::Statistics(job) => job.run(state, closing, |state, _| read::statistics(state)),
             Self::Search(request, job) => job.run(state, closing, |state, control| {
                 search::search(state, request, control)
             }),
@@ -92,6 +94,7 @@ impl ReadCommand {
 
     pub(super) fn reject(self) {
         match self {
+            Self::Statistics(job) => job.reject(),
             Self::Search(_, job) => job.reject(),
             Self::GraphPage(_, job) => job.reject(),
             Self::EntityLocation(_, _, job) => job.reject(),
@@ -114,6 +117,10 @@ impl ReadCommand {
 }
 
 impl DbHandle {
+    pub async fn statistics(&self, token: CancellationToken) -> StoreResult<StoreStatistics> {
+        self.submit(token, |job| Command::Read(ReadCommand::Statistics(job)))
+            .await
+    }
     pub async fn search(
         &self,
         request: SearchRequest,

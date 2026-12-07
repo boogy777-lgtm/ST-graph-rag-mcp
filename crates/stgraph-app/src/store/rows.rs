@@ -4,6 +4,16 @@ use serde::{Deserialize, Serialize};
 
 use super::FileRow;
 
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct StoreStatistics {
+    pub pous: u64,
+    pub variables: u64,
+    pub types: u64,
+    pub relationships: u64,
+    pub files: u64,
+    pub db_bytes: u64,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Deserialize, Serialize)]
 pub struct PouRow {
     pub id: String,

@@ -18,19 +18,13 @@ fn cursor_offset(cursor: Option<&str>) -> StoreResult<u64> {
         Some(cursor) => {
             let digits = cursor.strip_prefix("g1:").unwrap_or(cursor);
             if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
-                return Err(StoreError::InvalidInput(
-                    "Expected cursor g1:<offset> or an ASCII decimal offset".to_owned(),
-                ));
+                return Err(StoreError::InvalidInput("Invalid graph cursor".to_owned()));
             }
             digits
                 .parse::<u64>()
                 .ok()
                 .filter(|value| *value <= 9_007_199_254_740_991)
-                .ok_or_else(|| {
-                    StoreError::InvalidInput(
-                        "Cursor offset must be between 0 and 9007199254740991".to_owned(),
-                    )
-                })
+                .ok_or_else(|| StoreError::InvalidInput("Invalid graph cursor".to_owned()))
         }
     }
 }
@@ -82,9 +76,7 @@ pub(super) fn graph_page(
     let next = offset + nodes.len() as u64;
     let next_cursor = if next < total {
         if next > 9_007_199_254_740_991 {
-            return Err(StoreError::InvalidInput(
-                "Graph cursor exceeds safe integer range".to_owned(),
-            ));
+            return Err(StoreError::InvalidInput("Invalid graph cursor".to_owned()));
         }
         Some(format!("g1:{next}"))
     } else {

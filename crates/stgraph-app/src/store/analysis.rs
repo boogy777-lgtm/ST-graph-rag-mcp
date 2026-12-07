@@ -416,23 +416,23 @@ pub(super) fn clones(
         )?;
         for (name, file, definition) in rows {
             control.check()?;
-            if let Ok(definition) = serde_json::from_str::<TypeDefinition>(&definition) {
-                if definition.fields.len() as u64 >= min_variables {
-                    let mut fields: Vec<_> = definition
-                        .fields
-                        .into_iter()
-                        .map(|field| format!("{}:{}", field.name, field.field_type))
-                        .collect();
-                    fields.sort_by(|left, right| left.encode_utf16().cmp(right.encode_utf16()));
-                    add(
-                        fields.join(";"),
-                        CloneEntity {
-                            name,
-                            entity_type: "STRUCT".to_owned(),
-                            file,
-                        },
-                    );
-                }
+            if let Ok(definition) = serde_json::from_str::<TypeDefinition>(&definition)
+                && definition.fields.len() as u64 >= min_variables
+            {
+                let mut fields: Vec<_> = definition
+                    .fields
+                    .into_iter()
+                    .map(|field| format!("{}:{}", field.name, field.field_type))
+                    .collect();
+                fields.sort_by(|left, right| left.encode_utf16().cmp(right.encode_utf16()));
+                add(
+                    fields.join(";"),
+                    CloneEntity {
+                        name,
+                        entity_type: "STRUCT".to_owned(),
+                        file,
+                    },
+                );
             }
         }
     } else {

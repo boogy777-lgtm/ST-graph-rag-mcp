@@ -32,9 +32,11 @@ interface Resource<T> {
 export function AnalyticsView({
 	events,
 	connectionState,
+	snapshotVersion = 0,
 }: {
 	readonly events: readonly TelemetryEvent[];
 	readonly connectionState: WsConnectionState;
+	readonly snapshotVersion?: number;
 }): ReactElement {
 	const online = connectionState.status === "open";
 	const sqlite = useMemo(() => {
@@ -59,7 +61,7 @@ export function AnalyticsView({
 				),
 		[events],
 	);
-	const refreshKey = latestIndexEvent?.id ?? 0;
+	const refreshKey = `${snapshotVersion}:${latestIndexEvent?.id ?? 0}`;
 	const health = useAnalyticsResource(
 		"/api/analytics/health",
 		parseConnectivity,
@@ -465,7 +467,7 @@ function useAnalyticsResource<T>(
 	path: string,
 	parse: (value: unknown) => T,
 	online: boolean,
-	refreshKey: number,
+	refreshKey: string,
 ): { resource: Resource<T>; refresh: () => void } {
 	const [resource, setResource] = useState<Resource<T>>({
 		data: null,
@@ -475,7 +477,7 @@ function useAnalyticsResource<T>(
 	});
 	const [attempt, setAttempt] = useState(0);
 	const activeRequest = useRef<{
-		readonly generation: number;
+		readonly generation: string;
 		readonly attempt: number;
 	} | null>(null);
 	useEffect(() => {

@@ -7,7 +7,7 @@
       ".opencode/rules/mcp-error-handling.md",
       ".opencode/rules/st-pou-types.md",
       ".opencode/rules/st-indexing-strategy.md",
-      ".opencode/rules/sqlite-bun.md",
+      ".opencode/rules/sqlite-rust.md",
       ".opencode/rules/sqlite-connection-lifecycle.md",
       ".opencode/rules/sqlite-schema-migrations.md"
     ],

@@ -1,49 +1,17 @@
 ---
-paths: ["src/st/**/*.ts", "**/*repository*.ts"]
+paths: ["crates/stgraph-app/src/store/**/*.rs", "crates/stgraph-app/src/workspace.rs", "crates/stgraph-app/src/application/batch.rs", "crates/stgraph-app/src/indexing/**/*.rs", "crates/stgraph-app/src/lsp/**/*.rs"]
 topic: sqlite-connection-lifecycle
 ---
+# Workspace and resource lifecycle
 
-# SQLite Connection Lifecycle (scope: src/st/**, **/*repository*)
+- Share one workspace owner, SQLite connection and lazy analyzer. Concurrent acquisition shares startup; aliases share a physical registry key without replacing the first logical owner root.
+- Require an existing directory. Opening its DB may create `.code-graph-rag`; it must not create a missing workspace. Retain other workspace owners when active context changes.
+- Index, dashboard/batch index, reset and export use the same bounded mutation queue. Batch sessions submit work there; they do not own another writer or unbounded task list.
+- Reject closed/full admission explicitly. Check cancellation before queued work has effects. Once admitted, keep the operation owned even if its caller drops the receiver.
+- Abort cancels and waits for a stable session result. Check the requested workspace before status/abort; shared shutdown completion survives cancelled/concurrent waiters.
+- Complete LSP requests and diagnostics before opening a file transaction. Reset is atomic, preserves metadata and retires the analyzer; the next changed file starts it lazily.
+- Delete missing files transactionally, including owned references/diagnostics/edges. Dirty callers pinned to a removed path and retire old LSP state before processing more files. Excluded existing files are not deletions.
+- Shutdown joins batches and workspace mutations, closes/reaps LSP and its pumps, then closes/joins the SQLite owner. Preserve all relevant failures; no fire-and-forget cleanup.
+- Do not delete the live DB directory or introduce a read connection per handler. Use owner operations and explicit backup/cutover procedures.
 
-## Single Instance
-
-- One shared `STSQLiteManager` per workspace in the running MCP server.
-- `WorkspaceManager` creates or recovers it and injects it into `STIndexer`; concurrent indexer acquisition shares the pending startup promise.
-- `SQLiteDatabase` constructs the underlying `bun:sqlite` connection. Application handlers obtain the existing manager through the workspace lifecycle instead of opening competing connections.
-- `STIndexer.start()` initializes SQLite without spawning LSP. The first file requiring parsing starts the workspace's LSP process.
-
-## Read-Only
-
-- Use `readonly: true` for read-only operations
-- Avoids WAL lock contention with writers
-
-The MCP workspace manager currently shares its read/write connection for both queries and indexing; this section describes separately opened read-only consumers, not a second connection for every MCP read.
-
-## Transactions
-
-- Wrap mutations: `db.transaction(() => { ... })()`
-- Auto-rollback on throw inside transaction
-- SQLite transactions are synchronous. LSP requests and diagnostics collection finish before `persistStage` opens the publication transaction.
-- `persistStage` commits the file's graph, symbolic references, resolved edges, hash/version and diagnostic replacement together. Empty diagnostics replace old rows; unexpected storage errors and rejected snapshot rows cause rollback.
-- `UnitOfWork` uses prepared indexed lookups and transaction-local ID caches. It upserts surviving POU/TYPE rows, deletes removed identities and replaces child/outgoing data only for the changed file.
-- Indexing, batch/dashboard requests, reset and shutdown are serialized through the per-workspace indexer queue; batch sessions do not own a second mutation path.
-
-## Cleanup
-
-- `SQLiteDatabase.close()` uses `raw.close(true)` on the required Bun 1.4.5+ runtime to finalize outstanding statements and release file handles synchronously. Default `close(false)` can retain handles until statement finalization/GC.
-- Switching the active workspace retains other workspace contexts; it does not close their connections.
-- `shutdownAll()` waits for pending startup, aborts and awaits batch work, then stops the indexer and closes its database. `STIndexer.stop()` drains queued mutations before closing LSP/SQLite and rejects newly submitted operations.
-- `reset_graph` enters the same mutation queue when an indexer exists. Reset clears graph data atomically, preserves `st_meta` and stops the old LSP process; a later changed file starts it again.
-- Missing files are deleted transactionally through `deleteFileData()`. Its cleanup includes fields, lists, diagnostics, references and affected edges; callers pinned to a deleted target path are marked dirty.
-- After detecting removed files, the indexer awaits retirement of the current LSP before processing more files. The next changed/dirty file starts a fresh process; SQLite stays incremental. This avoids stale source identities in the pinned Trust LSP when a removed path can no longer be canonicalized (notably Windows short paths). Ordinary edits and no-op runs retain the existing LSP.
-
-## Anti-patterns
-
-- ❌ Application handlers opening a competing database instead of using the workspace manager
-- ❌ Awaiting LSP/network work inside a synchronous SQLite transaction
-- ❌ Direct `fs.unlink()` of `.code-graph-rag/` — use `reset_graph` tool
-
-## Reference
-
-- @src/st/sqlite-manager.ts
-- @src/mcp/workspace-manager.ts
+References: `workspace.rs`, `application/batch.rs`, `store/mod.rs`, `indexing/mod.rs`, `lsp/session.rs`.

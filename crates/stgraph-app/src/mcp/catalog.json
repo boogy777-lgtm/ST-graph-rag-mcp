@@ -1,0 +1,577 @@
+{
+  "tools": [
+    {
+      "name": "index",
+      "description": "Index Structured Text files -> success/stats; wait for completion.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string"
+          },
+          "lspPath": {
+            "type": "string"
+          },
+          "incremental": {
+            "type": "boolean",
+            "default": true
+          },
+          "forceReindex": {
+            "type": "boolean",
+            "default": false
+          },
+          "filePaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Nonempty: selected files; empty/omitted: all."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "search",
+      "description": "Search names -> entities; variable filters -> pous; supports case/regex flags.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Name pattern: %/_ wildcards; useRegex selects Rust regex."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "FUNCTION_BLOCK",
+              "PROGRAM",
+              "METHOD",
+              "TYPE",
+              "ENUM",
+              "VARIABLE"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "default": 100,
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "varType": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string"
+          },
+          "pouType": {
+            "type": "string"
+          },
+          "caseSensitive": {
+            "type": "boolean",
+            "default": false
+          },
+          "useRegex": {
+            "type": "boolean",
+            "default": false
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "search",
+              "resolve"
+            ],
+            "default": "search"
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "references",
+      "description": "Find POU relationships -> references[{type,file,line}]; no peer names.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entityName": {
+            "type": "string"
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "entityName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "call_hierarchy",
+      "description": "Find POU callers/callees -> incoming/outgoing[{file,line}].",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entityName": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "incoming",
+              "outgoing",
+              "both"
+            ],
+            "default": "both"
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "entityName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "batch_index",
+      "description": "Start/poll/abort indexing -> sessionId/status/progress.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          },
+          "directory": {
+            "type": "string"
+          },
+          "excludePatterns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "incremental": {
+            "type": "boolean",
+            "default": true
+          },
+          "fullScan": {
+            "type": "boolean",
+            "default": false
+          },
+          "reset": {
+            "type": "boolean",
+            "default": false
+          },
+          "maxFilesPerBatch": {
+            "type": "integer",
+            "default": 25,
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "statusOnly": {
+            "type": "boolean",
+            "default": false,
+            "description": "With sessionId: poll; without: list."
+          },
+          "abort": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "health",
+      "description": "Inspect graph status/counts; prefer mode=basic.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "extended",
+              "metrics",
+              "stats",
+              "full"
+            ],
+            "default": "full"
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "variable_flow",
+      "description": "List POU declarations -> inputs/outputs/internals; no value flow.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pouName": {
+            "type": "string"
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pouName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fb_instances",
+      "description": "Find FB-typed variables -> instances; exact type match.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fbName": {
+            "type": "string"
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fbName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "call_chain",
+      "description": "Trace outgoing calls -> chain[{caller,callee,depth}]; IDs; cycles repeat.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pouName": {
+            "type": "string"
+          },
+          "maxDepth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          },
+          "limit": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pouName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "global_vars",
+      "description": "List global declaration lists -> globals; type is direction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "varName": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "impact_analysis",
+      "description": "Find POU/type dependents -> directDependents/transitiveDependents; depth<=20.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entityName": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "entityName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "metrics",
+      "description": "Read POU size/vars/calls -> metrics; hotspots mode -> hotspots.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pouName": {
+            "type": "string"
+          },
+          "filePath": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "metrics",
+              "hotspots"
+            ],
+            "default": "metrics"
+          },
+          "metric": {
+            "type": "string",
+            "enum": [
+              "dependents",
+              "complexity",
+              "variables",
+              "combined"
+            ],
+            "default": "combined"
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "state_machine",
+      "description": "List state-machine candidates -> stateMachines; inspect source to confirm.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pouName": {
+            "type": "string"
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "data_flow_graph",
+      "description": "Pair caller outputs with callee inputs -> flow; candidates, no bindings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "startPou": {
+            "type": "string"
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "startPou"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_version",
+      "description": "Read server version and registered features.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "reset_graph",
+      "description": "Clear indexed graph with force=true -> deleted counts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "force": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_file_entities",
+      "description": "List file POUs/types/declaration lists -> entities.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filePath": {
+            "type": "string",
+            "description": "Path returned by search; relative to workspace."
+          },
+          "entityTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "POU/TYPE/VAR_GLOBAL."
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "filePath"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_graph",
+      "description": "Read paginated POU/TYPE graph -> nodes/edges/nextCursor; join by id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "includeTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_entity_source",
+      "description": "Read current source -> entity/source/startLine/endLine; ranges may be stale.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entityName": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string",
+            "description": "POU/TYPE; empty tries both."
+          },
+          "contextLines": {
+            "type": "integer",
+            "default": 5,
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "entityName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "detect_code_clones",
+      "description": "Compare declaration signatures -> clones; not source bodies.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "minVariables": {
+            "type": "integer",
+            "default": 3,
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "all",
+              "pou",
+              "type"
+            ],
+            "default": "all",
+            "description": "all: POUs only; type: STRUCTs."
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "obsidian_export",
+      "description": "Publish recoverable Obsidian pages -> stats; reports source/manual-edit conflicts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "vaultPath": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "full",
+              "incremental"
+            ],
+            "default": "incremental"
+          },
+          "includeMermaid": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "vaultPath"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "instructions": "IEC 61131-3 Structured Text. directory selects workspace; omitted uses active workspace. Reuse index; reindex edits. Finish indexing before analysis. hasMore without nextCursor means truncation. Summarize results."
+}

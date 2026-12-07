@@ -48,9 +48,13 @@ obsidian-vault/
 trust-platform-main/
 .*.bun-build
 
-# Built binaries (assembled from sources via `bun run build` and `cargo build -p trust-lsp`)
+# Native binaries and distribution outputs
 bin/*.exe
 bin/*.bin
+/bin/st-graph-rag-mcp
+/bin/trust-lsp
+/dist-release/
+/baseline-bun/
 
 # Workspace untracked dirs (local drafts)
 .opencode/architecture/

@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const nativeBackend = Boolean(process.env.STGRAPH_TEST_BINARY);
+const baseURL = nativeBackend ? "http://127.0.0.1:61131" : "http://127.0.0.1:4173";
+
 export default defineConfig({
 	testDir: "./tests/browser",
 	fullyParallel: true,
@@ -9,7 +12,7 @@ export default defineConfig({
 	timeout: 45_000,
 	reporter: [["list"], ["html", { open: "never" }]],
 	use: {
-		baseURL: "http://127.0.0.1:4173",
+		baseURL,
 		launchOptions: {
 			executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
 		},
@@ -21,8 +24,9 @@ export default defineConfig({
 	},
 	projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 	webServer: {
-		command: "bun run preview --host 127.0.0.1 --port 4173 --strictPort",
-		url: "http://127.0.0.1:4173",
-		reuseExistingServer: !process.env.CI,
+		command: nativeBackend ? "python ../../scripts/run-rust-ui-server.py" : "bun run preview --host 127.0.0.1 --port 4173 --strictPort",
+		url: `${baseURL}/healthz`,
+		reuseExistingServer: !nativeBackend && !process.env.CI,
+        timeout: 120_000,
 	},
 });

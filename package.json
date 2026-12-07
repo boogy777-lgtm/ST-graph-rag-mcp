@@ -1,7 +1,7 @@
 {
 	"name": "@boogy777-lgtm/st-graph-rag-mcp",
 	"version": "3.0.0-rc.1",
-	"description": "MCP server for ST (Structured Text) CODESYS code analysis with graph-based representations and SQLite-based graph queries",
+	"description": "Native Rust MCP server; root package contains development tooling only",
 	"license": "MIT",
 	"author": "Ruslan Semenishin",
 	"homepage": "https://github.com/boogy777-lgtm/ST-graph-rag-mcp#readme",
@@ -22,59 +22,33 @@
 		"structured-text",
 		"st",
 		"plc",
-		"typescript",
 		"sqlite",
 		"lsp",
 		"obsidian",
 		"trust-lsp",
-		"bun"
+		"rust"
 	],
 	"type": "module",
-	"main": "bin/st-graph-rag-mcp.exe",
-	"bin": {
-		"st-graph-rag-mcp": "bin/st-graph-rag-mcp.exe"
-	},
-	"files": [
-		"bin/st-graph-rag-mcp.exe",
-		"README.md",
-		"LICENSE",
-		"CHANGELOG.md"
-	],
 	"scripts": {
-		"setup": "bun run scripts/setup.ts",
-		"build": "bun run scripts/build.ts",
-		"build:watch": "bun run --watch scripts/build.ts",
-		"typecheck": "tsc --noEmit",
-		"lint": "biome check src/ scripts/",
-		"lint:fix": "biome check --write src/ scripts/",
-		"format": "biome format --write src/ scripts/",
-		"test": "bun run scripts/run-tests.js",
-		"smoke": "bun run scripts/smoke.js",
-		"obsidian:export": "bun run src/index.ts export-obsidian",
-		"obsidian:export:build": "bun run src/index.ts export-obsidian",
-		"obsidian:export:force": "bun run src/index.ts export-obsidian --full",
-		"clean": "bun run scripts/clean.ts",
-		"prepublishOnly": "bun run build && bun run smoke",
-		"publish:npm": "bun publish",
-		"pack:dry": "bun pm pack --dry-run"
+		"build": "python scripts/build-rust.py --release",
+		"package": "python scripts/package-rust.py",
+		"typecheck": "bun --cwd src/ui run typecheck",
+		"lint": "biome check src/ui",
+		"lint:fix": "biome check --write src/ui",
+		"format": "cargo fmt --all",
+		"format:ui": "biome format --write src/ui",
+		"test": "cargo test --workspace --locked",
+		"test:ui": "bun --cwd src/ui run test:unit",
+		"test:browser": "bun --cwd src/ui run test:e2e",
+		"check:rust": "cargo fmt --all -- --check && cargo clippy --workspace --all-targets --locked -- -D warnings"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.2.4",
 		"@commitlint/cli": "^20.1.0",
-		"@commitlint/config-conventional": "^20.0.0",
-		"@types/bun": "latest",
-		"typescript": "^5.9.2"
-	},
-	"dependencies": {
-		"@modelcontextprotocol/sdk": "^1.5.0",
-		"yaml": "^2.8.1",
-		"zod": "^3.23.0",
-		"zod-to-json-schema": "^3.23.0"
-	},
-	"engines": {
-		"bun": ">=1.4.5"
+		"@commitlint/config-conventional": "^20.0.0"
 	},
 	"trustedDependencies": [
 		"@biomejs/biome"
-	]
+	],
+	"private": true
 }

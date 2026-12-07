@@ -1,10 +1,10 @@
 # Основной план миграции ST Graph RAG на Rust
 
-Дата: 7 декабря 2026 года. **Статус: R1 завершён как этап контрактов и работающего вертикального среза. Следующий этап — R2; полная миграция и приёмка продукта продолжаются.**
+Дата: 7 декабря 2026 года. **Статус реализации: R1–R4 перенесены в native Rust; R5/R6 проверяются на полном release artifact.** Все 21 tool, resources, HTTP/WS, индексирование и экспорт выполняются в Rust. Серверный TypeScript/Bun код удалён из ветки миграции после полного локального product replay; переключение main требует artifact/CI gates ниже.
 
-Результат R1, команды проверки и границы реализованного интерфейса описаны в [RUST-R1-IMPLEMENTATION.md](RUST-R1-IMPLEMENTATION.md); итоговые Windows/Linux отчёты сохранены в [CI evidence](evidence/rust-r1/ci-47757105494/README.md). Работают четыре MCP tools и один ресурс, SQLite owner и миграции, embedded HTTP UI, source snapshot, MCP/LSP transport и управляемое завершение процессов. Production остаётся TypeScript/Bun до R5/R6.
+Полная реализация, доказательства и ограничения описаны в [RUST-COMPLETE-IMPLEMENTATION.md](RUST-COMPLETE-IMPLEMENTATION.md), переход и backup/rollback — в [RUST-CUTOVER.md](RUST-CUTOVER.md). Исторический результат R1 описан в [RUST-R1-IMPLEMENTATION.md](RUST-R1-IMPLEMENTATION.md); его Windows/Linux отчёты сохранены отдельно в [CI evidence](evidence/rust-r1/ci-47757105494/README.md) и не заменяют проверки текущего продукта.
 
-Этот документ заменяет [план Go](GO-MIGRATION-PLAN.md). Go-документы сохраняются как история рассмотренной альтернативы и не задают следующие работы. Действующий сервер до завершения миграции остаётся TypeScript/Bun. Подготовленный ранее единый CLI используется как исходный контракт Rust-переноса.
+Этот документ заменяет [план Go](GO-MIGRATION-PLAN.md). Go-документы сохраняются как история рассмотренной альтернативы и не задают следующие работы. Подготовленный ранее единый CLI и immutable Bun baseline используются как исходный контракт переноса, а не как runtime нового сервера.
 
 Обязательный комплект решений:
 

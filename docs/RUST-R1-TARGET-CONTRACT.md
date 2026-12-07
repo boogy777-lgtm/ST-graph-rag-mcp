@@ -104,3 +104,21 @@ Export получает один согласованный owned DB snapshot д
 D-MCP-SCALAR также фиксирует конечный числовой диапазон JSON parser: raw `1e309`/`-1e309` в arguments отбрасываются как непредставимые scalar, хотя Bun превращает их в Infinity и возвращает tool validation error. Это отдельное ограничение от safe-integer диапазона RPC IDs: конечное `9007199254740992` в произвольном argument не отбрасывается transport и проходит к обычной проверке типа. Все три случая записаны в framing corpus.
 
 Остановка stdio — отдельный lifecycle contract: signal должен закрыть процесс при открытом клиентском stdin после остановки listener/workspaces/DB и принадлежащих I/O потоков. Завершение с подтверждённым cleanup и ошибка неподтверждённого OS cleanup различаются; timeout не переименовывается в успешное закрытие.
+
+## 8. Уточнения полного Rust-продукта
+
+### D-METADATA и D-PUBLIC-ID
+
+Каталог сохраняет 21 прежнее имя инструмента и JSON в `content[].text`. Описания — короткие директивы; общие правила выполнения находятся один раз в MCP `instructions`. `directory` опубликован у 18 инструментов, которые его поддерживают. Повторяющийся необязательный `$schema` не передаётся в каждом input schema. `outputSchema` не добавляется: автоматическая распаковка результата некоторыми code-mode клиентами изменила бы прежнюю форму ответа. Обязательные типы, defaults, enum и ограничения чисел остаются в schema и codec. Полный каталог хранится в `crates/stgraph-app/src/mcp/catalog.json`, измерение — в `docs/evidence/rust-complete/mcp-metadata.json`.
+
+`get_graph`, `list_file_entities` и `state_machine` сохраняют публичные ID сущностей: рёбра можно соединить с узлами и использовать stable identity. Остальные компактные проекции сохраняют прежнее удаление внутренних ID. Относительный `filePath`, возвращённый запросом, принимается `list_file_entities` относительно захваченного workspace. Физический canonical path служит ключом владельца; сохранённый logical path и request logical path не заменяются Windows verbatim prefix или symlink target в wire presentation.
+
+### D-EXPORT-ORDER и D-EXPORT-COMPLETE
+
+Индекс vault сортируется детерминированно по UTF-16, вместо зависимого от платформы/locale JavaScript `localeCompare`. TYPE Used By использует настоящие `USES_TYPE`; индекс включает также POU категорий, не попавших в PROGRAM/FUNCTION_BLOCK/FUNCTION/METHOD. Это явные исправления полноты и воспроизводимости экспорта. Страницы и ссылки проверяются byte golden fixtures с отдельными ожидаемыми поправками формата v2.
+
+### D-SOURCE-LIMIT
+
+Индексирование, `get_entity_source` и экспорт ограничивают один исходный файл **4 MiB raw bytes**. Ровно 4 MiB допускаются; следующий byte вызывает явную ошибку, а не усечение. Чтение проверяет лимит по полученным bytes, включая рост файла после `stat`. Для индексирования сохраняются предыдущие definitions, references, hash, timestamps и diagnostics; только `index_version` неудачного файла становится 0 (dirty), чтобы повторная попытка не была пропущена. `get_entity_source` сообщает ошибку чтения. Экспорт прекращается до публикации новых страниц с `Export resource limit`; прежние файлы vault сохраняются. Ограничение относится к исходному файлу, а не только запрошенному диапазону строк.
+
+Дополнительные пределы: scan — 100 000 файлов, semantic call sites — 250 000 на файл; экспорт — 256 MiB для captured sources вместе с индексом строк, 128 MiB manifest, publication batch — 64 записи / 16 MiB. Превышение даёт ошибку до успешной публикации соответствующей операции. Эти budgets ограничивают накопление данных; они не являются обещанием фиксированной задержки произвольного LSP/SQL/OS вызова. External `verify-rust-product.py` проверяет границу source, ошибки трёх инструментов и неизменность всех persisted facts при отказе.
