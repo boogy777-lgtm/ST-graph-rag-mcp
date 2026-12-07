@@ -1,0 +1,194 @@
+{
+  "repository": "boogy777-lgtm/ST-graph-rag-mcp",
+  "runId": 47853820931,
+  "runNumber": 61,
+  "jobId": 146749281537,
+  "jobConclusion": "failure",
+  "jobUrl": "https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47853820931/job/146749281537",
+  "source": {
+    "revision": "654a9c7defd52caa1ae185ad1f7af8a3b5f31f08",
+    "dirty": false,
+    "cargoLockSha256": "cd1fae59f138d53d9ebe7a282f5dbf7fb55514ee841ba8cab25c893186b2a69c"
+  },
+  "target": "x86_64-pc-windows-msvc",
+  "profile": "release",
+  "version": "3.0.0-rc.1",
+  "trust": {
+    "revision": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "gitlink": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "dirty": false,
+    "cargoLockSha256": "d8a19c2928c310e70a656db7a031cecab3c1301ed8f71cc2f0f66eb6e8473e7b"
+  },
+  "archive": null,
+  "githubArtifacts": [
+    {
+      "id": 16075839099,
+      "name": "native-evidence-x86_64-pc-windows-msvc-654a9c7defd52caa1ae185ad1f7af8a3b5f31f08",
+      "size_in_bytes": 44363,
+      "digest": "sha256:d88b312e8e7ef3ca83eef988745e552a452b86c368e992aba59a19dfccead634",
+      "created_at": "2026-12-07T15:35:36Z",
+      "expires_at": "2027-01-06T15:35:35Z"
+    }
+  ],
+  "checks": {
+    "normalization": {
+      "passed": 6,
+      "failed": 0,
+      "source": "job.log"
+    },
+    "cargo": {
+      "passed": 182,
+      "failed": 0,
+      "ignored": 1
+    },
+    "realTrust": {
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    },
+    "uiUnit": {
+      "passed": 35,
+      "failed": 0,
+      "expectCalls": 116
+    },
+    "fullProduct": {
+      "passed": 628,
+      "failed": 0
+    },
+    "upgradeRollback": {
+      "passed": 28,
+      "failed": 0
+    },
+    "paired": {
+      "passed": true,
+      "comparisons": 9,
+      "failedComparisons": 0,
+      "alternatingSamples": 6,
+      "startupSamples": {
+        "rust": 20,
+        "bun": 20
+      }
+    },
+    "framing": {
+      "passed": 62,
+      "failed": 0
+    },
+    "shutdown": {
+      "passed": 6,
+      "failed": 1,
+      "cases": [
+        {
+          "case": "before-initialize",
+          "signal": "CTRL_BREAK_EVENT",
+          "exitCode": 0,
+          "signalToExitMs": 15.99999999996271,
+          "stdinOpenAtExit": true,
+          "discoveryRestored": true,
+          "listenerReleased": true,
+          "passed": true,
+          "forcedKill": false
+        },
+        {
+          "case": "initialized",
+          "signal": "CTRL_BREAK_EVENT",
+          "exitCode": 0,
+          "signalToExitMs": 30.99999999994907,
+          "stdinOpenAtExit": true,
+          "databaseClosed": true,
+          "discoveryRestored": true,
+          "listenerReleased": true,
+          "passed": true,
+          "forcedKill": false
+        },
+        {
+          "case": "partial-frame",
+          "signal": "CTRL_BREAK_EVENT",
+          "exitCode": 0,
+          "signalToExitMs": 31.000000000062755,
+          "stdinOpenAtExit": true,
+          "databaseClosed": true,
+          "discoveryRestored": true,
+          "listenerReleased": true,
+          "passed": true,
+          "forcedKill": false
+        },
+        {
+          "case": "blocked-output",
+          "passed": false,
+          "error": "AssertionError(\"exited during startup: b'[st-graph-rag-mcp] Access is denied. (os error 5)\\\\n'\")"
+        },
+        {
+          "case": "blocked-output-eof",
+          "signal": "stdin EOF",
+          "backpressureRequests": 64,
+          "inputWriterCompleteBeforeSignal": true,
+          "exitCode": 0,
+          "signalToExitMs": 8047.0000000000255,
+          "stdinOpenAtExit": false,
+          "responseDelivery": "abandoned: client kept stdout unread",
+          "drainDeadlineObserved": true,
+          "closeDeadlineObserved": true,
+          "databaseClosed": true,
+          "discoveryRestored": true,
+          "listenerReleased": true,
+          "passed": true,
+          "forcedKill": false
+        },
+        {
+          "case": "closed-output",
+          "signal": "stdout peer closed; no signal sent",
+          "backpressureRequests": 1,
+          "inputWriterCompleteBeforeSignal": true,
+          "exitCode": 1,
+          "signalToExitMs": 0.0,
+          "stdinOpenAtExit": true,
+          "outputFailureReported": true,
+          "databaseClosed": true,
+          "discoveryRestored": true,
+          "listenerReleased": true,
+          "passed": true,
+          "forcedKill": false
+        },
+        {
+          "case": "console-input",
+          "signal": "CTRL_BREAK_EVENT",
+          "exitCode": 0,
+          "signalToExitMs": 15.99999999996271,
+          "stdinOpenAtExit": true,
+          "discoveryRestored": true,
+          "listenerReleased": true,
+          "passed": true,
+          "forcedKill": false
+        }
+      ]
+    },
+    "nativePackage": {
+      "status": "not_run"
+    },
+    "browser": {
+      "status": "not_run"
+    },
+    "extractedArchive": {
+      "status": "not_run"
+    },
+    "negativeCleanup": {
+      "status": "not_run"
+    }
+  },
+  "verification": {
+    "downloadedEvidenceDigestMatchesGitHub": true,
+    "recordedBinaryHashesAgreeAcrossExecutedReports": true,
+    "packagedBinaryBytesAvailable": false,
+    "nativeArchiveAvailable": false
+  },
+  "rawReports": {
+    "build-artifacts.json": {
+      "sha256": "34975af287a391b572cd798df19b04cb20a6c38c8e7b9e66a1b7c6452b0b65a9",
+      "bytes": 2114
+    },
+    "shutdown-contract.json": {
+      "sha256": "b3d5dfaa83ad010155d7f1d57c6dab1fafe1f021083b663b0f3acf5bbdad96e2",
+      "bytes": 3941
+    }
+  }
+}

@@ -70,7 +70,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify comparison harness normalization
+      - name: Verify Python acceptance probes
         run: python -m unittest discover -s scripts/tests
 
       - name: Prepare evidence directory

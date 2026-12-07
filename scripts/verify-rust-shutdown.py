@@ -21,6 +21,8 @@ import threading
 import time
 import urllib.request
 
+from discovery_reader import open_discovery
+
 
 CASES = ("before-initialize", "initialized", "partial-frame", "blocked-output", "blocked-output-eof", "closed-output")
 OLD_PORT = b"previous owner: port\r\n"
@@ -102,7 +104,8 @@ def run_case(binary: Path, case: str, timeout: float) -> dict:
             while True:
                 require(child.poll() is None, f"exited during startup: {bytes(stderr)!r}")
                 try:
-                    port_info = json.loads(port_file.read_bytes())
+                    with open_discovery(port_file) as stream:
+                        port_info = json.load(stream)
                     if port_info.get("pid") == child.pid:
                         break
                 except (ValueError, FileNotFoundError):

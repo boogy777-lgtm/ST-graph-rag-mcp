@@ -39,7 +39,7 @@ The upstream negative archive-cleanup regression also ran against the same clean
 
 ## Platform acceptance
 
-[CI #59](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47849225306) runs the exact pushed commit `aa9d7b122a6c5cf25716a3a56e5731a778938f3b`. These reports predate the final acceptance follow-up: preserving raw path suffix spelling, retaining two HTTP tests after integration, adding the outer-cleanup failure gate and saving evidence. Rust runtime and UI implementation source is unchanged in that follow-up; its exact-head CI still verifies the combined acceptance changes separately.
+[CI #59](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47849225306) runs the exact pushed commit `aa9d7b122a6c5cf25716a3a56e5731a778938f3b`. These reports predate the acceptance follow-up at `654a9c7`: preserving raw path suffix spelling, retaining two HTTP tests after integration, adding the outer-cleanup failure gate and saving evidence. That follow-up preserved runtime/UI implementation source. The subsequent observer fix below also adds native startup error context and a partial-publication recovery test; its exact-head CI is separate.
 
 ### Ubuntu 24.04, x86_64-unknown-linux-gnu
 
@@ -113,5 +113,17 @@ Incremental-export pair medians are Rust 40.753/41.037/40.950 ms against Bun 1.4
 The disposition retains these measured regressions explicitly under the plan's review criterion. All nine semantic comparisons passed, and the source/snapshot/ownership/publication/recovery guarantees listed in the Linux review remain enabled. The measurements do not identify the contribution of individual mechanisms, filesystem behavior or scheduling, and do not establish that the additional export cost is unavoidable. Favorable startup, memory or query observations do not establish export performance parity or an industrial-project SLA.
 
 Browser interaction/accessibility checks are distinct from native shutdown checks: Playwright forces its Windows fixture process tree to stop, so successful Windows browser tests do not establish graceful Python fixture teardown.
+
+## CI #61 Windows startup failure and observer correction
+
+[CI #61](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47853820931) tested clean source `654a9c7defd52caa1ae185ad1f7af8a3b5f31f08`. Ubuntu passed every gate, including the new negative archive-cleanup regression. Windows passed its 182 Rust tests, explicit real Trust, 628 product checks, upgrade/rollback, paired comparisons and framing, then failed one of seven shutdown scenarios during startup. Its browser/archive gates were not run and no Windows product ZIP was uploaded. The [failed-run summary](ci-47853820931-windows-failed/summary.json), [unchanged shutdown report](ci-47853820931-windows-failed/shutdown-contract.json) and [build manifest](ci-47853820931-windows-failed/build-artifacts.json) retain that outcome.
+
+The failing `blocked-output` scenario received `Access is denied. (os error 5)` before discovery completed and before it applied output backpressure. The native startup banner was absent; stdio worker initialization occurs after that banner. The old message did not identify an operation or path, so the exact failing OS call cannot be established from that log alone.
+
+The observer was polling an existing `ui.port` with ordinary Python reads while the application atomically replaced it. A Windows reader must permit delete sharing for concurrent rename/replacement; [Microsoft documents that sharing contract](https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-createfilea). The corrected `open_discovery` uses a pointer-safe `CreateFileW` handle with read/write/delete sharing and transfers ownership to a Python binary stream. Only startup polling changes. Existing post-shutdown handle checks, timeouts, process exits, signal/backpressure assertions and atomic publication remain intact; no process restart or broad filesystem retry is added.
+
+Two deterministic Windows probes hold readers open across replacement: an ordinary reader must deny replacement until closed, while the corrected observer must permit replacement, retain its old bytes and expose the new bytes to a new reader. Portable probes cover byte-preserving Unicode paths, missing-file errors and descriptor closure on exceptions. These Windows probes are deliberately skipped on Linux and must execute in the next Windows CI; a Linux pass is not their proof.
+
+Native startup diagnostics now distinguish workspace/runtime setup, signal registration, telemetry, HTTP/discovery and the individual discovery file operation/path. A Rust failure-path test makes `ui.url.txt` a directory after establishing a previous `ui.port`; startup must fail with context and restore the original port file. The observer conflict is a concrete defect addressed by the fix and is consistent with the CI symptom, while the added context preserves visibility of any different cause on a future run.
 
 The supported semantic boundaries remain in the [parity matrix](../../../RUST-PARITY-MATRIX.md) and [cutover guide](../../../RUST-CUTOVER.md). All source-size, export ownership, bounded telemetry and dependency-reanalysis limitations continue to apply.

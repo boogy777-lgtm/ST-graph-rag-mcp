@@ -18,6 +18,8 @@ Evidence is tied to the source revision, executable hash, harness and platform r
 
 The recorded executable implementation is subsequently retained in the integrated branch. A final acceptance follow-up keeps the exact raw path suffix when normalizing Windows roots, restores two unique HTTP regressions after integration, and includes the new outer-cleanup failure gate. Its exact-head CI is separate from the successful aa9d7b1 run; the earlier reports are not relabelled.
 
+CI #61 subsequently passed on Ubuntu but Windows encountered an access error during startup of one shutdown scenario. The [continuation report](continuation/README.md#ci-61-windows-startup-failure-and-observer-correction) retains that failure and explains the discovery-reader correction, deterministic Windows sharing probes, additional native startup context and partial-publication recovery test. The complete Windows run must pass after that correction before the new artifact receives acceptance.
+
 ## Earlier CI observations
 
 [Run 47839177899](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47839177899), PR head `41997efd623249b86ff2f03ab36647b7564e00e1`:
