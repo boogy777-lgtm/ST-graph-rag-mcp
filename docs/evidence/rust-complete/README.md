@@ -2,7 +2,23 @@
 
 Evidence is tied to the source revision, executable hash, harness and platform recorded in each file. A successful old report does not verify subsequent fixes. The native backend has been implemented and the Bun runtime sources/dependencies removed; final Windows/Linux acceptance of the integrated cutover revision is tracked separately.
 
-## CI observations
+## Windows and Linux acceptance at aa9d7b1
+
+[CI #59](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47849225306) completed successfully on the exact pushed commit `aa9d7b122a6c5cf25716a3a56e5731a778938f3b`. [The continuation evidence](continuation/README.md) preserves raw reports, source/artifact hashes, the separate clean local build, and the measured export regressions.
+
+| Gate | Ubuntu 24.04 | Windows 2022 |
+|---|---:|---:|
+| Cargo workspace passed | 179 | 182 |
+| Explicit real Trust passed | 2 | 1 |
+| UI unit / native browser passed | 35 / 18 | 35 / 18 |
+| Complete product with independent Bun passed | 628 | 628 |
+| Upgrade/rollback checks passed | 28 | 28 |
+| Paired full/edit/delete comparisons passed | 9 | 9 |
+| Extracted product checks passed | 589 | 589 |
+
+The recorded executable implementation is subsequently retained in the integrated branch. A final acceptance follow-up keeps the exact raw path suffix when normalizing Windows roots, restores two unique HTTP regressions after integration, and includes the new outer-cleanup failure gate. Its exact-head CI is separate from the successful aa9d7b1 run; the earlier reports are not relabelled.
+
+## Earlier CI observations
 
 [Run 47839177899](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47839177899), PR head `41997efd623249b86ff2f03ab36647b7564e00e1`:
 

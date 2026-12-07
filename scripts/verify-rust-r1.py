@@ -167,11 +167,11 @@ def normalized_fact_field(field: str, value: Any, workspace: Path | PureWindowsP
         return value
     if ".." in relative.parts:
         return value
-    if not relative.parts:
-        return "$WORKSPACE"
-    separator = "\\" if "\\" in value else "/"
-    suffix = str(relative) if separator == "\\" else relative.as_posix()
-    return "$WORKSPACE" + separator + suffix
+    prefix = re.escape(str(workspace).rstrip("\\/")).replace(r"\\", r"[\\/]")
+    match = re.match(r"^" + prefix + r"(?=$|[\\/])", value, re.IGNORECASE)
+    if match is None:
+        return value
+    return "$WORKSPACE" + value[match.end():]
 
 
 def json_text(value: Any) -> str:

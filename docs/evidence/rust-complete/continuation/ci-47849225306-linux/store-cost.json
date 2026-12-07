@@ -1,0 +1,1525 @@
+{
+  "scope": "Native typed store cost and correctness evidence; synthetic corpus, not product/LSP/HTTP throughput",
+  "revision": "aa9d7b122a6c5cf25716a3a56e5731a778938f3b",
+  "workingTree": "",
+  "profile": "debug",
+  "target": "x86_64-unknown-linux-gnu",
+  "platform": {
+    "system": "Linux",
+    "release": "7.0.0-1020-azure",
+    "machine": "x86_64",
+    "logicalCpus": 4
+  },
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "artifact": {
+    "name": "stgraph_app-4eacdabb22e6ffdd",
+    "bytes": 169954880,
+    "sha256": "7f49bb710a302f0cce89fc68793cc6e1e4ffce3e717fadab76b048bdf1f6bf3c"
+  },
+  "buildCommand": [
+    "/home/runner/.cargo/bin/cargo",
+    "test",
+    "--locked",
+    "-p",
+    "stgraph-app",
+    "--lib",
+    "--no-run",
+    "--message-format=json",
+    "--target",
+    "x86_64-unknown-linux-gnu"
+  ],
+  "testCommand": [
+    "/home/runner/work/ST-graph-rag-mcp/ST-graph-rag-mcp/target/x86_64-unknown-linux-gnu/debug/build/stgraph-app/4eacdabb22e6ffdd/out/stgraph_app-4eacdabb22e6ffdd",
+    "cost",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "harnessTimeoutSeconds": 180,
+  "timeoutQualification": "Harness watchdog only; production queries have cancellation checkpoints and finite traversal depth, not an automatic wall-clock timeout",
+  "inputs": [
+    {
+      "path": "crates/stgraph-app/src/store/analysis.rs",
+      "sha256": "55d9b101b2d2b55f26ea29e18d817e7c0e2016bada8e5fe1b529f0f7b5866ba2"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/analysis_types.rs",
+      "sha256": "6a4263c74aaafb00ce5e59a0a2762c5f8641ca0be80c5c50df3009f48f029f4c"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/api.rs",
+      "sha256": "67cdbde83f8a3637d6649d85924316b8c3eaa239bc7e5b48a63910c00ee47b79"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/catalog.rs",
+      "sha256": "79d34016dc2df2d9cfa2cfb40cfcc2b3c9c0b7895bc70fdc854a69a76048d417"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/mod.rs",
+      "sha256": "2ba976209a49e3e1900f1064d5e90f84977207835a4a880f8f4b0d33507db478"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/projections.rs",
+      "sha256": "e572e275663aa4eae2a689535138cdda220bd11bbe422c0c2fc2b1edd26de343"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/query.rs",
+      "sha256": "14bcf8d282758e3daec61331309dc18107f95bae6e3c2bff452026f26209accb"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/query_types.rs",
+      "sha256": "bdca6c057741761fe2001e84af4be417ee5a46471c008a9a0a80c42474c92eff"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/read.rs",
+      "sha256": "fd8e40566c610394ff57b0cc53b1835635f886cb7e371e001ce7cacd442b91ba"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/rows.rs",
+      "sha256": "4cf15275d9c0720f50448428f5ef7bf60fc5bbc16cc8cd5a6008aae0402bfbe0"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/schema.rs",
+      "sha256": "9f8bb4ce1b16111feda12aa3fe0e80559535305e5b692aabc51ef55059859475"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/search.rs",
+      "sha256": "a5aa3e41d388eb62f5fabcab14eb1716eefcbd23835acf84410fbb5bc5d62393"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/sql/base.sql",
+      "sha256": "80052c4d3b265b7b425fe629886543dec454bc8d65e45823d4c200a8e1d4f165"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/sql/v5.sql",
+      "sha256": "99faf07ad40ec2602ef87e2c6b053f244675a3cb0c1b5b7768631218b7147cad"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/tests/graph_cost.rs",
+      "sha256": "57f140f95704ebba3a36342a00f459e6a15bbfb7f1ff9c3692e08af69cd63d19"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/tests/publication_cost.rs",
+      "sha256": "3a6f6263b1f244f98da8bb9e61e639c85d71de0fb6e1d902a0a5f337cd7e6b90"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/tests.rs",
+      "sha256": "dfc6ff35dd09a76e0368fbb8f6861f4e0c3924b070cf9e584fd9991cf5a24307"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/types.rs",
+      "sha256": "4ceff0c1571afaaf60831f6fe7724122fa542e63be7504f80cf50541c8e79ac4"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/write.rs",
+      "sha256": "64ad8366f58b1702bd0678673cc42bf4b5556e57e9d93678bda0153ad3638bad"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256": "3c0037bde0b3bd27c787c2f02f0f4ca967a655f38d792821ddcf940dff390cd5"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "b27a0503fee1cad6c99794136c380365bc75d05bde024cbef0467cfe65cb14ac"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "sha256": "a28f5dcc5cbeb3fe45425efaf10a4bb1a46cd22b50af04328f394b39a3fd1636"
+    },
+    {
+      "path": "crates/stgraph-app/Cargo.toml",
+      "sha256": "f2e83cec3ac9ac09f141f6620d5a46626a27aeaaa583df822e8d24b35a0299c3"
+    },
+    {
+      "path": "scripts/measure-rust-store.py",
+      "sha256": "7b601bae6fc9ac1fb62b8cc473fa323780952a907660b220e33580e9c9635432"
+    }
+  ],
+  "graph": {
+    "scope": "Typed SQLite owner queries; synthetic exact-cardinality corpus; not an end-to-end LSP or fixed-latency guarantee",
+    "profile": "debug",
+    "sqlite_version": "3.54.1",
+    "sqlite_source_id": "2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76",
+    "warmup_runs": 1,
+    "measured_runs": 5,
+    "timing": "owner queue submission through reply; data publication excluded; same connection per scenario; VM progress every1000 instructions",
+    "measurements": [
+      {
+        "scenario": "empty",
+        "nodes": 1,
+        "edges": 0,
+        "query": {
+          "operation": "health"
+        },
+        "proof": {
+          "max_call_depth": 0
+        },
+        "samples": [
+          {
+            "elapsed_ms": 0.125539,
+            "sqlite_vm_steps_lower_bound": 0
+          },
+          {
+            "elapsed_ms": 0.146251,
+            "sqlite_vm_steps_lower_bound": 0
+          },
+          {
+            "elapsed_ms": 0.111779,
+            "sqlite_vm_steps_lower_bound": 0
+          },
+          {
+            "elapsed_ms": 0.138349,
+            "sqlite_vm_steps_lower_bound": 0
+          },
+          {
+            "elapsed_ms": 0.149085,
+            "sqlite_vm_steps_lower_bound": 0
+          }
+        ],
+        "median_ms": 0.138349,
+        "p95_ms": 0.149085
+      },
+      {
+        "scenario": "diamonds_24",
+        "nodes": 73,
+        "edges": 96,
+        "query": {
+          "operation": "call_chain",
+          "root": "join-000",
+          "depth": 100,
+          "limit": 10
+        },
+        "proof": {
+          "total_edge_depth_rows": 96,
+          "returned_rows": 10,
+          "maximum_depth": 48,
+          "edge_depth_upper_bound": 9600,
+          "expected_count": "4 * layers; 2^layers root-to-terminal paths collapse at each join",
+          "unique_call_sites_per_depth": true,
+          "limited_result_is_full_prefix": true
+        },
+        "samples": [
+          {
+            "elapsed_ms": 0.633185,
+            "sqlite_vm_steps_lower_bound": 8000
+          },
+          {
+            "elapsed_ms": 0.593875,
+            "sqlite_vm_steps_lower_bound": 8000
+          },
+          {
+            "elapsed_ms": 0.601417,
+            "sqlite_vm_steps_lower_bound": 7000
+          },
+          {
+            "elapsed_ms": 0.604161,
+            "sqlite_vm_steps_lower_bound": 8000
+          },
+          {
+            "elapsed_ms": 0.576951,
+            "sqlite_vm_steps_lower_bound": 8000
+          }
+        ],
+        "median_ms": 0.601417,
+        "p95_ms": 0.633185
+      },
+      {
+        "scenario": "diamonds_24",
+        "nodes": 73,
+        "edges": 96,
+        "query": {
+          "operation": "health"
+        },
+        "proof": {
+          "max_call_depth": 48
+        },
+        "samples": [
+          {
+            "elapsed_ms": 0.7902020000000001,
+            "sqlite_vm_steps_lower_bound": 9000
+          },
+          {
+            "elapsed_ms": 0.78905,
+            "sqlite_vm_steps_lower_bound": 10000
+          },
+          {
+            "elapsed_ms": 0.777843,
+            "sqlite_vm_steps_lower_bound": 9000
+          },
+          {
+            "elapsed_ms": 0.771053,
+            "sqlite_vm_steps_lower_bound": 11000
+          },
+          {
+            "elapsed_ms": 0.7686700000000001,
+            "sqlite_vm_steps_lower_bound": 10000
+          }
+        ],
+        "median_ms": 0.777843,
+        "p95_ms": 0.7902020000000001
+      },
+      {
+        "scenario": "diamonds_48",
+        "nodes": 145,
+        "edges": 192,
+        "query": {
+          "operation": "call_chain",
+          "root": "join-000",
+          "depth": 100,
+          "limit": 10
+        },
+        "proof": {
+          "total_edge_depth_rows": 192,
+          "returned_rows": 10,
+          "maximum_depth": 96,
+          "edge_depth_upper_bound": 19200,
+          "expected_count": "4 * layers; 2^layers root-to-terminal paths collapse at each join",
+          "unique_call_sites_per_depth": true,
+          "limited_result_is_full_prefix": true
+        },
+        "samples": [
+          {
+            "elapsed_ms": 0.9097120000000001,
+            "sqlite_vm_steps_lower_bound": 15000
+          },
+          {
+            "elapsed_ms": 0.850573,
+            "sqlite_vm_steps_lower_bound": 15000
+          },
+          {
+            "elapsed_ms": 0.8603379999999999,
+            "sqlite_vm_steps_lower_bound": 15000
+          },
+          {
+            "elapsed_ms": 0.858344,
+            "sqlite_vm_steps_lower_bound": 15000
+          },
+          {
+            "elapsed_ms": 0.867108,
+            "sqlite_vm_steps_lower_bound": 16000
+          }
+        ],
+        "median_ms": 0.8603379999999999,
+        "p95_ms": 0.9097120000000001
+      },
+      {
+        "scenario": "diamonds_48",
+        "nodes": 145,
+        "edges": 192,
+        "query": {
+          "operation": "health"
+        },
+        "proof": {
+          "max_call_depth": 50
+        },
+        "samples": [
+          {
+            "elapsed_ms": 1.305148,
+            "sqlite_vm_steps_lower_bound": 19000
+          },
+          {
+            "elapsed_ms": 1.316315,
+            "sqlite_vm_steps_lower_bound": 20000
+          },
+          {
+            "elapsed_ms": 1.307943,
+            "sqlite_vm_steps_lower_bound": 18000
+          },
+          {
+            "elapsed_ms": 1.298429,
+            "sqlite_vm_steps_lower_bound": 20000
+          },
+          {
+            "elapsed_ms": 1.307763,
+            "sqlite_vm_steps_lower_bound": 20000
+          }
+        ],
+        "median_ms": 1.307763,
+        "p95_ms": 1.316315
+      },
+      {
+        "scenario": "dense_cycle_8",
+        "nodes": 8,
+        "edges": 56,
+        "query": {
+          "operation": "call_chain",
+          "root": "n000",
+          "depth": 100,
+          "limit": 10
+        },
+        "proof": {
+          "total_edge_depth_rows": 5544,
+          "returned_rows": 10,
+          "maximum_depth": 100,
+          "edge_depth_upper_bound": 5600,
+          "expected_count": "(n-1) + (n-1)^2 + (depth-2)*n*(n-1), depth=100",
+          "unique_call_sites_per_depth": true,
+          "limited_result_is_full_prefix": true
+        },
+        "samples": [
+          {
+            "elapsed_ms": 17.743672,
+            "sqlite_vm_steps_lower_bound": 355000
+          },
+          {
+            "elapsed_ms": 17.733858,
+            "sqlite_vm_steps_lower_bound": 356000
+          },
+          {
+            "elapsed_ms": 17.74201,
+            "sqlite_vm_steps_lower_bound": 356000
+          },
+          {
+            "elapsed_ms": 17.784102999999998,
+            "sqlite_vm_steps_lower_bound": 356000
+          },
+          {
+            "elapsed_ms": 17.738905,
+            "sqlite_vm_steps_lower_bound": 355000
+          }
+        ],
+        "median_ms": 17.74201,
+        "p95_ms": 17.784102999999998
+      },
+      {
+        "scenario": "dense_cycle_8",
+        "nodes": 8,
+        "edges": 56,
+        "query": {
+          "operation": "health"
+        },
+        "proof": {
+          "max_call_depth": 50
+        },
+        "samples": [
+          {
+            "elapsed_ms": 0.32449900000000004,
+            "sqlite_vm_steps_lower_bound": 6000
+          },
+          {
+            "elapsed_ms": 0.335346,
+            "sqlite_vm_steps_lower_bound": 2000
+          },
+          {
+            "elapsed_ms": 0.317179,
+            "sqlite_vm_steps_lower_bound": 5000
+          },
+          {
+            "elapsed_ms": 0.310378,
+            "sqlite_vm_steps_lower_bound": 4000
+          },
+          {
+            "elapsed_ms": 0.326443,
+            "sqlite_vm_steps_lower_bound": 4000
+          }
+        ],
+        "median_ms": 0.32449900000000004,
+        "p95_ms": 0.335346
+      },
+      {
+        "scenario": "dense_cycle_8",
+        "nodes": 8,
+        "edges": 56,
+        "query": {
+          "operation": "impact",
+          "root": "n000",
+          "limit": 0
+        },
+        "proof": {
+          "minimum_depth": 1,
+          "transitive_rows": 7
+        },
+        "samples": [
+          {
+            "elapsed_ms": 0.267353,
+            "sqlite_vm_steps_lower_bound": 1000
+          },
+          {
+            "elapsed_ms": 0.250858,
+            "sqlite_vm_steps_lower_bound": 1000
+          },
+          {
+            "elapsed_ms": 0.23099899999999998,
+            "sqlite_vm_steps_lower_bound": 0
+          },
+          {
+            "elapsed_ms": 0.233792,
+            "sqlite_vm_steps_lower_bound": 1000
+          },
+          {
+            "elapsed_ms": 0.256857,
+            "sqlite_vm_steps_lower_bound": 2000
+          }
+        ],
+        "median_ms": 0.250858,
+        "p95_ms": 0.267353
+      },
+      {
+        "scenario": "dense_cycle_16",
+        "nodes": 16,
+        "edges": 240,
+        "query": {
+          "operation": "call_chain",
+          "root": "n000",
+          "depth": 100,
+          "limit": 10
+        },
+        "proof": {
+          "total_edge_depth_rows": 23760,
+          "returned_rows": 10,
+          "maximum_depth": 100,
+          "edge_depth_upper_bound": 24000,
+          "expected_count": "(n-1) + (n-1)^2 + (depth-2)*n*(n-1), depth=100",
+          "unique_call_sites_per_depth": true,
+          "limited_result_is_full_prefix": true
+        },
+        "samples": [
+          {
+            "elapsed_ms": 78.43339,
+            "sqlite_vm_steps_lower_bound": 1483000
+          },
+          {
+            "elapsed_ms": 78.437056,
+            "sqlite_vm_steps_lower_bound": 1484000
+          },
+          {
+            "elapsed_ms": 79.074147,
+            "sqlite_vm_steps_lower_bound": 1483000
+          },
+          {
+            "elapsed_ms": 78.82768499999999,
+            "sqlite_vm_steps_lower_bound": 1483000
+          },
+          {
+            "elapsed_ms": 79.503754,
+            "sqlite_vm_steps_lower_bound": 1484000
+          }
+        ],
+        "median_ms": 78.82768499999999,
+        "p95_ms": 79.503754
+      },
+      {
+        "scenario": "dense_cycle_16",
+        "nodes": 16,
+        "edges": 240,
+        "query": {
+          "operation": "health"
+        },
+        "proof": {
+          "max_call_depth": 50
+        },
+        "samples": [
+          {
+            "elapsed_ms": 0.959267,
+            "sqlite_vm_steps_lower_bound": 17000
+          },
+          {
+            "elapsed_ms": 0.956433,
+            "sqlite_vm_steps_lower_bound": 14000
+          },
+          {
+            "elapsed_ms": 0.958786,
+            "sqlite_vm_steps_lower_bound": 17000
+          },
+          {
+            "elapsed_ms": 0.947549,
+            "sqlite_vm_steps_lower_bound": 16000
+          },
+          {
+            "elapsed_ms": 0.937654,
+            "sqlite_vm_steps_lower_bound": 16000
+          }
+        ],
+        "median_ms": 0.956433,
+        "p95_ms": 0.959267
+      },
+      {
+        "scenario": "dense_cycle_16",
+        "nodes": 16,
+        "edges": 240,
+        "query": {
+          "operation": "impact",
+          "root": "n000",
+          "limit": 0
+        },
+        "proof": {
+          "minimum_depth": 1,
+          "transitive_rows": 15
+        },
+        "samples": [
+          {
+            "elapsed_ms": 0.5575410000000001,
+            "sqlite_vm_steps_lower_bound": 3000
+          },
+          {
+            "elapsed_ms": 0.527746,
+            "sqlite_vm_steps_lower_bound": 5000
+          },
+          {
+            "elapsed_ms": 0.548538,
+            "sqlite_vm_steps_lower_bound": 4000
+          },
+          {
+            "elapsed_ms": 0.548698,
+            "sqlite_vm_steps_lower_bound": 3000
+          },
+          {
+            "elapsed_ms": 0.518132,
+            "sqlite_vm_steps_lower_bound": 5000
+          }
+        ],
+        "median_ms": 0.548538,
+        "p95_ms": 0.5575410000000001
+      },
+      {
+        "scenario": "dense_cycle_32",
+        "nodes": 32,
+        "edges": 992,
+        "query": {
+          "operation": "call_chain",
+          "root": "n000",
+          "depth": 100,
+          "limit": 10
+        },
+        "proof": {
+          "total_edge_depth_rows": 98208,
+          "returned_rows": 10,
+          "maximum_depth": 100,
+          "edge_depth_upper_bound": 99200,
+          "expected_count": "(n-1) + (n-1)^2 + (depth-2)*n*(n-1), depth=100",
+          "unique_call_sites_per_depth": true,
+          "limited_result_is_full_prefix": true
+        },
+        "samples": [
+          {
+            "elapsed_ms": 448.792168,
+            "sqlite_vm_steps_lower_bound": 6053000
+          },
+          {
+            "elapsed_ms": 448.56720900000005,
+            "sqlite_vm_steps_lower_bound": 6054000
+          },
+          {
+            "elapsed_ms": 459.39117,
+            "sqlite_vm_steps_lower_bound": 6053000
+          },
+          {
+            "elapsed_ms": 451.58566,
+            "sqlite_vm_steps_lower_bound": 6054000
+          },
+          {
+            "elapsed_ms": 450.030185,
+            "sqlite_vm_steps_lower_bound": 6053000
+          }
+        ],
+        "median_ms": 450.030185,
+        "p95_ms": 459.39117
+      },
+      {
+        "scenario": "dense_cycle_32",
+        "nodes": 32,
+        "edges": 992,
+        "query": {
+          "operation": "health"
+        },
+        "proof": {
+          "max_call_depth": 50
+        },
+        "samples": [
+          {
+            "elapsed_ms": 3.19653,
+            "sqlite_vm_steps_lower_bound": 62000
+          },
+          {
+            "elapsed_ms": 3.132214,
+            "sqlite_vm_steps_lower_bound": 63000
+          },
+          {
+            "elapsed_ms": 3.121496,
+            "sqlite_vm_steps_lower_bound": 63000
+          },
+          {
+            "elapsed_ms": 3.1471250000000004,
+            "sqlite_vm_steps_lower_bound": 62000
+          },
+          {
+            "elapsed_ms": 3.1258229999999996,
+            "sqlite_vm_steps_lower_bound": 63000
+          }
+        ],
+        "median_ms": 3.132214,
+        "p95_ms": 3.19653
+      },
+      {
+        "scenario": "dense_cycle_32",
+        "nodes": 32,
+        "edges": 992,
+        "query": {
+          "operation": "impact",
+          "root": "n000",
+          "limit": 0
+        },
+        "proof": {
+          "minimum_depth": 1,
+          "transitive_rows": 31
+        },
+        "samples": [
+          {
+            "elapsed_ms": 1.390236,
+            "sqlite_vm_steps_lower_bound": 15000
+          },
+          {
+            "elapsed_ms": 1.384207,
+            "sqlite_vm_steps_lower_bound": 15000
+          },
+          {
+            "elapsed_ms": 1.388373,
+            "sqlite_vm_steps_lower_bound": 16000
+          },
+          {
+            "elapsed_ms": 1.398169,
+            "sqlite_vm_steps_lower_bound": 13000
+          },
+          {
+            "elapsed_ms": 1.384748,
+            "sqlite_vm_steps_lower_bound": 16000
+          }
+        ],
+        "median_ms": 1.388373,
+        "p95_ms": 1.398169
+      },
+      {
+        "scenario": "dense_dag_64",
+        "nodes": 64,
+        "edges": 2016,
+        "query": {
+          "operation": "call_chain",
+          "root": "n000",
+          "depth": 100,
+          "limit": 10
+        },
+        "proof": {
+          "total_edge_depth_rows": 41727,
+          "returned_rows": 10,
+          "maximum_depth": 63,
+          "edge_depth_upper_bound": 201600,
+          "expected_count": "(n-1) + binomial(n,3), n=64",
+          "unique_call_sites_per_depth": true,
+          "limited_result_is_full_prefix": true
+        },
+        "samples": [
+          {
+            "elapsed_ms": 135.066996,
+            "sqlite_vm_steps_lower_bound": 2592000
+          },
+          {
+            "elapsed_ms": 134.929839,
+            "sqlite_vm_steps_lower_bound": 2592000
+          },
+          {
+            "elapsed_ms": 134.8048,
+            "sqlite_vm_steps_lower_bound": 2591000
+          },
+          {
+            "elapsed_ms": 134.033127,
+            "sqlite_vm_steps_lower_bound": 2592000
+          },
+          {
+            "elapsed_ms": 134.03496,
+            "sqlite_vm_steps_lower_bound": 2592000
+          }
+        ],
+        "median_ms": 134.8048,
+        "p95_ms": 135.066996
+      },
+      {
+        "scenario": "dense_dag_64",
+        "nodes": 64,
+        "edges": 2016,
+        "query": {
+          "operation": "health"
+        },
+        "proof": {
+          "max_call_depth": 50
+        },
+        "samples": [
+          {
+            "elapsed_ms": 6.795567,
+            "sqlite_vm_steps_lower_bound": 125000
+          },
+          {
+            "elapsed_ms": 6.800825,
+            "sqlite_vm_steps_lower_bound": 127000
+          },
+          {
+            "elapsed_ms": 6.769458,
+            "sqlite_vm_steps_lower_bound": 126000
+          },
+          {
+            "elapsed_ms": 6.726383,
+            "sqlite_vm_steps_lower_bound": 126000
+          },
+          {
+            "elapsed_ms": 6.748816000000001,
+            "sqlite_vm_steps_lower_bound": 127000
+          }
+        ],
+        "median_ms": 6.769458,
+        "p95_ms": 6.800825
+      },
+      {
+        "scenario": "parallel_sites_and_unequal_paths",
+        "nodes": 7,
+        "edges": 9,
+        "query": {
+          "operation": "call_chain",
+          "root": "root",
+          "depth": 100,
+          "limit": 10
+        },
+        "proof": {
+          "total_edge_depth_rows": 9,
+          "returned_rows": 9,
+          "maximum_depth": 3,
+          "edge_depth_upper_bound": 900,
+          "expected_count": "3 direct + 4 at depth2 + 2 at depth3; duplicate same-site edges collapse",
+          "unique_call_sites_per_depth": true,
+          "limited_result_is_full_prefix": true
+        },
+        "samples": [
+          {
+            "elapsed_ms": 0.237157,
+            "sqlite_vm_steps_lower_bound": 1000
+          },
+          {
+            "elapsed_ms": 0.233923,
+            "sqlite_vm_steps_lower_bound": 1000
+          },
+          {
+            "elapsed_ms": 0.25843,
+            "sqlite_vm_steps_lower_bound": 1000
+          },
+          {
+            "elapsed_ms": 0.23707799999999998,
+            "sqlite_vm_steps_lower_bound": 1000
+          },
+          {
+            "elapsed_ms": 0.223717,
+            "sqlite_vm_steps_lower_bound": 1000
+          }
+        ],
+        "median_ms": 0.23707799999999998,
+        "p95_ms": 0.25843
+      },
+      {
+        "scenario": "parallel_sites_and_unequal_paths",
+        "nodes": 7,
+        "edges": 9,
+        "query": {
+          "operation": "health"
+        },
+        "proof": {
+          "max_call_depth": 3
+        },
+        "samples": [
+          {
+            "elapsed_ms": 0.19901000000000002,
+            "sqlite_vm_steps_lower_bound": 1000
+          },
+          {
+            "elapsed_ms": 0.192249,
+            "sqlite_vm_steps_lower_bound": 0
+          },
+          {
+            "elapsed_ms": 0.189185,
+            "sqlite_vm_steps_lower_bound": 1000
+          },
+          {
+            "elapsed_ms": 0.20730200000000001,
+            "sqlite_vm_steps_lower_bound": 1000
+          },
+          {
+            "elapsed_ms": 0.18964599999999998,
+            "sqlite_vm_steps_lower_bound": 1000
+          }
+        ],
+        "median_ms": 0.192249,
+        "p95_ms": 0.20730200000000001
+      },
+      {
+        "scenario": "self_cycle_with_tail",
+        "nodes": 3,
+        "edges": 3,
+        "query": {
+          "operation": "call_chain",
+          "root": "root",
+          "depth": 100,
+          "limit": 10
+        },
+        "proof": {
+          "total_edge_depth_rows": 299,
+          "returned_rows": 10,
+          "maximum_depth": 100,
+          "edge_depth_upper_bound": 300,
+          "expected_count": "2*depth root edges + (depth-1) tail edges",
+          "unique_call_sites_per_depth": true,
+          "limited_result_is_full_prefix": true
+        },
+        "samples": [
+          {
+            "elapsed_ms": 1.343766,
+            "sqlite_vm_steps_lower_bound": 25000
+          },
+          {
+            "elapsed_ms": 1.2934,
+            "sqlite_vm_steps_lower_bound": 25000
+          },
+          {
+            "elapsed_ms": 1.3247179999999998,
+            "sqlite_vm_steps_lower_bound": 25000
+          },
+          {
+            "elapsed_ms": 1.29942,
+            "sqlite_vm_steps_lower_bound": 25000
+          },
+          {
+            "elapsed_ms": 1.296024,
+            "sqlite_vm_steps_lower_bound": 25000
+          }
+        ],
+        "median_ms": 1.29942,
+        "p95_ms": 1.343766
+      },
+      {
+        "scenario": "self_cycle_with_tail",
+        "nodes": 3,
+        "edges": 3,
+        "query": {
+          "operation": "health"
+        },
+        "proof": {
+          "max_call_depth": 50
+        },
+        "samples": [
+          {
+            "elapsed_ms": 0.17929099999999998,
+            "sqlite_vm_steps_lower_bound": 0
+          },
+          {
+            "elapsed_ms": 0.153751,
+            "sqlite_vm_steps_lower_bound": 1000
+          },
+          {
+            "elapsed_ms": 0.150186,
+            "sqlite_vm_steps_lower_bound": 0
+          },
+          {
+            "elapsed_ms": 0.13703700000000002,
+            "sqlite_vm_steps_lower_bound": 0
+          },
+          {
+            "elapsed_ms": 0.137788,
+            "sqlite_vm_steps_lower_bound": 1000
+          }
+        ],
+        "median_ms": 0.150186,
+        "p95_ms": 0.17929099999999998
+      },
+      {
+        "scenario": "impact_frontier_1201_mixed_types",
+        "nodes": 2410,
+        "edges": 2415,
+        "query": {
+          "operation": "impact",
+          "root": "root",
+          "limit": 0
+        },
+        "proof": {
+          "frontier_width": 1205,
+          "sql_chunk_maximum": 500,
+          "direct_rows": 1205,
+          "transitive_rows": 2410,
+          "cross_chunk_duplicates_deduplicated": true,
+          "relation_types_preserved_at_minimum_depth": true,
+          "root_excluded": true,
+          "contains_only_first_step": true,
+          "order": "depth/name/id/rel_type using UTF16 string comparison"
+        },
+        "samples": [
+          {
+            "elapsed_ms": 17.947623,
+            "sqlite_vm_steps_lower_bound": 84000
+          },
+          {
+            "elapsed_ms": 17.912208999999997,
+            "sqlite_vm_steps_lower_bound": 83000
+          },
+          {
+            "elapsed_ms": 17.811577,
+            "sqlite_vm_steps_lower_bound": 82000
+          },
+          {
+            "elapsed_ms": 17.907412,
+            "sqlite_vm_steps_lower_bound": 84000
+          },
+          {
+            "elapsed_ms": 17.80014,
+            "sqlite_vm_steps_lower_bound": 84000
+          }
+        ],
+        "median_ms": 17.907412,
+        "p95_ms": 17.947623
+      },
+      {
+        "scenario": "impact_depth20",
+        "nodes": 26,
+        "edges": 25,
+        "query": {
+          "operation": "impact",
+          "root": "n000",
+          "limit": 0
+        },
+        "proof": {
+          "returned_depths": [
+            1,
+            20
+          ],
+          "nodes_beyond_depth20_excluded": true
+        },
+        "samples": [
+          {
+            "elapsed_ms": 0.379352,
+            "sqlite_vm_steps_lower_bound": 0
+          },
+          {
+            "elapsed_ms": 0.34104399999999996,
+            "sqlite_vm_steps_lower_bound": 1000
+          },
+          {
+            "elapsed_ms": 0.330919,
+            "sqlite_vm_steps_lower_bound": 0
+          },
+          {
+            "elapsed_ms": 0.35847100000000004,
+            "sqlite_vm_steps_lower_bound": 1000
+          },
+          {
+            "elapsed_ms": 0.337459,
+            "sqlite_vm_steps_lower_bound": 1000
+          }
+        ],
+        "median_ms": 0.34104399999999996,
+        "p95_ms": 0.379352
+      },
+      {
+        "scenario": "inheritance_diamonds_48",
+        "nodes": 145,
+        "edges": 192,
+        "query": {
+          "operation": "ancestors",
+          "root": "join-000",
+          "depth": 100
+        },
+        "proof": {
+          "rows": 144,
+          "maximum_depth": 96,
+          "expected_count": "3*layers; one node/depth per converged path"
+        },
+        "samples": [
+          {
+            "elapsed_ms": 0.719355,
+            "sqlite_vm_steps_lower_bound": 8000
+          },
+          {
+            "elapsed_ms": 0.727968,
+            "sqlite_vm_steps_lower_bound": 8000
+          },
+          {
+            "elapsed_ms": 0.741227,
+            "sqlite_vm_steps_lower_bound": 8000
+          },
+          {
+            "elapsed_ms": 0.730511,
+            "sqlite_vm_steps_lower_bound": 7000
+          },
+          {
+            "elapsed_ms": 0.711823,
+            "sqlite_vm_steps_lower_bound": 8000
+          }
+        ],
+        "median_ms": 0.727968,
+        "p95_ms": 0.741227
+      },
+      {
+        "scenario": "inheritance_diamonds_48",
+        "nodes": 145,
+        "edges": 192,
+        "query": {
+          "operation": "descendants",
+          "root": "join-048",
+          "depth": 100
+        },
+        "proof": {
+          "rows": 144,
+          "maximum_depth": 96,
+          "expected_count": "3*layers; one node/depth per converged path"
+        },
+        "samples": [
+          {
+            "elapsed_ms": 0.748558,
+            "sqlite_vm_steps_lower_bound": 8000
+          },
+          {
+            "elapsed_ms": 0.747908,
+            "sqlite_vm_steps_lower_bound": 8000
+          },
+          {
+            "elapsed_ms": 0.732284,
+            "sqlite_vm_steps_lower_bound": 8000
+          },
+          {
+            "elapsed_ms": 0.712614,
+            "sqlite_vm_steps_lower_bound": 7000
+          },
+          {
+            "elapsed_ms": 0.737031,
+            "sqlite_vm_steps_lower_bound": 8000
+          }
+        ],
+        "median_ms": 0.737031,
+        "p95_ms": 0.748558
+      },
+      {
+        "scenario": "inheritance_diamonds_48",
+        "nodes": 145,
+        "edges": 192,
+        "query": {
+          "operation": "health"
+        },
+        "proof": {
+          "max_call_depth": 0
+        },
+        "samples": [
+          {
+            "elapsed_ms": 0.8134760000000001,
+            "sqlite_vm_steps_lower_bound": 18000
+          },
+          {
+            "elapsed_ms": 0.816801,
+            "sqlite_vm_steps_lower_bound": 19000
+          },
+          {
+            "elapsed_ms": 0.7898809999999999,
+            "sqlite_vm_steps_lower_bound": 17000
+          },
+          {
+            "elapsed_ms": 0.804303,
+            "sqlite_vm_steps_lower_bound": 19000
+          },
+          {
+            "elapsed_ms": 0.803552,
+            "sqlite_vm_steps_lower_bound": 18000
+          }
+        ],
+        "median_ms": 0.804303,
+        "p95_ms": 0.816801
+      },
+      {
+        "scenario": "inheritance_cycle_3",
+        "nodes": 3,
+        "edges": 6,
+        "query": {
+          "operation": "ancestors",
+          "root": "n000",
+          "depth": 100
+        },
+        "proof": {
+          "rows": 299,
+          "maximum_depth": 100,
+          "expected_count": "2 + 3*(depth-1)"
+        },
+        "samples": [
+          {
+            "elapsed_ms": 1.3214629999999998,
+            "sqlite_vm_steps_lower_bound": 19000
+          },
+          {
+            "elapsed_ms": 1.3150119999999998,
+            "sqlite_vm_steps_lower_bound": 18000
+          },
+          {
+            "elapsed_ms": 1.298668,
+            "sqlite_vm_steps_lower_bound": 19000
+          },
+          {
+            "elapsed_ms": 1.29963,
+            "sqlite_vm_steps_lower_bound": 18000
+          },
+          {
+            "elapsed_ms": 1.31309,
+            "sqlite_vm_steps_lower_bound": 18000
+          }
+        ],
+        "median_ms": 1.31309,
+        "p95_ms": 1.3214629999999998
+      },
+      {
+        "scenario": "inheritance_cycle_3",
+        "nodes": 3,
+        "edges": 6,
+        "query": {
+          "operation": "descendants",
+          "root": "n000",
+          "depth": 100
+        },
+        "proof": {
+          "rows": 299,
+          "maximum_depth": 100,
+          "expected_count": "2 + 3*(depth-1)"
+        },
+        "samples": [
+          {
+            "elapsed_ms": 1.313411,
+            "sqlite_vm_steps_lower_bound": 19000
+          },
+          {
+            "elapsed_ms": 1.320411,
+            "sqlite_vm_steps_lower_bound": 18000
+          },
+          {
+            "elapsed_ms": 1.304838,
+            "sqlite_vm_steps_lower_bound": 19000
+          },
+          {
+            "elapsed_ms": 1.329976,
+            "sqlite_vm_steps_lower_bound": 18000
+          },
+          {
+            "elapsed_ms": 1.304267,
+            "sqlite_vm_steps_lower_bound": 18000
+          }
+        ],
+        "median_ms": 1.313411,
+        "p95_ms": 1.329976
+      }
+    ],
+    "cancellation": [
+      {
+        "scenario": "dense_cycle_32",
+        "query": {
+          "operation": "call_chain",
+          "root": "n000",
+          "depth": 100,
+          "limit": 10
+        },
+        "cancel_after_progress_callbacks": 20,
+        "progress_interval_vm_steps": 1000,
+        "observed_progress_callbacks": 20,
+        "elapsed_ms": 1.148942,
+        "cancel_to_reply_ms": 0.060045,
+        "result": "StoreError::Cancelled",
+        "snapshot_unchanged": true,
+        "next_read_and_write_succeeded": true
+      },
+      {
+        "scenario": "dense_cycle_32",
+        "query": {
+          "operation": "health"
+        },
+        "cancel_after_progress_callbacks": 5,
+        "progress_interval_vm_steps": 1000,
+        "observed_progress_callbacks": 5,
+        "elapsed_ms": 0.228525,
+        "cancel_to_reply_ms": 0.034087,
+        "result": "StoreError::Cancelled",
+        "snapshot_unchanged": true,
+        "next_read_and_write_succeeded": true
+      },
+      {
+        "scenario": "impact_frontier_1201_mixed_types",
+        "query": {
+          "operation": "impact",
+          "root": "root",
+          "limit": 1
+        },
+        "cancel_after_progress_callbacks": 5,
+        "progress_interval_vm_steps": 1000,
+        "observed_progress_callbacks": 5,
+        "elapsed_ms": 0.580095,
+        "cancel_to_reply_ms": 0.051122,
+        "result": "StoreError::Cancelled",
+        "snapshot_unchanged": true,
+        "next_read_and_write_succeeded": true
+      },
+      {
+        "scenario": "inheritance_cycle_3",
+        "query": {
+          "operation": "ancestors",
+          "root": "n000",
+          "depth": 100
+        },
+        "cancel_after_progress_callbacks": 2,
+        "progress_interval_vm_steps": 1000,
+        "observed_progress_callbacks": 2,
+        "elapsed_ms": 0.248395,
+        "cancel_to_reply_ms": 0.035148000000000006,
+        "result": "StoreError::Cancelled",
+        "snapshot_unchanged": true,
+        "next_read_and_write_succeeded": true
+      }
+    ],
+    "call_chain_query_plans": [
+      {
+        "variant": "current",
+        "detail": [
+          "CO-ROUTINE (subquery-5)",
+          "CO-ROUTINE (subquery-3)",
+          "CO-ROUTINE callers",
+          "SETUP",
+          "SCAN CONSTANT ROW",
+          "RECURSIVE STEP",
+          "SCAN c",
+          "SEARCH r USING INDEX idx_st_rel_from (from_id=?)",
+          "SCAN c",
+          "SEARCH r USING INDEX idx_st_rel_from (from_id=?)",
+          "USE TEMP B-TREE FOR DISTINCT",
+          "SCAN (subquery-3)",
+          "SCAN (subquery-5)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      {
+        "variant": "before_explicit_adjacency_index",
+        "detail": [
+          "CO-ROUTINE (subquery-5)",
+          "CO-ROUTINE (subquery-3)",
+          "CO-ROUTINE callers",
+          "SETUP",
+          "SCAN CONSTANT ROW",
+          "RECURSIVE STEP",
+          "SEARCH r USING INDEX idx_st_rel_type (type=?)",
+          "SCAN c",
+          "SEARCH r USING INDEX idx_st_rel_type (type=?)",
+          "BLOOM FILTER ON c (id=?)",
+          "SEARCH c USING AUTOMATIC COVERING INDEX (id=?)",
+          "USE TEMP B-TREE FOR DISTINCT",
+          "SCAN (subquery-3)",
+          "SCAN (subquery-5)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      }
+    ],
+    "guarantees": {
+      "call_chain": "UNION deduplicates node/depth states (at most V*D); unique call-site/depth output at most E*D; D in1..100",
+      "inheritance": "EXTENDS only, requested direction; UNION deduplicates node/depth; D in1..100",
+      "impact": "reverse BFS20 levels, frontier SQL chunks500; expand each node once, emit each dependent/relation once at minimum depth; CONTAINS only first step",
+      "max_call_depth": "hash adjacency and topological pass; expected O(V+E), longest DAG edge depth cap50; any cycle gives50; cancellation checkpoints every128 edges/nodes",
+      "limit": "presentation limit does not bound traversal work; counts remain exact",
+      "cancellation": "in-query token cancellation from deterministic SQLite progress callback; error propagated; unchanged snapshot and subsequent read/write verified",
+      "cost_qualification": "SQL indexes, DISTINCT/window/sort and string costs remain; no constant memory, exact linear SQL-time or automatic wall-clock deadline claim"
+    }
+  },
+  "publication": {
+    "scope": "Store publication write amplification; normal typed DbHandle APIs; SQLite owner test-only update_hook and total_changes; no public raw SQL endpoint",
+    "qualification": "Unchanged-file checks are store reads, not a complete indexing run. Product no-op scanning/hash/LSP-skip proof belongs to paired product evidence. Row changes include trigger writes, not disk bytes or SQL statement counts. Unchanged identities/names keep external incoming edges outside the changed definition frontier.",
+    "expected_full_row_changes": "22*files-2: first file has one local reference; subsequent files also call previous file",
+    "expected_single_body_edit_row_changes": 39,
+    "corpora": [
+      {
+        "files": 16,
+        "pous": 32,
+        "types": 16,
+        "variables": 128,
+        "full_publication": {
+          "elapsed_ms": 15.818762999999999,
+          "sqlite_total_changes_delta": 350,
+          "update_hook_events": 350,
+          "rows_by_table_and_operation": {
+            "st_diagnostics": {
+              "SQLITE_INSERT": 16
+            },
+            "st_fields": {
+              "SQLITE_INSERT": 32
+            },
+            "st_files": {
+              "SQLITE_INSERT": 16
+            },
+            "st_meta": {
+              "SQLITE_INSERT": 1,
+              "SQLITE_UPDATE": 15
+            },
+            "st_pous": {
+              "SQLITE_INSERT": 32
+            },
+            "st_relationships": {
+              "SQLITE_INSERT": 47
+            },
+            "st_symbolic_references": {
+              "SQLITE_INSERT": 31
+            },
+            "st_types": {
+              "SQLITE_INSERT": 16
+            },
+            "st_variable_lists": {
+              "SQLITE_INSERT": 16
+            },
+            "st_variables": {
+              "SQLITE_INSERT": 128
+            }
+          },
+          "all_writes_within_file_and_revision": false
+        },
+        "unchanged_file_checks": {
+          "elapsed_ms": 0.668798,
+          "sqlite_total_changes_delta": 0,
+          "update_hook_events": 0,
+          "rows_by_table_and_operation": {},
+          "all_writes_within_file_and_revision": false
+        },
+        "single_body_edit": {
+          "elapsed_ms": 1.092687,
+          "sqlite_total_changes_delta": 39,
+          "update_hook_events": 39,
+          "rows_by_table_and_operation": {
+            "st_diagnostics": {
+              "SQLITE_DELETE": 1,
+              "SQLITE_INSERT": 1
+            },
+            "st_fields": {
+              "SQLITE_DELETE": 2,
+              "SQLITE_INSERT": 2
+            },
+            "st_files": {
+              "SQLITE_UPDATE": 1
+            },
+            "st_meta": {
+              "SQLITE_UPDATE": 1
+            },
+            "st_pous": {
+              "SQLITE_UPDATE": 2
+            },
+            "st_relationships": {
+              "SQLITE_DELETE": 3,
+              "SQLITE_INSERT": 3
+            },
+            "st_symbolic_references": {
+              "SQLITE_DELETE": 2,
+              "SQLITE_INSERT": 2
+            },
+            "st_types": {
+              "SQLITE_UPDATE": 1
+            },
+            "st_variable_lists": {
+              "SQLITE_DELETE": 1,
+              "SQLITE_INSERT": 1
+            },
+            "st_variables": {
+              "SQLITE_DELETE": 8,
+              "SQLITE_INSERT": 8
+            }
+          },
+          "all_writes_within_file_and_revision": true
+        },
+        "foreign_facts_hashes_diagnostics_and_incoming_edges_unchanged": true
+      },
+      {
+        "files": 512,
+        "pous": 1024,
+        "types": 512,
+        "variables": 4096,
+        "full_publication": {
+          "elapsed_ms": 753.3063060000001,
+          "sqlite_total_changes_delta": 11262,
+          "update_hook_events": 11262,
+          "rows_by_table_and_operation": {
+            "st_diagnostics": {
+              "SQLITE_INSERT": 512
+            },
+            "st_fields": {
+              "SQLITE_INSERT": 1024
+            },
+            "st_files": {
+              "SQLITE_INSERT": 512
+            },
+            "st_meta": {
+              "SQLITE_INSERT": 1,
+              "SQLITE_UPDATE": 511
+            },
+            "st_pous": {
+              "SQLITE_INSERT": 1024
+            },
+            "st_relationships": {
+              "SQLITE_INSERT": 1535
+            },
+            "st_symbolic_references": {
+              "SQLITE_INSERT": 1023
+            },
+            "st_types": {
+              "SQLITE_INSERT": 512
+            },
+            "st_variable_lists": {
+              "SQLITE_INSERT": 512
+            },
+            "st_variables": {
+              "SQLITE_INSERT": 4096
+            }
+          },
+          "all_writes_within_file_and_revision": false
+        },
+        "unchanged_file_checks": {
+          "elapsed_ms": 46.178046,
+          "sqlite_total_changes_delta": 0,
+          "update_hook_events": 0,
+          "rows_by_table_and_operation": {},
+          "all_writes_within_file_and_revision": false
+        },
+        "single_body_edit": {
+          "elapsed_ms": 1.431479,
+          "sqlite_total_changes_delta": 39,
+          "update_hook_events": 39,
+          "rows_by_table_and_operation": {
+            "st_diagnostics": {
+              "SQLITE_DELETE": 1,
+              "SQLITE_INSERT": 1
+            },
+            "st_fields": {
+              "SQLITE_DELETE": 2,
+              "SQLITE_INSERT": 2
+            },
+            "st_files": {
+              "SQLITE_UPDATE": 1
+            },
+            "st_meta": {
+              "SQLITE_UPDATE": 1
+            },
+            "st_pous": {
+              "SQLITE_UPDATE": 2
+            },
+            "st_relationships": {
+              "SQLITE_DELETE": 3,
+              "SQLITE_INSERT": 3
+            },
+            "st_symbolic_references": {
+              "SQLITE_DELETE": 2,
+              "SQLITE_INSERT": 2
+            },
+            "st_types": {
+              "SQLITE_UPDATE": 1
+            },
+            "st_variable_lists": {
+              "SQLITE_DELETE": 1,
+              "SQLITE_INSERT": 1
+            },
+            "st_variables": {
+              "SQLITE_DELETE": 8,
+              "SQLITE_INSERT": 8
+            }
+          },
+          "all_writes_within_file_and_revision": true
+        },
+        "foreign_facts_hashes_diagnostics_and_incoming_edges_unchanged": true
+      }
+    ]
+  },
+  "testOutput": "\nrunning 4 tests\ntest store::tests::graph_cost::empty_call_depth_checks_cancellation ... ok\ntest store::tests::graph_cost::graph_cost_bounded_traversals_and_active_cancellation ... empty Health: 0.138ms, 0 VM steps (lower bound)\ndiamonds_24 CallChain { root: \"join-000\", depth: 100, limit: 10 }: 0.601ms, 8000 VM steps (lower bound)\ndiamonds_24 Health: 0.778ms, 9000 VM steps (lower bound)\ndiamonds_48 CallChain { root: \"join-000\", depth: 100, limit: 10 }: 0.860ms, 15000 VM steps (lower bound)\ndiamonds_48 Health: 1.308ms, 19000 VM steps (lower bound)\ndense_cycle_8 CallChain { root: \"n000\", depth: 100, limit: 10 }: 17.742ms, 355000 VM steps (lower bound)\ndense_cycle_8 Health: 0.324ms, 6000 VM steps (lower bound)\ndense_cycle_8 Impact { root: \"n000\", limit: 0 }: 0.251ms, 1000 VM steps (lower bound)\ndense_cycle_16 CallChain { root: \"n000\", depth: 100, limit: 10 }: 78.828ms, 1483000 VM steps (lower bound)\ndense_cycle_16 Health: 0.956ms, 17000 VM steps (lower bound)\ndense_cycle_16 Impact { root: \"n000\", limit: 0 }: 0.549ms, 3000 VM steps (lower bound)\ndense_cycle_32 CallChain { root: \"n000\", depth: 100, limit: 10 }: 450.030ms, 6053000 VM steps (lower bound)\ndense_cycle_32 Health: 3.132ms, 62000 VM steps (lower bound)\ndense_cycle_32 Impact { root: \"n000\", limit: 0 }: 1.388ms, 15000 VM steps (lower bound)\ndense_dag_64 CallChain { root: \"n000\", depth: 100, limit: 10 }: 134.805ms, 2592000 VM steps (lower bound)\ndense_dag_64 Health: 6.769ms, 125000 VM steps (lower bound)\nparallel_sites_and_unequal_paths CallChain { root: \"root\", depth: 100, limit: 10 }: 0.237ms, 1000 VM steps (lower bound)\nparallel_sites_and_unequal_paths Health: 0.192ms, 1000 VM steps (lower bound)\nself_cycle_with_tail CallChain { root: \"root\", depth: 100, limit: 10 }: 1.299ms, 25000 VM steps (lower bound)\nself_cycle_with_tail Health: 0.150ms, 0 VM steps (lower bound)\nimpact_frontier_1201_mixed_types Impact { root: \"root\", limit: 0 }: 17.907ms, 84000 VM steps (lower bound)\nimpact_depth20 Impact { root: \"n000\", limit: 0 }: 0.341ms, 0 VM steps (lower bound)\ninheritance_diamonds_48 Ancestors { root: \"join-000\", depth: 100 }: 0.728ms, 8000 VM steps (lower bound)\ninheritance_diamonds_48 Descendants { root: \"join-048\", depth: 100 }: 0.737ms, 8000 VM steps (lower bound)\ninheritance_diamonds_48 Health: 0.804ms, 18000 VM steps (lower bound)\ninheritance_cycle_3 Ancestors { root: \"n000\", depth: 100 }: 1.313ms, 19000 VM steps (lower bound)\ninheritance_cycle_3 Descendants { root: \"n000\", depth: 100 }: 1.313ms, 19000 VM steps (lower bound)\nok\ntest store::tests::graph_cost::graph_cost_structural_directions_interfaces_and_depth_boundaries ... ok\ntest store::tests::publication_cost::publication_cost_is_confined_to_changed_file_and_dependency_frontier ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 7.60s\n\n"
+}

@@ -54,6 +54,19 @@ class WorkspaceFactNormalization(unittest.TestCase):
             with self.subTest(value=value):
                 self.assertEqual(BASE.normalized_fact_field("file_path", value, root), value)
 
+    def test_exact_raw_suffix_is_preserved_for_drive_and_unc_roots(self):
+        suffixes = [r"Types\Motor.st", r"Types\.\Motor.st", r"Types\\Motor.st", "Types/Motor.st"]
+        for root, raw_prefix in (
+            (PureWindowsPath(r"C:\Projects\WorkSpace"), r"c:\projects\workspace"),
+            (PureWindowsPath("C:/"), "c:"),
+            (PureWindowsPath(r"\\Server\Share"), r"\\server\share"),
+        ):
+            with self.subTest(root=root):
+                values = [raw_prefix + "\\" + suffix for suffix in suffixes]
+                results = [BASE.normalized_fact_field("target_file", value, root) for value in values]
+                self.assertEqual(results, ["$WORKSPACE\\" + suffix for suffix in suffixes])
+                self.assertEqual(len(set(results)), len(suffixes))
+
     def test_opaque_ids_and_metadata_do_not_gain_case_insensitive_matching(self):
         root = PureWindowsPath(r"C:\Projects\WorkSpace")
         value = r"st:c:\projects\workspace\Motor.st:Main"
