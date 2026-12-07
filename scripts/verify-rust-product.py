@@ -726,9 +726,20 @@ def verify_real_product(binary: Path, trust: Path, timeout: float, checks: Any) 
             checks.equal("real-index/cold-noop-explicit-lsp-skip", (unchanged["stats"]["indexedFiles"], unchanged["stats"]["skippedFiles"]), (0, len(SOURCES)))
             checks.equal("real-index/cold-noop-explicit-lsp-facts-and-timestamps", facts(workspace, omit_clocks=False), before_restart)
             checks.equal("D-RUNTIME/cold-noop-keeps-analyzer-lazy", BASE.child_process_ids(server.process.pid), [])
+            before_reset = facts(workspace)
+            reset = require_success(call(server, "reset_graph", {"force": True}, "reset-before-unchanged-reindex"))
+            checks.require("real-reset/deleted-populated-graph", reset["deletedEntities"] > 0 and reset["deletedRelationships"] > 0, reset)
+            checks.equal("real-reset/all-fact-tables-empty", facts(workspace), {table: [] for table in FACT_TABLES})
+            reindexed = require_success(call(server, "index", {"lspPath": str(trust)}, "unchanged-after-reset"))
+            checks.equal("real-reset/unchanged-sources-reindexed", (reindexed["stats"]["indexedFiles"], reindexed["stats"]["skippedFiles"], reindexed["stats"]["errors"]), (len(SOURCES), 0, 0))
+            checks.equal("real-reset/restored-all-semantic-rows", facts(workspace), before_reset)
+            children = BASE.child_process_ids(server.process.pid)
+            checks.equal("real-reset/exactly-owned-trust-child", len(children), 1)
+            reindex_processes = {pid: process_handles.enter_context(BASE.watch_process(pid)) for pid in children}
+        checks.equal("real-reset/trust-child-reaped-on-EOF", [pid for pid, running in reindex_processes.items() if running()], [])
         verify_export_cli(binary, workspace, timeout, checks)
         BASE.verify_database_release(workspace / ".code-graph-rag/st-graph.db", checks)
-        return {"embeddedUi": assets, "realTrustTools": ["index", "batch_index", "obsidian_export"], "realTrustSourceFiles": list(SOURCES)}
+        return {"embeddedUi": assets, "realTrustTools": ["index", "batch_index", "reset_graph", "obsidian_export"], "realTrustSourceFiles": list(SOURCES)}
 
 
 def verify_paired(binary: Path, baseline: Path, trust: Path, timeout: float, checks: Any) -> dict[str, Any]:

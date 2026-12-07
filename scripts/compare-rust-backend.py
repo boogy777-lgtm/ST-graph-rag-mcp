@@ -7,6 +7,7 @@ from contextlib import closing
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import platform
 import sqlite3
@@ -23,6 +24,10 @@ metric_spec = importlib.util.spec_from_file_location("process_metrics", ROOT / "
 assert metric_spec and metric_spec.loader
 process_metrics = importlib.util.module_from_spec(metric_spec)
 metric_spec.loader.exec_module(process_metrics)
+observation_spec = importlib.util.spec_from_file_location("process_observation", ROOT / "scripts/process-observation.py")
+assert observation_spec and observation_spec.loader
+process_observation = importlib.util.module_from_spec(observation_spec)
+observation_spec.loader.exec_module(process_observation)
 TABLES = ["st_files", "st_pous", "st_types", "st_variables", "st_variable_lists", "st_fields", "st_relationships", "st_symbolic_references", "st_diagnostics"]
 CLOCK_COLUMNS = {"created_at", "updated_at", "last_indexed"}
 SOURCES = {
@@ -82,6 +87,35 @@ def close(server):
 children = transport.child_process_ids
 
 
+class SampleFailure(RuntimeError):
+    def __init__(self, output, snapshots):
+        self.output = output
+        self.snapshots = snapshots
+        detail = output["failure"]
+        super().__init__(f"{detail['message']} (runtime={output['runtime']}, pair={output['sample']}, phase={detail['phase']}, parent={output.get('currentParentPid')})")
+
+
+def sample_failure(output, error):
+    output["passed"] = False
+    output["failure"] = {**process_observation.failure("sample", error), "phase": output["phase"]}
+
+
+def persist_report(report, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=path.parent, prefix=path.name + ".", suffix=".tmp", delete=False) as output:
+            temporary = Path(output.name)
+            json.dump(report, output, ensure_ascii=False, indent=2)
+            output.write("\n")
+            output.flush()
+            os.fsync(output.fileno())
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
 def noop(server, trust, workspace):
     database = workspace / ".code-graph-rag/st-graph.db"
     wal = database.with_name(database.name + "-wal")
@@ -107,66 +141,113 @@ def distribution(values):
 
 
 def sample(binary, trust, number, label):
-    output = {"sample": number, "runtime": label, "passed": False}
+    output = {"sample": number, "runtime": label, "passed": False, "phase": "workspace-setup"}
     snapshots = {}
-    with tempfile.TemporaryDirectory(prefix=f"stgraph-pair-{label}-") as temporary:
-        workspace = Path(temporary).resolve()
-        for name, content in SOURCES.items():
-            (workspace / name).write_text(content, encoding="utf-8", newline="")
-        server = transport.Server(binary, workspace, 60, environment_overrides={"TRUST_LSP_PATH": str(trust)})
-        try:
-            output["launchToCatalogMs"] = initialize(server)
-            output["fullIndexMs"], full = call(server, "index", {"lspPath": str(trust)})
-            if not full.get("success") or full["stats"]["indexedFiles"] != len(SOURCES):
-                raise RuntimeError(full)
-            snapshots["full"] = facts(workspace)
-            full_children = children(server.process.pid)
-            if len(full_children) != 1:
-                raise RuntimeError(f"Expected one retained Trust child after full indexing: {full_children}")
-            output["memoryAfterFullIndex"] = {"application": process_metrics.resident_memory(server.process.pid),
-                                             "children": [process_metrics.resident_memory(pid) for pid in full_children],
-                                             "phase": "Immediately after full indexing, before query/export samples"}
-            output["querySamplesMs"] = {}
-            for name, arguments in [("search", {"query": "FB_Motor"}), ("references", {"entityName": "FB_Motor"}), ("get_graph", {})]:
-                output["querySamplesMs"][name] = [call(server, name, arguments)[0] for _ in range(20)]
-            vault = workspace / "benchmark-vault"
-            output["firstExportMs"], output["firstExportStats"] = call(server, "obsidian_export", {"vaultPath": str(vault), "mode": "full"})
-            output["incrementalExportSamplesMs"] = []
-            output["incrementalExportServerSamplesMs"] = []
-            for _ in range(20):
-                elapsed, exported = call(server, "obsidian_export", {"vaultPath": str(vault)})
-                output["incrementalExportSamplesMs"].append(elapsed)
-                output["incrementalExportServerSamplesMs"].append(exported["durationMs"])
-            output["warmNoopMs"], unchanged, output["warmNoopDatabase"] = noop(server, trust, workspace)
-            if unchanged["stats"]["indexedFiles"] != 0 or unchanged["stats"]["skippedFiles"] != len(SOURCES):
-                raise RuntimeError(unchanged)
-            (workspace / "Motor.st").write_text(SOURCES["Motor.st"].replace("Running := Enable;", "Running := NOT Enable;"), encoding="utf-8", newline="")
-            output["oneFileEditMs"], edited = call(server, "index", {"lspPath": str(trust)})
-            if edited["stats"]["indexedFiles"] != 1:
-                raise RuntimeError(edited)
-            snapshots["edit"] = facts(workspace)
-            (workspace / "Types.st").unlink()
-            output["deleteMs"], deleted = call(server, "index", {"lspPath": str(trust)})
-            if len(deleted["stats"]["removedFiles"]) != 1:
-                raise RuntimeError(deleted)
-            snapshots["delete"] = facts(workspace)
-            output["memoryAfterIndex"] = process_metrics.resident_memory(server.process.pid)
-            output["shutdown"] = close(server)
+    server = None
+    caught = None
+    try:
+        with tempfile.TemporaryDirectory(prefix=f"stgraph-pair-{label}-") as temporary:
+            workspace = Path(temporary).resolve()
+            output["workspace"] = str(workspace)
+            for name, content in SOURCES.items():
+                (workspace / name).write_text(content, encoding="utf-8", newline="")
             server = transport.Server(binary, workspace, 60, environment_overrides={"TRUST_LSP_PATH": str(trust)})
-            initialize(server)
-            before = facts(workspace)
-            output["coldNoopMs"], cold, output["coldNoopDatabase"] = noop(server, trust, workspace)
-            if cold["stats"]["indexedFiles"] != 0 or cold["stats"]["skippedFiles"] != len(SOURCES) - 1:
-                raise RuntimeError(cold)
-            if facts(workspace) != before:
-                raise RuntimeError("Cold no-op changed persisted semantic facts")
-            output["childrenAfterColdNoop"] = children(server.process.pid)
-            if output["childrenAfterColdNoop"]:
-                raise RuntimeError("Cold no-op started an analyzer child")
-            output["coldNoopStats"] = cold["stats"]
-            output["passed"] = True
-        finally:
-            output["lastShutdown"] = close(server)
+            try:
+                output["phase"] = "initialize"
+                output["currentParentPid"] = server.process.pid
+                output["launchToCatalogMs"] = initialize(server)
+                output["phase"] = "full-index"
+                output["fullIndexMs"], full = call(server, "index", {"lspPath": str(trust)})
+                if not full.get("success") or full["stats"]["indexedFiles"] != len(SOURCES):
+                    raise RuntimeError(full)
+                snapshots["full"] = facts(workspace)
+                full_children = children(server.process.pid)
+                if len(full_children) != 1:
+                    raise RuntimeError(f"Expected one retained Trust child after full indexing: {full_children}")
+                output["memoryAfterFullIndex"] = {"application": process_metrics.resident_memory(server.process.pid),
+                                                 "children": [process_metrics.resident_memory(pid) for pid in full_children],
+                                                 "phase": "Immediately after full indexing, before query/export samples"}
+                output["phase"] = "query-samples"
+                output["querySamplesMs"] = {}
+                for name, arguments in [("search", {"query": "FB_Motor"}), ("references", {"entityName": "FB_Motor"}), ("get_graph", {})]:
+                    output["querySamplesMs"][name] = [call(server, name, arguments)[0] for _ in range(20)]
+                output["phase"] = "export-samples"
+                vault = workspace / "benchmark-vault"
+                output["firstExportMs"], output["firstExportStats"] = call(server, "obsidian_export", {"vaultPath": str(vault), "mode": "full"})
+                output["incrementalExportSamplesMs"] = []
+                output["incrementalExportServerSamplesMs"] = []
+                for _ in range(20):
+                    elapsed, exported = call(server, "obsidian_export", {"vaultPath": str(vault)})
+                    output["incrementalExportSamplesMs"].append(elapsed)
+                    output["incrementalExportServerSamplesMs"].append(exported["durationMs"])
+                output["phase"] = "warm-noop"
+                output["warmNoopMs"], unchanged, output["warmNoopDatabase"] = noop(server, trust, workspace)
+                if unchanged["stats"]["indexedFiles"] != 0 or unchanged["stats"]["skippedFiles"] != len(SOURCES):
+                    raise RuntimeError(unchanged)
+                output["phase"] = "one-file-edit"
+                (workspace / "Motor.st").write_text(SOURCES["Motor.st"].replace("Running := Enable;", "Running := NOT Enable;"), encoding="utf-8", newline="")
+                output["oneFileEditMs"], edited = call(server, "index", {"lspPath": str(trust)})
+                if edited["stats"]["indexedFiles"] != 1:
+                    raise RuntimeError(edited)
+                snapshots["edit"] = facts(workspace)
+                output["phase"] = "delete"
+                (workspace / "Types.st").unlink()
+                output["deleteMs"], deleted = call(server, "index", {"lspPath": str(trust)})
+                if len(deleted["stats"]["removedFiles"]) != 1:
+                    raise RuntimeError(deleted)
+                snapshots["delete"] = facts(workspace)
+                output["memoryAfterIndex"] = process_metrics.resident_memory(server.process.pid)
+                output["phase"] = "initial-shutdown"
+                output["previousParentPid"] = server.process.pid
+                output["previousParent"] = process_observation.identity(server.process.pid)
+                output["shutdown"] = close(server)
+                output["phase"] = "cold-start"
+                server = transport.Server(binary, workspace, 60, environment_overrides={"TRUST_LSP_PATH": str(trust)})
+                output["currentParentPid"] = server.process.pid
+                initialize(server)
+                output["childrenBeforeColdNoop"] = children(server.process.pid)
+                output["processesBeforeColdNoop"] = process_observation.observe(server.process.pid, output["childrenBeforeColdNoop"])
+                before = facts(workspace)
+                output["phase"] = "cold-noop"
+                output["coldNoopMs"], cold, output["coldNoopDatabase"] = noop(server, trust, workspace)
+                output["coldNoopResponse"] = cold
+                if cold["stats"]["indexedFiles"] != 0 or cold["stats"]["skippedFiles"] != len(SOURCES) - 1:
+                    raise RuntimeError(cold)
+                if facts(workspace) != before:
+                    raise RuntimeError("Cold no-op changed persisted semantic facts")
+                output["phase"] = "cold-noop-children"
+                output["childrenAfterColdNoop"] = children(server.process.pid)
+                output["processesAfterColdNoop"] = process_observation.observe(server.process.pid, output["childrenAfterColdNoop"])
+                if output["childrenAfterColdNoop"]:
+                    raise RuntimeError("Cold no-op started an analyzer child")
+                output["coldNoopStats"] = cold["stats"]
+                output["phase"] = "final-shutdown"
+            except Exception as error:
+                caught = error
+                sample_failure(output, error)
+            finally:
+                output["stderrTail"] = "".join(server.stderr)[-16384:]
+                try:
+                    output["lastShutdown"] = close(server)
+                except Exception as error:
+                    output["cleanupFailure"] = process_observation.failure("close server", error)
+                    if caught is None:
+                        caught = error
+                        sample_failure(output, error)
+                output["stderrTail"] = "".join(server.stderr)[-16384:]
+            if caught is not None:
+                raise SampleFailure(output, snapshots) from caught
+            output["phase"] = "workspace-cleanup"
+    except SampleFailure:
+        raise
+    except Exception as error:
+        if "failure" in output:
+            output["workspaceCleanupFailure"] = process_observation.failure("TemporaryDirectory cleanup", error)
+        else:
+            sample_failure(output, error)
+        raise SampleFailure(output, snapshots) from error
+    output["phase"] = "complete"
+    output["passed"] = True
     return output, snapshots
 
 
@@ -193,30 +274,44 @@ def main():
     args = parser.parse_args()
     binaries = {"rust": args.rust.resolve(), "bun": args.baseline_binary.resolve()}
     report = {"platform": platform.platform(), "clock": "time.perf_counter", "scope": "Same machine, same exact Trust binary, alternating artifact order; three-file semantic corpus, full/edit/delete/warm and cold no-op; graph facts normalized only for temporary workspace and database timestamps", "artifacts": {key: {"bytes": path.stat().st_size, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} for key,path in binaries.items()}, "trust": {"path": str(args.trust_lsp.resolve()), "sha256": hashlib.sha256(args.trust_lsp.read_bytes()).hexdigest()}, "samples": [], "comparisons": [], "startup": {}}
-    passed = True
-    for number in range(args.pairs):
-        facts_by_runtime = {}
-        for label in (["bun", "rust"] if number % 2 == 0 else ["rust", "bun"]):
-            result, snapshots = sample(binaries[label], args.trust_lsp.resolve(), number, label)
-            report["samples"].append(result)
-            facts_by_runtime[label] = snapshots
-        for stage in ["full", "edit", "delete"]:
-            before, after = facts_by_runtime["bun"][stage], facts_by_runtime["rust"][stage]
-            comparison = {"pair": number, "stage": stage, "passed": before == after}
-            if before != after:
-                comparison["differences"] = {table: {"bun": before[table], "rust": after[table]} for table in TABLES if before[table] != after[table]}
-            report["comparisons"].append(comparison)
-            passed &= comparison["passed"]
-    for label, binary in binaries.items():
-        report["startup"][label] = startup(binary, args.startup_samples)
-    metrics = ["launchToCatalogMs", "fullIndexMs", "warmNoopMs", "oneFileEditMs", "deleteMs", "coldNoopMs", "firstExportMs"]
-    report["medians"] = {label: {metric: statistics.median(row[metric] for row in report["samples"] if row["runtime"] == label) for metric in metrics} for label in binaries}
-    report["queryDistributions"] = {label: {name: distribution([sample for row in report["samples"] if row["runtime"] == label for sample in row["querySamplesMs"][name]]) for name in ("search", "references", "get_graph")} for label in binaries}
-    report["incrementalExport"] = {label: distribution([sample for row in report["samples"] if row["runtime"] == label for sample in row["incrementalExportSamplesMs"]]) for label in binaries}
-    report["incrementalExportServer"] = {label: distribution([sample for row in report["samples"] if row["runtime"] == label for sample in row["incrementalExportServerSamplesMs"]]) for label in binaries}
-    report["passed"] = passed
-    args.evidence.parent.mkdir(parents=True, exist_ok=True)
-    args.evidence.write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    report.update(passed=False, incomplete=True, phase="paired-samples")
+    persist_report(report, args.evidence)
+    try:
+        passed = True
+        for number in range(args.pairs):
+            facts_by_runtime = {}
+            for label in (["bun", "rust"] if number % 2 == 0 else ["rust", "bun"]):
+                result, snapshots = sample(binaries[label], args.trust_lsp.resolve(), number, label)
+                report["samples"].append(result)
+                persist_report(report, args.evidence)
+                facts_by_runtime[label] = snapshots
+            for stage in ["full", "edit", "delete"]:
+                before, after = facts_by_runtime["bun"][stage], facts_by_runtime["rust"][stage]
+                comparison = {"pair": number, "stage": stage, "passed": before == after}
+                if before != after:
+                    comparison["differences"] = {table: {"bun": before[table], "rust": after[table]} for table in TABLES if before[table] != after[table]}
+                report["comparisons"].append(comparison)
+                passed &= comparison["passed"]
+        for label, binary in binaries.items():
+            report["phase"] = f"startup/{label}"
+            report["startup"][label] = startup(binary, args.startup_samples)
+        metrics = ["launchToCatalogMs", "fullIndexMs", "warmNoopMs", "oneFileEditMs", "deleteMs", "coldNoopMs", "firstExportMs"]
+        report["medians"] = {label: {metric: statistics.median(row[metric] for row in report["samples"] if row["runtime"] == label) for metric in metrics} for label in binaries}
+        report["queryDistributions"] = {label: {name: distribution([sample for row in report["samples"] if row["runtime"] == label for sample in row["querySamplesMs"][name]]) for name in ("search", "references", "get_graph")} for label in binaries}
+        report["incrementalExport"] = {label: distribution([sample for row in report["samples"] if row["runtime"] == label for sample in row["incrementalExportSamplesMs"]]) for label in binaries}
+        report["incrementalExportServer"] = {label: distribution([sample for row in report["samples"] if row["runtime"] == label for sample in row["incrementalExportServerSamplesMs"]]) for label in binaries}
+        report["passed"] = passed
+    except Exception as error:
+        report["passed"] = False
+        report["failure"] = process_observation.failure(report["phase"], error)
+        if isinstance(error, SampleFailure):
+            report["samples"].append(error.output)
+            report["partialSnapshots"] = error.snapshots
+            report["failure"].update(runtime=error.output["runtime"], pair=error.output["sample"], phase=error.output["failure"]["phase"])
+        persist_report(report, args.evidence)
+        raise
+    report.update(incomplete=False, phase="complete")
+    persist_report(report, args.evidence)
     print(json.dumps({"passed": passed, "comparisons": len(report["comparisons"]), "medians": report["medians"], "startup": {key: {"medianMs": value["medianMs"], "p95Ms": value["p95Ms"]} for key,value in report["startup"].items()}}))
     raise SystemExit(0 if passed else 1)
 

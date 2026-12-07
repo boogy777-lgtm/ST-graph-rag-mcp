@@ -1,0 +1,303 @@
+{
+  "scope": "One targeted Linux sample of the diagnostic harness on existing native artifacts; no new build and no paired performance claim",
+  "artifact": {
+    "sha256": "7887922d3dcffc5fc33c904a6c3065658f48b94877060bd816f505bb7434d361"
+  },
+  "trust": {
+    "sha256": "54de694b2d3878d0efafdec44599345dbba8f7c57253be887ee30079b6177e54"
+  },
+  "sample": {
+    "sample": 0,
+    "runtime": "rust",
+    "passed": true,
+    "phase": "complete",
+    "workspace": "/tmp/stgraph-pair-rust-0z70gykw",
+    "currentParentPid": 24,
+    "launchToCatalogMs": 24.377300000196556,
+    "fullIndexMs": 230.0703760010947,
+    "memoryAfterFullIndex": {
+      "application": {
+        "residentBytes": 12701696,
+        "peakResidentBytes": 12701696,
+        "source": "Linux /proc/PID/status VmRSS and VmHWM after the first query"
+      },
+      "children": [
+        {
+          "residentBytes": 8060928,
+          "peakResidentBytes": 8060928,
+          "source": "Linux /proc/PID/status VmRSS and VmHWM after the first query"
+        }
+      ],
+      "phase": "Immediately after full indexing, before query/export samples"
+    },
+    "querySamplesMs": {
+      "search": [
+        1.2496969993662788,
+        0.5748799994762521,
+        0.45689499893342145,
+        0.5784200002381112,
+        0.42945500172208995,
+        0.5766929989476921,
+        0.3715090006153332,
+        0.565005000680685,
+        0.4420489985932363,
+        0.4713569996965816,
+        0.43639500108838547,
+        0.4007820007245755,
+        0.3301779997855192,
+        0.3663710012915544,
+        0.32256700069410726,
+        0.3012449997186195,
+        0.36001199987367727,
+        0.29734999952779617,
+        0.39481400017393753,
+        0.34029299968096893
+      ],
+      "references": [
+        0.8160460001818137,
+        0.4398800010676496,
+        0.2779400001600152,
+        0.26218799939670134,
+        0.3339240010973299,
+        0.3494060001685284,
+        0.29297299988684244,
+        0.40049199924396817,
+        0.3328519997012336,
+        0.4512670002441155,
+        0.31733899959363043,
+        0.3442389988776995,
+        0.36681299934571143,
+        0.3227870001865085,
+        0.3373889994691126,
+        0.3080749993387144,
+        0.25212199943780433,
+        0.33062900001823436,
+        0.27475599927129224,
+        0.26112600062333513
+      ],
+      "get_graph": [
+        0.8926389982661931,
+        0.5089129990665242,
+        0.5283909995341673,
+        0.41901899930962827,
+        0.3943030005757464,
+        0.37236100070003886,
+        0.4626740010280628,
+        0.46430700058408547,
+        0.3846890012937365,
+        0.4485629997361684,
+        0.683169000694761,
+        0.49811700046120677,
+        0.5687110005965224,
+        0.44504799916467164,
+        0.48109099952853285,
+        0.4941709994454868,
+        0.4994589999114396,
+        0.5573039998125751,
+        0.5320360014593462,
+        0.42294499871786684
+      ]
+    },
+    "firstExportMs": 2.366458000324201,
+    "firstExportStats": {
+      "success": true,
+      "vaultPath": "benchmark-vault",
+      "mode": "full",
+      "pousExported": 2,
+      "typesExported": 1,
+      "filesWritten": 4,
+      "filesSkipped": 0,
+      "durationMs": 1,
+      "indexWritten": true
+    },
+    "incrementalExportSamplesMs": [
+      1.1097799997514812,
+      0.962412001172197,
+      0.9628230000089388,
+      0.823757000034675,
+      0.892770000064047,
+      0.9354619996884139,
+      0.9080720010388177,
+      0.8387489997403463,
+      0.8382089999940945,
+      1.232341999639175,
+      0.821603998701903,
+      0.795255999037181,
+      0.893780999831506,
+      0.9925270005624043,
+      0.9973340002034092,
+      0.9632339988456806,
+      0.8334719987033168,
+      1.0390260013082298,
+      0.7886650000727968,
+      0.7512110005336581
+    ],
+    "incrementalExportServerSamplesMs": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "warmNoopMs": 1.2298080000618938,
+    "warmNoopDatabase": {
+      "dataVersionBefore": 2,
+      "dataVersionAfter": 2,
+      "walSha256Before": "52aa4f1f99e7d59f46fc25746f6fe66310b590cdf73a53199630e0472c2d637d",
+      "walSha256After": "52aa4f1f99e7d59f46fc25746f6fe66310b590cdf73a53199630e0472c2d637d"
+    },
+    "oneFileEditMs": 58.31500600106665,
+    "deleteMs": 7.810424000126659,
+    "memoryAfterIndex": {
+      "residentBytes": 13258752,
+      "peakResidentBytes": 13258752,
+      "source": "Linux /proc/PID/status VmRSS and VmHWM after the first query"
+    },
+    "previousParentPid": 4,
+    "previousParent": {
+      "pid": 4,
+      "image": "/workspace/scratch/1e3329c67dc2/ST-graph-rag-mcp/bin/st-graph-rag-mcp",
+      "creationTime": {
+        "clock": "linux-proc-starttime-ticks",
+        "value": 1019510
+      },
+      "exitTime": null,
+      "alive": true,
+      "exitCode": 0,
+      "errors": [],
+      "executable": "st-graph-rag-mc",
+      "parentPid": 3,
+      "state": "S"
+    },
+    "shutdown": {
+      "exitCode": 0,
+      "forcedKill": false,
+      "readerThreadsStopped": true,
+      "readerError": null,
+      "unexpectedMessages": []
+    },
+    "childrenBeforeColdNoop": [],
+    "processesBeforeColdNoop": {
+      "observedAtUnixNs": 1796657971104781790,
+      "observedChildPids": [],
+      "parent": {
+        "pid": 24,
+        "image": "/workspace/scratch/1e3329c67dc2/ST-graph-rag-mcp/bin/st-graph-rag-mcp",
+        "creationTime": {
+          "clock": "linux-proc-starttime-ticks",
+          "value": 1019549
+        },
+        "exitTime": null,
+        "alive": true,
+        "exitCode": 0,
+        "errors": [],
+        "executable": "st-graph-rag-mc",
+        "parentPid": 3,
+        "state": "S"
+      },
+      "children": [],
+      "rawSnapshot": [
+        {
+          "pid": 24,
+          "parentPid": 3,
+          "executable": "st-graph-rag-mc",
+          "state": "S"
+        }
+      ],
+      "errors": []
+    },
+    "coldNoopMs": 5.68665399987367,
+    "coldNoopDatabase": {
+      "dataVersionBefore": 2,
+      "dataVersionAfter": 2,
+      "walSha256Before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "walSha256After": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "coldNoopResponse": {
+      "success": true,
+      "message": "Indexed 0/2 ST files; 2 unchanged; 0 failed",
+      "stats": {
+        "totalFiles": 2,
+        "indexedFiles": 0,
+        "skippedFiles": 2,
+        "totalEntities": 0,
+        "totalEdges": 0,
+        "totalTimeMs": 3,
+        "errors": 0,
+        "failedFiles": [],
+        "removedFiles": [],
+        "aborted": false
+      }
+    },
+    "childrenAfterColdNoop": [],
+    "processesAfterColdNoop": {
+      "observedAtUnixNs": 1796657971115381155,
+      "observedChildPids": [],
+      "parent": {
+        "pid": 24,
+        "image": "/workspace/scratch/1e3329c67dc2/ST-graph-rag-mcp/bin/st-graph-rag-mcp",
+        "creationTime": {
+          "clock": "linux-proc-starttime-ticks",
+          "value": 1019549
+        },
+        "exitTime": null,
+        "alive": true,
+        "exitCode": 0,
+        "errors": [],
+        "executable": "st-graph-rag-mc",
+        "parentPid": 3,
+        "state": "S"
+      },
+      "children": [],
+      "rawSnapshot": [
+        {
+          "pid": 24,
+          "parentPid": 3,
+          "executable": "st-graph-rag-mc",
+          "state": "S"
+        }
+      ],
+      "errors": []
+    },
+    "coldNoopStats": {
+      "totalFiles": 2,
+      "indexedFiles": 0,
+      "skippedFiles": 2,
+      "totalEntities": 0,
+      "totalEdges": 0,
+      "totalTimeMs": 3,
+      "errors": 0,
+      "failedFiles": [],
+      "removedFiles": [],
+      "aborted": false
+    },
+    "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+    "lastShutdown": {
+      "exitCode": 0,
+      "forcedKill": false,
+      "readerThreadsStopped": true,
+      "readerError": null,
+      "unexpectedMessages": []
+    }
+  },
+  "stages": [
+    "full",
+    "edit",
+    "delete"
+  ]
+}

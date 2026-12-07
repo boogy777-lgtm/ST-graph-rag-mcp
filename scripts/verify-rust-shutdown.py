@@ -21,7 +21,7 @@ import threading
 import time
 import urllib.request
 
-from discovery_reader import open_discovery
+from startup_observer import StartupObserver
 
 
 CASES = ("before-initialize", "initialized", "partial-frame", "blocked-output", "blocked-output-eof", "closed-output")
@@ -65,17 +65,12 @@ def run_case(binary: Path, case: str, timeout: float) -> dict:
             creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
             start_new_session=os.name != "nt",
         )
-        stderr = bytearray()
+        observer = StartupObserver()
         responses: queue.Queue = queue.Queue(maxsize=32)
         reader_stop = threading.Event()
         writer = None
         stdout_reader = None
         result = {"case": case, "signal": "CTRL_BREAK_EVENT" if os.name == "nt" else "SIGTERM"}
-
-        def drain_stderr() -> None:
-            while chunk := child.stderr.read(4096):
-                stderr.extend(chunk)
-                del stderr[:-65536]
 
         def read_stdout() -> None:
             while True:
@@ -88,7 +83,7 @@ def run_case(binary: Path, case: str, timeout: float) -> dict:
                 if reader_stop.is_set() and message.get("id") == 3:
                     return
 
-        stderr_reader = threading.Thread(target=drain_stderr, daemon=True)
+        stderr_reader = threading.Thread(target=observer.drain_stderr, args=(child.stderr,), daemon=True)
         stderr_reader.start()
 
         def request(message: dict) -> dict:
@@ -100,19 +95,7 @@ def run_case(binary: Path, case: str, timeout: float) -> dict:
 
         forced = False
         try:
-            deadline = time.monotonic() + timeout
-            while True:
-                require(child.poll() is None, f"exited during startup: {bytes(stderr)!r}")
-                try:
-                    with open_discovery(port_file) as stream:
-                        port_info = json.load(stream)
-                    if port_info.get("pid") == child.pid:
-                        break
-                except (ValueError, FileNotFoundError):
-                    pass
-                if time.monotonic() >= deadline:
-                    raise TimeoutError("discovery file was not published")
-                time.sleep(0.01)
+            port_info = observer.wait_for_discovery(child, port_file, timeout)
             port = port_info["port"]
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             with opener.open(f"http://127.0.0.1:{port}/healthz", timeout=timeout) as response:
@@ -180,7 +163,7 @@ def run_case(binary: Path, case: str, timeout: float) -> dict:
             result.update(exitCode=code, signalToExitMs=(time.monotonic() - started) * 1000,
                           stdinOpenAtExit=console is not None or not child.stdin.closed)
             expected_code = 1 if case == "closed-output" else 0
-            require(code == expected_code, f"exit code {code}, expected {expected_code}: {bytes(stderr)!r}")
+            require(code == expected_code, f"exit code {code}, expected {expected_code}: {observer.stderr!r}")
             require(result["stdinOpenAtExit"] == (case != "blocked-output-eof"), "wrong stdin lifetime")
             if writer:
                 writer.join(timeout)
@@ -192,13 +175,13 @@ def run_case(binary: Path, case: str, timeout: float) -> dict:
             require(not stderr_reader.is_alive(), "stderr reader remained blocked after exit")
             if case == "blocked-output-eof":
                 result["responseDelivery"] = "abandoned: client kept stdout unread"
-                result["drainDeadlineObserved"] = b"timed out draining in-flight responses" in stderr
-                result["closeDeadlineObserved"] = b"deadline" in stderr and b"fail to close sink" in stderr
+                result["drainDeadlineObserved"] = b"timed out draining in-flight responses" in observer.stderr
+                result["closeDeadlineObserved"] = b"deadline" in observer.stderr and b"fail to close sink" in observer.stderr
                 require(result["drainDeadlineObserved"] or result["closeDeadlineObserved"],
                         "abandoned output must have an explicit drain/close failure")
             if case == "closed-output":
                 result["outputFailureReported"] = (
-                    b"Windows stdio shutdown failed" in stderr or b"MCP stdout failed" in stderr
+                    b"Windows stdio shutdown failed" in observer.stderr or b"MCP stdout failed" in observer.stderr
                 )
                 require(result["outputFailureReported"], "output worker failure was not reported")
             require(port_file.read_bytes() == OLD_PORT, "previous port file was not restored")
@@ -235,7 +218,7 @@ def run_case(binary: Path, case: str, timeout: float) -> dict:
             if console:
                 console.close()
             result["forcedKill"] = forced
-            result["stderr"] = stderr.decode("utf-8", errors="replace")
+            result["stderr"] = observer.stderr.decode("utf-8", errors="replace")
         return result
 
 

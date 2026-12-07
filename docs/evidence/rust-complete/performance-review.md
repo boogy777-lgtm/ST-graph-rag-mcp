@@ -1,6 +1,6 @@
 # Review of paired native performance
 
-These measurements compare actual Linux release executables on one shared host with the same pinned Trust binary. The native executable was built from clean commit `41997efd623249b86ff2f03ab36647b7564e00e1`; its provenance is in [build-release-linux-41997.json](build-release-linux-41997.json). The independent Bun executable comes from `f01737183274778a2845e57c3a7043597e8eb6c4`. All artifact hashes are recorded in the raw reports.
+The initial measurements compare actual Linux release executables on one shared host with the same pinned Trust binary. That native executable was built from clean commit `41997efd623249b86ff2f03ab36647b7564e00e1`; its provenance is in [build-release-linux-41997.json](build-release-linux-41997.json). Later sections retain the subsequent local and CI observations separately. The independent Bun executable comes from `f01737183274778a2845e57c3a7043597e8eb6c4`. All artifact hashes are recorded in the raw reports.
 
 ## Method and scope
 
@@ -66,3 +66,25 @@ The baseline writes final Markdown/cache files without explicit sync, ownership 
 These are **counts derived from the implementation**, not an observed syscall trace. They explain the additional fixed I/O work; they do not prove the duration of a particular sync or a universal power-loss guarantee.
 
 A future optimization can investigate the second file sync on Unix while retaining data synchronization before rename and directory synchronization afterward. Windows persist also changes file attributes and must be reviewed separately. Such an optimization requires the existing crash/recovery checks and a disk-filesystem measurement; this migration keeps the accepted publication guarantees intact. The paired report's `passed: true` denotes functional comparisons, not automatic acceptance of a latency threshold.
+
+## Coordinated candidate: CI 47851577622
+
+The coordinated candidate is branch head `352c9edaa0b96fcca82e6258a87714de6f6d248b`, incorporating both migration histories. GitHub built the clean synthetic merge `23e9a924437ee318a9c50a92928c9ccb66eb61b5` with the same source tree. The [Linux build manifest](ci-47851577622/linux/build-artifacts.json) and [raw paired report](ci-47851577622/linux/paired-benchmark.json) preserve the exact binaries and all samples. All nine semantic full/edit/delete comparisons pass.
+
+| Linux CI measure | Bun | Rust |
+|---|---:|---:|
+| Application bytes | 110,561,456 | 11,890,808 |
+| Application RSS after full index, median MiB | 69.551 | 13.777 |
+| Separate Trust RSS, median MiB | 9.078 | 9.234 |
+| Startup median / p95, ms | 65.616 / 71.773 | 2.239 / 2.378 |
+| Full index median, ms | 250.417 | 186.985 |
+| Warm no-op median, ms | 0.810 | 0.851 |
+| One-file edit median, ms | 54.290 | 54.121 |
+| Delete median, ms | 2.575 | 1.972 |
+| Cold no-op median, ms | 7.400 | 2.916 |
+| First export median, ms | 2.151 | 3.988 |
+| Incremental export median / p95, ms | 0.559 / 0.745 | 2.054 / 2.284 |
+
+The greater-than-10% regressions in this run are exports: first export is 85.43% slower (+1.837 ms), incremental median is 267.71% slower (+1.496 ms), and incremental p95 is 206.47% slower (+1.539 ms). The native incremental medians in the three pairs are 2.037, 2.047 and 2.117 ms; the largest observation is 12.479 ms with server duration 12 ms. Query medians and p95 improve on this corpus; warm no-op is 5.05% slower.
+
+The newer export values do not erase the earlier CI values or its 419.919 ms tail. The same publication/recovery guarantees and their extra I/O work remain. The review accepts the documented export cost and preserves every raw run; it does not claim uniform speedup or a bound on future tails. First-export values still have only three observations per runtime. Linux and Windows reports use different runners and are evaluated within each platform, never pooled into one latency distribution.
