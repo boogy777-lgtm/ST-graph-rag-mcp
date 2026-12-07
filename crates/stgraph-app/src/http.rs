@@ -45,7 +45,8 @@ impl PortFiles {
         let parent = path
             .parent()
             .ok_or_else(|| io::Error::other("Port file has no parent"))?;
-        std::fs::create_dir_all(parent)?;
+        std::fs::create_dir_all(parent)
+            .map_err(|error| discovery_error("create directory", parent, error))?;
         let started_at = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_err(io::Error::other)?
@@ -67,7 +68,7 @@ impl PortFiles {
             let previous = match std::fs::read(&path) {
                 Ok(bytes) => Some(bytes),
                 Err(error) if error.kind() == io::ErrorKind::NotFound => None,
-                Err(error) => return Err(error),
+                Err(error) => return Err(discovery_error("read", &path, error)),
             };
             publish_file(&path, &content)?;
             files.0.push(OwnedFile {
@@ -115,11 +116,29 @@ fn publish_file(path: &std::path::Path, content: &[u8]) -> io::Result<()> {
     let parent = path
         .parent()
         .ok_or_else(|| io::Error::other("Port file has no parent"))?;
-    let mut staged = tempfile::NamedTempFile::new_in(parent)?;
-    staged.write_all(content)?;
-    staged.as_file().sync_all()?;
-    staged.persist(path).map_err(|error| error.error)?;
+    let mut staged = tempfile::NamedTempFile::new_in(parent)
+        .map_err(|error| discovery_error("stage", path, error))?;
+    staged
+        .write_all(content)
+        .map_err(|error| discovery_error("write staged", path, error))?;
+    staged
+        .as_file()
+        .sync_all()
+        .map_err(|error| discovery_error("sync staged", path, error))?;
+    staged
+        .persist(path)
+        .map_err(|error| discovery_error("publish", path, error.error))?;
     Ok(())
+}
+
+fn discovery_error(operation: &str, path: &std::path::Path, error: io::Error) -> io::Error {
+    io::Error::new(
+        error.kind(),
+        format!(
+            "Cannot {operation} discovery file '{}': {error}",
+            path.display()
+        ),
+    )
 }
 
 pub struct HttpServer {
@@ -601,6 +620,28 @@ async fn serve_socket(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn startup_failure_restores_previous_discovery_file() {
+        let directory = tempfile::tempdir().unwrap();
+        let port_file = directory.path().join("ui.port");
+        let url_file = directory.path().join("ui.url.txt");
+        let previous = b"previous owner: port\r\n";
+        std::fs::write(&port_file, previous).unwrap();
+        std::fs::create_dir(&url_file).unwrap();
+        let error = HttpServer::start(port_file.clone())
+            .await
+            .err()
+            .expect("a directory cannot be read as a discovery file");
+        let message = error.to_string();
+        assert!(message.contains("Cannot read discovery file"), "{message}");
+        assert!(
+            message.contains(&url_file.display().to_string()),
+            "{message}"
+        );
+        assert_eq!(std::fs::read(&port_file).unwrap(), previous);
+        assert!(url_file.is_dir());
+    }
 
     #[tokio::test]
     async fn shutdown_waits_for_an_admitted_upgrade_before_discovery_cleanup() {

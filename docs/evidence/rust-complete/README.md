@@ -8,6 +8,32 @@ Evidence is tied to the source revision, executable hash, harness and platform r
 
 The [performance review](performance-review.md) retains substantial export regressions on both platforms and the additional Windows regressions. Metadata savings use the documented tokenizer proxy. The old Windows child-PID observation below remains unexplained and unreproduced in the complete diagnostic run; no assertion was filtered or disabled to obtain green.
 
+## Parallel acceptance follow-up
+
+[CI #64](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47861612426) passed on both platforms for exact source `3a0ffdd44b5d1654cd9435158168f98f02f2e85b`. It retains strict path suffix comparisons, restores two independent HTTP/WS regressions, adds native startup error context and partial-publication recovery coverage, and orders discovery-file observation after the native startup banner. Linux/Windows passed 180/183 Cargo tests, 634 product checks, 28 upgrade checks, nine paired comparisons, 18 browser cases and 595 extracted-product checks. [PR8](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/pull/8) records exact artifact hashes, raw evidence links and the separate same-run performance review. Neither this run nor a later integration relabels the checked-in `6ba9991` evidence.
+
+## Integrated follow-up observations
+
+The coordinated head `3de2deb` has two distinct results: [PR CI #68](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47867289549) passed both platforms, while [push CI #67](ci-47867276427-windows-failed/README.md) passed Linux and failed the Windows full-index child-count assertion after product 634/0 and upgrade 28/28. The failed Rust sample has no creation-time identity; the exact PID match to `vctip` in cleanup is retained without claiming a proven cause. [Windows process-probe correction](windows-process-probe.md) documents the separate PPID-only model defect, conservative creation-time checks and unchanged cardinality requirements. The failed raw evidence remains unchanged and is not superseded by the successful parallel run.
+
+## Windows and Linux acceptance at aa9d7b1
+
+[CI #59](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47849225306) completed successfully on the exact pushed commit `aa9d7b122a6c5cf25716a3a56e5731a778938f3b`. [The continuation evidence](continuation/README.md) preserves raw reports, source/artifact hashes, the separate clean local build, and the measured export regressions.
+
+| Gate | Ubuntu 24.04 | Windows 2022 |
+|---|---:|---:|
+| Cargo workspace passed | 179 | 182 |
+| Explicit real Trust passed | 2 | 1 |
+| UI unit / native browser passed | 35 / 18 | 35 / 18 |
+| Complete product with independent Bun passed | 628 | 628 |
+| Upgrade/rollback checks passed | 28 | 28 |
+| Paired full/edit/delete comparisons passed | 9 | 9 |
+| Extracted product checks passed | 589 | 589 |
+
+The recorded executable implementation is subsequently retained in the integrated branch. A final acceptance follow-up keeps the exact raw path suffix when normalizing Windows roots, restores two unique HTTP regressions after integration, and includes the new outer-cleanup failure gate. Its exact-head CI is separate from the successful aa9d7b1 run; the earlier reports are not relabelled.
+
+CI #61 subsequently passed on Ubuntu but Windows encountered an access error during startup of one shutdown scenario. The [continuation report](continuation/README.md#ci-61-windows-startup-failure-and-observer-correction) retains that failure, the CI #63 control that disproved the first delete-sharing design, and the replacement readiness-ordered observer. It also covers native startup context and partial-publication recovery. The corrected head `3a0ffdd` subsequently passed the complete Windows/Linux CI #64 described above; this does not change the recorded outcomes or hashes of CI #61 and #63.
+
 ## Earlier coordinated candidate
 
 The histories of PR #6 and PR #7 are preserved in candidate `352c9ed`. [CI 47851577622 and its checked-in raw reports](ci-47851577622/README.md) establish complete Linux acceptance (628 product checks, 18 browser cases, 589 extracted-product checks plus sibling Trust and the cleanup-failure regression). Windows passed all Cargo/real-Trust tests, 628 product checks and 28 upgrade checks, then failed the paired benchmark's cold-child assertion. Its downstream browser/archive gates did not run. The old benchmark lost the runtime/pair/process identity on failure; a diagnostic follow-up retains those observations and partial JSON without weakening the assertion. This checkpoint does not establish complete Windows acceptance.
@@ -18,7 +44,7 @@ The new [reset/reindex scenario](reset-reindex-linux-36ad.json) executed 96 real
 
 The diagnostic benchmark change preserves strict child assertions and records partial failure evidence atomically. [One actual Linux Rust sample](benchmark-diagnostics-linux.json) passes; [controlled child-PID injection](benchmark-diagnostics-injected-failure.json) fails with unknown process state and API errors retained. The committed unittest suite also verifies a nonzero subprocess exit with durable failed JSON and preservation of the primary failure when workspace cleanup fails. These checks do not determine the cause of the earlier Windows observation; the next real Windows run provides process identity.
 
-## CI observations
+## Earlier CI observations
 
 [Run 47839177899](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47839177899), PR head `41997efd623249b86ff2f03ab36647b7564e00e1`:
 

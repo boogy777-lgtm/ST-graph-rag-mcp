@@ -39,7 +39,8 @@ fn run() -> Result<(), String> {
                 .with_ansi(false)
                 .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
                 .init();
-            let root = std::env::current_dir().map_err(|error| error.to_string())?;
+            let root = std::env::current_dir()
+                .map_err(|error| format!("Resolve current workspace: {error}"))?;
             let port_file = std::env::var_os("PORT_FILE")
                 .map(PathBuf::from)
                 .map(|path| root.join(path))
@@ -50,7 +51,7 @@ fn run() -> Result<(), String> {
                 .worker_threads(2)
                 .enable_all()
                 .build()
-                .map_err(|error| error.to_string())?;
+                .map_err(|error| format!("Create server runtime: {error}"))?;
             runtime.block_on(cli::serve(root, port_file, absolute_paths))
         }
     }

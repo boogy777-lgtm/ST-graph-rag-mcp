@@ -1,0 +1,3577 @@
+{
+  "scope": "Complete external Rust MCP/HTTP/CLI product acceptance with pinned Trust LSP; OS evidence is limited to this host",
+  "comparison": "Outer JSON and separately decoded inner JSON; arrays, IDs, field presence and nulls are preserved; object-key order is insignificant",
+  "fixtureInstantiation": "Known seed filesystem coordinates use native separators in DB path/file_path/target_file columns and expected path/file/filePath fields; captured IDs and all non-path facts remain exact",
+  "artifact": {
+    "path": "/home/runner/work/ST-graph-rag-mcp/ST-graph-rag-mcp/bin/st-graph-rag-mcp",
+    "bytes": 11890808,
+    "sha256": "822a84dcf03ad32f0e46a261c0dbda7431017382f356e8bacf597b30df646b43"
+  },
+  "trustLsp": {
+    "path": "/home/runner/work/ST-graph-rag-mcp/ST-graph-rag-mcp/bin/trust-lsp",
+    "bytes": 6257176,
+    "sha256": "d543208f4c2a47539e76cdca5ebf7869a5211332d9811daa2ffd72fe12960509"
+  },
+  "platform": {
+    "sysPlatform": "linux",
+    "python": "3.12.16"
+  },
+  "baseline": {
+    "formatVersion": 1,
+    "baselineRevision": "85296773d02bd1dd9ac0df482e27b785be55faa1",
+    "captureRevision": "dafa82272a627c1856fcb6388037926d04a6bcaf",
+    "baselineSourceComparison": "Tracked src/package.json/bun.lock identical",
+    "trustRevision": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "runtime": {
+      "bun": "1.4.5",
+      "platform": "linux",
+      "architecture": "x64"
+    },
+    "captureMode": "Actual TypeScript entry under Bun, not a compiled baseline executable",
+    "workspaceNormalization": "Only the exact temporary workspace prefix is replaced by $WORKSPACE, including nested JSON strings; arrays/IDs/errors/capabilities are otherwise preserved.",
+    "seed": {
+      "source": "seed.json",
+      "sha256": "442a552f0f31da87cb7be509e1d1c7907fb13f45b1202485637498cedb3fe56b"
+    },
+    "coverage": {
+      "advertisedTools": 21,
+      "staticResources": 2,
+      "resourceTemplates": 3,
+      "executedTools": 18,
+      "excludedExecution": [
+        "index",
+        "batch_index",
+        "obsidian_export"
+      ],
+      "exitCode": 0
+    },
+    "sourceHashes": [
+      {
+        "path": "bun.lock",
+        "sha256": "9a01351e4f6de0775ab2e4327dfcbdef44294b24138a0fff91cc38bbf5ffd3d2"
+      },
+      {
+        "path": "package.json",
+        "sha256": "e8a725cde3d1bd9ad97cd45c9cdd14fd904c073a63a1038a82620fd04e3b6c42"
+      },
+      {
+        "path": "src/cli/commands.ts",
+        "sha256": "a726b3af3d8f6e1541137b5538c955259dde37987829f217fc089ee773cbb4e4"
+      },
+      {
+        "path": "src/cli/index.ts",
+        "sha256": "0ff653eb5534613347c3beb9625ca08293ef9af7704afe35dde3088e72fb2dcc"
+      },
+      {
+        "path": "src/cli/obsidian-export.ts",
+        "sha256": "e1f409417bea394c82f4f0f3f0afa01f59e5843c596305fa097cf1e871c37d11"
+      },
+      {
+        "path": "src/cli/serve.ts",
+        "sha256": "6e929d8d0c80712d490eada6082748cce9d8fec2ade4d31b3c931b38323d309a"
+      },
+      {
+        "path": "src/graph/builder.ts",
+        "sha256": "2a1770a2852256f4134f93dd276a770afaf449be36c64a61a7f5937df937d6fe"
+      },
+      {
+        "path": "src/graph/index.ts",
+        "sha256": "5cb4208d6cbccca8dc3baa39c3b8cc7336996a37786c45c9f1e9301f28929185"
+      },
+      {
+        "path": "src/index.ts",
+        "sha256": "54a5a351b3d9d0baf9dc391af58813235a7bafaa125ca12135bf5b4a96c06b9b"
+      },
+      {
+        "path": "src/lsp/client.ts",
+        "sha256": "95dd1b1c9464098902144f4829a96029877c605ed01e68a85be82bff97207115"
+      },
+      {
+        "path": "src/lsp/index.ts",
+        "sha256": "d7f384061aeb3b91af20ea60b86fc68cdf4783ebcb581e339fabbb6ab4212d92"
+      },
+      {
+        "path": "src/lsp/poller.ts",
+        "sha256": "1fbe04f7c92116d92fed0a594e009ce5bc1f822a492c239d0fef8964dda14566"
+      },
+      {
+        "path": "src/mcp/dispatcher.ts",
+        "sha256": "ebc29e5c8e9a24409ea1b0991f4fb7344b8da7b7d0c1cfa9dc570a51dca455f0"
+      },
+      {
+        "path": "src/mcp/handlers/advanced.ts",
+        "sha256": "f04783d0f27c71bfff741d4115c9866394292a4001b6635d56b3299965e7ef91"
+      },
+      {
+        "path": "src/mcp/handlers/analysis.ts",
+        "sha256": "75bf1030ef1aa39cc6acef60efb5a3a06833201d3c7f29d4a0b9ce4ef663cae7"
+      },
+      {
+        "path": "src/mcp/handlers/core.ts",
+        "sha256": "2a73cec5ee9f4fea93de09b0c52061fbd3c1fcdec6f4de7564142a2f807dd8ca"
+      },
+      {
+        "path": "src/mcp/handlers/index.ts",
+        "sha256": "cf70d2326a84c1a3c858b652ff91cd79151bef8e99cf954c0734ee997abd6747"
+      },
+      {
+        "path": "src/mcp/handlers/obsidian-export.ts",
+        "sha256": "564f2364c5379cf9d46150088063e58786810d1eed2b03b3dcf57df3019c776d"
+      },
+      {
+        "path": "src/mcp/handlers/schemas.ts",
+        "sha256": "7c5b8b3bb6958b2388dca63bd2b04f1f3a5d2d6a81d1a605abe9cc3ce5ff2eb8"
+      },
+      {
+        "path": "src/mcp/handlers/shutdown.ts",
+        "sha256": "7ae433c4ee0677c6f75bfa561be5ac2729d8e54f01529440b615505b0c97af48"
+      },
+      {
+        "path": "src/mcp/handlers/sql-graph.ts",
+        "sha256": "3613d5a7a2fb34b2d8840c02c4f46caebd1fed39a8ab439156c9f7dc67f444b6"
+      },
+      {
+        "path": "src/mcp/handlers/utility.ts",
+        "sha256": "a0d7bc36b31c6e2e6498bd6f8806693707e3ee32b26352ec683c38500d157d34"
+      },
+      {
+        "path": "src/mcp/index.ts",
+        "sha256": "8b96c1214f2facbfa0128b6a05b36efcd97ff10ef2937c2a24b830553615be81"
+      },
+      {
+        "path": "src/mcp/middleware/telemetry-middleware.ts",
+        "sha256": "c5e7b237501e83667fee4cb709c8a2b454b05b500d3017cec11f2f037403ba8e"
+      },
+      {
+        "path": "src/mcp/registry.ts",
+        "sha256": "9d7c91fc4adf45db8982aa9621ee5cf4ee881a72f837ad3f1c043354a7b66657"
+      },
+      {
+        "path": "src/mcp/resources/handlers.ts",
+        "sha256": "8198db3ac68c6bce942e7fb658ecfc224efc8ca73a8d63df61cb6dfc64e4be76"
+      },
+      {
+        "path": "src/mcp/resources/index.ts",
+        "sha256": "6981a23d1ae1b550b34cb7c4893d66255e91a887da3eaa83183e67c7466836f0"
+      },
+      {
+        "path": "src/mcp/resources/registry.ts",
+        "sha256": "efaf9b1af6b3d15aa465cd3e1ae8fb97ffe3a137b2cdcc562dff5204defc3ff6"
+      },
+      {
+        "path": "src/mcp/resources/schemas.ts",
+        "sha256": "61d4cce7261b0d94d97cce5d2ba623ba6c1557999576a06bf87d393add2cabc5"
+      },
+      {
+        "path": "src/mcp/resources/types.ts",
+        "sha256": "9faded007e4c9323c03c4e07b19ff862afdc6bd2e11503694a09bfe5a10113e5"
+      },
+      {
+        "path": "src/mcp/st-tools.ts",
+        "sha256": "5518357bde859e0ef8339184a9b8a48cbf8bdf124c4dc7cd5557d8d04695b233"
+      },
+      {
+        "path": "src/mcp/workspace-manager.ts",
+        "sha256": "2dc41fe92c00c862c727e26d3661d8e1a7fed475b4bced9fec53efbcc6497e25"
+      },
+      {
+        "path": "src/obsidian/exporter.ts",
+        "sha256": "b3a5905ca51b1c223dd3f417ad54464bfbda6bf17c7c8a6e90050f45ce4f10cf"
+      },
+      {
+        "path": "src/obsidian/frontmatter-builder.ts",
+        "sha256": "df4e16bf46fb3615bc4a17030eb720bfc7546af89289f09dfaa9c84956150693"
+      },
+      {
+        "path": "src/obsidian/incremental.ts",
+        "sha256": "cdad1d669e55e9fb07a2d0bb9c67538690d891a8da7df671a02563a04113df60"
+      },
+      {
+        "path": "src/obsidian/index.ts",
+        "sha256": "b871ee76f2d63974dbdb1b99f973555a56470637bae1d2127123507d0779be35"
+      },
+      {
+        "path": "src/obsidian/templates/index.md.ts",
+        "sha256": "f8766a3b1fe59c171bb7313e88b61ed0b26028faddcbe4541643ad7754aa8323"
+      },
+      {
+        "path": "src/obsidian/templates/pou.md.ts",
+        "sha256": "fc05fd4cd4bfe5891f530470228b232c7d1c74807c2095896919744742a31d92"
+      },
+      {
+        "path": "src/obsidian/templates/type.md.ts",
+        "sha256": "25f670ada1190ec55795537071931431eca601cb75d64e1b30ec557759801074"
+      },
+      {
+        "path": "src/obsidian/types.ts",
+        "sha256": "55f83b0d3dba55bfb240d79e84285b25e19b73158dfde46d7e8ba74799085345"
+      },
+      {
+        "path": "src/obsidian/wikilink-builder.ts",
+        "sha256": "19768758ea0f89b2726d908ba306548cc6b5fad8b43c2cf4ad3392467b1a3b21"
+      },
+      {
+        "path": "src/reporters/composite-reporter.ts",
+        "sha256": "01bbb0c598a22082ec17cca977a15b761793ceaa4b5e070391f76012940a7012"
+      },
+      {
+        "path": "src/reporters/index.ts",
+        "sha256": "a2446cb165f4027eaee3f04b6f43fbf07e7b09ab9564c830f8d679d72a495b5e"
+      },
+      {
+        "path": "src/reporters/mcp-reporter.ts",
+        "sha256": "7b0c423d4591b3299d5f12aa9b3926ae6a097d825a3d8f0e7296399644ca8d49"
+      },
+      {
+        "path": "src/reporters/stderr-reporter.ts",
+        "sha256": "d392d0ef977a4d92d5879265e021674af27572a616b9658f58836ab67ceac1f2"
+      },
+      {
+        "path": "src/st/batch-indexer.ts",
+        "sha256": "84e49aea2a850b61adfeb58ffbe34bcd5518995a72344e9410ae679fb010439f"
+      },
+      {
+        "path": "src/st/call-extractor.ts",
+        "sha256": "f63a35f86d234604271aae04dd620e159565958b0fa7fb8a6cc141a08e294363"
+      },
+      {
+        "path": "src/st/comment-stripper.ts",
+        "sha256": "1f27001e7356579be232fc2e2737ed6ccdd4641a959b15d3ddea84d5c345818b"
+      },
+      {
+        "path": "src/st/entity-extractor.ts",
+        "sha256": "1bf5792d2f8535fad9463e447ae30a9b96d10cf02fc3ebc0b9a10a92b853ae44"
+      },
+      {
+        "path": "src/st/index.ts",
+        "sha256": "5c426ac94d18ca273752251a32023bdb3cbf470a8f820897e8192a40bb0fb0de"
+      },
+      {
+        "path": "src/st/indexer.ts",
+        "sha256": "aaef0bb55cd36d7246272afbfcd7bea3225270b873b75913a2d3966e9dc0822d"
+      },
+      {
+        "path": "src/st/pipeline/build-edges-stage.ts",
+        "sha256": "ccd4e2dd6821cd90af8f48e23ba03d42ed4c3717a346149a04199bdb10651ed1"
+      },
+      {
+        "path": "src/st/pipeline/cleanup-stage.ts",
+        "sha256": "1ab60b97c24e0da5c0ed68ea3288bd831bc4a597cfb47cd05d4018a564c204ed"
+      },
+      {
+        "path": "src/st/pipeline/collect-calls.ts",
+        "sha256": "020b44d0da3d84eba78bb55f5134b1d92fc66e6ed5dde17d4ef7a42bcd8b2bd5"
+      },
+      {
+        "path": "src/st/pipeline/extract-stage.ts",
+        "sha256": "675d7e36f2c4372034cca2fc19b7d4fd98647b85198cf54565d10655ff5fc19a"
+      },
+      {
+        "path": "src/st/pipeline/index.ts",
+        "sha256": "bf805ab2aafdcad18b363aa93fa127be73a4f33f48b2b6f5d38c7d0f945692a0"
+      },
+      {
+        "path": "src/st/pipeline/lsp-open-stage.ts",
+        "sha256": "6b29377b78003da5320466c2abe4243100aff9d064889eeba628fd11ede599bb"
+      },
+      {
+        "path": "src/st/pipeline/parse-stage.ts",
+        "sha256": "2ae3c1204de8ac2c8f777c5c5b1ffed7c6bbf46ed797b07f906c1dae30e09b93"
+      },
+      {
+        "path": "src/st/pipeline/persist-stage.ts",
+        "sha256": "2b61ea8f24d5cd2e8aff0bf6dfa5cbae272ee786033a801aaeb65f3f811c4b47"
+      },
+      {
+        "path": "src/st/pipeline/prepare-stage.ts",
+        "sha256": "337da2c3647065f4b95919de572884fcca153cd4418884d65f610c39909b60d1"
+      },
+      {
+        "path": "src/st/pipeline/resolve-stage.ts",
+        "sha256": "e7f9381a9f9db538bc217cb1a923e8fde414d17ece68cb21cd3990635580b9a6"
+      },
+      {
+        "path": "src/st/pipeline/save-diagnostics.ts",
+        "sha256": "614542f0bf1f2a1f64302f6b76c5cd7535c4de6c97681d4d08356dd2905d364b"
+      },
+      {
+        "path": "src/st/sqlite-manager.ts",
+        "sha256": "e8cc83c4b68e1371d875abfbda12585b35fe4f21b20939a65aecad6cf2c4ba23"
+      },
+      {
+        "path": "src/st/type-reference.ts",
+        "sha256": "2f6feb3cce0e4f006a9f457ffae4265361473b54bb467db14d0b3ef0b2c57dce"
+      },
+      {
+        "path": "src/storage/diagnostic-repository.ts",
+        "sha256": "7d554f995cf99b7ab4fa612e797ba6e3b0714ac9c64ae9c91daf2fc743c61bb5"
+      },
+      {
+        "path": "src/storage/field-repository.ts",
+        "sha256": "8abda670b1c85682f2096d71c0d5e1f632d96786598c87bfc6625e1284409265"
+      },
+      {
+        "path": "src/storage/file-repository.ts",
+        "sha256": "f144ab90694b7437fdb2de919b0d11ce982219c289e5e155b924dec87cbf3639"
+      },
+      {
+        "path": "src/storage/graph-repository.ts",
+        "sha256": "984da6f80a2fefaf38a510599f41da5b885defc9756a7b571fb65120d52075fe"
+      },
+      {
+        "path": "src/storage/index-format.ts",
+        "sha256": "b915a02e7526783cef0d9478065a61d8f2558e9e20a757c423f75b2da91946a3"
+      },
+      {
+        "path": "src/storage/index.ts",
+        "sha256": "5edc8f7f2ad9fa5a4602626c4c12b6ce8476c4a582a233f7f0e58a117653ef64"
+      },
+      {
+        "path": "src/storage/interfaces.ts",
+        "sha256": "eb69da0709428d53a4a725a8e6151c17ff3e36fb7e494ad9415ce7432b3cf7e6"
+      },
+      {
+        "path": "src/storage/metrics-repository.ts",
+        "sha256": "f89bd07b0c0ca2bc1787a9801b8c25d2fac4667998909c489a87730401a3fb07"
+      },
+      {
+        "path": "src/storage/pou-repository.ts",
+        "sha256": "4840f54d435b685862e24ac8f5962f6dfca5ea82f92e0112c9f60485511f52cc"
+      },
+      {
+        "path": "src/storage/relationship-repository.ts",
+        "sha256": "c649905bbebd0c4ecd4f0ddb8d962d0b03a38a4392be62ce22a723f3a75ffc02"
+      },
+      {
+        "path": "src/storage/sqlite-database.ts",
+        "sha256": "ded5b0a3966ada563ffd344de62a3ca035963429e52e68009c00a19a2386c71a"
+      },
+      {
+        "path": "src/storage/symbolic-reference-repository.ts",
+        "sha256": "8068cdbea18397a32bf052a4808a889ef1850f59f48c2c486e7c90438154b7c4"
+      },
+      {
+        "path": "src/storage/type-repository.ts",
+        "sha256": "846c6fe92700495b79b4777c0e8e99cff927a497aff5584cd7499220788721ba"
+      },
+      {
+        "path": "src/storage/unit-of-work.ts",
+        "sha256": "1d31e0ab88cc2a7cedfb49a7faa462d1bc6e69c9c0ca2dd5c2138b3056f6c01e"
+      },
+      {
+        "path": "src/storage/variable-repository.ts",
+        "sha256": "9d9206d6aaa328dbb7fc561332ddbabf42c8ee1da5ee2526c51f1ebe3d42e986"
+      },
+      {
+        "path": "src/telemetry/application/telemetry-bus.ts",
+        "sha256": "2e7142d5ab6768f41ab614df88f4018186612b8d60327fa1d577ced9c15f9960"
+      },
+      {
+        "path": "src/telemetry/domain/events.ts",
+        "sha256": "54ff01f7804ef454004bfa8f1de044493c562b408462695586007526e3ad9928"
+      },
+      {
+        "path": "src/telemetry/domain/ports.ts",
+        "sha256": "057f9019194c1cf7166101783b5e8aad306ce405bb2add7b8c0a1c858fe5d631"
+      },
+      {
+        "path": "src/telemetry/index.ts",
+        "sha256": "3785af2a880ee430fee8772dd93a7cbe4a360594299c4e8be34b164c9eddb5e2"
+      },
+      {
+        "path": "src/telemetry/infrastructure/port-file.ts",
+        "sha256": "6933243afec4ab3f7b8fa6c9bb7bb51a1654f713a6ca2d2c4ae01d2cb06c0f7c"
+      },
+      {
+        "path": "src/telemetry/infrastructure/ws-server.ts",
+        "sha256": "4e23e1bc22b6b10b59f7b0c2d3f0ff3e83f8df3ea293fe9a201974efacb88382"
+      },
+      {
+        "path": "src/types/progress.ts",
+        "sha256": "f588fd34be48551eb9f25e796a34b05241e33d710a92ba8e803c8541f4ade236"
+      },
+      {
+        "path": "src/ui-embed.gen.ts",
+        "sha256": "ca2df91dba2c74c112ad8abd2ce03110b2605a2a22cab9c3e55811a07198c0ee"
+      }
+    ]
+  },
+  "namedCorrections": [
+    "D-METADATA",
+    "D-PUBLIC-ID",
+    "D-INPUT",
+    "D-SEARCH-FLAGS",
+    "D-PAGINATION",
+    "D-FSM-DTO",
+    "D-FSM-VIEWS",
+    "D-WORKSPACE",
+    "D-CANCEL",
+    "D-RUNTIME",
+    "D-TELEMETRY",
+    "D-EXPORT-REPAIR",
+    "D-EXPORT-ATOMIC",
+    "D-EXPORT-NAMES",
+    "D-EXPORT-SNAPSHOT",
+    "D-SOURCE-LIMIT",
+    "D-EXPORT-ORDER",
+    "D-EXPORT-COMPLETE"
+  ],
+  "verificationSeconds": 4.120950515000004,
+  "embeddedUi": {
+    "indexBytes": 501,
+    "indexSha256": "edada67e455f2c0d5a78a4f1c301f53f3914e88d607de8c61bed1b168ff919d8",
+    "assets": [
+      {
+        "path": "/assets/index-BWC90gOI.js",
+        "bytes": 468565,
+        "sha256": "b2533d3cc32e6d6530d6428b483b30fceedf30efae018ff6b60c7dab2709ccec"
+      },
+      {
+        "path": "/assets/index-BisbS-nE.css",
+        "bytes": 51983,
+        "sha256": "2b8618e40ab07d2866554a35b0e728ccc551299c9c68db6e48f134a6a81bbf2b"
+      }
+    ]
+  },
+  "realTrustTools": [
+    "index",
+    "batch_index",
+    "obsidian_export"
+  ],
+  "realTrustSourceFiles": [
+    "_common.st",
+    "main.st",
+    "types.st"
+  ],
+  "paired": {
+    "baselineArtifact": {
+      "path": "/home/runner/work/ST-graph-rag-mcp/ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp",
+      "bytes": 110561456,
+      "sha256": "f656ee27e3df0a517628de3d62785503803d6a8885d45c0ba32bad2d02f5bc40"
+    },
+    "comparedTables": [
+      "st_files",
+      "st_pous",
+      "st_types",
+      "st_variables",
+      "st_variable_lists",
+      "st_fields",
+      "st_relationships",
+      "st_symbolic_references",
+      "st_diagnostics"
+    ],
+    "stages": [
+      "full",
+      "edit",
+      "delete"
+    ],
+    "normalization": "Temporary workspace prefix and database clock columns created_at/updated_at/last_indexed; metadata JSON decoded; all IDs, facts, hashes, nulls and arrays preserved"
+  },
+  "checks": [
+    {
+      "name": "corpus-fixture/native-file-keys",
+      "passed": true
+    },
+    {
+      "name": "corpus-fixture/preserved-non-path-facts",
+      "passed": true
+    },
+    {
+      "name": "corpus/initialize-old",
+      "passed": true
+    },
+    {
+      "name": "corpus/tools-list",
+      "passed": true
+    },
+    {
+      "name": "corpus/resources-list",
+      "passed": true
+    },
+    {
+      "name": "corpus/version",
+      "passed": true
+    },
+    {
+      "name": "corpus/version-missing-arguments",
+      "passed": true
+    },
+    {
+      "name": "corpus/version-unknown-field",
+      "passed": true
+    },
+    {
+      "name": "corpus/version-null",
+      "passed": true
+    },
+    {
+      "name": "corpus/unknown-method",
+      "passed": true
+    },
+    {
+      "name": "corpus/unknown-tool",
+      "passed": true
+    },
+    {
+      "name": "corpus/references-arguments-omitted",
+      "passed": true
+    },
+    {
+      "name": "corpus/references-arguments-null",
+      "passed": true
+    },
+    {
+      "name": "corpus/references-arguments-string",
+      "passed": true
+    },
+    {
+      "name": "corpus/references-arguments-array",
+      "passed": true
+    },
+    {
+      "name": "corpus/reset_graph-arguments-omitted",
+      "passed": true
+    },
+    {
+      "name": "corpus/reset_graph-arguments-null",
+      "passed": true
+    },
+    {
+      "name": "corpus/reset_graph-arguments-string",
+      "passed": true
+    },
+    {
+      "name": "corpus/reset_graph-arguments-array",
+      "passed": true
+    },
+    {
+      "name": "corpus/get_version-arguments-omitted",
+      "passed": true
+    },
+    {
+      "name": "corpus/get_version-arguments-null",
+      "passed": true
+    },
+    {
+      "name": "corpus/get_version-arguments-string",
+      "passed": true
+    },
+    {
+      "name": "corpus/get_version-arguments-array",
+      "passed": true
+    },
+    {
+      "name": "corpus/tools-call-params-string",
+      "passed": true
+    },
+    {
+      "name": "corpus/recovery-after-tools-call-params-string",
+      "passed": true
+    },
+    {
+      "name": "corpus/tools-call-params-array",
+      "passed": true
+    },
+    {
+      "name": "corpus/recovery-after-tools-call-params-array",
+      "passed": true
+    },
+    {
+      "name": "corpus/references-valid",
+      "passed": true
+    },
+    {
+      "name": "corpus/references-not-found",
+      "passed": true
+    },
+    {
+      "name": "corpus/references-missing",
+      "passed": true
+    },
+    {
+      "name": "corpus/references-null",
+      "passed": true
+    },
+    {
+      "name": "corpus/references-unknown-field",
+      "passed": true
+    },
+    {
+      "name": "corpus/references-directory",
+      "passed": true
+    },
+    {
+      "name": "corpus/call_hierarchy-valid",
+      "passed": true
+    },
+    {
+      "name": "corpus/call_hierarchy-not-found",
+      "passed": true
+    },
+    {
+      "name": "corpus/call_hierarchy-missing",
+      "passed": true
+    },
+    {
+      "name": "corpus/call_hierarchy-null",
+      "passed": true
+    },
+    {
+      "name": "corpus/call_hierarchy-unknown-field",
+      "passed": true
+    },
+    {
+      "name": "corpus/call_hierarchy-directory",
+      "passed": true
+    },
+    {
+      "name": "corpus/hierarchy-direction-incoming",
+      "passed": true
+    },
+    {
+      "name": "corpus/hierarchy-direction-outgoing",
+      "passed": true
+    },
+    {
+      "name": "corpus/hierarchy-direction-both",
+      "passed": true
+    },
+    {
+      "name": "corpus/hierarchy-direction-null",
+      "passed": true
+    },
+    {
+      "name": "corpus/hierarchy-direction-invalid",
+      "passed": true
+    },
+    {
+      "name": "corpus/search-fixture",
+      "passed": true
+    },
+    {
+      "name": "corpus/health-fixture",
+      "passed": true
+    },
+    {
+      "name": "corpus/variable_flow-fixture",
+      "passed": true
+    },
+    {
+      "name": "corpus/fb_instances-fixture",
+      "passed": true
+    },
+    {
+      "name": "corpus/call_chain-fixture",
+      "passed": true
+    },
+    {
+      "name": "corpus/global_vars-fixture",
+      "passed": true
+    },
+    {
+      "name": "corpus/impact_analysis-fixture",
+      "passed": true
+    },
+    {
+      "name": "corpus/metrics-fixture",
+      "passed": true
+    },
+    {
+      "name": "corpus/state_machine-fixture",
+      "passed": true
+    },
+    {
+      "name": "corpus/data_flow_graph-fixture",
+      "passed": true
+    },
+    {
+      "name": "corpus/list_file_entities-fixture",
+      "passed": true
+    },
+    {
+      "name": "corpus/get_graph-fixture",
+      "passed": true
+    },
+    {
+      "name": "corpus/get_entity_source-fixture",
+      "passed": true
+    },
+    {
+      "name": "corpus/detect_code_clones-fixture",
+      "passed": true
+    },
+    {
+      "name": "corpus/resource-st://files/list",
+      "passed": true
+    },
+    {
+      "name": "corpus/resource-st://globals",
+      "passed": true
+    },
+    {
+      "name": "corpus/resource-st://entity/FB_Pump",
+      "passed": true
+    },
+    {
+      "name": "corpus/resource-st://calls/FB_Pump",
+      "passed": true
+    },
+    {
+      "name": "corpus/resource-st://calls/PRG_Main",
+      "passed": true
+    },
+    {
+      "name": "corpus/resource-st://calls/Missing",
+      "passed": true
+    },
+    {
+      "name": "corpus/resource-st://calls/",
+      "passed": true
+    },
+    {
+      "name": "corpus/resource-st://calls/FB%5FPump",
+      "passed": true
+    },
+    {
+      "name": "corpus/resource-st://calls/FB+Pump",
+      "passed": true
+    },
+    {
+      "name": "corpus/resource-st://calls/%FF",
+      "passed": true
+    },
+    {
+      "name": "corpus/resource-st://unknown",
+      "passed": true
+    },
+    {
+      "name": "corpus/statechart-full",
+      "passed": true
+    },
+    {
+      "name": "corpus/statechart-flat",
+      "passed": true
+    },
+    {
+      "name": "corpus/statechart-tree",
+      "passed": true
+    },
+    {
+      "name": "corpus/statechart-transitions",
+      "passed": true
+    },
+    {
+      "name": "corpus/statechart-dot",
+      "passed": true
+    },
+    {
+      "name": "corpus/statechart-mermaid",
+      "passed": true
+    },
+    {
+      "name": "corpus/statechart-unknown",
+      "passed": true
+    },
+    {
+      "name": "corpus/reset-default",
+      "passed": true
+    },
+    {
+      "name": "corpus/reset-false",
+      "passed": true
+    },
+    {
+      "name": "corpus/reset-null",
+      "passed": true
+    },
+    {
+      "name": "corpus/reset-true",
+      "passed": true
+    },
+    {
+      "name": "corpus/references-after-reset",
+      "passed": true
+    },
+    {
+      "name": "corpus/files-after-reset",
+      "passed": true
+    },
+    {
+      "name": "coverage/legacy-eighteen-tools",
+      "passed": true
+    },
+    {
+      "name": "shutdown/full-corpus",
+      "passed": true
+    },
+    {
+      "name": "shutdown/full-corpus/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/full-corpus/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/database-integrity",
+      "passed": true
+    },
+    {
+      "name": "shutdown/database-exclusive-write-and-rename",
+      "passed": true
+    },
+    {
+      "name": "target-fixture/native-file-keys",
+      "passed": true
+    },
+    {
+      "name": "target-fixture/preserved-non-path-facts",
+      "passed": true
+    },
+    {
+      "name": "codec/index/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/index/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/index/unknown-field",
+      "passed": true
+    },
+    {
+      "name": "codec/index/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/index/lspPath-null",
+      "passed": true
+    },
+    {
+      "name": "codec/index/incremental-null",
+      "passed": true
+    },
+    {
+      "name": "codec/index/forceReindex-null",
+      "passed": true
+    },
+    {
+      "name": "codec/index/filePaths-null",
+      "passed": true
+    },
+    {
+      "name": "codec/search/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/search/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/search/empty-object",
+      "passed": true
+    },
+    {
+      "name": "codec/search/query-null",
+      "passed": true
+    },
+    {
+      "name": "codec/search/type-null",
+      "passed": true
+    },
+    {
+      "name": "codec/search/limit-null",
+      "passed": true
+    },
+    {
+      "name": "codec/search/varType-null",
+      "passed": true
+    },
+    {
+      "name": "codec/search/direction-null",
+      "passed": true
+    },
+    {
+      "name": "codec/search/pouType-null",
+      "passed": true
+    },
+    {
+      "name": "codec/search/caseSensitive-null",
+      "passed": true
+    },
+    {
+      "name": "codec/search/useRegex-null",
+      "passed": true
+    },
+    {
+      "name": "codec/search/mode-null",
+      "passed": true
+    },
+    {
+      "name": "codec/search/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/references/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/references/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/references/empty-object",
+      "passed": true
+    },
+    {
+      "name": "codec/references/entityName-null",
+      "passed": true
+    },
+    {
+      "name": "codec/references/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/call_hierarchy/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/call_hierarchy/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/call_hierarchy/empty-object",
+      "passed": true
+    },
+    {
+      "name": "codec/call_hierarchy/entityName-null",
+      "passed": true
+    },
+    {
+      "name": "codec/call_hierarchy/direction-null",
+      "passed": true
+    },
+    {
+      "name": "codec/call_hierarchy/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/batch_index/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/batch_index/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/batch_index/sessionId-null",
+      "passed": true
+    },
+    {
+      "name": "codec/batch_index/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/batch_index/excludePatterns-null",
+      "passed": true
+    },
+    {
+      "name": "codec/batch_index/incremental-null",
+      "passed": true
+    },
+    {
+      "name": "codec/batch_index/fullScan-null",
+      "passed": true
+    },
+    {
+      "name": "codec/batch_index/reset-null",
+      "passed": true
+    },
+    {
+      "name": "codec/batch_index/maxFilesPerBatch-null",
+      "passed": true
+    },
+    {
+      "name": "codec/batch_index/statusOnly-null",
+      "passed": true
+    },
+    {
+      "name": "codec/batch_index/abort-null",
+      "passed": true
+    },
+    {
+      "name": "codec/batch_index/maxFilesPerBatch-0",
+      "passed": true
+    },
+    {
+      "name": "codec/batch_index/maxFilesPerBatch--1",
+      "passed": true
+    },
+    {
+      "name": "codec/batch_index/maxFilesPerBatch-0.5",
+      "passed": true
+    },
+    {
+      "name": "codec/health/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/health/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/health/mode-null",
+      "passed": true
+    },
+    {
+      "name": "codec/health/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/variable_flow/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/variable_flow/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/variable_flow/empty-object",
+      "passed": true
+    },
+    {
+      "name": "codec/variable_flow/pouName-null",
+      "passed": true
+    },
+    {
+      "name": "codec/variable_flow/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/fb_instances/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/fb_instances/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/fb_instances/empty-object",
+      "passed": true
+    },
+    {
+      "name": "codec/fb_instances/fbName-null",
+      "passed": true
+    },
+    {
+      "name": "codec/fb_instances/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/call_chain/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/call_chain/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/call_chain/empty-object",
+      "passed": true
+    },
+    {
+      "name": "codec/call_chain/pouName-null",
+      "passed": true
+    },
+    {
+      "name": "codec/call_chain/maxDepth-null",
+      "passed": true
+    },
+    {
+      "name": "codec/call_chain/limit-null",
+      "passed": true
+    },
+    {
+      "name": "codec/call_chain/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/call_chain/maxDepth-0",
+      "passed": true
+    },
+    {
+      "name": "codec/call_chain/maxDepth--1",
+      "passed": true
+    },
+    {
+      "name": "codec/call_chain/maxDepth-0.5",
+      "passed": true
+    },
+    {
+      "name": "codec/call_chain/maxDepth-101",
+      "passed": true
+    },
+    {
+      "name": "codec/global_vars/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/global_vars/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/global_vars/varName-null",
+      "passed": true
+    },
+    {
+      "name": "codec/global_vars/limit-null",
+      "passed": true
+    },
+    {
+      "name": "codec/global_vars/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/impact_analysis/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/impact_analysis/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/impact_analysis/empty-object",
+      "passed": true
+    },
+    {
+      "name": "codec/impact_analysis/entityName-null",
+      "passed": true
+    },
+    {
+      "name": "codec/impact_analysis/limit-null",
+      "passed": true
+    },
+    {
+      "name": "codec/impact_analysis/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/metrics/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/metrics/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/metrics/pouName-null",
+      "passed": true
+    },
+    {
+      "name": "codec/metrics/filePath-null",
+      "passed": true
+    },
+    {
+      "name": "codec/metrics/limit-null",
+      "passed": true
+    },
+    {
+      "name": "codec/metrics/mode-null",
+      "passed": true
+    },
+    {
+      "name": "codec/metrics/metric-null",
+      "passed": true
+    },
+    {
+      "name": "codec/metrics/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/state_machine/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/state_machine/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/state_machine/pouName-null",
+      "passed": true
+    },
+    {
+      "name": "codec/state_machine/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/data_flow_graph/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/data_flow_graph/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/data_flow_graph/empty-object",
+      "passed": true
+    },
+    {
+      "name": "codec/data_flow_graph/startPou-null",
+      "passed": true
+    },
+    {
+      "name": "codec/data_flow_graph/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/reset_graph/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/reset_graph/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/reset_graph/force-null",
+      "passed": true
+    },
+    {
+      "name": "codec/list_file_entities/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/list_file_entities/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/list_file_entities/empty-object",
+      "passed": true
+    },
+    {
+      "name": "codec/list_file_entities/filePath-null",
+      "passed": true
+    },
+    {
+      "name": "codec/list_file_entities/entityTypes-null",
+      "passed": true
+    },
+    {
+      "name": "codec/list_file_entities/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/get_graph/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/get_graph/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/get_graph/limit-null",
+      "passed": true
+    },
+    {
+      "name": "codec/get_graph/cursor-null",
+      "passed": true
+    },
+    {
+      "name": "codec/get_graph/includeTypes-null",
+      "passed": true
+    },
+    {
+      "name": "codec/get_graph/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/get_entity_source/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/get_entity_source/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/get_entity_source/empty-object",
+      "passed": true
+    },
+    {
+      "name": "codec/get_entity_source/entityName-null",
+      "passed": true
+    },
+    {
+      "name": "codec/get_entity_source/entityType-null",
+      "passed": true
+    },
+    {
+      "name": "codec/get_entity_source/contextLines-null",
+      "passed": true
+    },
+    {
+      "name": "codec/get_entity_source/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/detect_code_clones/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/detect_code_clones/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/detect_code_clones/minVariables-null",
+      "passed": true
+    },
+    {
+      "name": "codec/detect_code_clones/scope-null",
+      "passed": true
+    },
+    {
+      "name": "codec/detect_code_clones/directory-null",
+      "passed": true
+    },
+    {
+      "name": "codec/obsidian_export/arguments-null/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/obsidian_export/arguments-array/transport-envelope",
+      "passed": true
+    },
+    {
+      "name": "codec/obsidian_export/empty-object",
+      "passed": true
+    },
+    {
+      "name": "codec/obsidian_export/unknown-field",
+      "passed": true
+    },
+    {
+      "name": "codec/obsidian_export/hidden-directory",
+      "passed": true
+    },
+    {
+      "name": "codec/obsidian_export/vaultPath-null",
+      "passed": true
+    },
+    {
+      "name": "codec/obsidian_export/mode-null",
+      "passed": true
+    },
+    {
+      "name": "codec/obsidian_export/includeMermaid-null",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/missing",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/null",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/\"1\"",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/true",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/-1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/-0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/0.5",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/1.0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/1e0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/100",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/101",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/9007199254740991",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/9007199254740992",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/search/limit/1e20",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/missing",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/null",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/\"1\"",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/true",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/-1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/-0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/0.5",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/1.0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/1e0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/100",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/101",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/9007199254740991",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/9007199254740992",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/limit/1e20",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/missing",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/null",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/\"1\"",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/true",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/-1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/-0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/0.5",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/1.0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/1e0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/100",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/101",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/9007199254740991",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/9007199254740992",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/call_chain/maxDepth/1e20",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/missing",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/null",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/\"1\"",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/true",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/-1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/-0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/0.5",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/1.0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/1e0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/100",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/101",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/9007199254740991",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/9007199254740992",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/global_vars/limit/1e20",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/missing",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/null",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/\"1\"",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/true",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/-1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/-0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/0.5",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/1.0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/1e0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/100",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/101",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/9007199254740991",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/9007199254740992",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/impact_analysis/limit/1e20",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/missing",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/null",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/\"1\"",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/true",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/-1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/-0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/0.5",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/1.0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/1e0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/100",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/101",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/9007199254740991",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/9007199254740992",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/metrics/limit/1e20",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/missing",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/null",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/\"1\"",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/true",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/-1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/-0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/0.5",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/1.0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/1e0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/100",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/101",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/9007199254740991",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/9007199254740992",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_graph/limit/1e20",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/missing",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/null",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/\"1\"",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/true",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/-1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/-0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/0.5",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/1.0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/1e0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/100",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/101",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/9007199254740991",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/9007199254740992",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/get_entity_source/contextLines/1e20",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/missing",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/null",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/\"1\"",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/true",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/-1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/-0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/0.5",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/1.0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/1e0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/100",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/101",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/9007199254740991",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/9007199254740992",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/detect_code_clones/minVariables/1e20",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/missing",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/null",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/\"1\"",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/true",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/-1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/-0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/0.5",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/1",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/1.0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/1e0",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/100",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/101",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/9007199254740991",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/9007199254740992",
+      "passed": true
+    },
+    {
+      "name": "D-INPUT/batch_index/maxFilesPerBatch/1e20",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/four-flags-False-False",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/four-flags-False-True",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/four-flags-True-False",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/four-flags-True-True",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/like-cyrillic-is-not-ascii-casefold",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/regex-unicode-casefold",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/regex-unicode-sensitive",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/basic-wildcard-anchored",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/basic-wildcard-matches",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/basic-one-scalar",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/basic-one-scalar-not-substring",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/advanced-one-scalar-substring",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/resolve-fallback-wraps",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/literal-backslash",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/regex-percent-is-literal",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/regex-anchor",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/regex-anchor-positive",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/empty-like",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/empty-regex",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/inline-flag",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/one-scalar-newline",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/one-scalar-combining-sequence",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/wildcard-covers-newline",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/percent-anything",
+      "passed": true
+    },
+    {
+      "name": "D-SEARCH-FLAGS/invalid/[",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "regex-error/[",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"Invalid regex: regex parse error:\\n    [\\n    ^\\nerror: unclosed character class\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-SEARCH-FLAGS/invalid/(?<=FB_)Pump",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "regex-error/(?<=FB_)Pump",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"Invalid regex: regex parse error:\\n    (?<=FB_)Pump\\n    ^^^^\\nerror: look-around, including look-ahead and look-behind, is not supported\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-SEARCH-FLAGS/invalid/(Pump)\\1",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "regex-error/(Pump)\\1",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"Invalid regex: regex parse error:\\n    (Pump)\\\\1\\n          ^^\\nerror: backreferences are not supported\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-PAGINATION/page-0/shared-budget",
+      "passed": true,
+      "detail": {
+        "nodes": [
+          {
+            "id": "pou-pump",
+            "name": "FB_Pump",
+            "type": "FB",
+            "file": "FB_Pump.st"
+          }
+        ],
+        "edges": [
+          {
+            "source": "pou-pump",
+            "target": "pou-helper",
+            "type": "CALLS"
+          }
+        ],
+        "total": 4,
+        "nextCursor": "g1:1"
+      }
+    },
+    {
+      "name": "D-PAGINATION/page-0/total",
+      "passed": true
+    },
+    {
+      "name": "D-PAGINATION/page-0/cursor",
+      "passed": true
+    },
+    {
+      "name": "D-PAGINATION/page-1/shared-budget",
+      "passed": true,
+      "detail": {
+        "nodes": [
+          {
+            "id": "pou-helper",
+            "name": "FC_Helper",
+            "type": "FC",
+            "file": "FC_Helper.st"
+          }
+        ],
+        "edges": [
+          {
+            "source": "pou-helper",
+            "target": "pou-pump",
+            "type": "CALLS"
+          }
+        ],
+        "total": 4,
+        "nextCursor": "g1:2"
+      }
+    },
+    {
+      "name": "D-PAGINATION/page-1/total",
+      "passed": true
+    },
+    {
+      "name": "D-PAGINATION/page-1/cursor",
+      "passed": true
+    },
+    {
+      "name": "D-PAGINATION/page-2/shared-budget",
+      "passed": true,
+      "detail": {
+        "nodes": [
+          {
+            "id": "pou-main",
+            "name": "PRG_Main",
+            "type": "PRG",
+            "file": "PRG_Main.st"
+          }
+        ],
+        "edges": [
+          {
+            "source": "pou-main",
+            "target": "pou-pump",
+            "type": "CALLS"
+          },
+          {
+            "source": "pou-main",
+            "target": "type-mode",
+            "type": "USES_TYPE"
+          }
+        ],
+        "total": 4,
+        "nextCursor": "g1:3"
+      }
+    },
+    {
+      "name": "D-PAGINATION/page-2/total",
+      "passed": true
+    },
+    {
+      "name": "D-PAGINATION/page-2/cursor",
+      "passed": true
+    },
+    {
+      "name": "D-PAGINATION/page-3/shared-budget",
+      "passed": true,
+      "detail": {
+        "nodes": [
+          {
+            "id": "type-mode",
+            "name": "T_Mode",
+            "type": "ENUM",
+            "file": "T_Mode.st"
+          }
+        ],
+        "edges": [],
+        "total": 4
+      }
+    },
+    {
+      "name": "D-PAGINATION/page-3/total",
+      "passed": true
+    },
+    {
+      "name": "D-PAGINATION/complete-unique-enumeration",
+      "passed": true
+    },
+    {
+      "name": "D-PAGINATION/reject/ ",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "bad-cursor/ ",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"Invalid graph cursor\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-PAGINATION/reject/-1",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "bad-cursor/-1",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"Invalid graph cursor\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-PAGINATION/reject/+1",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "bad-cursor/+1",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"Invalid graph cursor\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-PAGINATION/reject/1.5",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "bad-cursor/1.5",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"Invalid graph cursor\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-PAGINATION/reject/1e2",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "bad-cursor/1e2",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"Invalid graph cursor\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-PAGINATION/reject/1tail",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "bad-cursor/1tail",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"Invalid graph cursor\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-PAGINATION/reject/g2:1",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "bad-cursor/g2:1",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"Invalid graph cursor\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-PAGINATION/reject/g1:",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "bad-cursor/g1:",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"Invalid graph cursor\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-PAGINATION/reject/9007199254740992",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "bad-cursor/9007199254740992",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"Invalid graph cursor\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-WORKSPACE/missing-is-rejected",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "missing-workspace",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"No such file or directory (os error 2)\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-WORKSPACE/no-implicit-create",
+      "passed": true
+    },
+    {
+      "name": "shutdown/target-contracts",
+      "passed": true
+    },
+    {
+      "name": "shutdown/target-contracts/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/target-contracts/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/database-integrity",
+      "passed": true
+    },
+    {
+      "name": "shutdown/database-exclusive-write-and-rename",
+      "passed": true
+    },
+    {
+      "name": "negotiation/2024-10-07",
+      "passed": true
+    },
+    {
+      "name": "shutdown/no-args-2024-10-07",
+      "passed": true
+    },
+    {
+      "name": "shutdown/no-args-2024-10-07/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/no-args-2024-10-07/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "negotiation/1900-01-01",
+      "passed": true
+    },
+    {
+      "name": "shutdown/no-args-1900-01-01",
+      "passed": true
+    },
+    {
+      "name": "shutdown/no-args-1900-01-01/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/no-args-1900-01-01/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/early-eof-port-ready-False",
+      "passed": true
+    },
+    {
+      "name": "shutdown/early-eof-port-ready-False/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/early-eof-port-ready-False/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/early-eof-port-ready-True",
+      "passed": true
+    },
+    {
+      "name": "shutdown/early-eof-port-ready-True/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/early-eof-port-ready-True/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "D-SOURCE-LIMIT/seed/native-file-keys",
+      "passed": true
+    },
+    {
+      "name": "D-SOURCE-LIMIT/seed/preserved-non-path-facts",
+      "passed": true
+    },
+    {
+      "name": "D-SOURCE-LIMIT/seed-hash-update/PRG_Main.st",
+      "passed": true
+    },
+    {
+      "name": "D-SOURCE-LIMIT/seed-hash-update/FB_Pump.st",
+      "passed": true
+    },
+    {
+      "name": "D-SOURCE-LIMIT/seed-hash-update/FC_Helper.st",
+      "passed": true
+    },
+    {
+      "name": "D-SOURCE-LIMIT/seed-hash-update/T_Mode.st",
+      "passed": true
+    },
+    {
+      "name": "D-SOURCE-LIMIT/exact-boundary-current-source",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "source-exact-limit",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"entity\":{\"name\":\"FB_Pump\",\"type\":\"FB\",\"file\":\"FB_Pump.st\",\"line\":1},\"source\":\"FUNCTION_BLOCK FB_Pump\\nVAR_INPUT\\n    Run : BOOL;\\nEND_VAR\\nFC_Helper();\\nEND_FUNCTION_BLOCK\",\"startLine\":1,\"endLine\":6}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "D-SOURCE-LIMIT/get-source-explicit-error",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "source-over-limit",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"source /tmp/st-product-source-budget-xzmhjl6p/FB_Pump.st exceeds the 4194304-byte input limit\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-SOURCE-LIMIT/export-explicit-error",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "export-over-limit",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"Export resource limit: source /tmp/st-product-source-budget-xzmhjl6p/FB_Pump.st exceeds the 4194304-byte input limit\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-SOURCE-LIMIT/export-no-partial-pages",
+      "passed": true
+    },
+    {
+      "name": "D-SOURCE-LIMIT/failed-export-keeps-all-persisted-facts-and-timestamps",
+      "passed": true
+    },
+    {
+      "name": "D-SOURCE-LIMIT/index-explicit-file-failure",
+      "passed": true,
+      "detail": {
+        "success": false,
+        "message": "Indexed 0/1 ST files; 0 unchanged; 1 failed",
+        "error": "1 file(s) could not be indexed",
+        "stats": {
+          "totalFiles": 1,
+          "indexedFiles": 0,
+          "skippedFiles": 0,
+          "totalEntities": 0,
+          "totalEdges": 0,
+          "totalTimeMs": 0,
+          "errors": 1,
+          "failedFiles": [
+            {
+              "file": "FB_Pump.st",
+              "error": "source /tmp/st-product-source-budget-xzmhjl6p/FB_Pump.st exceeds the 4194304-byte input limit"
+            }
+          ],
+          "removedFiles": [],
+          "aborted": false
+        }
+      }
+    },
+    {
+      "name": "D-SOURCE-LIMIT/failed-index-keeps-facts-and-timestamps-marks-only-failed-file-dirty",
+      "passed": true
+    },
+    {
+      "name": "shutdown/source-limits",
+      "passed": true
+    },
+    {
+      "name": "shutdown/source-limits/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/source-limits/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "http/root-status",
+      "passed": true
+    },
+    {
+      "name": "http/root-real-ui",
+      "passed": true
+    },
+    {
+      "name": "http/root-build-bytes",
+      "passed": true
+    },
+    {
+      "name": "http/route/index.html",
+      "passed": true
+    },
+    {
+      "name": "http/route/workspace/review",
+      "passed": true
+    },
+    {
+      "name": "http/embedded-assets-present",
+      "passed": true
+    },
+    {
+      "name": "http/asset-status/assets/index-BWC90gOI.js",
+      "passed": true
+    },
+    {
+      "name": "http/asset-build-bytes/assets/index-BWC90gOI.js",
+      "passed": true
+    },
+    {
+      "name": "http/asset-mime/assets/index-BWC90gOI.js",
+      "passed": true,
+      "detail": "application/javascript"
+    },
+    {
+      "name": "http/asset-status/assets/index-BisbS-nE.css",
+      "passed": true
+    },
+    {
+      "name": "http/asset-build-bytes/assets/index-BisbS-nE.css",
+      "passed": true
+    },
+    {
+      "name": "http/asset-mime/assets/index-BisbS-nE.css",
+      "passed": true,
+      "detail": "text/css"
+    },
+    {
+      "name": "http/missing/api/does-not-exist",
+      "passed": true
+    },
+    {
+      "name": "http/no-spa-for-missing/api/does-not-exist",
+      "passed": true
+    },
+    {
+      "name": "http/missing/assets/does-not-exist.js",
+      "passed": true
+    },
+    {
+      "name": "http/no-spa-for-missing/assets/does-not-exist.js",
+      "passed": true
+    },
+    {
+      "name": "http/health-cold",
+      "passed": true
+    },
+    {
+      "name": "D-RUNTIME/no-child-on-health",
+      "passed": true
+    },
+    {
+      "name": "D-TELEMETRY/reset-schema",
+      "passed": true,
+      "detail": {
+        "type": "telemetry_reset",
+        "schemaVersion": 2,
+        "streamId": "029d9ada7726b5bfa01ea11f981aece7",
+        "reason": "stream_changed"
+      }
+    },
+    {
+      "name": "D-RUNTIME/native-identity",
+      "passed": true,
+      "detail": {
+        "id": 1,
+        "ts": 1796656053005,
+        "kind": "server_started",
+        "schemaVersion": 2,
+        "pid": 4444,
+        "uiPort": 61131,
+        "runtime": {
+          "kind": "rust",
+          "version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+          "build": {
+            "applicationVersion": "3.0.0-rc.1",
+            "revision": "aa9d7b122a6c5cf25716a3a56e5731a778938f3b",
+            "target": "x86_64-unknown-linux-gnu"
+          }
+        }
+      }
+    },
+    {
+      "name": "real-index/parsed-files",
+      "passed": true
+    },
+    {
+      "name": "real-index/errors",
+      "passed": true
+    },
+    {
+      "name": "real-index/exact-persisted-lsp-path",
+      "passed": true
+    },
+    {
+      "name": "real-index/actual-pou-symbols",
+      "passed": true
+    },
+    {
+      "name": "real-index/actual-type-symbols",
+      "passed": true
+    },
+    {
+      "name": "real-index/semantic-calls",
+      "passed": true,
+      "detail": [
+        {
+          "id": "st:rel:call:$WORKSPACE/main.st:Main:CHILD:5",
+          "from_id": "st:$WORKSPACE/main.st:Main",
+          "to_id": "st:$WORKSPACE/_common.st:Child",
+          "type": "CALLS",
+          "file_path": "$WORKSPACE/main.st",
+          "line": 5,
+          "metadata": {
+            "context": "lsp_callHierarchy"
+          }
+        },
+        {
+          "id": "st:rel:uses-type:st:$WORKSPACE/main.st:Main:CHILD",
+          "from_id": "st:$WORKSPACE/main.st:Main",
+          "to_id": "st:$WORKSPACE/_common.st:Child",
+          "type": "USES_TYPE",
+          "file_path": "$WORKSPACE/main.st",
+          "line": 3,
+          "metadata": null
+        },
+        {
+          "id": "st:rel:$WORKSPACE/types.st:T_Mode->$WORKSPACE/types.st:T_Mode.Idle",
+          "from_id": "st:type:$WORKSPACE/types.st:T_Mode",
+          "to_id": "st:$WORKSPACE/types.st:Idle",
+          "type": "CONTAINS",
+          "file_path": "$WORKSPACE/types.st",
+          "line": null,
+          "metadata": null
+        },
+        {
+          "id": "st:rel:$WORKSPACE/types.st:T_Mode->$WORKSPACE/types.st:T_Mode.Running",
+          "from_id": "st:type:$WORKSPACE/types.st:T_Mode",
+          "to_id": "st:$WORKSPACE/types.st:Running",
+          "type": "CONTAINS",
+          "file_path": "$WORKSPACE/types.st",
+          "line": null,
+          "metadata": null
+        }
+      ]
+    },
+    {
+      "name": "real-index/progress-notifications",
+      "passed": true
+    },
+    {
+      "name": "D-RUNTIME/exactly-owned-trust-child",
+      "passed": true
+    },
+    {
+      "name": "D-TELEMETRY/events-schema",
+      "passed": true
+    },
+    {
+      "name": "D-TELEMETRY/storage-counts",
+      "passed": true
+    },
+    {
+      "name": "D-TELEMETRY/storage-real-bytes",
+      "passed": true
+    },
+    {
+      "name": "D-TELEMETRY/file-completion-count",
+      "passed": true
+    },
+    {
+      "name": "D-TELEMETRY/foreign-stream-replays-origin",
+      "passed": true
+    },
+    {
+      "name": "D-TELEMETRY/replay-ordered-unique",
+      "passed": true,
+      "detail": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41
+      ]
+    },
+    {
+      "name": "real-index/unchanged-skip",
+      "passed": true
+    },
+    {
+      "name": "real-index/unchanged-facts",
+      "passed": true
+    },
+    {
+      "name": "real-index/unchanged-lsp-path",
+      "passed": true
+    },
+    {
+      "name": "batch/completed-status",
+      "passed": true
+    },
+    {
+      "name": "batch/completed-count",
+      "passed": true
+    },
+    {
+      "name": "batch/no-semantic-drift",
+      "passed": true
+    },
+    {
+      "name": "D-WORKSPACE/batch-abort-owner",
+      "passed": true
+    },
+    {
+      "name": "D-WORKSPACE/batch-poll-validates-directory",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "batch-poll-missing",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"No such file or directory (os error 2)\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-CANCEL/abort-stable-outcome",
+      "passed": true
+    },
+    {
+      "name": "D-CANCEL/abort-error-envelope",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "batch-abort",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"sessionId\":\"acceptance-abort\",\"status\":\"aborted\",\"progress\":{\"totalFiles\":11,\"processedFiles\":0,\"currentFile\":\"\",\"percent\":0},\"result\":{\"indexedFiles\":0,\"skippedFiles\":0,\"errors\":0,\"duration\":3,\"failedFiles\":[],\"removedFiles\":[]},\"error\":\"Indexing aborted by user\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-CANCEL/no-file-commit-after-abort-return",
+      "passed": true
+    },
+    {
+      "name": "real-export/pages-published",
+      "passed": true,
+      "detail": {
+        "success": true,
+        "vaultPath": "vault",
+        "mode": "full",
+        "pousExported": 4,
+        "typesExported": 1,
+        "filesWritten": 6,
+        "filesSkipped": 0,
+        "durationMs": 8,
+        "indexWritten": true
+      }
+    },
+    {
+      "name": "real-export/source-and-links",
+      "passed": true
+    },
+    {
+      "name": "real-export/unchanged-index-rewritten",
+      "passed": true
+    },
+    {
+      "name": "real-export/unchanged-entities-skipped",
+      "passed": true
+    },
+    {
+      "name": "real-export/unchanged-page-bytes",
+      "passed": true
+    },
+    {
+      "name": "D-EXPORT-REPAIR/edited-page-conflict",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "export-conflict",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"Export conflict: Existing pages are unowned or were edited; full only replaces manifest-owned pages; paths: [\\\"pous/Main.md\\\"]\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-EXPORT-REPAIR/edit-preserved",
+      "passed": true
+    },
+    {
+      "name": "D-EXPORT-REPAIR/full-repairs-owned",
+      "passed": true
+    },
+    {
+      "name": "D-EXPORT-SNAPSHOT/reject-stale-source",
+      "passed": true,
+      "detail": {
+        "jsonrpc": "2.0",
+        "id": "export-source-conflict",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"success\":false,\"error\":\"Source no longer matches the indexed revision: /tmp/st-product-real-33sy3y1k/main.st\"}"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "name": "D-EXPORT-SNAPSHOT/no-mixed-revision-publication",
+      "passed": true
+    },
+    {
+      "name": "http/read-status/api/analytics/hotspots",
+      "passed": true
+    },
+    {
+      "name": "http/real-hotspots",
+      "passed": true,
+      "detail": [
+        {
+          "name": "st:/tmp/st-product-real-33sy3y1k/_common.st:Child",
+          "dependents_count": 2
+        },
+        {
+          "name": "st:/tmp/st-product-real-33sy3y1k/types.st:Idle",
+          "dependents_count": 1
+        },
+        {
+          "name": "st:/tmp/st-product-real-33sy3y1k/types.st:Running",
+          "dependents_count": 1
+        }
+      ]
+    },
+    {
+      "name": "http/read-status/api/analytics/health",
+      "passed": true
+    },
+    {
+      "name": "http/real-analytics-health",
+      "passed": true
+    },
+    {
+      "name": "http/read-status/api/graph/snapshot",
+      "passed": true
+    },
+    {
+      "name": "http/real-graph",
+      "passed": true,
+      "detail": {
+        "nodes": [
+          {
+            "id": "st:/tmp/st-product-real-33sy3y1k/_common.st:Child",
+            "type": "functionBlock",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "data": {
+              "label": "Child",
+              "type": "FUNCTION_BLOCK"
+            }
+          },
+          {
+            "id": "st:/tmp/st-product-real-33sy3y1k/main.st:Main",
+            "type": "program",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "data": {
+              "label": "Main",
+              "type": "PROGRAM"
+            }
+          },
+          {
+            "id": "st:/tmp/st-product-real-33sy3y1k/types.st:Idle",
+            "type": "program",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "data": {
+              "label": "Idle",
+              "type": "ENUM_MEMBER"
+            }
+          },
+          {
+            "id": "st:/tmp/st-product-real-33sy3y1k/types.st:Running",
+            "type": "program",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "data": {
+              "label": "Running",
+              "type": "ENUM_MEMBER"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "st:rel:call:/tmp/st-product-real-33sy3y1k/main.st:Main:CHILD:5",
+            "source": "st:/tmp/st-product-real-33sy3y1k/main.st:Main",
+            "target": "st:/tmp/st-product-real-33sy3y1k/_common.st:Child",
+            "label": "CALLS"
+          },
+          {
+            "id": "st:rel:uses-type:st:/tmp/st-product-real-33sy3y1k/main.st:Main:CHILD",
+            "source": "st:/tmp/st-product-real-33sy3y1k/main.st:Main",
+            "target": "st:/tmp/st-product-real-33sy3y1k/_common.st:Child",
+            "label": "USES_TYPE"
+          },
+          {
+            "id": "st:rel:/tmp/st-product-real-33sy3y1k/types.st:T_Mode->/tmp/st-product-real-33sy3y1k/types.st:T_Mode.Idle",
+            "source": "st:type:/tmp/st-product-real-33sy3y1k/types.st:T_Mode",
+            "target": "st:/tmp/st-product-real-33sy3y1k/types.st:Idle",
+            "label": "CONTAINS"
+          },
+          {
+            "id": "st:rel:/tmp/st-product-real-33sy3y1k/types.st:T_Mode->/tmp/st-product-real-33sy3y1k/types.st:T_Mode.Running",
+            "source": "st:type:/tmp/st-product-real-33sy3y1k/types.st:T_Mode",
+            "target": "st:/tmp/st-product-real-33sy3y1k/types.st:Running",
+            "label": "CONTAINS"
+          }
+        ]
+      }
+    },
+    {
+      "name": "http/index-action",
+      "passed": true
+    },
+    {
+      "name": "http/index-action-completion",
+      "passed": true
+    },
+    {
+      "name": "http/export-action",
+      "passed": true,
+      "detail": {
+        "ok": true,
+        "vaultPath": "/tmp/st-product-real-33sy3y1k/http-vault",
+        "mode": "incremental",
+        "pousExported": 4,
+        "typesExported": 1,
+        "filesWritten": 6,
+        "filesSkipped": 0,
+        "durationMs": 8,
+        "indexWritten": true
+      }
+    },
+    {
+      "name": "D-WORKSPACE/http-invalid-no-create",
+      "passed": true,
+      "detail": {
+        "bytes": 50,
+        "sha256": "aeb2939ce59f6f09a749b303c2e389f7c45ae6cc1f188f541cf781906f433543",
+        "preview": "{\"error\":\"No such file or directory (os error 2)\"}"
+      }
+    },
+    {
+      "name": "D-WORKSPACE/failed-action-preserves-active",
+      "passed": true
+    },
+    {
+      "name": "coverage/complete-tool-count",
+      "passed": true
+    },
+    {
+      "name": "shutdown/real-product",
+      "passed": true
+    },
+    {
+      "name": "shutdown/real-product/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/real-product/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "D-RUNTIME/trust-child-reaped-on-EOF",
+      "passed": true
+    },
+    {
+      "name": "D-RUNTIME/no-orphan-after-EOF",
+      "passed": true
+    },
+    {
+      "name": "real-index/cold-noop-stored-lsp-skip",
+      "passed": true
+    },
+    {
+      "name": "real-index/cold-noop-stored-lsp-facts-and-timestamps",
+      "passed": true
+    },
+    {
+      "name": "real-index/cold-noop-exact-persisted-lsp-path",
+      "passed": true
+    },
+    {
+      "name": "real-index/cold-noop-explicit-lsp-skip",
+      "passed": true
+    },
+    {
+      "name": "real-index/cold-noop-explicit-lsp-facts-and-timestamps",
+      "passed": true
+    },
+    {
+      "name": "D-RUNTIME/cold-noop-keeps-analyzer-lazy",
+      "passed": true
+    },
+    {
+      "name": "shutdown/real-product-restart",
+      "passed": true
+    },
+    {
+      "name": "shutdown/real-product-restart/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/real-product-restart/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "cli/export-real/exit",
+      "passed": true
+    },
+    {
+      "name": "cli/export-real/summary",
+      "passed": true,
+      "detail": "{\n  \"vaultPath\": \"/tmp/st-product-real-33sy3y1k/cli-vault\",\n  \"mode\": \"full\",\n  \"pousExported\": 4,\n  \"typesExported\": 1,\n  \"filesWritten\": 6,\n  \"filesSkipped\": 0,\n  \"durationMs\": 8,\n  \"indexWritten\": true\n}\n"
+    },
+    {
+      "name": "cli/export-real/pages",
+      "passed": true,
+      "detail": [
+        "_index.md",
+        "types/T_Mode.md",
+        "pous/Child.md",
+        "pous/Running.md",
+        "pous/Main.md",
+        "pous/Idle.md"
+      ]
+    },
+    {
+      "name": "cli/export-real/no-mermaid",
+      "passed": true
+    },
+    {
+      "name": "cli/export-codec/[\"export-obsidian\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/export-codec/[\"export-obsidian\",\"ws\",\"vault\",\"--typo\"]",
+      "passed": true
+    },
+    {
+      "name": "shutdown/database-integrity",
+      "passed": true
+    },
+    {
+      "name": "shutdown/database-exclusive-write-and-rename",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"--help\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"--help\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"-h\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"-h\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"help\",\"serve\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"help\",\"serve\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"serve\",\"--help\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"serve\",\"--help\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"serve\",\"extra\",\"--help\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"serve\",\"extra\",\"--help\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"serve\",\"--\",\"--help\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"serve\",\"--\",\"--help\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"help\",\"export-obsidian\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"help\",\"export-obsidian\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"version\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"version\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"--version\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"--version\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"-v\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"-v\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"version\",\"extra\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"version\",\"extra\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"missing\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"missing\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"help\",\"missing\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"help\",\"missing\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "startup-failure/exit",
+      "passed": true
+    },
+    {
+      "name": "startup-failure/no-stdout",
+      "passed": true
+    },
+    {
+      "name": "startup-failure/error-prefix",
+      "passed": true
+    },
+    {
+      "name": "startup-failure/foreign-sentinel",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/indexed-files",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/edited-files",
+      "passed": true
+    },
+    {
+      "name": "paired/bun/removed-file/captured-absolute-path",
+      "passed": true
+    },
+    {
+      "name": "shutdown/paired-bun",
+      "passed": true
+    },
+    {
+      "name": "shutdown/paired-bun/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/paired-bun/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/indexed-files",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/edited-files",
+      "passed": true
+    },
+    {
+      "name": "paired/rust/removed-file/captured-absolute-path",
+      "passed": true
+    },
+    {
+      "name": "shutdown/paired-rust",
+      "passed": true
+    },
+    {
+      "name": "shutdown/paired-rust/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/paired-rust/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "paired/full/st_files",
+      "passed": true
+    },
+    {
+      "name": "paired/full/st_pous",
+      "passed": true
+    },
+    {
+      "name": "paired/full/st_types",
+      "passed": true
+    },
+    {
+      "name": "paired/full/st_variables",
+      "passed": true
+    },
+    {
+      "name": "paired/full/st_variable_lists",
+      "passed": true
+    },
+    {
+      "name": "paired/full/st_fields",
+      "passed": true
+    },
+    {
+      "name": "paired/full/st_relationships",
+      "passed": true
+    },
+    {
+      "name": "paired/full/st_symbolic_references",
+      "passed": true
+    },
+    {
+      "name": "paired/full/st_diagnostics",
+      "passed": true
+    },
+    {
+      "name": "paired/edit/st_files",
+      "passed": true
+    },
+    {
+      "name": "paired/edit/st_pous",
+      "passed": true
+    },
+    {
+      "name": "paired/edit/st_types",
+      "passed": true
+    },
+    {
+      "name": "paired/edit/st_variables",
+      "passed": true
+    },
+    {
+      "name": "paired/edit/st_variable_lists",
+      "passed": true
+    },
+    {
+      "name": "paired/edit/st_fields",
+      "passed": true
+    },
+    {
+      "name": "paired/edit/st_relationships",
+      "passed": true
+    },
+    {
+      "name": "paired/edit/st_symbolic_references",
+      "passed": true
+    },
+    {
+      "name": "paired/edit/st_diagnostics",
+      "passed": true
+    },
+    {
+      "name": "paired/delete/st_files",
+      "passed": true
+    },
+    {
+      "name": "paired/delete/st_pous",
+      "passed": true
+    },
+    {
+      "name": "paired/delete/st_types",
+      "passed": true
+    },
+    {
+      "name": "paired/delete/st_variables",
+      "passed": true
+    },
+    {
+      "name": "paired/delete/st_variable_lists",
+      "passed": true
+    },
+    {
+      "name": "paired/delete/st_fields",
+      "passed": true
+    },
+    {
+      "name": "paired/delete/st_relationships",
+      "passed": true
+    },
+    {
+      "name": "paired/delete/st_symbolic_references",
+      "passed": true
+    },
+    {
+      "name": "paired/delete/st_diagnostics",
+      "passed": true
+    },
+    {
+      "name": "processes/all-owned-test-processes-waited",
+      "passed": true
+    }
+  ],
+  "passed": 628,
+  "failed": 0
+}

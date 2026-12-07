@@ -7,6 +7,8 @@
 
 # These Markdown fixtures are byte-exact exported pages on every platform.
 crates/stgraph-app/src/export/fixtures/*.md text eol=lf
+docs/evidence/rust-complete/continuation/**/*.json -text whitespace=cr-at-eol
+docs/evidence/rust-complete/continuation/**/*.log -text -whitespace
 
 docs/evidence/rust-complete/ci-*/**/*.json -text -whitespace
 docs/evidence/rust-complete/ci-*/**/*.txt -text -whitespace

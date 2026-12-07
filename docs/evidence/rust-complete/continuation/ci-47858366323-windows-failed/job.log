@@ -1,0 +1,641 @@
+﻿2026-12-07T15:47:28.6336434Z Current runner version: '2.338.2'
+2026-12-07T15:47:28.6356044Z ##[group]Runner Image Provisioner
+2026-12-07T15:47:28.6356651Z Hosted Compute Agent
+2026-12-07T15:47:28.6357071Z Version: 20261111.635
+2026-12-07T15:47:28.6357546Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-07T15:47:28.6358132Z Build Date: 2026-11-11T01:49:01Z
+2026-12-07T15:47:28.6358615Z Worker ID: {faa630e7-46b4-4a8b-90c9-84cbbf205128}
+2026-12-07T15:47:28.6359111Z Region: westus2
+2026-12-07T15:47:28.6359498Z Cloud: Azure
+2026-12-07T15:47:28.6359891Z ##[endgroup]
+2026-12-07T15:47:28.6360826Z ##[group]Operating System
+2026-12-07T15:47:28.6361274Z Microsoft Windows Server 2022
+2026-12-07T15:47:28.6361681Z 10.0.20348
+2026-12-07T15:47:28.6362083Z Datacenter
+2026-12-07T15:47:28.6362486Z ##[endgroup]
+2026-12-07T15:47:28.6362850Z ##[group]Runner Image
+2026-12-07T15:47:28.6363259Z Image: windows-2022
+2026-12-07T15:47:28.6363660Z Version: 20261129.381.1
+2026-12-07T15:47:28.6364745Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-07T15:47:28.6365888Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-07T15:47:28.6366560Z ##[endgroup]
+2026-12-07T15:47:28.6367342Z ##[group]GITHUB_TOKEN Permissions
+2026-12-07T15:47:28.6368760Z Contents: read
+2026-12-07T15:47:28.6369152Z Metadata: read
+2026-12-07T15:47:28.6369555Z ##[endgroup]
+2026-12-07T15:47:28.6371159Z Secret source: Actions
+2026-12-07T15:47:28.6371877Z Cache mode: write
+2026-12-07T15:47:28.6372377Z Prepare workflow directory
+2026-12-07T15:47:28.6801299Z Prepare all required actions
+2026-12-07T15:47:28.6857109Z Getting action download info
+2026-12-07T15:47:29.0746953Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-07T15:47:29.1747695Z Download action repository 'dtolnay/rust-toolchain@stable' (SHA:39008827e6b4319a349e9a42dfc90579dd25f1ca)
+2026-12-07T15:47:29.3229778Z Download action repository 'Swatinem/rust-cache@v2' (SHA:d1527c8f67ef9af357290475d4af4b0fab8f12e0)
+2026-12-07T15:47:29.5801482Z Download action repository 'oven-sh/setup-bun@v2' (SHA:0c5077e51419868618aeaa5fe8019c62421857d6)
+2026-12-07T15:47:29.7660858Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-07T15:47:29.8846946Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-07T15:47:30.2366649Z Uses: boogy777-lgtm/ST-graph-rag-mcp/.github/workflows/rust-ci.yml@refs/heads/migration/rust-r1-continuation (8655e01650b4c9f4801ba94b85f823bd0b10f02c)
+2026-12-07T15:47:30.2371527Z Complete job name: Verify native Windows and Linux product / Native product on windows-2022
+2026-12-07T15:47:30.4793847Z ##[group]Run actions/checkout@v4
+2026-12-07T15:47:30.4794918Z with:
+2026-12-07T15:47:30.4795454Z   submodules: recursive
+2026-12-07T15:47:30.4796069Z   persist-credentials: false
+2026-12-07T15:47:30.4796768Z   repository: boogy777-lgtm/ST-graph-rag-mcp
+2026-12-07T15:47:30.4802783Z   token: ***
+2026-12-07T15:47:30.4803317Z   ssh-strict: true
+2026-12-07T15:47:30.4803872Z   ssh-user: git
+2026-12-07T15:47:30.4804391Z   clean: true
+2026-12-07T15:47:30.4804949Z   sparse-checkout-cone-mode: true
+2026-12-07T15:47:30.4805602Z   fetch-depth: 1
+2026-12-07T15:47:30.4806159Z   fetch-tags: false
+2026-12-07T15:47:30.4806706Z   show-progress: true
+2026-12-07T15:47:30.4807267Z   lfs: false
+2026-12-07T15:47:30.4807801Z   set-safe-directory: true
+2026-12-07T15:47:30.4808436Z   allow-unsafe-pr-checkout: false
+2026-12-07T15:47:30.4809287Z env:
+2026-12-07T15:47:30.4809802Z   CARGO_TERM_COLOR: never
+2026-12-07T15:47:30.4810389Z   PYTHONUTF8: 1
+2026-12-07T15:47:30.4810972Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:47:30.4811957Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:47:30.4813302Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:47:30.4815796Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:30.4817196Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:30.4818275Z ##[endgroup]
+2026-12-07T15:47:30.5936365Z Syncing repository: boogy777-lgtm/ST-graph-rag-mcp
+2026-12-07T15:47:30.5938197Z ##[group]Getting Git version info
+2026-12-07T15:47:30.5939052Z Working directory is 'D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp'
+2026-12-07T15:47:30.6490767Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-07T15:47:30.9901201Z git version 2.56.1.windows.1
+2026-12-07T15:47:30.9934251Z ##[endgroup]
+2026-12-07T15:47:30.9948837Z Temporarily overriding HOME='D:\a\_temp\e8d07afd-9e2c-4c7a-801a-b24371e7d345' before making global git config changes
+2026-12-07T15:47:30.9950387Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T15:47:30.9957387Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp
+2026-12-07T15:47:31.0522621Z Deleting the contents of 'D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp'
+2026-12-07T15:47:31.0526870Z ##[group]Initializing the repository
+2026-12-07T15:47:31.0534100Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp
+2026-12-07T15:47:31.1231827Z Initialized empty Git repository in D:/a/ST-graph-rag-mcp/ST-graph-rag-mcp/.git/
+2026-12-07T15:47:31.1263422Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/boogy777-lgtm/ST-graph-rag-mcp
+2026-12-07T15:47:31.1815913Z ##[endgroup]
+2026-12-07T15:47:31.1816926Z ##[group]Disabling automatic garbage collection
+2026-12-07T15:47:31.1822695Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-07T15:47:31.2050297Z ##[endgroup]
+2026-12-07T15:47:31.2051201Z ##[group]Setting up auth
+2026-12-07T15:47:31.2059351Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T15:47:31.2287556Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-07T15:47:32.9773633Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T15:47:33.0002969Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-07T15:47:33.4021822Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T15:47:33.4248751Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-07T15:47:33.8095985Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-07T15:47:33.8330381Z ##[endgroup]
+2026-12-07T15:47:33.8331301Z ##[group]Fetching the repository
+2026-12-07T15:47:33.8341700Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +8655e01650b4c9f4801ba94b85f823bd0b10f02c:refs/remotes/origin/migration/rust-r1-continuation
+2026-12-07T15:47:35.1740979Z From https://github.com/boogy777-lgtm/ST-graph-rag-mcp
+2026-12-07T15:47:35.1741751Z  * [new ref]         8655e01650b4c9f4801ba94b85f823bd0b10f02c -> origin/migration/rust-r1-continuation
+2026-12-07T15:47:35.1764463Z ##[endgroup]
+2026-12-07T15:47:35.1765020Z ##[group]Determining the checkout info
+2026-12-07T15:47:35.1766787Z ##[endgroup]
+2026-12-07T15:47:35.1774773Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-07T15:47:35.2158053Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-07T15:47:35.2388953Z ##[group]Checking out the ref
+2026-12-07T15:47:35.2396311Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B migration/rust-r1-continuation refs/remotes/origin/migration/rust-r1-continuation
+2026-12-07T15:47:35.3514744Z Switched to a new branch 'migration/rust-r1-continuation'
+2026-12-07T15:47:35.3598761Z branch 'migration/rust-r1-continuation' set up to track 'origin/migration/rust-r1-continuation'.
+2026-12-07T15:47:35.3627009Z ##[endgroup]
+2026-12-07T15:47:35.3627407Z ##[group]Setting up auth for fetching submodules
+2026-12-07T15:47:35.3636474Z [command]"C:\Program Files\Git\bin\git.exe" config --global http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-07T15:47:35.3870227Z [command]"C:\Program Files\Git\bin\git.exe" config --global --unset-all url.https://github.com/.insteadOf
+2026-12-07T15:47:35.4093779Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add url.https://github.com/.insteadOf git@github.com:
+2026-12-07T15:47:35.4316624Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add url.https://github.com/.insteadOf org-226088703@github.com:
+2026-12-07T15:47:35.4531807Z ##[endgroup]
+2026-12-07T15:47:35.4532130Z ##[group]Fetching submodules
+2026-12-07T15:47:35.4538335Z [command]"C:\Program Files\Git\bin\git.exe" submodule sync --recursive
+2026-12-07T15:47:35.8566274Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 submodule update --init --force --depth=1 --recursive
+2026-12-07T15:47:36.2123614Z Submodule 'trust-platform' (https://github.com/boogy777-lgtm/trust-platform.git) registered for path 'trust-platform'
+2026-12-07T15:47:36.2423886Z Cloning into 'D:/a/ST-graph-rag-mcp/ST-graph-rag-mcp/trust-platform'...
+2026-12-07T15:47:41.0155494Z Submodule path 'trust-platform': checked out '6666e94ca8231ba45d951137b086dabe9f1ab66b'
+2026-12-07T15:47:41.0319800Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local gc.auto 0"
+2026-12-07T15:47:41.3829319Z Entering 'trust-platform'
+2026-12-07T15:47:41.4335714Z ##[endgroup]
+2026-12-07T15:47:41.4670604Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-07T15:47:41.4880112Z 8655e01650b4c9f4801ba94b85f823bd0b10f02c
+2026-12-07T15:47:41.4904144Z ##[group]Removing auth
+2026-12-07T15:47:41.4911652Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T15:47:41.5135912Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-07T15:47:42.1893141Z Entering 'trust-platform'
+2026-12-07T15:47:42.2571923Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T15:47:42.2772098Z http.https://github.com/.extraheader
+2026-12-07T15:47:42.2796794Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-07T15:47:42.3025221Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-07T15:47:42.6780456Z Entering 'trust-platform'
+2026-12-07T15:47:42.7424397Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T15:47:42.7653679Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-07T15:47:43.1509498Z Entering 'trust-platform'
+2026-12-07T15:47:43.1739352Z file:D:/a/ST-graph-rag-mcp/ST-graph-rag-mcp/.git/modules/trust-platform/config	remote.origin.url
+2026-12-07T15:47:43.1907821Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:/a/ST-graph-rag-mcp/ST-graph-rag-mcp/.git/modules/trust-platform/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T15:47:43.2125973Z ##[endgroup]
+2026-12-07T15:47:43.2500072Z ##[group]Run dtolnay/rust-toolchain@stable
+2026-12-07T15:47:43.2500347Z with:
+2026-12-07T15:47:43.2500504Z   toolchain: 1.100.1
+2026-12-07T15:47:43.2500689Z   components: clippy, rustfmt
+2026-12-07T15:47:43.2500894Z   targets: x86_64-pc-windows-msvc
+2026-12-07T15:47:43.2501091Z env:
+2026-12-07T15:47:43.2501254Z   CARGO_TERM_COLOR: never
+2026-12-07T15:47:43.2501432Z   PYTHONUTF8: 1
+2026-12-07T15:47:43.2501596Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:47:43.2501925Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:47:43.2502376Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:47:43.2502786Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:43.2503264Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:43.2503612Z ##[endgroup]
+2026-12-07T15:47:43.2553993Z ##[start-action display=Parse toolchain version;id=__dtolnay_rust-toolchain.parse]
+2026-12-07T15:47:43.2647347Z ##[group]Run if [[ -z $toolchain ]]; then
+2026-12-07T15:47:43.2647641Z [36;1mif [[ -z $toolchain ]]; then[0m
+2026-12-07T15:47:43.2648068Z [36;1m  # GitHub does not enforce `required: true` inputs itself. https://github.com/actions/runner/issues/1070[0m
+2026-12-07T15:47:43.2648492Z [36;1m  echo "'toolchain' is a required input" >&2[0m
+2026-12-07T15:47:43.2648715Z [36;1m  exit 1[0m
+2026-12-07T15:47:43.2648965Z [36;1melif [[ $toolchain =~ ^stable' '[0-9]+' '(year|month|week|day)s?' 'ago$ ]]; then[0m
+2026-12-07T15:47:43.2649284Z [36;1m  if [[ Windows == macOS ]]; then[0m
+2026-12-07T15:47:43.2649703Z [36;1m    echo "toolchain=1.$((($(date -v-$(sed 's/stable \([0-9]*\) \(.\).*/\1\2/' <<< $toolchain) +%s)/60/60/24-16569)/7/6))" >> $GITHUB_OUTPUT[0m
+2026-12-07T15:47:43.2650106Z [36;1m  else[0m
+2026-12-07T15:47:43.2650431Z [36;1m    echo "toolchain=1.$((($(date --date "${toolchain#stable }" +%s)/60/60/24-16569)/7/6))" >> $GITHUB_OUTPUT[0m
+2026-12-07T15:47:43.2650768Z [36;1m  fi[0m
+2026-12-07T15:47:43.2650996Z [36;1melif [[ $toolchain =~ ^stable' 'minus' '[0-9]+' 'releases?$ ]]; then[0m
+2026-12-07T15:47:43.2651387Z [36;1m  echo "toolchain=1.$((($(date +%s)/60/60/24-16569)/7/6-${toolchain//[^0-9]/}))" >> $GITHUB_OUTPUT[0m
+2026-12-07T15:47:43.2651722Z [36;1melif [[ $toolchain =~ ^1\.[0-9]+$ ]]; then[0m
+2026-12-07T15:47:43.2652104Z [36;1m  echo "toolchain=1.$((i=${toolchain#1.}, c=($(date +%s)/60/60/24-16569)/7/6, i+9*i*(10*i<=c)+90*i*(100*i<=c)))" >> $GITHUB_OUTPUT[0m
+2026-12-07T15:47:43.2652513Z [36;1melse[0m
+2026-12-07T15:47:43.2652684Z [36;1m  delimiter=EOF[0m
+2026-12-07T15:47:43.2652917Z [36;1m  while [[ $toolchain == *$delimiter* ]]; do delimiter+=_; done[0m
+2026-12-07T15:47:43.2653298Z [36;1m  printf 'toolchain<<%s\n%s\n%s\n' "$delimiter" "$toolchain" "$delimiter" >> $GITHUB_OUTPUT[0m
+2026-12-07T15:47:43.2653601Z [36;1mfi[0m
+2026-12-07T15:47:43.2665680Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-07T15:47:43.2665993Z env:
+2026-12-07T15:47:43.2666165Z   CARGO_TERM_COLOR: never
+2026-12-07T15:47:43.2666341Z   PYTHONUTF8: 1
+2026-12-07T15:47:43.2666510Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:47:43.2666842Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:47:43.2667273Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:47:43.2667667Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:43.2668128Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:43.2668633Z   toolchain: 1.100.1
+2026-12-07T15:47:43.2668802Z ##[endgroup]
+2026-12-07T15:47:43.7343281Z ##[end-action id=__dtolnay_rust-toolchain.parse;outcome=success;conclusion=success;duration_ms=478]
+2026-12-07T15:47:43.7348531Z ##[start-action display=Set $CARGO_HOME;id=__dtolnay_rust-toolchain.__run]
+2026-12-07T15:47:43.7438804Z ##[group]Run echo CARGO_HOME=${CARGO_HOME:-"$USERPROFILE\.cargo"} >> $GITHUB_ENV
+2026-12-07T15:47:43.7439203Z [36;1mecho CARGO_HOME=${CARGO_HOME:-"$USERPROFILE\.cargo"} >> $GITHUB_ENV[0m
+2026-12-07T15:47:43.7447595Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-07T15:47:43.7447899Z env:
+2026-12-07T15:47:43.7448063Z   CARGO_TERM_COLOR: never
+2026-12-07T15:47:43.7448246Z   PYTHONUTF8: 1
+2026-12-07T15:47:43.7448412Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:47:43.7448743Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:47:43.7449183Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:47:43.7449603Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:43.7450069Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:43.7450504Z ##[endgroup]
+2026-12-07T15:47:43.7688099Z ##[end-action id=__dtolnay_rust-toolchain.__run;outcome=success;conclusion=success;duration_ms=33]
+2026-12-07T15:47:43.7689877Z ##[start-action display=Install rustup if needed;id=__dtolnay_rust-toolchain.__run_2]
+2026-12-07T15:47:43.7697905Z ##[end-action id=__dtolnay_rust-toolchain.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-07T15:47:43.7699534Z ##[start-action display=Install rustup if needed on windows;id=__dtolnay_rust-toolchain.__run_3]
+2026-12-07T15:47:43.7773169Z ##[group]Run if ! command -v rustup &>/dev/null; then
+2026-12-07T15:47:43.7773446Z [36;1mif ! command -v rustup &>/dev/null; then[0m
+2026-12-07T15:47:43.7774030Z [36;1m  curl --proto '=https' --tlsv1.2 --retry 10 --retry-connrefused --location --silent --show-error --fail https://win.rustup.rs/x86_64 --output 'D:\a\_temp\rustup-init.exe'[0m
+2026-12-07T15:47:43.7774668Z [36;1m  'D:\a\_temp\rustup-init.exe' --default-toolchain none --no-modify-path -y[0m
+2026-12-07T15:47:43.7774981Z [36;1m  echo "$CARGO_HOME\bin" >> $GITHUB_PATH[0m
+2026-12-07T15:47:43.7775186Z [36;1mfi[0m
+2026-12-07T15:47:43.7783000Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-07T15:47:43.7783296Z env:
+2026-12-07T15:47:43.7783449Z   CARGO_TERM_COLOR: never
+2026-12-07T15:47:43.7783625Z   PYTHONUTF8: 1
+2026-12-07T15:47:43.7783787Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:47:43.7784101Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:47:43.7784529Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:47:43.7784929Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:43.7785384Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:43.7785754Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+2026-12-07T15:47:43.7785953Z ##[endgroup]
+2026-12-07T15:47:43.9155371Z ##[end-action id=__dtolnay_rust-toolchain.__run_3;outcome=success;conclusion=success;duration_ms=145]
+2026-12-07T15:47:43.9168678Z ##[start-action display=rustup toolchain install 1.100.1;id=__dtolnay_rust-toolchain.__run_4]
+2026-12-07T15:47:43.9242768Z ##[group]Run set -f  # split targets and components on commas and whitespace, without glob expansion
+2026-12-07T15:47:43.9243278Z [36;1mset -f  # split targets and components on commas and whitespace, without glob expansion[0m
+2026-12-07T15:47:43.9243613Z [36;1mflags=()[0m
+2026-12-07T15:47:43.9243819Z [36;1mfor t in ${targets//,/ }; do flags+=(--target "$t"); done[0m
+2026-12-07T15:47:43.9244715Z [36;1mfor c in ${components//,/ }; do flags+=(--component "$c"); done[0m
+2026-12-07T15:47:43.9245090Z [36;1mif [[ $toolchain == nightly && -n $components ]]; then flags+=(--allow-downgrade); fi[0m
+2026-12-07T15:47:43.9245749Z [36;1mlog=$(mktemp)[0m
+2026-12-07T15:47:43.9245932Z [36;1mtrap 'rm -f "$log"' EXIT[0m
+2026-12-07T15:47:43.9246132Z [36;1mfor attempt in 1 2 3 4 5; do[0m
+2026-12-07T15:47:43.9246558Z [36;1m  if rustup toolchain install "$toolchain" "${flags[@]}" --profile minimal --no-self-update --force-non-host 2>&1 | tee "$log"; then[0m
+2026-12-07T15:47:43.9246964Z [36;1m    break[0m
+2026-12-07T15:47:43.9247115Z [36;1m  else[0m
+2026-12-07T15:47:43.9247259Z [36;1m    status=$?[0m
+2026-12-07T15:47:43.9247419Z [36;1m  fi[0m
+2026-12-07T15:47:43.9247639Z [36;1m  if [[ $attempt == 5 ]] || ! grep -Fq 'checksum failed for ' "$log" \[0m
+2026-12-07T15:47:43.9248056Z [36;1m      || ! grep -Fq 'this is likely due to an ongoing update of the official release server' "$log"; then[0m
+2026-12-07T15:47:43.9248403Z [36;1m    exit "$status"[0m
+2026-12-07T15:47:43.9248572Z [36;1m  fi[0m
+2026-12-07T15:47:43.9248839Z [36;1m  echo "Retrying rustup toolchain install in 30 seconds (retry $attempt of 4)" >&2[0m
+2026-12-07T15:47:43.9249149Z [36;1m  sleep 30[0m
+2026-12-07T15:47:43.9249301Z [36;1mdone[0m
+2026-12-07T15:47:43.9257368Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-07T15:47:43.9257667Z env:
+2026-12-07T15:47:43.9257818Z   CARGO_TERM_COLOR: never
+2026-12-07T15:47:43.9257999Z   PYTHONUTF8: 1
+2026-12-07T15:47:43.9258164Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:47:43.9258490Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:47:43.9258926Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:47:43.9259326Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:43.9259782Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:43.9260144Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+2026-12-07T15:47:43.9260356Z   toolchain: 1.100.1
+2026-12-07T15:47:43.9260535Z   targets: x86_64-pc-windows-msvc
+2026-12-07T15:47:43.9260729Z   components: clippy, rustfmt
+2026-12-07T15:47:43.9260918Z   RUSTUP_PERMIT_COPY_RENAME: 1
+2026-12-07T15:47:43.9261093Z ##[endgroup]
+2026-12-07T15:47:45.2184951Z info: syncing channel updates for 1.100.1-x86_64-pc-windows-msvc
+2026-12-07T15:47:46.0312920Z info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+2026-12-07T15:47:46.0468039Z info: downloading 5 components
+2026-12-07T15:47:54.0931082Z 
+2026-12-07T15:47:56.0013568Z   1.100.1-x86_64-pc-windows-msvc installed - rustc 1.100.1 (20ddd0171 2026-11-25)
+2026-12-07T15:47:56.0013878Z 
+2026-12-07T15:47:56.0409465Z ##[end-action id=__dtolnay_rust-toolchain.__run_4;outcome=success;conclusion=success;duration_ms=12124]
+2026-12-07T15:47:56.0414219Z ##[start-action display=rustup default 1.100.1;id=__dtolnay_rust-toolchain.__run_5]
+2026-12-07T15:47:56.0515022Z ##[group]Run rustup default "$toolchain" --force-non-host
+2026-12-07T15:47:56.0515344Z [36;1mrustup default "$toolchain" --force-non-host[0m
+2026-12-07T15:47:56.0523595Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-07T15:47:56.0523899Z env:
+2026-12-07T15:47:56.0524063Z   CARGO_TERM_COLOR: never
+2026-12-07T15:47:56.0524243Z   PYTHONUTF8: 1
+2026-12-07T15:47:56.0524412Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:47:56.0524747Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:47:56.0525220Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:47:56.0525653Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:56.0526141Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:56.0526656Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+2026-12-07T15:47:56.0526869Z   toolchain: 1.100.1
+2026-12-07T15:47:56.0527145Z ##[endgroup]
+2026-12-07T15:47:56.0947979Z info: using existing install for 1.100.1-x86_64-pc-windows-msvc
+2026-12-07T15:47:56.0989232Z info: default toolchain set to 1.100.1-x86_64-pc-windows-msvc
+2026-12-07T15:47:56.0989625Z 
+2026-12-07T15:47:56.1115856Z   1.100.1-x86_64-pc-windows-msvc unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+2026-12-07T15:47:56.1116627Z info: note that the toolchain '1.100.1-x86_64-pc-windows-msvc' is currently in use (overridden by environment variable RUSTUP_TOOLCHAIN)
+2026-12-07T15:47:56.1117055Z 
+2026-12-07T15:47:56.1159860Z ##[end-action id=__dtolnay_rust-toolchain.__run_5;outcome=success;conclusion=success;duration_ms=74]
+2026-12-07T15:47:56.1162991Z ##[start-action display=Create cachekey;id=__dtolnay_rust-toolchain.rustc-version]
+2026-12-07T15:47:56.1234975Z ##[group]Run DATE=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p')
+2026-12-07T15:47:56.1235621Z [36;1mDATE=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p')[0m
+2026-12-07T15:47:56.1236144Z [36;1mHASH=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-hash: //p')[0m
+2026-12-07T15:47:56.1236544Z [36;1mecho "cachekey=$(echo $DATE$HASH | head -c12)" >> $GITHUB_OUTPUT[0m
+2026-12-07T15:47:56.1244732Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-07T15:47:56.1245040Z env:
+2026-12-07T15:47:56.1245193Z   CARGO_TERM_COLOR: never
+2026-12-07T15:47:56.1245367Z   PYTHONUTF8: 1
+2026-12-07T15:47:56.1245523Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:47:56.1245844Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:47:56.1246289Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:47:56.1246692Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:56.1247147Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:56.1247506Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+2026-12-07T15:47:56.1247711Z   toolchain: 1.100.1
+2026-12-07T15:47:56.1247870Z ##[endgroup]
+2026-12-07T15:47:56.9002120Z ##[end-action id=__dtolnay_rust-toolchain.rustc-version;outcome=success;conclusion=success;duration_ms=783]
+2026-12-07T15:47:56.9004134Z ##[start-action display=Disable incremental compilation;id=__dtolnay_rust-toolchain.__run_6]
+2026-12-07T15:47:56.9086986Z ##[group]Run if [ -z "${CARGO_INCREMENTAL+set}" ]; then
+2026-12-07T15:47:56.9087445Z [36;1mif [ -z "${CARGO_INCREMENTAL+set}" ]; then[0m
+2026-12-07T15:47:56.9087840Z [36;1m  echo CARGO_INCREMENTAL=0 >> $GITHUB_ENV[0m
+2026-12-07T15:47:56.9088183Z [36;1mfi[0m
+2026-12-07T15:47:56.9100406Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-07T15:47:56.9100900Z env:
+2026-12-07T15:47:56.9101126Z   CARGO_TERM_COLOR: never
+2026-12-07T15:47:56.9101423Z   PYTHONUTF8: 1
+2026-12-07T15:47:56.9101678Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:47:56.9102213Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:47:56.9102952Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:47:56.9103646Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:56.9104433Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:56.9105132Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+2026-12-07T15:47:56.9105465Z ##[endgroup]
+2026-12-07T15:47:56.9353452Z ##[end-action id=__dtolnay_rust-toolchain.__run_6;outcome=success;conclusion=success;duration_ms=34]
+2026-12-07T15:47:56.9355773Z ##[start-action display=Enable colors in Cargo output;id=__dtolnay_rust-toolchain.__run_7]
+2026-12-07T15:47:56.9431865Z ##[group]Run if [ -z "${CARGO_TERM_COLOR+set}" ]; then
+2026-12-07T15:47:56.9432153Z [36;1mif [ -z "${CARGO_TERM_COLOR+set}" ]; then[0m
+2026-12-07T15:47:56.9432415Z [36;1m  echo CARGO_TERM_COLOR=always >> $GITHUB_ENV[0m
+2026-12-07T15:47:56.9432636Z [36;1mfi[0m
+2026-12-07T15:47:56.9440537Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-07T15:47:56.9440834Z env:
+2026-12-07T15:47:56.9440981Z   CARGO_TERM_COLOR: never
+2026-12-07T15:47:56.9441156Z   PYTHONUTF8: 1
+2026-12-07T15:47:56.9441311Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:47:56.9441628Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:47:56.9442071Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:47:56.9442497Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:56.9442954Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:56.9443320Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+2026-12-07T15:47:56.9443523Z   CARGO_INCREMENTAL: 0
+2026-12-07T15:47:56.9443684Z ##[endgroup]
+2026-12-07T15:47:56.9671848Z ##[end-action id=__dtolnay_rust-toolchain.__run_7;outcome=success;conclusion=success;duration_ms=31]
+2026-12-07T15:47:56.9674411Z ##[start-action display=Enable Cargo sparse registry;id=__dtolnay_rust-toolchain.__run_8]
+2026-12-07T15:47:56.9748217Z ##[group]Run # implemented in 1.66, stabilized in 1.68, made default in 1.70
+2026-12-07T15:47:56.9748618Z [36;1m# implemented in 1.66, stabilized in 1.68, made default in 1.70[0m
+2026-12-07T15:47:56.9749123Z [36;1mif [ -z "${CARGO_REGISTRIES_CRATES_IO_PROTOCOL+set}" -o -f "D:\a\_temp"/.implicit_cargo_registries_crates_io_protocol ]; then[0m
+2026-12-07T15:47:56.9749664Z [36;1m  if rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.6[89]\.'; then[0m
+2026-12-07T15:47:56.9750069Z [36;1m    touch "D:\a\_temp"/.implicit_cargo_registries_crates_io_protocol || true[0m
+2026-12-07T15:47:56.9750435Z [36;1m    echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse >> $GITHUB_ENV[0m
+2026-12-07T15:47:56.9750823Z [36;1m  elif rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.6[67]\.'; then[0m
+2026-12-07T15:47:56.9751224Z [36;1m    touch "D:\a\_temp"/.implicit_cargo_registries_crates_io_protocol || true[0m
+2026-12-07T15:47:56.9751580Z [36;1m    echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=git >> $GITHUB_ENV[0m
+2026-12-07T15:47:56.9751854Z [36;1m  fi[0m
+2026-12-07T15:47:56.9752000Z [36;1mfi[0m
+2026-12-07T15:47:56.9760061Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-07T15:47:56.9760359Z env:
+2026-12-07T15:47:56.9760507Z   CARGO_TERM_COLOR: never
+2026-12-07T15:47:56.9760694Z   PYTHONUTF8: 1
+2026-12-07T15:47:56.9760854Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:47:56.9761182Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:47:56.9761621Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:47:56.9762013Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:56.9762469Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:56.9762825Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+2026-12-07T15:47:56.9763026Z   CARGO_INCREMENTAL: 0
+2026-12-07T15:47:56.9763188Z   toolchain: 1.100.1
+2026-12-07T15:47:56.9763344Z ##[endgroup]
+2026-12-07T15:47:57.3053730Z ##[end-action id=__dtolnay_rust-toolchain.__run_8;outcome=success;conclusion=success;duration_ms=337]
+2026-12-07T15:47:57.3056490Z ##[start-action display=Work around spurious network errors in curl 8.0;id=__dtolnay_rust-toolchain.__run_9]
+2026-12-07T15:47:57.3134700Z ##[group]Run # https://rust-lang.zulipchat.com/#narrow/stream/246057-t-cargo/topic/timeout.20investigation
+2026-12-07T15:47:57.3135902Z [36;1m# https://rust-lang.zulipchat.com/#narrow/stream/246057-t-cargo/topic/timeout.20investigation[0m
+2026-12-07T15:47:57.3136383Z [36;1mif rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.7[01]\.'; then[0m
+2026-12-07T15:47:57.3136741Z [36;1m  echo CARGO_HTTP_MULTIPLEXING=false >> $GITHUB_ENV[0m
+2026-12-07T15:47:57.3136974Z [36;1mfi[0m
+2026-12-07T15:47:57.3145321Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-07T15:47:57.3145621Z env:
+2026-12-07T15:47:57.3145768Z   CARGO_TERM_COLOR: never
+2026-12-07T15:47:57.3145941Z   PYTHONUTF8: 1
+2026-12-07T15:47:57.3146095Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:47:57.3146424Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:47:57.3146889Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:47:57.3147290Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:57.3147753Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:57.3148120Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+2026-12-07T15:47:57.3148323Z   CARGO_INCREMENTAL: 0
+2026-12-07T15:47:57.3148485Z   toolchain: 1.100.1
+2026-12-07T15:47:57.3148645Z ##[endgroup]
+2026-12-07T15:47:57.5710670Z ##[end-action id=__dtolnay_rust-toolchain.__run_9;outcome=success;conclusion=success;duration_ms=265]
+2026-12-07T15:47:57.5715110Z ##[start-action display=rustc +1.100.1 --version --verbose;id=__dtolnay_rust-toolchain.__run_10]
+2026-12-07T15:47:57.5790131Z ##[group]Run rustc +"$toolchain" --version --verbose
+2026-12-07T15:47:57.5790413Z [36;1mrustc +"$toolchain" --version --verbose[0m
+2026-12-07T15:47:57.5798453Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-07T15:47:57.5798765Z env:
+2026-12-07T15:47:57.5798914Z   CARGO_TERM_COLOR: never
+2026-12-07T15:47:57.5799088Z   PYTHONUTF8: 1
+2026-12-07T15:47:57.5799262Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:47:57.5799584Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:47:57.5800044Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:47:57.5800540Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:57.5801045Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:57.5801468Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+2026-12-07T15:47:57.5801732Z   CARGO_INCREMENTAL: 0
+2026-12-07T15:47:57.5801969Z   toolchain: 1.100.1
+2026-12-07T15:47:57.5802183Z ##[endgroup]
+2026-12-07T15:47:57.6372051Z rustc 1.100.1 (20ddd0171 2026-11-25)
+2026-12-07T15:47:57.6372346Z binary: rustc
+2026-12-07T15:47:57.6372556Z commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+2026-12-07T15:47:57.6372797Z commit-date: 2026-11-25
+2026-12-07T15:47:57.6373001Z host: x86_64-pc-windows-msvc
+2026-12-07T15:47:57.6373180Z release: 1.100.1
+2026-12-07T15:47:57.6373827Z LLVM version: 23.1.5
+2026-12-07T15:47:57.6443375Z ##[end-action id=__dtolnay_rust-toolchain.__run_10;outcome=success;conclusion=success;duration_ms=72]
+2026-12-07T15:47:57.6572826Z ##[group]Run Swatinem/rust-cache@v2
+2026-12-07T15:47:57.6573100Z with:
+2026-12-07T15:47:57.6573261Z   cache-on-failure: true
+2026-12-07T15:47:57.6573500Z   workspaces: . -> target
+trust-platform -> target
+
+2026-12-07T15:47:57.6573780Z   shared-key: native-product-x86_64-pc-windows-msvc
+2026-12-07T15:47:57.6574008Z   prefix-key: v0-rust
+2026-12-07T15:47:57.6574174Z   add-job-id-key: true
+2026-12-07T15:47:57.6574361Z   add-rust-environment-hash-key: true
+2026-12-07T15:47:57.6574570Z   cache-targets: true
+2026-12-07T15:47:57.6575318Z   cache-all-crates: false
+2026-12-07T15:47:57.6575499Z   cache-workspace-crates: false
+2026-12-07T15:47:57.6575684Z   save-if: true
+2026-12-07T15:47:57.6575838Z   cache-provider: github
+2026-12-07T15:47:57.6576006Z   cache-bin: true
+2026-12-07T15:47:57.6576161Z   lookup-only: false
+2026-12-07T15:47:57.6576323Z   cmd-format: {0}
+2026-12-07T15:47:57.6576466Z env:
+2026-12-07T15:47:57.6576609Z   CARGO_TERM_COLOR: never
+2026-12-07T15:47:57.6576810Z   PYTHONUTF8: 1
+2026-12-07T15:47:57.6576973Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:47:57.6577297Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:47:57.6577727Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:47:57.6578121Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:57.6578577Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:47:57.6578941Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+2026-12-07T15:47:57.6579142Z   CARGO_INCREMENTAL: 0
+2026-12-07T15:47:57.6579300Z ##[endgroup]
+2026-12-07T15:48:04.6361142Z ##[group]Cache Configuration
+2026-12-07T15:48:04.6361514Z Cache Provider:
+2026-12-07T15:48:04.6361763Z     github
+2026-12-07T15:48:04.6361990Z Workspaces:
+2026-12-07T15:48:04.6362266Z     D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp
+2026-12-07T15:48:04.6362736Z     D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform
+2026-12-07T15:48:04.6363148Z Cache Paths:
+2026-12-07T15:48:04.6363438Z     C:\Users\runneradmin\.cargo\bin
+2026-12-07T15:48:04.6363756Z     C:\Users\runneradmin\.cargo\.crates.toml
+2026-12-07T15:48:04.6364099Z     C:\Users\runneradmin\.cargo\.crates2.json
+2026-12-07T15:48:04.6364446Z     C:\Users\runneradmin\.cargo\registry
+2026-12-07T15:48:04.6365063Z     C:\Users\runneradmin\.cargo\git
+2026-12-07T15:48:04.6365836Z     D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\target
+2026-12-07T15:48:04.6366320Z     D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\target
+2026-12-07T15:48:04.6366726Z Restore Key:
+2026-12-07T15:48:04.6367122Z     v0-rust-native-product-x86_64-pc-windows-msvc-Windows_NT-x64-17e250ed
+2026-12-07T15:48:04.6367568Z Cache Key:
+2026-12-07T15:48:04.6367986Z     v0-rust-native-product-x86_64-pc-windows-msvc-Windows_NT-x64-17e250ed-efe1a19c
+2026-12-07T15:48:04.6368489Z .. Prefix:
+2026-12-07T15:48:04.6368844Z   - v0-rust-native-product-x86_64-pc-windows-msvc-Windows_NT-x64
+2026-12-07T15:48:04.6369289Z .. Environment considered:
+2026-12-07T15:48:04.6369553Z   - Rust Versions:
+2026-12-07T15:48:04.6369905Z     - 1.100.1 x86_64-pc-windows-msvc 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+2026-12-07T15:48:04.6370330Z   - CARGO_HOME
+2026-12-07T15:48:04.6370570Z   - CARGO_INCREMENTAL
+2026-12-07T15:48:04.6370814Z   - CARGO_TERM_COLOR
+2026-12-07T15:48:04.6371049Z   - RUSTUP_TOOLCHAIN
+2026-12-07T15:48:04.6371300Z .. Lockfiles considered:
+2026-12-07T15:48:04.6371666Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\.cargo\config.toml
+2026-12-07T15:48:04.6372124Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\Cargo.lock
+2026-12-07T15:48:04.6372605Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\crates\stgraph-app\Cargo.toml
+2026-12-07T15:48:04.6373141Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\crates\stgraph-core\Cargo.toml
+2026-12-07T15:48:04.6373686Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\rust-toolchain.toml
+2026-12-07T15:48:04.6376503Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\.cargo\config.toml
+2026-12-07T15:48:04.6377187Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\Cargo.lock
+2026-12-07T15:48:04.6377775Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\crates\trust-debug\Cargo.toml
+2026-12-07T15:48:04.6378470Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\crates\trust-dev\Cargo.toml
+2026-12-07T15:48:04.6379138Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\crates\trust-hir-cli\Cargo.toml
+2026-12-07T15:48:04.6380036Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\crates\trust-hir\Cargo.toml
+2026-12-07T15:48:04.6380642Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\crates\trust-hmi-gen\Cargo.toml
+2026-12-07T15:48:04.6381053Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\crates\trust-ide\Cargo.toml
+2026-12-07T15:48:04.6381716Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\crates\trust-lsp\Cargo.toml
+2026-12-07T15:48:04.6382188Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\crates\trust-plcopen\Cargo.toml
+2026-12-07T15:48:04.6382635Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\crates\trust-runtime-core\Cargo.toml
+2026-12-07T15:48:04.6383236Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\crates\trust-runtime\Cargo.toml
+2026-12-07T15:48:04.6383675Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\crates\trust-syntax\Cargo.toml
+2026-12-07T15:48:04.6384119Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\crates\trust-wasm-analysis\Cargo.toml
+2026-12-07T15:48:04.6384733Z   - D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\trust-platform\xtask\Cargo.toml
+2026-12-07T15:48:04.6385206Z ##[endgroup]
+2026-12-07T15:48:04.6385298Z 
+2026-12-07T15:48:04.6385365Z ... Restoring cache ...
+2026-12-07T15:48:04.9965542Z Cache hit for: v0-rust-native-product-x86_64-pc-windows-msvc-Windows_NT-x64-17e250ed-efe1a19c
+2026-12-07T15:48:06.2684890Z Received 54525952 of 739856760 (7.4%), 51.7 MBs/sec
+2026-12-07T15:48:07.2777331Z Received 134217728 of 739856760 (18.1%), 63.5 MBs/sec
+2026-12-07T15:48:08.2816704Z Received 268435456 of 739856760 (36.3%), 84.8 MBs/sec
+2026-12-07T15:48:09.3193626Z Received 402653184 of 739856760 (54.4%), 94.7 MBs/sec
+2026-12-07T15:48:10.4072416Z Received 536870912 of 739856760 (72.6%), 99.5 MBs/sec
+2026-12-07T15:48:11.5144860Z Received 671088640 of 739856760 (90.7%), 102.4 MBs/sec
+2026-12-07T15:48:12.0773954Z Received 739856760 of 739856760 (100.0%), 103.5 MBs/sec
+2026-12-07T15:48:12.0776899Z Cache Size: ~706 MB (739856760 B)
+2026-12-07T15:48:12.0872352Z [command]"C:\Program Files\Git\usr\bin\tar.exe" -xf D:/a/_temp/54936eb6-86b3-485e-ab03-8cae1ae1ace0/cache.tzst -P -C D:/a/ST-graph-rag-mcp/ST-graph-rag-mcp --force-local --use-compress-program "zstd -d"
+2026-12-07T15:48:36.4504040Z Cache restored successfully
+2026-12-07T15:48:36.4764614Z Restored from cache key "v0-rust-native-product-x86_64-pc-windows-msvc-Windows_NT-x64-17e250ed-efe1a19c" full match: true.
+2026-12-07T15:48:36.4969726Z ##[group]Run oven-sh/setup-bun@v2
+2026-12-07T15:48:36.4970016Z with:
+2026-12-07T15:48:36.4970196Z   bun-version: 1.4.5
+2026-12-07T15:48:36.4970379Z   no-cache: false
+2026-12-07T15:48:36.4972507Z   token: ***
+2026-12-07T15:48:36.4972683Z env:
+2026-12-07T15:48:36.4972838Z   CARGO_TERM_COLOR: never
+2026-12-07T15:48:36.4973026Z   PYTHONUTF8: 1
+2026-12-07T15:48:36.4973198Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:48:36.4973546Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:48:36.4974013Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:48:36.4974428Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:48:36.4974903Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:48:36.4975301Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+2026-12-07T15:48:36.4975548Z   CARGO_INCREMENTAL: 0
+2026-12-07T15:48:36.4975726Z   CACHE_ON_FAILURE: true
+2026-12-07T15:48:36.4975910Z ##[endgroup]
+2026-12-07T15:48:36.9419015Z Cache hit for: bun-gbUMhvmo9k5FESMW9y5sxWxdQnE=
+2026-12-07T15:48:38.2478185Z Received 33554432 of 53111540 (63.2%), 31.8 MBs/sec
+2026-12-07T15:48:39.1676420Z Received 53111540 of 53111540 (100.0%), 26.3 MBs/sec
+2026-12-07T15:48:39.1680613Z Cache Size: ~51 MB (53111540 B)
+2026-12-07T15:48:39.1778495Z [command]"C:\Program Files\Git\usr\bin\tar.exe" -xf D:/a/_temp/6bdcd16a-0989-423b-aa75-ce9609249914/cache.tzst -P -C D:/a/ST-graph-rag-mcp/ST-graph-rag-mcp --force-local --use-compress-program "zstd -d"
+2026-12-07T15:48:39.3402798Z Cache restored successfully
+2026-12-07T15:48:39.3438454Z [command]C:\Users\runneradmin\.bun\bin\bun.exe --revision
+2026-12-07T15:48:40.5228615Z 1.4.5+a7733435c
+2026-12-07T15:48:40.5235422Z Using a cached version of Bun: 1.4.5+a7733435c
+2026-12-07T15:48:40.5456702Z ##[group]Run actions/setup-python@v5
+2026-12-07T15:48:40.5456998Z with:
+2026-12-07T15:48:40.5457184Z   python-version: 3.12
+2026-12-07T15:48:40.5457382Z   check-latest: false
+2026-12-07T15:48:40.5459424Z   token: ***
+2026-12-07T15:48:40.5459608Z   update-environment: true
+2026-12-07T15:48:40.5459821Z   allow-prereleases: false
+2026-12-07T15:48:40.5460005Z   freethreaded: false
+2026-12-07T15:48:40.5460181Z env:
+2026-12-07T15:48:40.5460345Z   CARGO_TERM_COLOR: never
+2026-12-07T15:48:40.5460534Z   PYTHONUTF8: 1
+2026-12-07T15:48:40.5460705Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:48:40.5461074Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:48:40.5461524Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:48:40.5461941Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:48:40.5462446Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:48:40.5462834Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+2026-12-07T15:48:40.5463059Z   CARGO_INCREMENTAL: 0
+2026-12-07T15:48:40.5463237Z   CACHE_ON_FAILURE: true
+2026-12-07T15:48:40.5463415Z ##[endgroup]
+2026-12-07T15:48:40.6734979Z ##[group]Installed versions
+2026-12-07T15:48:40.6885025Z (node:5708) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-07T15:48:40.6885579Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-07T15:48:40.6886599Z Successfully set up CPython (3.12.10)
+2026-12-07T15:48:40.6887038Z ##[endgroup]
+2026-12-07T15:48:40.7070770Z ##[group]Run python -m unittest discover -s scripts/tests
+2026-12-07T15:48:40.7071176Z [36;1mpython -m unittest discover -s scripts/tests[0m
+2026-12-07T15:48:40.7081349Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-07T15:48:40.7081664Z env:
+2026-12-07T15:48:40.7081835Z   CARGO_TERM_COLOR: never
+2026-12-07T15:48:40.7082024Z   PYTHONUTF8: 1
+2026-12-07T15:48:40.7082199Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:48:40.7082550Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:48:40.7083011Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:48:40.7083438Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:48:40.7083909Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:48:40.7084328Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+2026-12-07T15:48:40.7084552Z   CARGO_INCREMENTAL: 0
+2026-12-07T15:48:40.7084730Z   CACHE_ON_FAILURE: true
+2026-12-07T15:48:40.7084988Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-07T15:48:40.7085372Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-07T15:48:40.7085740Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-07T15:48:40.7086060Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-07T15:48:40.7086392Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-07T15:48:40.7086660Z ##[endgroup]
+2026-12-07T15:48:43.3399867Z ....E......
+2026-12-07T15:48:43.3400139Z ======================================================================
+2026-12-07T15:48:43.3400769Z ERROR: test_shared_reader_keeps_old_bytes_while_replacement_is_visible (test_discovery_reader.DiscoveryReader.test_shared_reader_keeps_old_bytes_while_replacement_is_visible)
+2026-12-07T15:48:43.3401625Z ----------------------------------------------------------------------
+2026-12-07T15:48:43.3401903Z Traceback (most recent call last):
+2026-12-07T15:48:43.3407184Z   File "D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\scripts\tests\test_discovery_reader.py", line 78, in test_shared_reader_keeps_old_bytes_while_replacement_is_visible
+2026-12-07T15:48:43.3407756Z     os.replace(replacement, path)
+2026-12-07T15:48:43.3408418Z PermissionError: [WinError 5] Access is denied: 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\stgraph-discovery-3f0piyqq\\ui.stage' -> 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\stgraph-discovery-3f0piyqq\\ui.port'
+2026-12-07T15:48:43.3409000Z 
+2026-12-07T15:48:43.3409131Z ----------------------------------------------------------------------
+2026-12-07T15:48:43.3409402Z Ran 11 tests in 0.026s
+2026-12-07T15:48:43.3409515Z 
+2026-12-07T15:48:43.3409580Z FAILED (errors=1)
+2026-12-07T15:48:43.3587172Z ##[error]Process completed with exit code 1.
+2026-12-07T15:48:43.3765636Z ##[group]Run actions/upload-artifact@v4
+2026-12-07T15:48:43.3765909Z with:
+2026-12-07T15:48:43.3766209Z   name: native-evidence-x86_64-pc-windows-msvc-8655e01650b4c9f4801ba94b85f823bd0b10f02c
+2026-12-07T15:48:43.3766637Z   path: artifacts/
+src/ui/playwright-report/
+src/ui/test-results/
+
+2026-12-07T15:48:43.3766926Z   if-no-files-found: warn
+2026-12-07T15:48:43.3767110Z   retention-days: 30
+2026-12-07T15:48:43.3767289Z   compression-level: 6
+2026-12-07T15:48:43.3767461Z   overwrite: false
+2026-12-07T15:48:43.3767641Z   include-hidden-files: false
+2026-12-07T15:48:43.3767826Z env:
+2026-12-07T15:48:43.3767974Z   CARGO_TERM_COLOR: never
+2026-12-07T15:48:43.3768152Z   PYTHONUTF8: 1
+2026-12-07T15:48:43.3768313Z   RUSTUP_TOOLCHAIN: 1.100.1
+2026-12-07T15:48:43.3768642Z   STGRAPH_SQLITE_EVIDENCE: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/artifacts/sqlite-profile.json
+2026-12-07T15:48:43.3769083Z   STGRAPH_REAL_TRUST_LSP: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/trust-lsp.exe
+2026-12-07T15:48:43.3769525Z   STGRAPH_TEST_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/bin/st-graph-rag-mcp.exe
+2026-12-07T15:48:43.3769991Z   STGRAPH_BASELINE_BINARY: D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp/baseline-bun/bin/st-graph-rag-mcp.exe
+2026-12-07T15:48:43.3770362Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+2026-12-07T15:48:43.3770569Z   CARGO_INCREMENTAL: 0
+2026-12-07T15:48:43.3770741Z   CACHE_ON_FAILURE: true
+2026-12-07T15:48:43.3770985Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-07T15:48:43.3771329Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-07T15:48:43.3771680Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-07T15:48:43.3771991Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-07T15:48:43.3772297Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-07T15:48:43.3772548Z ##[endgroup]
+2026-12-07T15:48:43.5156337Z (node:6320) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-07T15:48:43.5156910Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-07T15:48:43.5193626Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-07T15:48:43.5196504Z The least common ancestor is D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp. This will be the root directory of the artifact
+2026-12-07T15:48:43.5206693Z ##[warning]No files were found with the provided path: artifacts/
+src/ui/playwright-report/
+src/ui/test-results/. No artifacts will be uploaded.
+2026-12-07T15:48:43.5430067Z Post job cleanup.
+2026-12-07T15:48:43.6547555Z Cache up-to-date.
+2026-12-07T15:48:43.6752037Z Post job cleanup.
+2026-12-07T15:48:43.8251543Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-07T15:48:43.8489379Z git version 2.56.1.windows.1
+2026-12-07T15:48:43.8537136Z Temporarily overriding HOME='D:\a\_temp\96706fa3-e721-4c7b-95cb-6db6d23e844f' before making global git config changes
+2026-12-07T15:48:43.8538355Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T15:48:43.8547715Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp
+2026-12-07T15:48:43.8850117Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T15:48:43.9179904Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-07T15:48:44.3235417Z Entering 'trust-platform'
+2026-12-07T15:48:44.3899516Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T15:48:44.4154098Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-07T15:48:44.7956834Z Entering 'trust-platform'
+2026-12-07T15:48:44.8619851Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T15:48:44.8857549Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-07T15:48:45.2784179Z Entering 'trust-platform'
+2026-12-07T15:48:45.3034127Z file:D:/a/ST-graph-rag-mcp/ST-graph-rag-mcp/.git/modules/trust-platform/config	remote.origin.url
+2026-12-07T15:48:45.3265446Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:/a/ST-graph-rag-mcp/ST-graph-rag-mcp/.git/modules/trust-platform/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T15:48:45.3731357Z Cleaning up orphan processes
+2026-12-07T15:48:45.3802630Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

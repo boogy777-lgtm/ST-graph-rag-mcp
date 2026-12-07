@@ -87,6 +87,12 @@ def close(server):
 children = transport.child_process_ids
 
 
+def observed_children(output, field, parent_pid):
+    observation = {}
+    output[field] = observation
+    return children(parent_pid, observation)
+
+
 class SampleFailure(RuntimeError):
     def __init__(self, output, snapshots):
         self.output = output
@@ -161,7 +167,8 @@ def sample(binary, trust, number, label):
                 if not full.get("success") or full["stats"]["indexedFiles"] != len(SOURCES):
                     raise RuntimeError(full)
                 snapshots["full"] = facts(workspace)
-                full_children = children(server.process.pid)
+                full_children = observed_children(output, "processesAfterFullIndex", server.process.pid)
+                output["childrenAfterFullIndex"] = full_children
                 if len(full_children) != 1:
                     raise RuntimeError(f"Expected one retained Trust child after full indexing: {full_children}")
                 output["memoryAfterFullIndex"] = {"application": process_metrics.resident_memory(server.process.pid),
@@ -205,8 +212,7 @@ def sample(binary, trust, number, label):
                 server = transport.Server(binary, workspace, 60, environment_overrides={"TRUST_LSP_PATH": str(trust)})
                 output["currentParentPid"] = server.process.pid
                 initialize(server)
-                output["childrenBeforeColdNoop"] = children(server.process.pid)
-                output["processesBeforeColdNoop"] = process_observation.observe(server.process.pid, output["childrenBeforeColdNoop"])
+                output["childrenBeforeColdNoop"] = observed_children(output, "processesBeforeColdNoop", server.process.pid)
                 before = facts(workspace)
                 output["phase"] = "cold-noop"
                 output["coldNoopMs"], cold, output["coldNoopDatabase"] = noop(server, trust, workspace)
@@ -216,8 +222,7 @@ def sample(binary, trust, number, label):
                 if facts(workspace) != before:
                     raise RuntimeError("Cold no-op changed persisted semantic facts")
                 output["phase"] = "cold-noop-children"
-                output["childrenAfterColdNoop"] = children(server.process.pid)
-                output["processesAfterColdNoop"] = process_observation.observe(server.process.pid, output["childrenAfterColdNoop"])
+                output["childrenAfterColdNoop"] = observed_children(output, "processesAfterColdNoop", server.process.pid)
                 if output["childrenAfterColdNoop"]:
                     raise RuntimeError("Cold no-op started an analyzer child")
                 output["coldNoopStats"] = cold["stats"]

@@ -1,0 +1,315 @@
+{
+  "repository": "boogy777-lgtm/ST-graph-rag-mcp",
+  "runId": 47849225306,
+  "runNumber": 59,
+  "jobId": 146733147610,
+  "jobConclusion": "success",
+  "jobUrl": "https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47849225306/job/146733147610",
+  "source": {
+    "revision": "aa9d7b122a6c5cf25716a3a56e5731a778938f3b",
+    "dirty": false,
+    "cargoLockSha256": "cd1fae59f138d53d9ebe7a282f5dbf7fb55514ee841ba8cab25c893186b2a69c"
+  },
+  "target": "x86_64-pc-windows-msvc",
+  "profile": "release",
+  "version": "3.0.0-rc.1",
+  "trust": {
+    "revision": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "gitlink": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "dirty": false,
+    "cargoLockSha256": "d8a19c2928c310e70a656db7a031cecab3c1301ed8f71cc2f0f66eb6e8473e7b"
+  },
+  "binaries": {
+    "application": {
+      "name": "st-graph-rag-mcp.exe",
+      "bytes": 13615616,
+      "sha256": "86a4cc269d40442ea14fb6bf6529ce2aaaa1863018dd678870c23336dffda413"
+    },
+    "trustLsp": {
+      "name": "trust-lsp.exe",
+      "bytes": 5899264,
+      "sha256": "8de63c3620cbcebafdc1aba5fcbb777e7395b1707a76a88d1b89e7daafcdb337"
+    }
+  },
+  "archive": {
+    "name": "st-graph-rag-mcp-3.0.0-rc.1-win-x64.zip",
+    "bytes": 7722683,
+    "sha256": "f019e9e5166a4f6bab6f94d92cb2f33323a348977eb0a33fc81b425de18bb8c1"
+  },
+  "githubArtifacts": [
+    {
+      "id": 16075251432,
+      "name": "native-evidence-x86_64-pc-windows-msvc-aa9d7b122a6c5cf25716a3a56e5731a778938f3b",
+      "size_in_bytes": 4114254,
+      "digest": "sha256:2adc8d203fa193c84c0f179a213db1b9c790840b83b12379dfe342bc97cef13e",
+      "created_at": "2026-12-07T15:18:35Z",
+      "expires_at": "2027-01-06T15:18:34Z"
+    },
+    {
+      "id": 16075136641,
+      "name": "native-product-x86_64-pc-windows-msvc-aa9d7b122a6c5cf25716a3a56e5731a778938f3b",
+      "size_in_bytes": 7716242,
+      "digest": "sha256:79234c844a29ba8d96c2510cf73f3053998c23fdbb8c53fbcea38fb0f2d7a2ea",
+      "created_at": "2026-12-07T15:18:33Z",
+      "expires_at": "2027-01-06T15:18:32Z"
+    }
+  ],
+  "checks": {
+    "normalization": {
+      "passed": 5,
+      "failed": 0,
+      "source": "job.log"
+    },
+    "cargo": {
+      "passed": 182,
+      "failed": 0,
+      "ignored": 1
+    },
+    "realTrust": {
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    },
+    "uiUnit": {
+      "passed": 35,
+      "failed": 0,
+      "expectCalls": 116
+    },
+    "fullProduct": {
+      "passed": 628,
+      "failed": 0
+    },
+    "upgradeRollback": {
+      "passed": 28,
+      "failed": 0
+    },
+    "paired": {
+      "passed": true,
+      "comparisons": 9,
+      "failedComparisons": 0,
+      "alternatingSamples": 6,
+      "startupSamples": {
+        "rust": 20,
+        "bun": 20
+      }
+    },
+    "framing": {
+      "passed": 62,
+      "failed": 0
+    },
+    "shutdown": {
+      "passed": 7,
+      "failed": 0,
+      "cases": [
+        {
+          "case": "before-initialize",
+          "signal": "CTRL_BREAK_EVENT",
+          "exitCode": 0,
+          "signalToExitMs": 15.99999999996271,
+          "stdinOpenAtExit": true,
+          "discoveryRestored": true,
+          "listenerReleased": true,
+          "passed": true,
+          "forcedKill": false
+        },
+        {
+          "case": "initialized",
+          "signal": "CTRL_BREAK_EVENT",
+          "exitCode": 0,
+          "signalToExitMs": 31.000000000062755,
+          "stdinOpenAtExit": true,
+          "databaseClosed": true,
+          "discoveryRestored": true,
+          "listenerReleased": true,
+          "passed": true,
+          "forcedKill": false
+        },
+        {
+          "case": "partial-frame",
+          "signal": "CTRL_BREAK_EVENT",
+          "exitCode": 0,
+          "signalToExitMs": 46.99999999991178,
+          "stdinOpenAtExit": true,
+          "databaseClosed": true,
+          "discoveryRestored": true,
+          "listenerReleased": true,
+          "passed": true,
+          "forcedKill": false
+        },
+        {
+          "case": "blocked-output",
+          "signal": "CTRL_BREAK_EVENT",
+          "backpressureRequests": 1024,
+          "inputWriterCompleteBeforeSignal": true,
+          "exitCode": 0,
+          "signalToExitMs": 125.0,
+          "stdinOpenAtExit": true,
+          "databaseClosed": true,
+          "discoveryRestored": true,
+          "listenerReleased": true,
+          "passed": true,
+          "forcedKill": false
+        },
+        {
+          "case": "blocked-output-eof",
+          "signal": "stdin EOF",
+          "backpressureRequests": 64,
+          "inputWriterCompleteBeforeSignal": true,
+          "exitCode": 0,
+          "signalToExitMs": 8031.999999999925,
+          "stdinOpenAtExit": false,
+          "responseDelivery": "abandoned: client kept stdout unread",
+          "drainDeadlineObserved": true,
+          "closeDeadlineObserved": true,
+          "databaseClosed": true,
+          "discoveryRestored": true,
+          "listenerReleased": true,
+          "passed": true,
+          "forcedKill": false
+        },
+        {
+          "case": "closed-output",
+          "signal": "stdout peer closed; no signal sent",
+          "backpressureRequests": 1,
+          "inputWriterCompleteBeforeSignal": true,
+          "exitCode": 1,
+          "signalToExitMs": 0.0,
+          "stdinOpenAtExit": true,
+          "outputFailureReported": true,
+          "databaseClosed": true,
+          "discoveryRestored": true,
+          "listenerReleased": true,
+          "passed": true,
+          "forcedKill": false
+        },
+        {
+          "case": "console-input",
+          "signal": "CTRL_BREAK_EVENT",
+          "exitCode": 0,
+          "signalToExitMs": 15.000000000100044,
+          "stdinOpenAtExit": true,
+          "discoveryRestored": true,
+          "listenerReleased": true,
+          "passed": true,
+          "forcedKill": false
+        }
+      ]
+    },
+    "browser": {
+      "passed": 18,
+      "failed": 0,
+      "seconds": 19.4,
+      "source": "job.log",
+      "teardownQualification": "Playwright terminates its Windows fixture tree forcibly; interaction success does not establish graceful Python fixture teardown"
+    },
+    "extractedArchive": {
+      "passed": true,
+      "productPassed": 589,
+      "productFailed": 0,
+      "siblingPassed": 8,
+      "siblingFailed": 0,
+      "forcedCleanupPids": [],
+      "closedExecutableHandles": true
+    }
+  },
+  "nativeDependencies": {
+    "application": {
+      "format": "PE",
+      "contract": "Windows system DLLs only; static MSVC CRT",
+      "imports": [
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "bcryptprimitives.dll",
+        "kernel32.dll",
+        "ntdll.dll",
+        "ws2_32.dll"
+      ],
+      "unexpected": []
+    },
+    "trustLsp": {
+      "format": "PE",
+      "contract": "Windows system DLLs only; static MSVC CRT",
+      "imports": [
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "bcryptprimitives.dll",
+        "kernel32.dll",
+        "ntdll.dll",
+        "ws2_32.dll"
+      ],
+      "unexpected": []
+    }
+  },
+  "pairedMedians": {
+    "rust": {
+      "launchToCatalogMs": 19.35230000003685,
+      "fullIndexMs": 259.4923999999992,
+      "warmNoopMs": 1.9762000000582702,
+      "oneFileEditMs": 65.7486999999719,
+      "deleteMs": 5.1005000000259315,
+      "coldNoopMs": 6.2819000000899905,
+      "firstExportMs": 96.28430000009303
+    },
+    "bun": {
+      "launchToCatalogMs": 101.35769999999411,
+      "fullIndexMs": 292.2138000000132,
+      "warmNoopMs": 1.5734999999494903,
+      "oneFileEditMs": 57.08760000004531,
+      "deleteMs": 4.266199999960918,
+      "coldNoopMs": 13.839299999972354,
+      "firstExportMs": 5.270899999914036
+    }
+  },
+  "startup": {
+    "rust": {
+      "medianMs": 18.15075000001798,
+      "p95Ms": 20.17990000001646
+    },
+    "bun": {
+      "medianMs": 99.8889499999791,
+      "p95Ms": 107.46500000004744
+    }
+  },
+  "verification": {
+    "downloadedArtifactDigestsMatchGitHub": true,
+    "packagedBinaryHashesMatchBuildManifest": true,
+    "embeddedManifestMatchesSidecar": true,
+    "archiveHashMatchesChecksumAndExecutionEvidence": true
+  },
+  "rawReports": {
+    "build-artifacts.json": {
+      "sha256": "a586acbc90b77d82d72a297d7086a9d45716f7cab11e0b624432f0db21982db4",
+      "bytes": 2114
+    },
+    "product-verification.json": {
+      "sha256": "cd2ed463fb7bcd361d4a912e91a827e15b903d5328b33e5e511c8376e98f8bd0",
+      "bytes": 91855
+    },
+    "upgrade-rollback.json": {
+      "sha256": "4532296d0e4575a7e1a8e994adf3682f9a5b4a7f7b593719ec26734896a65e0a",
+      "bytes": 3894
+    },
+    "paired-benchmark.json": {
+      "sha256": "3fa73fb42e6f0401e020d1459a0cc89b76cf046c2c28a0286a798b22bab930ca",
+      "bytes": 56408
+    },
+    "extracted-archive.json": {
+      "sha256": "8f610847ccbeaef7a9457f1497209ddf46b3c30eafc5aef1671266135f12a0e7",
+      "bytes": 100798
+    },
+    "extracted-archive.product.json": {
+      "sha256": "7db8f9f831d3431cf1bb2a2038ece6d2dc5f73adb77cc42cb89ab40af0d5aab6",
+      "bytes": 87930
+    },
+    "framing-contract.json": {
+      "sha256": "e6bef8e8ca02d56e9cedf1ce31224f51374421b2846af6bb4f9a3e69829883de",
+      "bytes": 6621
+    },
+    "shutdown-contract.json": {
+      "sha256": "6e3ea671e6427578cf37d12019ef90122ed96c99de72fe306bbc754837e5e6f4",
+      "bytes": 70360
+    },
+    "store-cost.json": {
+      "sha256": "188435d9fb73a096d609b96a0d7f339eef22a666869201480a4da1238176cc47",
+      "bytes": 48411
+    }
+  }
+}

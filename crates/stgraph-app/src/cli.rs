@@ -166,12 +166,14 @@ pub fn parse(args: &[String]) -> Result<Action, String> {
 }
 
 pub async fn serve(root: PathBuf, port_file: PathBuf, absolute_paths: bool) -> Result<(), String> {
-    let shutdown_signal = shutdown_signal().map_err(|error| error.to_string())?;
-    let telemetry = crate::telemetry::Telemetry::new().map_err(|error| error.to_string())?;
+    let shutdown_signal =
+        shutdown_signal().map_err(|error| format!("Register shutdown signal handlers: {error}"))?;
+    let telemetry = crate::telemetry::Telemetry::new()
+        .map_err(|error| format!("Initialize telemetry: {error}"))?;
     let app = Application::new(root).with_telemetry(telemetry.clone());
     let http = HttpServer::start_with_app(port_file, app.clone())
         .await
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| format!("Start HTTP and discovery: {error}"))?;
     eprintln!(
         "Rust backend: 21 tools; dashboard http://127.0.0.1:{}",
         http.port

@@ -1,0 +1,511 @@
+{
+  "platform": "Windows-2022Server-10.0.20348-SP0",
+  "clock": "time.perf_counter",
+  "scope": "Same machine, same exact Trust binary, alternating artifact order; three-file semantic corpus, full/edit/delete/warm and cold no-op; graph facts normalized only for temporary workspace and database timestamps",
+  "artifacts": {
+    "rust": {
+      "bytes": 13615104,
+      "sha256": "e67db1bd645b4d91b1ab40e70767a208530cbe0b5de67c41725be9dc32b2f7d5"
+    },
+    "bun": {
+      "bytes": 116722688,
+      "sha256": "31af3cf1a4e7470b4039aee589969742d0de06fe918a7d7580732b4f7cb67fcb"
+    }
+  },
+  "trust": {
+    "path": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\trust-lsp.exe",
+    "sha256": "bc93bf6e89971fc5c467414cc423934944c75966789da6bbfbf9c8e469708763"
+  },
+  "samples": [
+    {
+      "sample": 0,
+      "runtime": "bun",
+      "passed": true,
+      "phase": "complete",
+      "workspace": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\stgraph-pair-bun-fy9fmkgi",
+      "currentParentPid": 3360,
+      "launchToCatalogMs": 95.88510000003225,
+      "fullIndexMs": 298.0294999999842,
+      "memoryAfterFullIndex": {
+        "application": {
+          "residentBytes": 54644736,
+          "peakResidentBytes": 56733696,
+          "privateCommitBytes": 125009920,
+          "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+        },
+        "children": [
+          {
+            "residentBytes": 7168000,
+            "peakResidentBytes": 7168000,
+            "privateCommitBytes": 2670592,
+            "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+          }
+        ],
+        "phase": "Immediately after full indexing, before query/export samples"
+      },
+      "querySamplesMs": {
+        "search": [
+          2.0111999999699037,
+          1.3109999999869615,
+          0.9672999999565945,
+          0.8846000000630738,
+          1.226000000087879,
+          1.2120999999751803,
+          0.8984999999483989,
+          0.8139999999912106,
+          0.7295000000340224,
+          1.0099999999511056,
+          0.8631000000605127,
+          0.8251000001564535,
+          0.7796999998390675,
+          0.938200000064171,
+          0.8806999999251275,
+          1.0888000001614273,
+          0.9234999999989668,
+          0.8870000001479639,
+          0.8817000000362896,
+          0.9688000000096508
+        ],
+        "references": [
+          1.0004999999182473,
+          0.6229000000530505,
+          0.6832999999915046,
+          0.5475999998907355,
+          0.49650000005385664,
+          0.4974000000856904,
+          0.6504999998924177,
+          0.6664000000000669,
+          0.5411999998159445,
+          0.7835000001250592,
+          0.9064999999282009,
+          0.738599999976941,
+          0.8323000001837499,
+          0.7772000001295964,
+          0.6885000000238506,
+          0.5432000000382686,
+          0.5927000001975102,
+          0.45079999995323305,
+          0.5888000000595639,
+          0.5654999999933352
+        ],
+        "get_graph": [
+          1.1878999998771178,
+          0.8497000001170818,
+          0.7819999998446292,
+          0.8109999998850981,
+          0.8929999999054417,
+          0.7902999998350424,
+          0.9729999999308347,
+          0.8947999999691092,
+          0.9284000000207016,
+          0.9282000000894186,
+          0.8738999999877706,
+          0.8162000001448177,
+          0.7739999998648273,
+          0.7228000001759938,
+          0.7629000001543318,
+          0.8237000001827255,
+          0.8377999999993335,
+          0.7940999998936604,
+          0.7514000001265231,
+          0.7303999998384825
+        ]
+      },
+      "firstExportMs": 5.297100000007049,
+      "firstExportStats": {
+        "success": true,
+        "vaultPath": "benchmark-vault",
+        "mode": "full",
+        "pousExported": 2,
+        "typesExported": 1,
+        "filesWritten": 4,
+        "filesSkipped": 0,
+        "durationMs": 4,
+        "indexWritten": true
+      },
+      "incrementalExportSamplesMs": [
+        1.766700000189303,
+        1.4611999999942782,
+        1.2887000000318949,
+        1.2349999999514694,
+        1.2850000000526052,
+        1.5005999998720654,
+        1.374900000200796,
+        1.315599999998085,
+        1.4415000000553846,
+        1.6219999999975698,
+        1.6278000000511383,
+        1.3919000000441883,
+        1.443699999981618,
+        1.3936000000285276,
+        1.3567999999395397,
+        1.8628999998782092,
+        1.4195999999628839,
+        1.2921000000005733,
+        1.3926999999966938,
+        1.3460000000122818
+      ],
+      "incrementalExportServerSamplesMs": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "warmNoopMs": 1.5419999999721767,
+      "warmNoopDatabase": {
+        "dataVersionBefore": 2,
+        "dataVersionAfter": 2,
+        "walSha256Before": "80b0d3cf696f1d31357979af39bcb5151625f760f79335857d3d902ed1b4c88f",
+        "walSha256After": "80b0d3cf696f1d31357979af39bcb5151625f760f79335857d3d902ed1b4c88f"
+      },
+      "oneFileEditMs": 57.68050000006042,
+      "deleteMs": 5.17560000002959,
+      "memoryAfterIndex": {
+        "residentBytes": 62337024,
+        "peakResidentBytes": 62423040,
+        "privateCommitBytes": 142704640,
+        "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+      },
+      "previousParentPid": 980,
+      "previousParent": {
+        "pid": 980,
+        "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\baseline-bun\\bin\\st-graph-rag-mcp.exe",
+        "creationTime": {
+          "clock": "windows-filetime-100ns",
+          "value": 134411351541994723
+        },
+        "exitTime": {
+          "clock": "windows-filetime-100ns",
+          "value": 0
+        },
+        "alive": true,
+        "exitCode": 259,
+        "errors": [],
+        "waitResult": 258
+      },
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "childrenBeforeColdNoop": [],
+      "processesBeforeColdNoop": {
+        "observedAtUnixNs": 1796661554886509200,
+        "observedChildPids": [],
+        "parent": {
+          "pid": 3360,
+          "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\baseline-bun\\bin\\st-graph-rag-mcp.exe",
+          "creationTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 134411351547929501
+          },
+          "exitTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 0
+          },
+          "alive": true,
+          "exitCode": 259,
+          "errors": [],
+          "waitResult": 258
+        },
+        "children": [],
+        "rawSnapshot": [
+          {
+            "pid": 3360,
+            "parentPid": 5360,
+            "executable": "st-graph-rag-mcp.exe",
+            "threads": 12
+          }
+        ],
+        "errors": []
+      },
+      "coldNoopMs": 13.30639999991945,
+      "coldNoopDatabase": {
+        "dataVersionBefore": 2,
+        "dataVersionAfter": 2,
+        "walSha256Before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "walSha256After": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "coldNoopResponse": {
+        "success": true,
+        "message": "Indexed 0/2 ST files; 2 unchanged; 0 failed",
+        "stats": {
+          "totalFiles": 2,
+          "indexedFiles": 0,
+          "skippedFiles": 2,
+          "totalEntities": 0,
+          "totalEdges": 0,
+          "totalTimeMs": 1,
+          "errors": 0,
+          "failedFiles": [],
+          "removedFiles": [],
+          "aborted": false
+        }
+      },
+      "childrenAfterColdNoop": [],
+      "processesAfterColdNoop": {
+        "observedAtUnixNs": 1796661554902150400,
+        "observedChildPids": [],
+        "parent": {
+          "pid": 3360,
+          "image": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\baseline-bun\\bin\\st-graph-rag-mcp.exe",
+          "creationTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 134411351547929501
+          },
+          "exitTime": {
+            "clock": "windows-filetime-100ns",
+            "value": 0
+          },
+          "alive": true,
+          "exitCode": 259,
+          "errors": [],
+          "waitResult": 258
+        },
+        "children": [],
+        "rawSnapshot": [
+          {
+            "pid": 3360,
+            "parentPid": 5360,
+            "executable": "st-graph-rag-mcp.exe",
+            "threads": 12
+          }
+        ],
+        "errors": []
+      },
+      "coldNoopStats": {
+        "totalFiles": 2,
+        "indexedFiles": 0,
+        "skippedFiles": 2,
+        "totalEntities": 0,
+        "totalEdges": 0,
+        "totalTimeMs": 1,
+        "errors": 0,
+        "failedFiles": [],
+        "removedFiles": [],
+        "aborted": false
+      },
+      "stderrTail": "Starting ST MCP Server...\nTools available: 21 total\nResources available: 5 total (2 static, 3 templates)\n[WsServer] UI_ASSETS keys = 3\nTelemetry UI available at: http://127.0.0.1:61131\nST MCP server running on stdio transport\n[Dispatcher] Calling tool: index {\"lspPath\":\"D:\\\\a\\\\ST-graph-rag-mcp\\\\ST-graph-rag-mcp\\\\bin\\\\trust-lsp.exe\"}\n[ST SQLite] Database initialized at C:\\Users\\runneradmin\\AppData\\Local\\Temp\\stgraph-pair-bun-fy9fmkgi\\.code-graph-rag\\st-graph.db\n[Dispatcher] Tool index completed successfully\n[ST SQLite] Database connection closed\n",
+      "lastShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      }
+    },
+    {
+      "sample": 0,
+      "runtime": "rust",
+      "passed": false,
+      "phase": "full-index",
+      "workspace": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\stgraph-pair-rust-e0v2u8s8",
+      "currentParentPid": 3472,
+      "launchToCatalogMs": 20.4330999999911,
+      "fullIndexMs": 248.87139999987085,
+      "failure": {
+        "operation": "sample",
+        "type": "RuntimeError",
+        "message": "Expected one retained Trust child after full indexing: [3740, 5304]",
+        "phase": "full-index"
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "lastShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      }
+    }
+  ],
+  "comparisons": [],
+  "startup": {},
+  "passed": false,
+  "incomplete": true,
+  "phase": "paired-samples",
+  "failure": {
+    "operation": "paired-samples",
+    "type": "SampleFailure",
+    "message": "Expected one retained Trust child after full indexing: [3740, 5304] (runtime=rust, pair=0, phase=full-index, parent=3472)",
+    "runtime": "rust",
+    "pair": 0,
+    "phase": "full-index"
+  },
+  "partialSnapshots": {
+    "full": {
+      "st_files": [
+        {
+          "path": "$WORKSPACE\\Motor.st",
+          "hash": "36f302e8115c3bae0c6e7a9bfad757ec67cd3ca27a2f4f8d02c209f651099e8b",
+          "pou_count": 1,
+          "var_count": 2,
+          "index_version": 1
+        },
+        {
+          "path": "$WORKSPACE\\Types.st",
+          "hash": "8ac4fbd74a3c07ee29fdf5e6dd84c3e10df5294d4c1180b49d88ef391bc0b54f",
+          "pou_count": 0,
+          "var_count": 0,
+          "index_version": 1
+        },
+        {
+          "path": "$WORKSPACE\\Main.st",
+          "hash": "958231fea1230614f896152cb429976350f36f5155e208d3b29a5d9f3834c4b1",
+          "pou_count": 1,
+          "var_count": 1,
+          "index_version": 1
+        }
+      ],
+      "st_pous": [
+        {
+          "id": "st:$WORKSPACE\\Main.st:Main",
+          "name": "Main",
+          "pou_type": "PROGRAM",
+          "file_path": "$WORKSPACE\\Main.st",
+          "start_line": 1,
+          "end_line": 6,
+          "namespace": null,
+          "extends": null,
+          "implements": null,
+          "signature": null
+        },
+        {
+          "id": "st:$WORKSPACE\\Motor.st:FB_Motor",
+          "name": "FB_Motor",
+          "pou_type": "FUNCTION_BLOCK",
+          "file_path": "$WORKSPACE\\Motor.st",
+          "start_line": 1,
+          "end_line": 9,
+          "namespace": null,
+          "extends": null,
+          "implements": null,
+          "signature": null
+        }
+      ],
+      "st_types": [
+        {
+          "id": "st:type:$WORKSPACE\\Types.st:ST_Settings",
+          "name": "ST_Settings",
+          "type_kind": "TYPE",
+          "file_path": "$WORKSPACE\\Types.st",
+          "start_line": 1,
+          "end_line": null,
+          "definition": null
+        }
+      ],
+      "st_variables": [
+        {
+          "id": "st:var:st:$WORKSPACE\\Main.st:Main:motor",
+          "pou_id": "st:$WORKSPACE\\Main.st:Main",
+          "name": "motor",
+          "direction": "VAR",
+          "var_type": "FB_Motor",
+          "default_value": null,
+          "start_line": 3,
+          "end_line": null
+        },
+        {
+          "id": "st:var:st:$WORKSPACE\\Motor.st:FB_Motor:Enable",
+          "pou_id": "st:$WORKSPACE\\Motor.st:FB_Motor",
+          "name": "Enable",
+          "direction": "VAR_INPUT",
+          "var_type": "BOOL",
+          "default_value": null,
+          "start_line": 3,
+          "end_line": null
+        },
+        {
+          "id": "st:var:st:$WORKSPACE\\Motor.st:FB_Motor:Running",
+          "pou_id": "st:$WORKSPACE\\Motor.st:FB_Motor",
+          "name": "Running",
+          "direction": "VAR_OUTPUT",
+          "var_type": "BOOL",
+          "default_value": null,
+          "start_line": 6,
+          "end_line": null
+        }
+      ],
+      "st_variable_lists": [],
+      "st_fields": [],
+      "st_relationships": [
+        {
+          "id": "st:rel:call:$WORKSPACE\\Main.st:Main:FB_MOTOR:5",
+          "from_id": "st:$WORKSPACE\\Main.st:Main",
+          "to_id": "st:$WORKSPACE\\Motor.st:FB_Motor",
+          "type": "CALLS",
+          "file_path": "$WORKSPACE\\Main.st",
+          "line": 5,
+          "metadata": {
+            "context": "lsp_callHierarchy"
+          }
+        },
+        {
+          "id": "st:rel:uses-type:st:$WORKSPACE\\Main.st:Main:FB_MOTOR",
+          "from_id": "st:$WORKSPACE\\Main.st:Main",
+          "to_id": "st:$WORKSPACE\\Motor.st:FB_Motor",
+          "type": "USES_TYPE",
+          "file_path": "$WORKSPACE\\Main.st",
+          "line": 3,
+          "metadata": null
+        }
+      ],
+      "st_symbolic_references": [
+        {
+          "id": "st:rel:call:$WORKSPACE\\Main.st:Main:FB_MOTOR:5",
+          "from_id": "st:$WORKSPACE\\Main.st:Main",
+          "target_name": "FB_Motor",
+          "target_kind": "pou",
+          "target_file": "$WORKSPACE\\motor.st",
+          "type": "CALLS",
+          "file_path": "$WORKSPACE\\Main.st",
+          "line": 5,
+          "metadata": {
+            "context": "lsp_callHierarchy"
+          }
+        },
+        {
+          "id": "st:rel:uses-type:st:$WORKSPACE\\Main.st:Main:FB_MOTOR",
+          "from_id": "st:$WORKSPACE\\Main.st:Main",
+          "target_name": "FB_Motor",
+          "target_kind": "any",
+          "target_file": null,
+          "type": "USES_TYPE",
+          "file_path": "$WORKSPACE\\Main.st",
+          "line": 3,
+          "metadata": null
+        }
+      ],
+      "st_diagnostics": [
+        {
+          "id": "st:diag:$WORKSPACE\\Main.st:0:8:unused program 'Main'",
+          "file_path": "$WORKSPACE\\Main.st",
+          "line": 1,
+          "column": 9,
+          "severity": 2,
+          "code": "W009",
+          "message": "unused program 'Main'",
+          "source": "trust-lsp"
+        }
+      ]
+    }
+  }
+}

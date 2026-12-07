@@ -8,6 +8,7 @@ from contextlib import closing, contextmanager
 import copy
 import ctypes
 import hashlib
+import importlib.util
 import json
 import os
 import queue
@@ -32,9 +33,13 @@ FIXTURES = ROOT / "test" / "fixtures" / "rust-migration"
 IMPLEMENTED = {"references", "call_hierarchy", "get_version", "reset_graph"}
 MAX_LINE = 16 * 1024 * 1024
 OWNED_PROCESSES: list[subprocess.Popen[bytes]] = []
+OBSERVATION_SPEC = importlib.util.spec_from_file_location("process_observation", ROOT / "scripts/process-observation.py")
+assert OBSERVATION_SPEC is not None and OBSERVATION_SPEC.loader is not None
+PROCESS_OBSERVATION = importlib.util.module_from_spec(OBSERVATION_SPEC)
+OBSERVATION_SPEC.loader.exec_module(PROCESS_OBSERVATION)
 
 
-def child_process_ids(pid: int) -> list[int]:
+def child_process_ids(pid: int, observation: dict[str, Any] | None = None) -> list[int]:
     if sys.platform.startswith("linux"):
         found = set()
         for path in Path(f"/proc/{pid}/task").glob("*/children"):
@@ -50,43 +55,12 @@ def child_process_ids(pid: int) -> list[int]:
                         found.add(int(path.parent.name))
                 except (FileNotFoundError, PermissionError):
                     pass
-        return sorted(found)
+        result = sorted(found)
+        if observation is not None:
+            observation.update(PROCESS_OBSERVATION.observe(pid, result))
+        return result
     if os.name == "nt":
-        from ctypes import wintypes
-
-        class ProcessEntry(ctypes.Structure):
-            _fields_ = [("size", wintypes.DWORD), ("usage", wintypes.DWORD),
-                        ("pid", wintypes.DWORD), ("heap", ctypes.c_size_t),
-                        ("module", wintypes.DWORD), ("threads", wintypes.DWORD),
-                        ("parent", wintypes.DWORD), ("priority", wintypes.LONG),
-                        ("flags", wintypes.DWORD), ("executable", wintypes.WCHAR * 260)]
-
-        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-        kernel.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
-        kernel.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
-        kernel.Process32FirstW.argtypes = [wintypes.HANDLE, ctypes.POINTER(ProcessEntry)]
-        kernel.Process32FirstW.restype = wintypes.BOOL
-        kernel.Process32NextW.argtypes = [wintypes.HANDLE, ctypes.POINTER(ProcessEntry)]
-        kernel.Process32NextW.restype = wintypes.BOOL
-        kernel.CloseHandle.argtypes = [wintypes.HANDLE]
-        kernel.CloseHandle.restype = wintypes.BOOL
-        snapshot = kernel.CreateToolhelp32Snapshot(2, 0)
-        if snapshot == ctypes.c_void_p(-1).value:
-            raise ctypes.WinError(ctypes.get_last_error())
-        found = []
-        try:
-            entry = ProcessEntry()
-            entry.size = ctypes.sizeof(entry)
-            more = kernel.Process32FirstW(snapshot, ctypes.byref(entry))
-            while more:
-                if entry.parent == pid:
-                    found.append(entry.pid)
-                more = kernel.Process32NextW(snapshot, ctypes.byref(entry))
-            if ctypes.get_last_error() != 18:  # ERROR_NO_MORE_FILES
-                raise ctypes.WinError(ctypes.get_last_error())
-        finally:
-            kernel.CloseHandle(snapshot)
-        return sorted(found)
+        return PROCESS_OBSERVATION.windows_child_process_ids(pid, observation)
     raise RuntimeError("Native process probes require Windows or Linux")
 
 
@@ -167,11 +141,11 @@ def normalized_fact_field(field: str, value: Any, workspace: Path | PureWindowsP
         return value
     if ".." in relative.parts:
         return value
-    if not relative.parts:
-        return "$WORKSPACE"
-    separator = "\\" if "\\" in value else "/"
-    suffix = str(relative) if separator == "\\" else relative.as_posix()
-    return "$WORKSPACE" + separator + suffix
+    prefix = re.escape(str(workspace).rstrip("\\/")).replace(r"\\", r"[\\/]")
+    match = re.match(r"^" + prefix + r"(?=$|[\\/])", value, re.IGNORECASE)
+    if match is None:
+        return value
+    return "$WORKSPACE" + value[match.end():]
 
 
 def json_text(value: Any) -> str:

@@ -1,0 +1,36 @@
+{
+  "sourceRevision": "8655e01650b4c9f4801ba94b85f823bd0b10f02c",
+  "runId": 47858366323,
+  "jobId": 146765384331,
+  "platform": "windows-2022",
+  "conclusion": "failure",
+  "failedStep": {
+    "number": 7,
+    "name": "Verify Python acceptance probes"
+  },
+  "pythonTests": {
+    "total": 11,
+    "passed": 10,
+    "errors": 1,
+    "failures": 0,
+    "skipped": 0
+  },
+  "failedTest": "test_discovery_reader.DiscoveryReader.test_shared_reader_keeps_old_bytes_while_replacement_is_visible",
+  "traceback": {
+    "file": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\scripts\\tests\\test_discovery_reader.py",
+    "line": 78,
+    "statement": "os.replace(replacement, path)",
+    "exception": "PermissionError",
+    "winerror": 5,
+    "message": "Access is denied",
+    "source": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\stgraph-discovery-3f0piyqq\\ui.stage",
+    "destination": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\stgraph-discovery-3f0piyqq\\ui.port"
+  },
+  "nativeGates": "not_run",
+  "artifactIds": [],
+  "artifactNote": "Failure preceded Prepare evidence directory; uploader reported no files and uploaded no Windows artifacts.",
+  "observedImplication": "FILE_SHARE_DELETE alone did not permit os.replace over the held destination on this Windows runner.",
+  "jobUrl": "https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47858366323/job/146765384331",
+  "logSha256": "dfe5f8d0a6e747915aa544de196a490ed4e62e3110ae56d56206a3a25edcefd7",
+  "logBytes": 55679
+}

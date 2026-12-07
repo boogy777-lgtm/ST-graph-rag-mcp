@@ -1,0 +1,17 @@
+{
+  "scope": "Only the archive verifier's local TemporaryDirectory binding is replaced",
+  "cleanupRaised": true,
+  "extractionDirectory": "/tmp/stgraph-extracted-product-j18lps13",
+  "realCleanupCompleted": true,
+  "stdlibTempfileUnchanged": true,
+  "productPassedBeforeCleanupError": 589,
+  "verifierExitCode": 1,
+  "reportedPassed": false,
+  "reportedError": "injected outer extraction cleanup failure after successful product verification",
+  "productFailed": 0,
+  "siblingTrustPassed": true,
+  "closedExecutableHandles": true,
+  "forcedCleanupPids": [],
+  "verifierSha256": "96f2088d1b34f7567d3181750c83027520c438ce7dedf389b13e5d0170f9599f",
+  "passed": true
+}

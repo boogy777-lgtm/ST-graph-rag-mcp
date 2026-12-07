@@ -41,6 +41,8 @@ Rust не вызывает Bun, TypeScript или Node для выполнени
 
 Предыдущий Windows benchmark `352c9ed` остановился на неизвестном child PID. Его исходный отчёт не позволял определить процесс; причина остаётся недоказанной. Новый harness сохраняет identity и partial failure evidence, сохраняя прежний строгий verdict. В полном успешном запуске все шесть samples каждой ОС имеют пустые child lists до и после cold no-op. Старый failure не скрыт и не объявлен исправленным runtime-дефектом.
 
+Дополнение [PR8](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/pull/8) отдельно прошло [CI №64](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47861612426) на точном head `3a0ffdd`: 180/183 Cargo tests и те же 634 product / 595 extracted-product checks на Linux/Windows. Оно сохраняет дополнительные HTTP/WS regressions, проверяет восстановление port file при ошибке URL publication, добавляет контекст startup errors и наблюдает discovery только после startup banner. Его artifacts и измерения перечислены отдельно; таблицы этого отчёта сохраняют привязку к `6ba9991`. История Windows startup failure и опровергнутой первой коррекции остаётся в [continuation evidence](evidence/rust-complete/continuation/README.md).
+
 Эти доказательства относятся к указанным artifacts и corpus. Последующие документационные commits не переименовывают прежние бинарники. Слияние исходников и готовность поставки не означают, что рабочий OpenCode пользователя уже переключён или опубликован tag/release; порядок установки и проверенного возврата описан в cutover guide.
 
 ## Контракт и известные границы анализа

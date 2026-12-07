@@ -1,0 +1,221 @@
+{
+  "repository": "boogy777-lgtm/ST-graph-rag-mcp",
+  "runId": 47849225306,
+  "runNumber": 59,
+  "jobId": 146733146975,
+  "jobConclusion": "success",
+  "jobUrl": "https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47849225306/job/146733146975",
+  "source": {
+    "revision": "aa9d7b122a6c5cf25716a3a56e5731a778938f3b",
+    "dirty": false,
+    "cargoLockSha256": "b27a0503fee1cad6c99794136c380365bc75d05bde024cbef0467cfe65cb14ac"
+  },
+  "target": "x86_64-unknown-linux-gnu",
+  "profile": "release",
+  "version": "3.0.0-rc.1",
+  "trust": {
+    "revision": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "gitlink": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "dirty": false,
+    "cargoLockSha256": "b0cc0b06c7cc9123e84df6fd860eecc9a541a40b7d4521b251039128b7e96256"
+  },
+  "binaries": {
+    "application": {
+      "name": "st-graph-rag-mcp",
+      "bytes": 11890808,
+      "sha256": "822a84dcf03ad32f0e46a261c0dbda7431017382f356e8bacf597b30df646b43"
+    },
+    "trustLsp": {
+      "name": "trust-lsp",
+      "bytes": 6257176,
+      "sha256": "d543208f4c2a47539e76cdca5ebf7869a5211332d9811daa2ffd72fe12960509"
+    }
+  },
+  "archive": {
+    "name": "st-graph-rag-mcp-3.0.0-rc.1-linux-x64.zip",
+    "bytes": 7658507,
+    "sha256": "2755988e3d65cd37690b1e17849ef5f0b0a781d07ece41edd688ee2793eeb2e6"
+  },
+  "githubArtifacts": [
+    {
+      "id": 16074630654,
+      "name": "native-evidence-x86_64-unknown-linux-gnu-aa9d7b122a6c5cf25716a3a56e5731a778938f3b",
+      "size_in_bytes": 5559264,
+      "digest": "sha256:121974dce787609d3887738c9a02b09f29208086abb842d361e860f38a64f278",
+      "created_at": "2026-12-07T15:09:24Z",
+      "expires_at": "2027-01-06T15:09:23Z"
+    },
+    {
+      "id": 16073382472,
+      "name": "native-product-x86_64-unknown-linux-gnu-aa9d7b122a6c5cf25716a3a56e5731a778938f3b",
+      "size_in_bytes": 7649500,
+      "digest": "sha256:7e45d2e5af0a1934d6651860161f31786c87e91ae558f7e49dd22e65a1faea40",
+      "created_at": "2026-12-07T15:09:23Z",
+      "expires_at": "2027-01-06T15:09:22Z"
+    }
+  ],
+  "checks": {
+    "normalization": {
+      "passed": 5,
+      "failed": 0,
+      "source": "job.log"
+    },
+    "cargo": {
+      "passed": 179,
+      "failed": 0,
+      "ignored": 2
+    },
+    "realTrust": {
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0
+    },
+    "uiUnit": {
+      "passed": 35,
+      "failed": 0,
+      "expectCalls": 116
+    },
+    "fullProduct": {
+      "passed": 628,
+      "failed": 0
+    },
+    "upgradeRollback": {
+      "passed": 28,
+      "failed": 0
+    },
+    "paired": {
+      "passed": true,
+      "comparisons": 9,
+      "failedComparisons": 0,
+      "alternatingSamples": 6,
+      "startupSamples": {
+        "rust": 20,
+        "bun": 20
+      }
+    },
+    "framing": {
+      "passed": 62,
+      "failed": 0
+    },
+    "shutdown": {
+      "passed": 6,
+      "failed": 0
+    },
+    "browser": {
+      "passed": 18,
+      "failed": 0,
+      "seconds": 14.3,
+      "source": "job.log"
+    },
+    "extractedArchive": {
+      "passed": true,
+      "productPassed": 589,
+      "productFailed": 0,
+      "siblingPassed": 8,
+      "siblingFailed": 0,
+      "forcedCleanupPids": [],
+      "closedExecutableHandles": true
+    }
+  },
+  "nativeDependencies": {
+    "application": {
+      "imports": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6"
+      ],
+      "unexpected": [],
+      "unresolved": false,
+      "searchPaths": [],
+      "outsideSystem": [],
+      "requiredGlibc": "2.39"
+    },
+    "trustLsp": {
+      "imports": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6"
+      ],
+      "unexpected": [],
+      "unresolved": false,
+      "searchPaths": [],
+      "outsideSystem": [],
+      "requiredGlibc": "2.39"
+    }
+  },
+  "pairedMedians": {
+    "rust": {
+      "launchToCatalogMs": 3.278174999991279,
+      "fullIndexMs": 186.08287499995413,
+      "warmNoopMs": 0.7557499999961692,
+      "oneFileEditMs": 54.48924400002397,
+      "deleteMs": 1.9957100000169703,
+      "coldNoopMs": 3.0670059999806654,
+      "firstExportMs": 6.58366200002547
+    },
+    "bun": {
+      "launchToCatalogMs": 75.52821000001586,
+      "fullIndexMs": 250.6080179999799,
+      "warmNoopMs": 0.8528270000169869,
+      "oneFileEditMs": 53.734034999990854,
+      "deleteMs": 2.411338000001706,
+      "coldNoopMs": 8.148231000006945,
+      "firstExportMs": 2.2115759999792317
+    }
+  },
+  "startup": {
+    "rust": {
+      "medianMs": 2.7099829999883696,
+      "p95Ms": 23.67069500002117
+    },
+    "bun": {
+      "medianMs": 69.88080600001467,
+      "p95Ms": 73.83552700002838
+    }
+  },
+  "verification": {
+    "downloadedArtifactDigestsMatchGitHub": true,
+    "packagedBinaryHashesMatchBuildManifest": true,
+    "embeddedManifestMatchesSidecar": true,
+    "archiveHashMatchesChecksumAndExecutionEvidence": true
+  },
+  "rawReports": {
+    "build-artifacts.json": {
+      "sha256": "4af65b2baa3f1be88371924f4ce7500f65533d065f0430961b271ea99df3dfcf",
+      "bytes": 2063
+    },
+    "product-verification.json": {
+      "sha256": "188e74afc67f08914d9e0291309211f541d14ab03da97eee63c0e818113cf9f5",
+      "bytes": 87020
+    },
+    "upgrade-rollback.json": {
+      "sha256": "b4d0599f8c2db8ed3c846f899cd52356dc9766eeac4d326f0fbb472dfff67fd2",
+      "bytes": 3703
+    },
+    "paired-benchmark.json": {
+      "sha256": "0b0c56b1fd7727f213150ec5090e8fa164c67eddb06907072c25951693700325",
+      "bytes": 53451
+    },
+    "extracted-archive.json": {
+      "sha256": "809a1381c919f1c826257aee6ab5e161362c1167de1cff581a65b1a49e13a727",
+      "bytes": 98744
+    },
+    "extracted-archive.product.json": {
+      "sha256": "b9965bb26de40ca2ae6a4ec385162202c31c9a8768469e9560beed167d4084c3",
+      "bytes": 83174
+    },
+    "framing-contract.json": {
+      "sha256": "04ea52fad5bc657d4968f7d2b63b349b881269fa3bef4fcaf112a345ad28dfcb",
+      "bytes": 6312
+    },
+    "shutdown-contract.json": {
+      "sha256": "0eccea79d67c1a7f318e543cb20489199970f92cfcaa6393e070e5ca806e8929",
+      "bytes": 69765
+    },
+    "store-cost.json": {
+      "sha256": "0ce68115d46a5045c6cb47f99c72016cef2ed6dac6ec00df890e083efaa29280",
+      "bytes": 47174
+    }
+  }
+}

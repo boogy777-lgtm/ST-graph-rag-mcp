@@ -1,0 +1,99 @@
+{
+  "platform": "Windows-2022Server-10.0.20348-SP0",
+  "binary": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\st-graph-rag-mcp.exe",
+  "sha256": "47d26d90ad76f1fe96999cb261e485b5d5f36d6b4282e2505d558c6b58cea42b",
+  "cases": [
+    {
+      "case": "before-initialize",
+      "signal": "CTRL_BREAK_EVENT",
+      "exitCode": 0,
+      "signalToExitMs": 15.99999999996271,
+      "stdinOpenAtExit": true,
+      "discoveryRestored": true,
+      "listenerReleased": true,
+      "passed": true,
+      "forcedKill": false,
+      "stderr": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n"
+    },
+    {
+      "case": "initialized",
+      "signal": "CTRL_BREAK_EVENT",
+      "exitCode": 0,
+      "signalToExitMs": 30.99999999994907,
+      "stdinOpenAtExit": true,
+      "databaseClosed": true,
+      "discoveryRestored": true,
+      "listenerReleased": true,
+      "passed": true,
+      "forcedKill": false,
+      "stderr": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n"
+    },
+    {
+      "case": "partial-frame",
+      "signal": "CTRL_BREAK_EVENT",
+      "exitCode": 0,
+      "signalToExitMs": 31.000000000062755,
+      "stdinOpenAtExit": true,
+      "databaseClosed": true,
+      "discoveryRestored": true,
+      "listenerReleased": true,
+      "passed": true,
+      "forcedKill": false,
+      "stderr": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n"
+    },
+    {
+      "case": "blocked-output",
+      "passed": false,
+      "error": "AssertionError(\"exited during startup: b'[st-graph-rag-mcp] Access is denied. (os error 5)\\\\n'\")"
+    },
+    {
+      "case": "blocked-output-eof",
+      "signal": "stdin EOF",
+      "backpressureRequests": 64,
+      "inputWriterCompleteBeforeSignal": true,
+      "exitCode": 0,
+      "signalToExitMs": 8047.0000000000255,
+      "stdinOpenAtExit": false,
+      "responseDelivery": "abandoned: client kept stdout unread",
+      "drainDeadlineObserved": true,
+      "closeDeadlineObserved": true,
+      "databaseClosed": true,
+      "discoveryRestored": true,
+      "listenerReleased": true,
+      "passed": true,
+      "forcedKill": false,
+      "stderr": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n2026-12-07T15:35:25.066369Z  WARN rmcp::service: timed out draining in-flight responses\n2026-12-07T15:35:28.079937Z ERROR rmcp::service: fail to close sink e=io error MCP output drain exceeded shutdown deadline\n"
+    },
+    {
+      "case": "closed-output",
+      "signal": "stdout peer closed; no signal sent",
+      "backpressureRequests": 1,
+      "inputWriterCompleteBeforeSignal": true,
+      "exitCode": 1,
+      "signalToExitMs": 0.0,
+      "stdinOpenAtExit": true,
+      "outputFailureReported": true,
+      "databaseClosed": true,
+      "discoveryRestored": true,
+      "listenerReleased": true,
+      "passed": true,
+      "forcedKill": false,
+      "stderr": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n2026-12-07T15:35:30.473099Z ERROR rmcp::service: fail to response message error=io error broken pipe\n2026-12-07T15:35:30.473246Z ERROR rmcp::service: fail to close sink e=io error broken pipe\n2026-12-07T15:35:30.484434Z ERROR stgraph_app::cli::stdio::windows: Windows stdio shutdown failed error=The pipe is being closed. (os error 232)\n[st-graph-rag-mcp] The pipe is being closed. (os error 232)\n"
+    },
+    {
+      "case": "console-input",
+      "signal": "CTRL_BREAK_EVENT",
+      "exitCode": 0,
+      "signalToExitMs": 15.99999999996271,
+      "stdinOpenAtExit": true,
+      "discoveryRestored": true,
+      "listenerReleased": true,
+      "passed": true,
+      "forcedKill": false,
+      "stderr": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n"
+    }
+  ],
+  "passed": 6,
+  "failed": 1,
+  "scope": "OS signal with open stdin, pre-init/DB/partial-frame/output-backpressure, discovery and HTTP/DB close"
+}
