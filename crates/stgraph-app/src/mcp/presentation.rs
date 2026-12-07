@@ -27,7 +27,7 @@ pub fn present<T: Serialize>(
             &format!("{}/", workspace.to_string_lossy().replace('\\', "/")),
         );
     }
-    strip_fields(&mut value, 0);
+    strip_fields(&mut value, 0, false);
     Ok(value)
 }
 
@@ -52,14 +52,15 @@ fn normalize_paths(value: &mut Value, prefix: &str) {
     }
 }
 
-fn strip_fields(value: &mut Value, depth: usize) {
+fn strip_fields(value: &mut Value, depth: usize, preserve_ids: bool) {
     match value {
         Value::Array(values) => values
             .iter_mut()
-            .for_each(|value| strip_fields(value, depth + 1)),
+            .for_each(|value| strip_fields(value, depth + 1, preserve_ids)),
         Value::Object(object) => {
             object.retain(|key, value| {
                 depth == 0
+                    || preserve_ids
                     || !matches!(key.as_str(), "id" | "from_id" | "to_id")
                         && !(key == "kind" && value.is_number())
             });
@@ -69,7 +70,7 @@ fn strip_fields(value: &mut Value, depth: usize) {
                 {
                     *value = Value::String(short.into());
                 }
-                strip_fields(value, depth + 1);
+                strip_fields(value, depth + 1, preserve_ids);
             }
         }
         _ => {}
@@ -90,4 +91,58 @@ fn compact_type(value: &str) -> Option<&'static str> {
         "INTERFACE" => "ITF",
         _ => return None,
     })
+}
+
+pub fn present_response(
+    response: crate::application::response::Response,
+    workspace: &Path,
+    absolute_paths: bool,
+) -> Value {
+    present_response_roots(response, workspace, workspace, absolute_paths)
+}
+
+pub fn present_response_roots(
+    response: crate::application::response::Response,
+    source_workspace: &Path,
+    workspace: &Path,
+    absolute_paths: bool,
+) -> Value {
+    let (mut value, preserve_ids) = super::results::render(response);
+    let source_prefix = format!("{}/", source_workspace.to_string_lossy().replace('\\', "/"));
+    if source_workspace != workspace {
+        rewrite_prefix(
+            &mut value,
+            &source_prefix,
+            &format!("{}/", workspace.to_string_lossy().replace('\\', "/")),
+        );
+    }
+    if !absolute_paths {
+        normalize_paths(
+            &mut value,
+            &format!("{}/", workspace.to_string_lossy().replace('\\', "/")),
+        );
+    }
+    strip_fields(&mut value, 0, preserve_ids);
+    value
+}
+
+fn rewrite_prefix(value: &mut Value, source: &str, destination: &str) {
+    match value {
+        Value::Array(values) => {
+            for value in values {
+                rewrite_prefix(value, source, destination);
+            }
+        }
+        Value::Object(object) => {
+            for value in object.values_mut() {
+                rewrite_prefix(value, source, destination);
+            }
+        }
+        Value::String(text) => {
+            if let Some(relative) = text.replace('\\', "/").strip_prefix(source) {
+                *text = format!("{destination}{relative}");
+            }
+        }
+        _ => {}
+    }
 }

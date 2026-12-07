@@ -27,7 +27,7 @@ interface GraphState {
 	lastUpdated: number | null;
 	selectedId: string | null;
 	omittedEdges: number;
-	fetchGraph: () => Promise<void>;
+	fetchGraph: (snapshotVersion?: number) => Promise<void>;
 	cancelFetch: () => void;
 	selectNode: (id: string | null) => void;
 	resetLayout: () => void;
@@ -38,6 +38,7 @@ interface GraphState {
 export const useGraphStore = create<GraphState>((set, get) => {
 	let controller: AbortController | null = null;
 	let requestId = 0;
+	let snapshotGeneration: number | undefined;
 	return {
 		nodes: [],
 		edges: [],
@@ -73,7 +74,16 @@ export const useGraphStore = create<GraphState>((set, get) => {
 			controller = null;
 			set({ refreshing: false });
 		},
-		fetchGraph: async () => {
+		fetchGraph: async (snapshotVersion) => {
+			if (
+				snapshotVersion !== undefined &&
+				snapshotVersion !== snapshotGeneration
+			) {
+				snapshotGeneration = snapshotVersion;
+				requestId++;
+				controller?.abort();
+				controller = null;
+			}
 			if (controller !== null) return;
 			const currentRequest = ++requestId;
 			const request = new AbortController();

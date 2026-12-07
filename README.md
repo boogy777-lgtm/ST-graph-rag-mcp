@@ -5,7 +5,7 @@
 Connect OpenCode or another MCP client to your PLC project. Index `.st` and `.pou` files through the Rust-based Trust LSP, explore semantic relationships in SQLite, and inspect what the AI is doing in the embedded web dashboard.
 
 [![CI](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml)
-![Bun](https://img.shields.io/badge/Bun-1.4.5%2B-222)
+![Rust](https://img.shields.io/badge/Rust-native%20backend-dea584)
 ![MCP](https://img.shields.io/badge/Protocol-MCP-blue)
 ![IEC](https://img.shields.io/badge/IEC%2061131--3-ST-337759)
 [![MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
@@ -19,10 +19,10 @@ Connect OpenCode or another MCP client to your PLC project. Index `.st` and `.po
 ## What it does
 
 - **Semantic analysis:** 21 MCP tools for code search, references, call hierarchy, variable flow, impact analysis and more.
-- **Local index:** Rust LSP extracts symbols and relationships; `bun:sqlite` stores the graph in `.code-graph-rag/st-graph.db` within the workspace.
+- **Local index:** Rust LSP extracts symbols and relationships; `rusqlite` with bundled SQLite stores the graph in `.code-graph-rag/st-graph.db` within the workspace.
 - **Live dashboard:** observe AI calls, explore POU relationships, manage indexing, and diagnose the connection.
 - **Obsidian export:** generate linked Markdown notes with YAML metadata and optional Mermaid diagrams.
-- **Standalone Windows build:** the web UI is embedded in the MCP executable; no separate web server or frontend installation is required.
+- **Native Windows/Linux packages:** the web UI is embedded in the MCP executable; no separate web server or frontend installation is required.
 
 ## Web dashboard
 
@@ -40,11 +40,13 @@ Both light and dark themes are available. On narrow screens the graph defaults t
 
 ## Quick start
 
-### 1. Get the Windows binaries
+### 1. Get a verified native package
 
-Open [GitHub Actions](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml), select a successful CI run for the revision you want, and download its Windows artifact (when available; artifacts expire). The archive contains the unified `st-graph-rag-mcp.exe`, `trust-lsp.exe`, the supplementary `trust-hir-cli.exe`, and `BUILD.txt`, which records the tested revisions. The server and Obsidian export share one Bun executable; `trust-lsp.exe` supplies ST parsing. The HIR CLI is included as a separate development utility and is not launched by the server.
+Open [Native product CI](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml), select a successful run for the revision you need, and download the Windows or Linux artifact. Use the `st-graph-rag-mcp-<version>-linux-x64.zip` or `st-graph-rag-mcp-<version>-win-x64.zip` inside it. The package contains the native application, the exact pinned Trust LSP, `BUILD.json`, licenses and the cutover guide. Verification reports are retained as separate CI evidence artifacts.
 
-Extract the executable files together into a directory such as `D:\ST-graph-rag-mcp\bin`. Bun and Cargo are needed for building from source, not for running the precompiled executables.
+Extract the package into one directory, for example `D:\ST-graph-rag-mcp\bin`. Keep `st-graph-rag-mcp.exe` and `trust-lsp.exe` together on Windows; Linux uses the same names without `.exe`. The application discovers its sibling Trust executable automatically. Running the package requires no Bun, Node, Python or source checkout.
+
+The native application implements the complete Rust interface. Acceptance status and platform evidence are recorded in the [implementation report](docs/RUST-COMPLETE-IMPLEMENTATION.md); each native package run verifies its recorded revision and target platform.
 
 ### 2. Configure OpenCode
 
@@ -56,9 +58,6 @@ Merge this MCP entry into your existing `opencode.json`, adjusting the absolute 
     "code-graph-rag-st": {
       "type": "local",
       "command": ["D:\\ST-graph-rag-mcp\\bin\\st-graph-rag-mcp.exe"],
-      "environment": {
-        "TRUST_LSP_PATH": "D:\\ST-graph-rag-mcp\\bin\\trust-lsp.exe"
-      },
       "enabled": true
     }
   }
@@ -71,31 +70,28 @@ Open your Structured Text workspace in OpenCode, restart the client after config
 
 With the MCP server running, open the URL announced as `Telemetry UI available at:`. The server binds to loopback and selects the first available port from **61131–61200** (normally [http://127.0.0.1:61131](http://127.0.0.1:61131)). The actual URL is also recorded in `.code-graph-rag/ui.url.txt` alongside `ui.port` in the server working directory unless the port-file location is overridden.
 
-### Build from source (Windows)
+### Build from source
 
-Install [Bun ≥ 1.4.5](https://bun.sh/) and a Rust toolchain compatible with the pinned Trust-platform revision. This minimum is the verified runtime for deterministic SQLite shutdown: `close(true)` finalizes outstanding statements and releases database files immediately. Older Bun versions had [statement-finalization defects](https://github.com/oven-sh/bun/issues/36572) that could leave files locked on Windows.
+Install the pinned Rust toolchain from `rust-toolchain.toml`, the native C build tools required for bundled SQLite, Python 3.12 and Bun 1.4.5. Bun builds the React dashboard; Rust implements the runtime application.
 
-```powershell
+```sh
 git clone --recurse-submodules https://github.com/boogy777-lgtm/ST-graph-rag-mcp.git
 cd ST-graph-rag-mcp
 bun install --frozen-lockfile
-Push-Location trust-platform
-cargo build --locked --release -p trust-lsp -p trust-hir-cli
-Pop-Location
-Copy-Item trust-platform/target/release/trust-lsp.exe bin/ -Force
-Copy-Item trust-platform/target/release/trust-hir-cli.exe bin/ -Force
-bun run build
-bun run smoke
+python scripts/build-rust.py
+python scripts/package-rust.py
 ```
 
-The root build generates the frontend assets and compiles one `st-graph-rag-mcp.exe` containing the MCP server, dashboard and Obsidian export command. Rust binaries are built separately. The CI-verified distribution is Windows; other platforms are not claimed as tested here.
+`bun run build` remains an alias for the same native builder. The builder checks the pinned Trust gitlink, compiles both Rust executables with their lockfiles, embeds the UI and records hashes in `artifacts/build-artifacts.json`. The packager verifies native dependencies and creates the ZIP with `BUILD.json`; `bun run smoke` also extracts it into an independent installation directory and runs real indexing, MCP, HTTP/WS and export scenarios with no Bun/Node on the application's PATH. `--skip-ui` reuses previously built assets; normal builds rebuild the dashboard.
 
 ## Architecture
 
-The current release uses TypeScript/Bun. **Rust migration has started with the R1 development slice** in `crates/stgraph-core` and `crates/stgraph-app`: four working MCP tools, SQLite storage, embedded dashboard assets and protocol/process foundations. See the [R1 implementation report and build instructions](docs/RUST-R1-IMPLEMENTATION.md), [migration plan](docs/RUST-MIGRATION-PLAN.md), [target architecture](docs/RUST-BACKEND-ARCHITECTURE.md), [selected libraries](docs/RUST-DEPENDENCIES.md) and [functional parity matrix](docs/RUST-PARITY-MATRIX.md). The Rust slice is incomplete and is not the production replacement. The earlier Go proposal is retained as a historical alternative.
+The root Cargo workspace contains `stgraph-core` for pure extraction/planning and `stgraph-app` for typed application services, SQLite ownership, MCP, HTTP/WebSocket and export. All 21 MCP tools, two static resources, three resource templates and both CLI modes execute in Rust. Trust remains a separately owned analyzer process. The existing React dashboard is embedded as bytes in the application.
+
+See the [current implementation and acceptance evidence](docs/RUST-COMPLETE-IMPLEMENTATION.md), [target contracts](docs/RUST-R1-TARGET-CONTRACT.md), [architecture](docs/RUST-BACKEND-ARCHITECTURE.md) and [parity matrix](docs/RUST-PARITY-MATRIX.md). The [R1 report](docs/RUST-R1-IMPLEMENTATION.md) records the historical four-tool foundation. The former Go proposal remains historical.
 
 ```mermaid
-flowchart LR
+flowchart TD
     ST["ST / POU sources"] --> LSP["Trust LSP (Rust)"]
     LSP --> IDX["Indexing pipeline"]
     IDX --> DB[("SQLite graph")]
@@ -138,6 +134,7 @@ Export defaults to incremental mode. Add `--full` to rewrite all exported entiti
 When upgrading, replace the old `obsidian-export.exe` or npm `obsidian-export` invocation with this subcommand; see the [export CLI migration note](docs/OBSIDIAN_INTEGRATION.md#2-via-cli).
 
 The exporter generates:
+
 - Individual `.md` files for every `PROGRAM`, `FUNCTION_BLOCK`, `METHOD`, and `TYPE`.
 - Rich YAML frontmatter for [Dataview](https://github.com/blacksmithgu/obsidian-dataview) querying (`dependencies_count`, `variable_count`, etc.).
 - Internal `[[wikilinks]]` mapping recorded relationships between entities.
@@ -153,7 +150,8 @@ The exporter generates:
 | [Architecture](docs/ARCHITECTURE.md) | Indexing, storage and MCP layers |
 | [Backend incremental audit](docs/BACKEND-INCREMENTAL-AUDIT.md) | Legacy cleanup, incremental persistence, correctness checks and scoped benchmarks |
 | [Primary Rust migration plan](docs/RUST-MIGRATION-PLAN.md) | Delivery stages, complete feature coverage, acceptance and rollout |
-| [Rust R1 implementation](docs/RUST-R1-IMPLEMENTATION.md) | Working development slice, reproducible checks, evidence and remaining gates |
+| [Current Rust implementation](docs/RUST-COMPLETE-IMPLEMENTATION.md) | Full native interface, verified artifacts, measurements and scope |
+| [Rust R1 implementation](docs/RUST-R1-IMPLEMENTATION.md) | Historical foundation and its Windows/Linux evidence |
 | [Rust backend architecture](docs/RUST-BACKEND-ARCHITECTURE.md) | Ownership, typed operations, SQLite/LSP lifecycle and standard mechanisms |
 | [Rust dependencies](docs/RUST-DEPENDENCIES.md) | Selected crates, release/API research, features and compatibility gates |
 | [Rust parity matrix](docs/RUST-PARITY-MATRIX.md) | Observable contracts, required corrections and verification inventory |
@@ -164,7 +162,7 @@ The exporter generates:
 
 ## Verification
 
-The dashboard is checked by TypeScript, Biome, unit tests and Chromium interaction/accessibility tests in CI. Windows CI additionally builds the pinned LSP, runs real-LSP integration tests and smoke-checks the standalone binaries. Browser screenshots use test fixtures; they are not performance evidence for industrial-sized projects.
+Native CI runs formatting, Clippy, Rust contracts, real pinned-Trust indexing, malformed-protocol and shutdown checks, extracted-package acceptance, UI unit tests and Chromium interactions on Windows and Linux. Browser tests include the native backend and synthetic UI edge cases. Package reports identify the exact binaries and source revisions; screenshots and the small comparison corpus are not performance evidence for industrial-sized projects.
 
 ## License
 

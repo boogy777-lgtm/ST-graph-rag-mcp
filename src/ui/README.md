@@ -99,18 +99,16 @@ bun install --frozen-lockfile
 bun run build
 ```
 
-The root [build script](../../scripts/build.ts):
+The root [native builder](../../scripts/build-rust.py):
 
 1. Installs UI dependencies with the frozen UI lockfile and runs its TypeScript/Vite build.
-2. Reads the generated UI files as **UTF-8 text**.
-3. Generates [`src/ui-embed.gen.ts`](../ui-embed.gen.ts), containing a frozen `UI_ASSETS` map of URL paths, content types and text.
-4. Uses `bun build --compile` to produce one `bin/st-graph-rag-mcp` executable (`.exe` on Windows), containing MCP serving, the dashboard and the `export-obsidian` subcommand.
+2. Builds the Rust application with embedded assets from `src/ui/dist/`.
+3. Builds the exact `trust-platform` submodule revision with its own locked dependencies.
+4. Stages the application and sibling `trust-lsp` in `bin/`, and records build provenance in `artifacts/build-artifacts.json`.
 
-The [HTTP adapter](../telemetry/infrastructure/ws-server.ts) imports that map and returns its strings directly. It does not read a UI directory from disk at runtime. Rebuild and restart the MCP process to use changed frontend code.
+The [native HTTP adapter](../../crates/stgraph-app/src/http.rs) serves embedded asset bytes and content types. It does not read a UI directory from disk at runtime. Binary assets are supported. Rebuild and restart the MCP process to use changed frontend code; `dist/` is generated output.
 
-Keep bundled assets compatible with this text-based embedding: HTML, JavaScript, CSS and SVG. New binary assets such as fonts or PNG files need explicit binary-safe packaging; placing them in `dist/` is insufficient. Treat `dist/` and `ui-embed.gen.ts` as generated output.
-
-The root build produces the unified Bun executable. Rust LSP binaries are built separately; the Windows CI workflow builds them from the pinned `trust-platform` submodule.
+The shipped server executes MCP, HTTP, WebSocket and export operations in Rust. Bun is used to build and test this dashboard. See the [release pipeline](../../docs/release-pipeline.md) for verified Windows/Linux archives and the pinned analyzer.
 
 ## Tests
 
@@ -125,7 +123,7 @@ bun run test:e2e
 
 Unit tests cover telemetry validation/replay, tool-call aggregation, graph state/layout and indexing-run transitions.
 
-Playwright starts the built preview on `127.0.0.1:4173`. Its fixtures simulate HTTP and WebSocket responses, so these browser tests do not require a live MCP server or change a real workspace. Coverage includes navigation, theme persistence, graph interaction, loading/error/empty states, responsive layouts and automated axe accessibility checks. Reports, failure traces and screenshots are produced by the [Playwright configuration](playwright.config.ts).
+By default Playwright starts the built preview on `127.0.0.1:4173`; most browser fixtures simulate HTTP and WebSocket responses. Set `STGRAPH_TEST_BINARY` and `STGRAPH_REAL_TRUST_LSP` to run against the embedded dashboard from the native application. The native fixture owns a temporary workspace, indexes actual ST with Trust, and exercises runtime identity, graph, indexing and export. It does not use a real user workspace. Coverage includes navigation, theme persistence, graph interaction, loading/error/empty states, responsive layouts and automated axe accessibility checks. Reports, failure traces and screenshots are produced by the [Playwright configuration](playwright.config.ts).
 
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` can point the tests to an already installed Chromium executable. Browser checks complement the repository’s real LSP integration and Windows binary checks; automated accessibility checks do not replace manual keyboard and screen-reader review.
 

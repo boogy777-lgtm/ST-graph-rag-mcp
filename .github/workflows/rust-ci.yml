@@ -1,44 +1,47 @@
-name: Rust R1 development slice
+name: Native product verification
 
 on:
-  push:
-    branches: [main, "migration/*"]
-  pull_request:
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: rust-r1-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   verify:
-    name: Rust R1 on ${{ matrix.os }}
+    name: Native product on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
             executable: st-graph-rag-mcp
-          - os: windows-latest
+            trust_executable: trust-lsp
+            browser: true
+          - os: windows-2022
             target: x86_64-pc-windows-msvc
             executable: st-graph-rag-mcp.exe
+            trust_executable: trust-lsp.exe
+            browser: true
     defaults:
       run:
         shell: bash
     env:
       CARGO_TERM_COLOR: never
+      PYTHONUTF8: "1"
+      RUSTUP_TOOLCHAIN: 1.100.1
       STGRAPH_SQLITE_EVIDENCE: ${{ github.workspace }}/artifacts/sqlite-profile.json
+      STGRAPH_REAL_TRUST_LSP: ${{ github.workspace }}/bin/${{ matrix.trust_executable }}
+      STGRAPH_TEST_BINARY: ${{ github.workspace }}/bin/${{ matrix.executable }}
+      STGRAPH_BASELINE_BINARY: ${{ github.workspace }}/baseline-bun/bin/${{ matrix.executable }}
     steps:
-      - name: Checkout application source
+      - name: Checkout application and exact pinned Trust source
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           persist-credentials: false
 
       - name: Setup pinned Rust
@@ -48,67 +51,155 @@ jobs:
           components: clippy, rustfmt
           targets: ${{ matrix.target }}
 
-      - name: Cache Rust dependencies
+      - name: Cache application and Trust dependencies
         uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+          workspaces: |
+            . -> target
+            trust-platform -> target
+          shared-key: native-product-${{ matrix.target }}
 
-      - name: Setup UI build runtime
+      - name: Setup frontend build runtime
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
 
-      - name: Setup external contract verifier
+      - name: Setup build and acceptance tools
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Build embedded dashboard
-        working-directory: src/ui
-        run: |
-          bun install --frozen-lockfile
-          bun run build
-
-      - name: Check formatting
-        run: cargo fmt --all -- --check
-
-      - name: Check Clippy
-        run: cargo clippy --workspace --all-targets --locked --target ${{ matrix.target }} -- -D warnings
+      - name: Verify comparison harness normalization
+        run: python -m unittest discover -s scripts/tests
 
       - name: Prepare evidence directory
         run: mkdir -p artifacts
 
-      - name: Verify storage, protocol and process contracts
-        run: cargo test --workspace --locked --target ${{ matrix.target }}
+      - name: Install locked source tooling
+        run: bun install --frozen-lockfile
 
-      - name: Build development artifact
-        run: cargo build --locked --release --target ${{ matrix.target }} -p stgraph-app
+      - name: Install locked frontend dependencies
+        working-directory: src/ui
+        run: bun install --frozen-lockfile
 
-      - name: Replay captured Bun contract without Bun or Node on runtime PATH
-        run: python scripts/verify-rust-r1.py target/${{ matrix.target }}/release/${{ matrix.executable }} --evidence artifacts/contract-replay.json
+      - name: Verify dashboard state and build embedded assets
+        working-directory: src/ui
+        run: |
+          bun run test:unit 2>&1 | tee ../../artifacts/ui-unit.txt
+          bun run build
+
+      - name: Verify dashboard formatting and lint
+        run: bun run lint:ui
+
+      - name: Verify Cargo formatting and Clippy
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets --locked --target ${{ matrix.target }} -- -D warnings
+
+      - name: Verify store, transports, source, export recovery and lifecycle contracts
+        run: cargo test --workspace --locked --no-fail-fast --target ${{ matrix.target }} 2>&1 | tee artifacts/rust-tests.txt
+
+      - name: Record actual SQLite work for affected-reference relinking
+        run: python scripts/measure-rust-store.py --profile debug --target ${{ matrix.target }} --output artifacts/store-cost.json
+
+      - name: Build native application and the exact pinned Trust LSP
+        run: python scripts/build-rust.py --release --skip-ui --target ${{ matrix.target }} --require-clean --evidence artifacts/build-artifacts.json
+
+      - name: Run real Trust indexing and incremental equivalence tests
+        run: cargo test -p stgraph-app --locked --target ${{ matrix.target }} --test indexing_real_trust -- --ignored --nocapture 2>&1 | tee artifacts/real-trust-tests.txt
+
+      - name: Checkout immutable Bun comparison source separately
+        uses: actions/checkout@v4
+        with:
+          ref: f01737183274778a2845e57c3a7043597e8eb6c4
+          path: baseline-bun
+          submodules: false
+          persist-credentials: false
+
+      - name: Install locked comparison build dependencies
+        working-directory: baseline-bun
+        run: bun install --frozen-lockfile
+
+      - name: Install locked comparison dashboard dependencies
+        working-directory: baseline-bun/src/ui
+        run: bun install --frozen-lockfile
+
+      - name: Build immutable comparison executable outside the production source tree
+        working-directory: baseline-bun
+        run: |
+          test "$(git rev-parse HEAD)" = "f01737183274778a2845e57c3a7043597e8eb6c4"
+          bun run build
+
+      - name: Verify the full MCP, HTTP, CLI and export product without a runtime on PATH
+        run: python scripts/verify-rust-product.py bin/${{ matrix.executable }} --trust-lsp bin/${{ matrix.trust_executable }} --baseline-binary "$STGRAPH_BASELINE_BINARY" --evidence artifacts/product-verification.json
+
+      - name: Verify existing database upgrade and backup rollback against the immutable baseline
+        run: python scripts/verify-rust-upgrade.py bin/${{ matrix.executable }} --trust-lsp bin/${{ matrix.trust_executable }} --baseline-binary "$STGRAPH_BASELINE_BINARY" --evidence artifacts/upgrade-rollback.json
+
+      - name: Compare semantic equivalence, paired indexing and startup samples
+        run: python scripts/compare-rust-backend.py bin/${{ matrix.executable }} --trust-lsp bin/${{ matrix.trust_executable }} --baseline-binary "$STGRAPH_BASELINE_BINARY" --pairs 3 --startup-samples 20 --evidence artifacts/paired-benchmark.json
 
       - name: Verify malformed frame recovery and bounded transport
-        run: python scripts/check-mcp-framing.py --verify target/${{ matrix.target }}/release/${{ matrix.executable }} --evidence artifacts/framing-contract.json
+        run: python scripts/check-mcp-framing.py --verify bin/${{ matrix.executable }} --evidence artifacts/framing-contract.json
 
       - name: Verify signal shutdown with open input and blocked output
-        run: python scripts/verify-rust-shutdown.py target/${{ matrix.target }}/release/${{ matrix.executable }} --evidence artifacts/shutdown-contract.json
+        run: python scripts/verify-rust-shutdown.py bin/${{ matrix.executable }} --evidence artifacts/shutdown-contract.json
 
-      - name: Verify native dependencies and isolated executable packaging
-        run: python scripts/verify-rust-package.py target/${{ matrix.target }}/release/${{ matrix.executable }} --evidence artifacts/native-package.json
-
-      - name: Measure fresh process startup and memory
-        run: python scripts/measure-rust-r1.py target/${{ matrix.target }}/release/${{ matrix.executable }} --evidence artifacts/startup-memory.json
+      - name: Verify native dependencies and isolated application launch
+        run: python scripts/verify-rust-package.py bin/${{ matrix.executable }} --evidence artifacts/native-package.json
 
       - name: Record resolved build and dependency evidence
         run: |
           cargo tree --locked -e features --target ${{ matrix.target }} > artifacts/features.txt
-          python scripts/record-rust-build.py target/${{ matrix.target }}/release/${{ matrix.executable }} --target ${{ matrix.target }} --output artifacts/build-profile.json
-          cp target/${{ matrix.target }}/release/${{ matrix.executable }} artifacts/
-          cp LICENSE artifacts/
+          python scripts/record-rust-build.py bin/${{ matrix.executable }} --target ${{ matrix.target }} --output artifacts/build-profile.json
 
-      - name: Upload development artifact and verification evidence
+      - name: Install browser and operating-system dependencies
+        if: matrix.browser
+        working-directory: src/ui
+        run: |
+          if bunx playwright install --with-deps chromium; then
+            echo "Playwright Chromium installed"
+          else
+            stgraph_chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)
+            if [ -z "$stgraph_chrome" ]; then
+              echo "Chromium installation failed and no installed Chrome is available" >&2
+              exit 1
+            fi
+            "$stgraph_chrome" --version
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$stgraph_chrome" >> "$GITHUB_ENV"
+          fi
+
+      - name: Verify browser interactions and accessibility against the embedded Rust dashboard
+        if: matrix.browser
+        working-directory: src/ui
+        run: bun run test:e2e
+
+      - name: Package native application and pinned Trust with provenance
+        run: python scripts/package-rust.py --build-manifest artifacts/build-artifacts.json --output dist-release --require-clean
+
+      - name: Run the extracted archive and discover its sibling Trust without external runtimes
+        run: python scripts/verify-rust-archive.py dist-release/*.zip --evidence artifacts/extracted-archive.json
+
+      - name: Reject an archive cleanup error after otherwise successful verification
+        run: python scripts/test-rust-archive-cleanup.py scripts/verify-rust-archive.py dist-release/*.zip artifacts/archive-cleanup-failure.json
+
+      - name: Upload verified native product archives
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-product-${{ matrix.target }}-${{ github.sha }}
+          path: dist-release/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload acceptance evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rust-r1-development-${{ matrix.target }}-${{ github.sha }}
-          path: artifacts/
+          name: native-evidence-${{ matrix.target }}-${{ github.sha }}
+          path: |
+            artifacts/
+            src/ui/playwright-report/
+            src/ui/test-results/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 30

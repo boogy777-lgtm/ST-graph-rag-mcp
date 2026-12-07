@@ -1,0 +1,41 @@
+{
+  "scope": "Native dependency and isolated application launch gate; full product acceptance is recorded separately",
+  "checkoutRevision": "216db8cc69c0814df0c6ca13253498b039015356",
+  "provenance": "checkout revision is contextual; CI must build this artifact first and retain its SHA-256",
+  "workingTree": "",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "artifact": {
+    "name": "st-graph-rag-mcp",
+    "bytes": 11890808,
+    "sha256": "69311b8799813d1f202d18af113dedeb306efd9b8647178bd8da0240506bb8a9"
+  },
+  "native": {
+    "format": "ELF",
+    "tool": "readelf --dynamic; ldd; readelf --version-info",
+    "imports": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libgcc_s.so.1",
+      "libm.so.6"
+    ],
+    "unexpected": [],
+    "unresolved": false,
+    "raw": "Dynamic section at offset 0xb4df90 contains 30 entries:\n  Tag        Type                         Name/Value\n 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]\n 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]\n 0x000000000000001e (FLAGS)              BIND_NOW\n 0x000000006ffffffb (FLAGS_1)            Flags: NOW PIE\n 0x0000000000000015 (DEBUG)              0x0\n 0x0000000000000007 (RELA)               0x2238\n 0x0000000000000008 (RELASZ)             406464 (bytes)\n 0x0000000000000009 (RELAENT)            24 (bytes)\n 0x000000006ffffff9 (RELACOUNT)          16769\n 0x0000000000000017 (JMPREL)             0x655f8\n 0x0000000000000002 (PLTRELSZ)           1152 (bytes)\n 0x0000000000000003 (PLTGOT)             0xb536b0\n 0x0000000000000014 (PLTREL)             RELA\n 0x0000000000000006 (SYMTAB)             0x340\n 0x000000000000000b (SYMENT)             24 (bytes)\n 0x0000000000000005 (STRTAB)             0x1824\n 0x000000000000000a (STRSZ)              2577 (bytes)\n 0x000000006ffffef5 (GNU_HASH)           0x1808\n 0x0000000000000019 (INIT_ARRAY)         0xb0b398\n 0x000000000000001b (INIT_ARRAYSZ)       16 (bytes)\n 0x000000000000001a (FINI_ARRAY)         0xb0b390\n 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)\n 0x000000000000000c (INIT)               0xb09ee8\n 0x000000000000000d (FINI)               0xb09f04\n 0x000000006ffffff0 (VERSYM)             0x14b0\n 0x000000006ffffffe (VERNEED)            0x1624\n 0x000000006fffffff (VERNEEDNUM)         4\n 0x0000000000000000 (NULL)               0x0",
+    "searchPaths": [],
+    "outsideSystem": [],
+    "resolution": "linux-vdso.so.1 (0x00007f7c3f2c2000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f7c3f282000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f7c3f199000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f7c3e200000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f7c3f2c4000)",
+    "requiredGlibc": "2.39",
+    "contract": "GNU system libraries only"
+  },
+  "isolatedLaunch": {
+    "exitCode": 0,
+    "stdout": "3.0.0-rc.1\n",
+    "stderr": "",
+    "files": [
+      "st-graph-rag-mcp"
+    ],
+    "bunNodeOnPath": false,
+    "siblingLibraries": false
+  },
+  "passed": true
+}

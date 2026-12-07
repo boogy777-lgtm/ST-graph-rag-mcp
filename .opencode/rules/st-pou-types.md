@@ -29,4 +29,5 @@ topic: st-pou-types
 
 ## Reference
 
-- @src/st/indexer.ts
+- @crates/stgraph-core/src/facts.rs
+- @crates/stgraph-core/src/extraction/entities.rs

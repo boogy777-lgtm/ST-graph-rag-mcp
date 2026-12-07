@@ -1,0 +1,130 @@
+{
+  "formatVersion": 2,
+  "status": "proposal-not-active",
+  "auditedRevision": "4c151242451591efbc387611ec8ea199ed652290",
+  "objective": "Minimize tokens per correctly completed workflow; avoid schema duplication.",
+  "parameterDescriptionPolicy": "replace-all",
+  "serverInstructions": "IEC 61131-3 Structured Text. Queries use active workspace; index uses server cwd. Keep workspace fixed; reuse index, reindex edits. Finish indexing before analysis. Use positive limits; hasMore without nextCursor means truncation. Summarize results.",
+  "publication": "Only serverInstructions, tool descriptions and listed property descriptions are model-facing. Omitted property descriptions are removed; all other schema fields stay unchanged.",
+  "validationExamples": "evidence/mcp-code-mode-audit/metadata-examples.json",
+  "tools": [
+    {
+      "name": "index",
+      "description": "Index Structured Text files -> success/stats; wait for completion.",
+      "parameterDescriptions": {
+        "filePaths": "Nonempty: selected files; empty/omitted: all."
+      }
+    },
+    {
+      "name": "search",
+      "description": "Search names -> entities; variable filters -> pous; case/regex flags ignored.",
+      "parameterDescriptions": {
+        "query": "Name pattern; % and _ are wildcards."
+      }
+    },
+    {
+      "name": "references",
+      "description": "Find POU relationships -> references[{type,file,line}]; no peer names.",
+      "parameterDescriptions": {}
+    },
+    {
+      "name": "call_hierarchy",
+      "description": "Find POU callers/callees -> incoming/outgoing[{file,line}].",
+      "parameterDescriptions": {}
+    },
+    {
+      "name": "batch_index",
+      "description": "Start/poll/abort indexing -> sessionId/status/progress; abort may leave a file running.",
+      "parameterDescriptions": {
+        "statusOnly": "With sessionId: poll; without: list."
+      }
+    },
+    {
+      "name": "health",
+      "description": "Inspect graph status/counts; prefer mode=basic.",
+      "parameterDescriptions": {}
+    },
+    {
+      "name": "variable_flow",
+      "description": "List POU declarations -> inputs/outputs/internals; no value flow.",
+      "parameterDescriptions": {}
+    },
+    {
+      "name": "fb_instances",
+      "description": "Find FB-typed variables -> instances; exact type match.",
+      "parameterDescriptions": {}
+    },
+    {
+      "name": "call_chain",
+      "description": "Trace outgoing calls -> chain[{caller,callee,depth}]; IDs; cycles repeat.",
+      "parameterDescriptions": {}
+    },
+    {
+      "name": "global_vars",
+      "description": "List global declaration lists -> globals; type is direction.",
+      "parameterDescriptions": {}
+    },
+    {
+      "name": "impact_analysis",
+      "description": "Find POU/type dependents -> directDependents/transitiveDependents; depth<=20.",
+      "parameterDescriptions": {}
+    },
+    {
+      "name": "metrics",
+      "description": "Read POU size/vars/calls -> metrics; hotspots mode -> hotspots.",
+      "parameterDescriptions": {}
+    },
+    {
+      "name": "state_machine",
+      "description": "List state-machine candidates -> stateMachines; current rows are {}.",
+      "parameterDescriptions": {}
+    },
+    {
+      "name": "data_flow_graph",
+      "description": "Pair caller outputs with callee inputs -> flow; candidates, no bindings.",
+      "parameterDescriptions": {}
+    },
+    {
+      "name": "get_version",
+      "description": "Read server version and registered features.",
+      "parameterDescriptions": {}
+    },
+    {
+      "name": "reset_graph",
+      "description": "Clear indexed graph with force=true -> deleted counts.",
+      "parameterDescriptions": {}
+    },
+    {
+      "name": "list_file_entities",
+      "description": "List file POUs/types/declaration lists -> entities.",
+      "parameterDescriptions": {
+        "filePath": "Exact stored path, usually absolute.",
+        "entityTypes": "POU/TYPE/VAR_GLOBAL."
+      }
+    },
+    {
+      "name": "get_graph",
+      "description": "Read POU/TYPE graph -> nodes/edges; missing node IDs prevent edge joins.",
+      "parameterDescriptions": {}
+    },
+    {
+      "name": "get_entity_source",
+      "description": "Read current source -> entity/source/startLine/endLine; ranges may be stale.",
+      "parameterDescriptions": {
+        "entityType": "POU/TYPE; empty tries both."
+      }
+    },
+    {
+      "name": "detect_code_clones",
+      "description": "Compare declaration signatures -> clones; not source bodies.",
+      "parameterDescriptions": {
+        "scope": "all: POUs only; type: STRUCTs."
+      }
+    },
+    {
+      "name": "obsidian_export",
+      "description": "Write Obsidian pages -> export stats; stale pages remain.",
+      "parameterDescriptions": {}
+    }
+  ]
+}

@@ -36,6 +36,7 @@ interface MainPanelProps {
 	readonly theme: Theme;
 	readonly onToggleTheme: () => void;
 	readonly onReconnect: () => void;
+	readonly snapshotVersion?: number;
 }
 
 export function MainPanel({
@@ -46,6 +47,7 @@ export function MainPanel({
 	theme,
 	onToggleTheme,
 	onReconnect,
+	snapshotVersion = 0,
 }: MainPanelProps): ReactElement {
 	const page = pages[active];
 	useEffect(() => {
@@ -110,9 +112,15 @@ export function MainPanel({
 				{active === "radar" && (
 					<ActivityView events={events} connectionState={connectionState} />
 				)}
-				{active === "graph" && <GraphCanvas theme={theme} />}
+				{active === "graph" && (
+					<GraphCanvas theme={theme} snapshotVersion={snapshotVersion} />
+				)}
 				{active === "analytics" && (
-					<AnalyticsView events={events} connectionState={connectionState} />
+					<AnalyticsView
+						events={events}
+						connectionState={connectionState}
+						snapshotVersion={snapshotVersion}
+					/>
 				)}
 				{active === "settings" && (
 					<ConnectionView

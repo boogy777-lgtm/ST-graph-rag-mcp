@@ -1,0 +1,771 @@
+{
+  "scope": "Controlled diagnostic harness injection: the third child listing is [0]; application and Trust are real unchanged native Linux binaries",
+  "passed": false,
+  "incomplete": true,
+  "sample": {
+    "sample": 0,
+    "runtime": "rust",
+    "passed": false,
+    "phase": "cold-noop-children",
+    "workspace": "/tmp/stgraph-pair-rust-_ph_gtd0",
+    "currentParentPid": 24,
+    "launchToCatalogMs": 6.100905999119277,
+    "fullIndexMs": 210.91510000042035,
+    "memoryAfterFullIndex": {
+      "application": {
+        "residentBytes": 12414976,
+        "peakResidentBytes": 12414976,
+        "source": "Linux /proc/PID/status VmRSS and VmHWM after the first query"
+      },
+      "children": [
+        {
+          "residentBytes": 7901184,
+          "peakResidentBytes": 7901184,
+          "source": "Linux /proc/PID/status VmRSS and VmHWM after the first query"
+        }
+      ],
+      "phase": "Immediately after full indexing, before query/export samples"
+    },
+    "querySamplesMs": {
+      "search": [
+        5.799577000288991,
+        0.792586999523337,
+        0.5532480008696439,
+        0.43070700121461414,
+        0.7053480003378354,
+        2.832611999110668,
+        0.6178530002216576,
+        0.842404999275459,
+        0.5152020003151847,
+        0.43924900091951713,
+        0.42398699952173047,
+        0.4269110013410682,
+        0.7172799996624235,
+        0.4689529996539932,
+        0.3336329991725506,
+        0.3925700002582744,
+        0.40621100015414413,
+        0.5262479990051361,
+        0.3167080012644874,
+        0.46550799925171304
+      ],
+      "references": [
+        0.6387889989127871,
+        0.5900420001125894,
+        0.3548849999788217,
+        0.2943149993370753,
+        0.31077499988896307,
+        0.3143150006508222,
+        0.3057570011151256,
+        0.41471300028206315,
+        0.3012449997186195,
+        0.28396900052030105,
+        0.366312000551261,
+        0.49180699897988234,
+        0.38653199953841977,
+        0.30227699971874245,
+        0.27585800125962123,
+        0.5534680003620451,
+        0.31947299976309296,
+        0.4458090006664861,
+        0.382385000193608,
+        0.3226869994250592
+      ],
+      "get_graph": [
+        0.8820240000204649,
+        1.4989359988248907,
+        0.5432029993244214,
+        2.429201000268222,
+        0.7580909987154882,
+        0.5859160010004416,
+        0.6436420007958077,
+        0.6151090001367265,
+        0.5139990007592132,
+        0.5427619998954469,
+        0.5084120002720738,
+        0.4249579997122055,
+        0.49678499999572523,
+        0.4108869998162845,
+        0.39591499989910517,
+        0.4008169998996891,
+        0.43467199975566473,
+        0.7239949991344474,
+        0.5280799996398855,
+        0.43604399979813024
+      ]
+    },
+    "firstExportMs": 1.7934400002559414,
+    "firstExportStats": {
+      "success": true,
+      "vaultPath": "benchmark-vault",
+      "mode": "full",
+      "pousExported": 2,
+      "typesExported": 1,
+      "filesWritten": 4,
+      "filesSkipped": 0,
+      "durationMs": 1,
+      "indexWritten": true
+    },
+    "incrementalExportSamplesMs": [
+      2.21548399895255,
+      1.6756459990574513,
+      1.439612000467605,
+      1.866529000835726,
+      2.498988000297686,
+      1.4463870011240942,
+      1.254814000276383,
+      2.1610439998767106,
+      1.18261799980246,
+      1.1619279994192766,
+      1.0657750008249423,
+      1.3350530007301131,
+      1.2776579987985315,
+      1.7600310002308106,
+      1.3038170000072569,
+      1.2120209994463949,
+      2.2788030000810977,
+      1.2789799984602723,
+      1.5871550003794255,
+      3.4340300007897895
+    ],
+    "incrementalExportServerSamplesMs": [
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+    ],
+    "warmNoopMs": 3.38131700118538,
+    "warmNoopDatabase": {
+      "dataVersionBefore": 2,
+      "dataVersionAfter": 2,
+      "walSha256Before": "2b00259a908c9914529b7db8a58b9a1354957206c3c33bb84113370eca9f4655",
+      "walSha256After": "2b00259a908c9914529b7db8a58b9a1354957206c3c33bb84113370eca9f4655"
+    },
+    "oneFileEditMs": 63.88138699912815,
+    "deleteMs": 8.778428000368876,
+    "memoryAfterIndex": {
+      "residentBytes": 13037568,
+      "peakResidentBytes": 13037568,
+      "source": "Linux /proc/PID/status VmRSS and VmHWM after the first query"
+    },
+    "previousParentPid": 4,
+    "previousParent": {
+      "pid": 4,
+      "image": "/workspace/scratch/1e3329c67dc2/ST-graph-rag-mcp/bin/st-graph-rag-mcp",
+      "creationTime": {
+        "clock": "linux-proc-starttime-ticks",
+        "value": 1021796
+      },
+      "exitTime": null,
+      "alive": true,
+      "exitCode": 0,
+      "errors": [],
+      "executable": "st-graph-rag-mc",
+      "parentPid": 3,
+      "state": "S"
+    },
+    "shutdown": {
+      "exitCode": 0,
+      "forcedKill": false,
+      "readerThreadsStopped": true,
+      "readerError": null,
+      "unexpectedMessages": []
+    },
+    "childrenBeforeColdNoop": [],
+    "processesBeforeColdNoop": {
+      "observedAtUnixNs": 1796657993966307374,
+      "observedChildPids": [],
+      "parent": {
+        "pid": 24,
+        "image": "/workspace/scratch/1e3329c67dc2/ST-graph-rag-mcp/bin/st-graph-rag-mcp",
+        "creationTime": {
+          "clock": "linux-proc-starttime-ticks",
+          "value": 1021835
+        },
+        "exitTime": null,
+        "alive": true,
+        "exitCode": 0,
+        "errors": [],
+        "executable": "st-graph-rag-mc",
+        "parentPid": 3,
+        "state": "S"
+      },
+      "children": [],
+      "rawSnapshot": [
+        {
+          "pid": 24,
+          "parentPid": 3,
+          "executable": "st-graph-rag-mc",
+          "state": "S"
+        }
+      ],
+      "errors": []
+    },
+    "coldNoopMs": 6.3414119995286455,
+    "coldNoopDatabase": {
+      "dataVersionBefore": 2,
+      "dataVersionAfter": 2,
+      "walSha256Before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "walSha256After": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "coldNoopResponse": {
+      "success": true,
+      "message": "Indexed 0/2 ST files; 2 unchanged; 0 failed",
+      "stats": {
+        "totalFiles": 2,
+        "indexedFiles": 0,
+        "skippedFiles": 2,
+        "totalEntities": 0,
+        "totalEdges": 0,
+        "totalTimeMs": 3,
+        "errors": 0,
+        "failedFiles": [],
+        "removedFiles": [],
+        "aborted": false
+      }
+    },
+    "childrenAfterColdNoop": [
+      0
+    ],
+    "processesAfterColdNoop": {
+      "observedAtUnixNs": 1796657993979029897,
+      "observedChildPids": [
+        0
+      ],
+      "parent": {
+        "pid": 24,
+        "image": "/workspace/scratch/1e3329c67dc2/ST-graph-rag-mcp/bin/st-graph-rag-mcp",
+        "creationTime": {
+          "clock": "linux-proc-starttime-ticks",
+          "value": 1021835
+        },
+        "exitTime": null,
+        "alive": true,
+        "exitCode": 0,
+        "errors": [],
+        "executable": "st-graph-rag-mc",
+        "parentPid": 3,
+        "state": "S"
+      },
+      "children": [
+        {
+          "pid": 0,
+          "image": null,
+          "creationTime": null,
+          "exitTime": null,
+          "alive": null,
+          "exitCode": null,
+          "errors": [
+            {
+              "operation": "read /proc/pid/stat",
+              "type": "FileNotFoundError",
+              "message": "[Errno 2] No such file or directory: '/proc/0/stat'",
+              "errno": 2
+            },
+            {
+              "operation": "readlink /proc/pid/exe",
+              "type": "FileNotFoundError",
+              "message": "[Errno 2] No such file or directory: '/proc/0/exe'",
+              "errno": 2
+            }
+          ]
+        }
+      ],
+      "rawSnapshot": [
+        {
+          "pid": 24,
+          "parentPid": 3,
+          "executable": "st-graph-rag-mc",
+          "state": "S"
+        },
+        {
+          "pid": 0
+        }
+      ],
+      "errors": []
+    },
+    "failure": {
+      "operation": "sample",
+      "type": "RuntimeError",
+      "message": "Cold no-op started an analyzer child",
+      "phase": "cold-noop-children"
+    },
+    "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+    "lastShutdown": {
+      "exitCode": 0,
+      "forcedKill": false,
+      "readerThreadsStopped": true,
+      "readerError": null,
+      "unexpectedMessages": []
+    }
+  },
+  "partialSnapshots": {
+    "full": {
+      "st_files": [
+        {
+          "path": "$WORKSPACE/Motor.st",
+          "hash": "36f302e8115c3bae0c6e7a9bfad757ec67cd3ca27a2f4f8d02c209f651099e8b",
+          "pou_count": 1,
+          "var_count": 2,
+          "index_version": 1
+        },
+        {
+          "path": "$WORKSPACE/Types.st",
+          "hash": "8ac4fbd74a3c07ee29fdf5e6dd84c3e10df5294d4c1180b49d88ef391bc0b54f",
+          "pou_count": 0,
+          "var_count": 0,
+          "index_version": 1
+        },
+        {
+          "path": "$WORKSPACE/Main.st",
+          "hash": "958231fea1230614f896152cb429976350f36f5155e208d3b29a5d9f3834c4b1",
+          "pou_count": 1,
+          "var_count": 1,
+          "index_version": 1
+        }
+      ],
+      "st_pous": [
+        {
+          "id": "st:$WORKSPACE/Main.st:Main",
+          "name": "Main",
+          "pou_type": "PROGRAM",
+          "file_path": "$WORKSPACE/Main.st",
+          "start_line": 1,
+          "end_line": 6,
+          "namespace": null,
+          "extends": null,
+          "implements": null,
+          "signature": null
+        },
+        {
+          "id": "st:$WORKSPACE/Motor.st:FB_Motor",
+          "name": "FB_Motor",
+          "pou_type": "FUNCTION_BLOCK",
+          "file_path": "$WORKSPACE/Motor.st",
+          "start_line": 1,
+          "end_line": 9,
+          "namespace": null,
+          "extends": null,
+          "implements": null,
+          "signature": null
+        }
+      ],
+      "st_types": [
+        {
+          "id": "st:type:$WORKSPACE/Types.st:ST_Settings",
+          "name": "ST_Settings",
+          "type_kind": "TYPE",
+          "file_path": "$WORKSPACE/Types.st",
+          "start_line": 1,
+          "end_line": null,
+          "definition": null
+        }
+      ],
+      "st_variables": [
+        {
+          "id": "st:var:st:$WORKSPACE/Main.st:Main:motor",
+          "pou_id": "st:$WORKSPACE/Main.st:Main",
+          "name": "motor",
+          "direction": "VAR",
+          "var_type": "FB_Motor",
+          "default_value": null,
+          "start_line": 3,
+          "end_line": null
+        },
+        {
+          "id": "st:var:st:$WORKSPACE/Motor.st:FB_Motor:Enable",
+          "pou_id": "st:$WORKSPACE/Motor.st:FB_Motor",
+          "name": "Enable",
+          "direction": "VAR_INPUT",
+          "var_type": "BOOL",
+          "default_value": null,
+          "start_line": 3,
+          "end_line": null
+        },
+        {
+          "id": "st:var:st:$WORKSPACE/Motor.st:FB_Motor:Running",
+          "pou_id": "st:$WORKSPACE/Motor.st:FB_Motor",
+          "name": "Running",
+          "direction": "VAR_OUTPUT",
+          "var_type": "BOOL",
+          "default_value": null,
+          "start_line": 6,
+          "end_line": null
+        }
+      ],
+      "st_variable_lists": [],
+      "st_fields": [],
+      "st_relationships": [
+        {
+          "id": "st:rel:call:$WORKSPACE/Main.st:Main:FB_MOTOR:5",
+          "from_id": "st:$WORKSPACE/Main.st:Main",
+          "to_id": "st:$WORKSPACE/Motor.st:FB_Motor",
+          "type": "CALLS",
+          "file_path": "$WORKSPACE/Main.st",
+          "line": 5,
+          "metadata": {
+            "context": "lsp_callHierarchy"
+          }
+        },
+        {
+          "id": "st:rel:uses-type:st:$WORKSPACE/Main.st:Main:FB_MOTOR",
+          "from_id": "st:$WORKSPACE/Main.st:Main",
+          "to_id": "st:$WORKSPACE/Motor.st:FB_Motor",
+          "type": "USES_TYPE",
+          "file_path": "$WORKSPACE/Main.st",
+          "line": 3,
+          "metadata": null
+        }
+      ],
+      "st_symbolic_references": [
+        {
+          "id": "st:rel:call:$WORKSPACE/Main.st:Main:FB_MOTOR:5",
+          "from_id": "st:$WORKSPACE/Main.st:Main",
+          "target_name": "FB_Motor",
+          "target_kind": "pou",
+          "target_file": "$WORKSPACE/Motor.st",
+          "type": "CALLS",
+          "file_path": "$WORKSPACE/Main.st",
+          "line": 5,
+          "metadata": {
+            "context": "lsp_callHierarchy"
+          }
+        },
+        {
+          "id": "st:rel:uses-type:st:$WORKSPACE/Main.st:Main:FB_MOTOR",
+          "from_id": "st:$WORKSPACE/Main.st:Main",
+          "target_name": "FB_Motor",
+          "target_kind": "any",
+          "target_file": null,
+          "type": "USES_TYPE",
+          "file_path": "$WORKSPACE/Main.st",
+          "line": 3,
+          "metadata": null
+        }
+      ],
+      "st_diagnostics": [
+        {
+          "id": "st:diag:$WORKSPACE/Main.st:0:8:unused program 'Main'",
+          "file_path": "$WORKSPACE/Main.st",
+          "line": 1,
+          "column": 9,
+          "severity": 2,
+          "code": "W009",
+          "message": "unused program 'Main'",
+          "source": "trust-lsp"
+        }
+      ]
+    },
+    "edit": {
+      "st_files": [
+        {
+          "path": "$WORKSPACE/Types.st",
+          "hash": "8ac4fbd74a3c07ee29fdf5e6dd84c3e10df5294d4c1180b49d88ef391bc0b54f",
+          "pou_count": 0,
+          "var_count": 0,
+          "index_version": 1
+        },
+        {
+          "path": "$WORKSPACE/Main.st",
+          "hash": "958231fea1230614f896152cb429976350f36f5155e208d3b29a5d9f3834c4b1",
+          "pou_count": 1,
+          "var_count": 1,
+          "index_version": 1
+        },
+        {
+          "path": "$WORKSPACE/Motor.st",
+          "hash": "f7ae6648118a657e6fa700e8ed7fee7705e25d386249456cc1d19b3f315594f8",
+          "pou_count": 1,
+          "var_count": 2,
+          "index_version": 1
+        }
+      ],
+      "st_pous": [
+        {
+          "id": "st:$WORKSPACE/Main.st:Main",
+          "name": "Main",
+          "pou_type": "PROGRAM",
+          "file_path": "$WORKSPACE/Main.st",
+          "start_line": 1,
+          "end_line": 6,
+          "namespace": null,
+          "extends": null,
+          "implements": null,
+          "signature": null
+        },
+        {
+          "id": "st:$WORKSPACE/Motor.st:FB_Motor",
+          "name": "FB_Motor",
+          "pou_type": "FUNCTION_BLOCK",
+          "file_path": "$WORKSPACE/Motor.st",
+          "start_line": 1,
+          "end_line": 9,
+          "namespace": null,
+          "extends": null,
+          "implements": null,
+          "signature": null
+        }
+      ],
+      "st_types": [
+        {
+          "id": "st:type:$WORKSPACE/Types.st:ST_Settings",
+          "name": "ST_Settings",
+          "type_kind": "TYPE",
+          "file_path": "$WORKSPACE/Types.st",
+          "start_line": 1,
+          "end_line": null,
+          "definition": null
+        }
+      ],
+      "st_variables": [
+        {
+          "id": "st:var:st:$WORKSPACE/Main.st:Main:motor",
+          "pou_id": "st:$WORKSPACE/Main.st:Main",
+          "name": "motor",
+          "direction": "VAR",
+          "var_type": "FB_Motor",
+          "default_value": null,
+          "start_line": 3,
+          "end_line": null
+        },
+        {
+          "id": "st:var:st:$WORKSPACE/Motor.st:FB_Motor:Enable",
+          "pou_id": "st:$WORKSPACE/Motor.st:FB_Motor",
+          "name": "Enable",
+          "direction": "VAR_INPUT",
+          "var_type": "BOOL",
+          "default_value": null,
+          "start_line": 3,
+          "end_line": null
+        },
+        {
+          "id": "st:var:st:$WORKSPACE/Motor.st:FB_Motor:Running",
+          "pou_id": "st:$WORKSPACE/Motor.st:FB_Motor",
+          "name": "Running",
+          "direction": "VAR_OUTPUT",
+          "var_type": "BOOL",
+          "default_value": null,
+          "start_line": 6,
+          "end_line": null
+        }
+      ],
+      "st_variable_lists": [],
+      "st_fields": [],
+      "st_relationships": [
+        {
+          "id": "st:rel:call:$WORKSPACE/Main.st:Main:FB_MOTOR:5",
+          "from_id": "st:$WORKSPACE/Main.st:Main",
+          "to_id": "st:$WORKSPACE/Motor.st:FB_Motor",
+          "type": "CALLS",
+          "file_path": "$WORKSPACE/Main.st",
+          "line": 5,
+          "metadata": {
+            "context": "lsp_callHierarchy"
+          }
+        },
+        {
+          "id": "st:rel:uses-type:st:$WORKSPACE/Main.st:Main:FB_MOTOR",
+          "from_id": "st:$WORKSPACE/Main.st:Main",
+          "to_id": "st:$WORKSPACE/Motor.st:FB_Motor",
+          "type": "USES_TYPE",
+          "file_path": "$WORKSPACE/Main.st",
+          "line": 3,
+          "metadata": null
+        }
+      ],
+      "st_symbolic_references": [
+        {
+          "id": "st:rel:call:$WORKSPACE/Main.st:Main:FB_MOTOR:5",
+          "from_id": "st:$WORKSPACE/Main.st:Main",
+          "target_name": "FB_Motor",
+          "target_kind": "pou",
+          "target_file": "$WORKSPACE/Motor.st",
+          "type": "CALLS",
+          "file_path": "$WORKSPACE/Main.st",
+          "line": 5,
+          "metadata": {
+            "context": "lsp_callHierarchy"
+          }
+        },
+        {
+          "id": "st:rel:uses-type:st:$WORKSPACE/Main.st:Main:FB_MOTOR",
+          "from_id": "st:$WORKSPACE/Main.st:Main",
+          "target_name": "FB_Motor",
+          "target_kind": "any",
+          "target_file": null,
+          "type": "USES_TYPE",
+          "file_path": "$WORKSPACE/Main.st",
+          "line": 3,
+          "metadata": null
+        }
+      ],
+      "st_diagnostics": [
+        {
+          "id": "st:diag:$WORKSPACE/Main.st:0:8:unused program 'Main'",
+          "file_path": "$WORKSPACE/Main.st",
+          "line": 1,
+          "column": 9,
+          "severity": 2,
+          "code": "W009",
+          "message": "unused program 'Main'",
+          "source": "trust-lsp"
+        }
+      ]
+    },
+    "delete": {
+      "st_files": [
+        {
+          "path": "$WORKSPACE/Main.st",
+          "hash": "958231fea1230614f896152cb429976350f36f5155e208d3b29a5d9f3834c4b1",
+          "pou_count": 1,
+          "var_count": 1,
+          "index_version": 1
+        },
+        {
+          "path": "$WORKSPACE/Motor.st",
+          "hash": "f7ae6648118a657e6fa700e8ed7fee7705e25d386249456cc1d19b3f315594f8",
+          "pou_count": 1,
+          "var_count": 2,
+          "index_version": 1
+        }
+      ],
+      "st_pous": [
+        {
+          "id": "st:$WORKSPACE/Main.st:Main",
+          "name": "Main",
+          "pou_type": "PROGRAM",
+          "file_path": "$WORKSPACE/Main.st",
+          "start_line": 1,
+          "end_line": 6,
+          "namespace": null,
+          "extends": null,
+          "implements": null,
+          "signature": null
+        },
+        {
+          "id": "st:$WORKSPACE/Motor.st:FB_Motor",
+          "name": "FB_Motor",
+          "pou_type": "FUNCTION_BLOCK",
+          "file_path": "$WORKSPACE/Motor.st",
+          "start_line": 1,
+          "end_line": 9,
+          "namespace": null,
+          "extends": null,
+          "implements": null,
+          "signature": null
+        }
+      ],
+      "st_types": [],
+      "st_variables": [
+        {
+          "id": "st:var:st:$WORKSPACE/Main.st:Main:motor",
+          "pou_id": "st:$WORKSPACE/Main.st:Main",
+          "name": "motor",
+          "direction": "VAR",
+          "var_type": "FB_Motor",
+          "default_value": null,
+          "start_line": 3,
+          "end_line": null
+        },
+        {
+          "id": "st:var:st:$WORKSPACE/Motor.st:FB_Motor:Enable",
+          "pou_id": "st:$WORKSPACE/Motor.st:FB_Motor",
+          "name": "Enable",
+          "direction": "VAR_INPUT",
+          "var_type": "BOOL",
+          "default_value": null,
+          "start_line": 3,
+          "end_line": null
+        },
+        {
+          "id": "st:var:st:$WORKSPACE/Motor.st:FB_Motor:Running",
+          "pou_id": "st:$WORKSPACE/Motor.st:FB_Motor",
+          "name": "Running",
+          "direction": "VAR_OUTPUT",
+          "var_type": "BOOL",
+          "default_value": null,
+          "start_line": 6,
+          "end_line": null
+        }
+      ],
+      "st_variable_lists": [],
+      "st_fields": [],
+      "st_relationships": [
+        {
+          "id": "st:rel:call:$WORKSPACE/Main.st:Main:FB_MOTOR:5",
+          "from_id": "st:$WORKSPACE/Main.st:Main",
+          "to_id": "st:$WORKSPACE/Motor.st:FB_Motor",
+          "type": "CALLS",
+          "file_path": "$WORKSPACE/Main.st",
+          "line": 5,
+          "metadata": {
+            "context": "lsp_callHierarchy"
+          }
+        },
+        {
+          "id": "st:rel:uses-type:st:$WORKSPACE/Main.st:Main:FB_MOTOR",
+          "from_id": "st:$WORKSPACE/Main.st:Main",
+          "to_id": "st:$WORKSPACE/Motor.st:FB_Motor",
+          "type": "USES_TYPE",
+          "file_path": "$WORKSPACE/Main.st",
+          "line": 3,
+          "metadata": null
+        }
+      ],
+      "st_symbolic_references": [
+        {
+          "id": "st:rel:call:$WORKSPACE/Main.st:Main:FB_MOTOR:5",
+          "from_id": "st:$WORKSPACE/Main.st:Main",
+          "target_name": "FB_Motor",
+          "target_kind": "pou",
+          "target_file": "$WORKSPACE/Motor.st",
+          "type": "CALLS",
+          "file_path": "$WORKSPACE/Main.st",
+          "line": 5,
+          "metadata": {
+            "context": "lsp_callHierarchy"
+          }
+        },
+        {
+          "id": "st:rel:uses-type:st:$WORKSPACE/Main.st:Main:FB_MOTOR",
+          "from_id": "st:$WORKSPACE/Main.st:Main",
+          "target_name": "FB_Motor",
+          "target_kind": "any",
+          "target_file": null,
+          "type": "USES_TYPE",
+          "file_path": "$WORKSPACE/Main.st",
+          "line": 3,
+          "metadata": null
+        }
+      ],
+      "st_diagnostics": [
+        {
+          "id": "st:diag:$WORKSPACE/Main.st:0:8:unused program 'Main'",
+          "file_path": "$WORKSPACE/Main.st",
+          "line": 1,
+          "column": 9,
+          "severity": 2,
+          "code": "W009",
+          "message": "unused program 'Main'",
+          "source": "trust-lsp"
+        }
+      ]
+    }
+  }
+}

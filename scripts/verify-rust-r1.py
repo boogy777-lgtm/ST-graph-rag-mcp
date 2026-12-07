@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import closing, contextmanager
 import copy
+import ctypes
 import hashlib
 import json
 import os
@@ -21,7 +23,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import deque
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 
@@ -30,6 +32,99 @@ FIXTURES = ROOT / "test" / "fixtures" / "rust-migration"
 IMPLEMENTED = {"references", "call_hierarchy", "get_version", "reset_graph"}
 MAX_LINE = 16 * 1024 * 1024
 OWNED_PROCESSES: list[subprocess.Popen[bytes]] = []
+
+
+def child_process_ids(pid: int) -> list[int]:
+    if sys.platform.startswith("linux"):
+        found = set()
+        for path in Path(f"/proc/{pid}/task").glob("*/children"):
+            try:
+                found.update(map(int, path.read_text().split()))
+            except FileNotFoundError:
+                pass
+        if not found:
+            for path in Path("/proc").glob("[0-9]*/status"):
+                try:
+                    parent = re.search(r"^PPid:\s+(\d+)$", path.read_text(), re.MULTILINE)
+                    if parent and int(parent.group(1)) == pid:
+                        found.add(int(path.parent.name))
+                except (FileNotFoundError, PermissionError):
+                    pass
+        return sorted(found)
+    if os.name == "nt":
+        from ctypes import wintypes
+
+        class ProcessEntry(ctypes.Structure):
+            _fields_ = [("size", wintypes.DWORD), ("usage", wintypes.DWORD),
+                        ("pid", wintypes.DWORD), ("heap", ctypes.c_size_t),
+                        ("module", wintypes.DWORD), ("threads", wintypes.DWORD),
+                        ("parent", wintypes.DWORD), ("priority", wintypes.LONG),
+                        ("flags", wintypes.DWORD), ("executable", wintypes.WCHAR * 260)]
+
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
+        kernel.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+        kernel.Process32FirstW.argtypes = [wintypes.HANDLE, ctypes.POINTER(ProcessEntry)]
+        kernel.Process32FirstW.restype = wintypes.BOOL
+        kernel.Process32NextW.argtypes = [wintypes.HANDLE, ctypes.POINTER(ProcessEntry)]
+        kernel.Process32NextW.restype = wintypes.BOOL
+        kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+        kernel.CloseHandle.restype = wintypes.BOOL
+        snapshot = kernel.CreateToolhelp32Snapshot(2, 0)
+        if snapshot == ctypes.c_void_p(-1).value:
+            raise ctypes.WinError(ctypes.get_last_error())
+        found = []
+        try:
+            entry = ProcessEntry()
+            entry.size = ctypes.sizeof(entry)
+            more = kernel.Process32FirstW(snapshot, ctypes.byref(entry))
+            while more:
+                if entry.parent == pid:
+                    found.append(entry.pid)
+                more = kernel.Process32NextW(snapshot, ctypes.byref(entry))
+            if ctypes.get_last_error() != 18:  # ERROR_NO_MORE_FILES
+                raise ctypes.WinError(ctypes.get_last_error())
+        finally:
+            kernel.CloseHandle(snapshot)
+        return sorted(found)
+    raise RuntimeError("Native process probes require Windows or Linux")
+
+
+@contextmanager
+def watch_process(pid: int):
+    """Keep the Windows process handle until the exit assertion, excluding PID reuse."""
+    if sys.platform.startswith("linux"):
+        yield lambda: Path(f"/proc/{pid}").exists()
+        return
+    if os.name != "nt":
+        raise RuntimeError("Native process probes require Windows or Linux")
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    kernel.WaitForSingleObject.restype = wintypes.DWORD
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel.CloseHandle.restype = wintypes.BOOL
+    handle = kernel.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+    if not handle:
+        raise ctypes.WinError(ctypes.get_last_error())
+
+    def running() -> bool:
+        result = kernel.WaitForSingleObject(handle, 0)
+        if result == 0:  # WAIT_OBJECT_0
+            return False
+        if result == 258:  # WAIT_TIMEOUT
+            return True
+        if result == 0xffffffff:  # WAIT_FAILED
+            raise ctypes.WinError(ctypes.get_last_error())
+        raise RuntimeError(f"Unexpected process wait result: {result}")
+
+    try:
+        yield running
+    finally:
+        kernel.CloseHandle(handle)
 
 
 def load(name: str) -> Any:
@@ -58,6 +153,25 @@ def normalized(value: Any, workspace: Path) -> Any:
     if isinstance(value, dict):
         return {key: normalized(item, workspace) for key, item in value.items()}
     return value
+
+
+def normalized_fact_field(field: str, value: Any, workspace: Path | PureWindowsPath) -> Any:
+    if field not in {"path", "file_path", "target_file"} or not isinstance(value, str) or not isinstance(workspace, PureWindowsPath):
+        return normalized(value, workspace)
+    candidate = PureWindowsPath(value)
+    if not workspace.is_absolute() or not candidate.is_absolute():
+        return value
+    try:
+        relative = candidate.relative_to(workspace)
+    except ValueError:
+        return value
+    if ".." in relative.parts:
+        return value
+    if not relative.parts:
+        return "$WORKSPACE"
+    separator = "\\" if "\\" in value else "/"
+    suffix = str(relative) if separator == "\\" else relative.as_posix()
+    return "$WORKSPACE" + separator + suffix
 
 
 def json_text(value: Any) -> str:
@@ -108,7 +222,7 @@ def restore_database(workspace: Path) -> Path:
         (workspace / relative).write_text(source, encoding="utf-8", newline="")
     database = workspace / ".code-graph-rag" / "st-graph.db"
     database.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.execute("PRAGMA foreign_keys = ON")
         connection.execute("PRAGMA journal_mode = WAL")
         for kind in ("table", "index", "trigger", "view"):
@@ -128,7 +242,6 @@ def restore_database(workspace: Path) -> Path:
             connection.execute("INSERT INTO st_meta (key, value) VALUES (?, ?)", (row["key"], row["value"]))
         connection.commit()
         connection.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-    connection.close()
     return database
 
 
@@ -153,7 +266,11 @@ class Checks:
 
 
 class Server:
-    def __init__(self, binary: Path, workspace: Path, timeout: float, explicit_serve: bool = True) -> None:
+    def __init__(
+        self, binary: Path, workspace: Path, timeout: float,
+        explicit_serve: bool = True,
+        environment_overrides: dict[str, str | None] | None = None,
+    ) -> None:
         self.workspace = workspace
         self.timeout = timeout
         self.port_file = workspace / ".code-graph-rag" / "ui.port"
@@ -172,6 +289,11 @@ class Server:
             MCP_PROGRESS_JSON="",
             RUST_LOG="warn",
         )
+        for key, value in (environment_overrides or {}).items():
+            if value is None:
+                environment.pop(key, None)
+            else:
+                environment[key] = value
         args = [str(binary)] + (["serve"] if explicit_serve else [])
         self.process = subprocess.Popen(
             args, cwd=workspace, env=environment,
@@ -310,12 +432,11 @@ def verify_close(server: Server, checks: Checks, label: str) -> None:
 
 
 def verify_database_release(database: Path, checks: Checks) -> None:
-    with sqlite3.connect(database, timeout=0.1) as connection:
+    with closing(sqlite3.connect(database, timeout=0.1)) as connection, connection:
         connection.execute("BEGIN IMMEDIATE")
         connection.execute("INSERT INTO st_meta (key,value) VALUES ('r1-release-probe','rollback')")
         connection.rollback()
         checks.equal("shutdown/database-integrity", connection.execute("PRAGMA integrity_check").fetchall(), [("ok",)])
-    connection.close()
     renamed = database.with_name("released.db")
     database.rename(renamed)
     renamed.rename(database)

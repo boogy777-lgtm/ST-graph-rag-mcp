@@ -1,0 +1,132 @@
+{
+  "scope": "Read-only downloaded CI evidence and archive byte verification; no rebuilt or rerun product",
+  "repository": "boogy777-lgtm/ST-graph-rag-mcp",
+  "run": 47851577622,
+  "job": 146741376258,
+  "candidateRevision": "352c9edaa0b96fcca82e6258a87714de6f6d248b",
+  "actualSourceRevision": "23e9a924437ee318a9c50a92928c9ccb66eb61b5",
+  "actualSourceTree": "fa3b29717eb137f9e52eb7496b8c3c4374881e38",
+  "actualSourceParents": [
+    "f01737183274778a2845e57c3a7043597e8eb6c4",
+    "352c9edaa0b96fcca82e6258a87714de6f6d248b"
+  ],
+  "artifactDownloads": [
+    {
+      "id": 16075061192,
+      "path": "evidence-artifact.zip",
+      "bytes": 5615663,
+      "sha256": "c24bd1723b75b10b54ae31eee03616a35cc836a92dfef0e263df29aed32c4639"
+    },
+    {
+      "id": 16074912664,
+      "path": "product-artifact.zip",
+      "bytes": 7649517,
+      "sha256": "25e718577110397a6020c1cb81d38d607b60c64cafa8a564387ea483be143b21"
+    }
+  ],
+  "productArchive": {
+    "name": "st-graph-rag-mcp-3.0.0-rc.1-linux-x64.zip",
+    "bytes": 7658513,
+    "sha256": "ca59d9a1cfdfdf4c2953dc750151774a37f726c93b22a80f27d3766d6a60f26c"
+  },
+  "application": {
+    "name": "st-graph-rag-mcp",
+    "bytes": 11890808,
+    "sha256": "cfaecdfa7fc3a42d663a243de549e2dadbb494f4af3ee9fa913114518f4063f2"
+  },
+  "trustLsp": {
+    "name": "trust-lsp",
+    "bytes": 6257176,
+    "sha256": "d543208f4c2a47539e76cdca5ebf7869a5211332d9811daa2ffd72fe12960509"
+  },
+  "rawReports": {
+    "upgrade-rollback.json": {
+      "bytes": 3701,
+      "sha256": "575128692fa0caeceaedf39005666376b776ae4a0b8f96617965fe128a03cdfe"
+    },
+    "store-cost.json": {
+      "bytes": 47215,
+      "sha256": "101ec684525af0bef5f361d9246ed5d564d3833687e642b0551fae12922cceb7"
+    },
+    "sqlite-profile.json": {
+      "bytes": 1701,
+      "sha256": "7bf4f2bed1e2366508c9ebe1e841d63edf4a789afde167d005c693d030f525f8"
+    },
+    "shutdown-contract.json": {
+      "bytes": 69762,
+      "sha256": "94205c76dcc4afc98a9e6cfc92f127f1d06014ba635f550ae52d7b04cc68ead1"
+    },
+    "product-verification.json": {
+      "bytes": 87020,
+      "sha256": "00f88705cbd38ce4136ca3ba5f20c118af75ef49013c4fa68f50320bb6c32bf6"
+    },
+    "paired-benchmark.json": {
+      "bytes": 53472,
+      "sha256": "569ea2bb3d34923befcccf6396dfa1576a88ba422363e184daaa1cd3f2f7cb5f"
+    },
+    "native-package.json": {
+      "bytes": 3193,
+      "sha256": "8c5e27da7cdb9f71ba6345a051d48a5562f4e931098e2390a0331e3c118f9b71"
+    },
+    "framing-contract.json": {
+      "bytes": 6311,
+      "sha256": "59369e70084a5f12f2fdf225b7db374e8d8a0db47b1662c10fc3c707f10c910e"
+    },
+    "extracted-archive.product.json": {
+      "bytes": 83170,
+      "sha256": "1c3f8206cbb3e97b9e17b5d3cf90fc126b73744e735e247e907afc8fd6ce5750"
+    },
+    "extracted-archive.json": {
+      "bytes": 98740,
+      "sha256": "b211a3eace58ecdceb9881d5e92a6d51d81f46770d1b5690741275ce39b5d33b"
+    },
+    "build-profile.json": {
+      "bytes": 54174,
+      "sha256": "e5560c33812b9a0383c118e764f22c71bdab3c8ea098be9fe3ba1f8098bfe099"
+    },
+    "build-artifacts.json": {
+      "bytes": 2063,
+      "sha256": "e11999408faca1c6838e6771d7d1f986227a19e582c5bb773fa1aed6d27aa469"
+    },
+    "archive-cleanup-failure.json": {
+      "bytes": 98835,
+      "sha256": "59129f35e24f8b97ef61bcb368ecd36b8498e7d34712317443e7b41c39482619"
+    },
+    "archive-cleanup-failure.product.json": {
+      "bytes": 83170,
+      "sha256": "e894e725ec4a324489f56d54c3ce17cf58f862b2d7397fd16a66d4443389b3f7"
+    },
+    "archive-cleanup-failure.injection.json": {
+      "bytes": 666,
+      "sha256": "ddd90aa7662588ec415130b0bb9440a31bf6f266667e4a7c8e34584c73748cfb"
+    }
+  },
+  "verification": {
+    "uploadedArtifactDigestsMatch": true,
+    "rawJsonBytesUnmodified": true,
+    "archiveSidecarSha256Matches": true,
+    "archiveBuildSidecarBytesMatch": true,
+    "containedBinaryHashesMatch": true,
+    "buildReportsAndProductArtifactMatch": true,
+    "normalArchivePassed": true,
+    "negativeOuterCleanupExitCode": 1,
+    "negativeOuterCleanupReportedPassed": false,
+    "negativeRegressionGatePassed": true
+  },
+  "counts": {
+    "uiTests": 35,
+    "uiAssertions": 116,
+    "cargoTests": 177,
+    "cargoIgnoredSeparatelyRun": 2,
+    "realTrustTests": 2,
+    "browserTests": 18,
+    "productPassed": 628,
+    "productFailed": 0,
+    "pairedComparisonsPassed": 9,
+    "framingPassed": 62,
+    "shutdownPassed": 6,
+    "extractedProductPassed": 589,
+    "extractedProductFailed": 0
+  },
+  "passed": true
+}

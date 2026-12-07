@@ -1,0 +1,159 @@
+{
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "scope": "Closed SQLite backup; existing Bun v5 DB queries/no-op/edit/delete/export under Rust; explicit backup restore and original Bun queries/no-op. Source files are restored independently. No live dual writer.",
+  "artifacts": {
+    "rust": {
+      "bytes": 11890808,
+      "sha256": "69311b8799813d1f202d18af113dedeb306efd9b8647178bd8da0240506bb8a9"
+    },
+    "bun": {
+      "bytes": 110561456,
+      "sha256": "f656ee27e3df0a517628de3d62785503803d6a8885d45c0ba32bad2d02f5bc40"
+    },
+    "trust": {
+      "bytes": 6257176,
+      "sha256": "d543208f4c2a47539e76cdca5ebf7869a5211332d9811daa2ffd72fe12960509"
+    }
+  },
+  "database": {
+    "baselineTables": {
+      "st_diagnostics": 1,
+      "st_fields": 0,
+      "st_files": 3,
+      "st_meta": 1,
+      "st_pous": 2,
+      "st_relationships": 2,
+      "st_symbolic_references": 2,
+      "st_types": 1,
+      "st_variable_lists": 0,
+      "st_variables": 3
+    },
+    "backupSha256": "74672c01b8342417a991a8419cce90f7308599822be18be95bfcc529a8375518"
+  },
+  "checks": [
+    {
+      "name": "baseline/indexed-files",
+      "passed": true
+    },
+    {
+      "name": "shutdown/baseline",
+      "passed": true
+    },
+    {
+      "name": "shutdown/baseline/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/baseline/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "backup/exact-schema-rows-meta",
+      "passed": true
+    },
+    {
+      "name": "upgrade/legacy-queries",
+      "passed": true
+    },
+    {
+      "name": "upgrade/noop-indexed",
+      "passed": true
+    },
+    {
+      "name": "upgrade/noop-skipped",
+      "passed": true
+    },
+    {
+      "name": "upgrade/noop-preserves-schema-facts-timestamps",
+      "passed": true
+    },
+    {
+      "name": "upgrade/one-changed-file",
+      "passed": true
+    },
+    {
+      "name": "upgrade/one-deleted-file",
+      "passed": true
+    },
+    {
+      "name": "upgrade/remaining-source-files",
+      "passed": true
+    },
+    {
+      "name": "upgrade/changed-snapshot-persisted",
+      "passed": true
+    },
+    {
+      "name": "upgrade/export-success",
+      "passed": true,
+      "detail": {
+        "success": true,
+        "vaultPath": "/tmp/stgraph-upgrade-m8_ltw6l/rust-vault",
+        "mode": "incremental",
+        "pousExported": 2,
+        "typesExported": 0,
+        "filesWritten": 3,
+        "filesSkipped": 0,
+        "durationMs": 6,
+        "indexWritten": true
+      }
+    },
+    {
+      "name": "upgrade/export-markdown",
+      "passed": true
+    },
+    {
+      "name": "shutdown/rust-upgrade",
+      "passed": true
+    },
+    {
+      "name": "shutdown/rust-upgrade/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/rust-upgrade/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/database-integrity",
+      "passed": true
+    },
+    {
+      "name": "shutdown/database-exclusive-write-and-rename",
+      "passed": true
+    },
+    {
+      "name": "rollback/exact-restored-schema-rows-meta",
+      "passed": true
+    },
+    {
+      "name": "rollback/legacy-query-results",
+      "passed": true
+    },
+    {
+      "name": "rollback/noop-indexed",
+      "passed": true
+    },
+    {
+      "name": "rollback/noop-skipped",
+      "passed": true
+    },
+    {
+      "name": "shutdown/bun-rollback",
+      "passed": true
+    },
+    {
+      "name": "shutdown/bun-rollback/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/bun-rollback/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "rollback/old-runtime-keeps-restored-facts",
+      "passed": true
+    }
+  ],
+  "passed": true
+}

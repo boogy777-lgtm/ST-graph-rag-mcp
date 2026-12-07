@@ -1,0 +1,319 @@
+{
+  "cases": [
+    {
+      "name": "empty-line",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "whitespace",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "invalid-json",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "trailing-json",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "array",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "null",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "number",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "missing-envelope",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "bom",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "invalid-utf8-raw",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "invalid-utf8-string",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "missing-version",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "wrong-version",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "null-id",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "boolean-id",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "fractional-id",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "missing-method",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-method",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "unknown-envelope-field",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "null-params",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "array-params",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "string-params",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "null-meta",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "invalid-progress-token",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "related-task-null",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "related-task-empty",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "related-task-numeric",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "related-task-valid",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-id-9007199254740991",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-progress-9007199254740991",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-id--9007199254740991",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-progress--9007199254740991",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-id-9007199254740992",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-progress-9007199254740992",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-id--9007199254740992",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-progress--9007199254740992",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-id-1.0",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-progress-1.0",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-id-1e0",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-progress-1e0",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-id--1.0",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-progress--1.0",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-id--1e0",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-progress--1e0",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-id--0.0",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "numeric-progress--0.0",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "valid-unicode",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "escaped-newline",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "crlf",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "lone-high-surrogate",
+      "passed": true,
+      "correction": "D-MCP-SCALAR"
+    },
+    {
+      "name": "lone-low-surrogate",
+      "passed": true,
+      "correction": "D-MCP-SCALAR"
+    },
+    {
+      "name": "numeric-argument-1e309",
+      "passed": true,
+      "correction": "D-MCP-SCALAR"
+    },
+    {
+      "name": "numeric-argument--1e309",
+      "passed": true,
+      "correction": "D-MCP-SCALAR"
+    },
+    {
+      "name": "numeric-argument-9007199254740992",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "maximum-line",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "oversized-line",
+      "passed": true,
+      "correction": "D-MCP-FRAME-LIMIT"
+    },
+    {
+      "name": "long-oversized-line",
+      "passed": true,
+      "correction": "D-MCP-FRAME-LIMIT"
+    },
+    {
+      "name": "nested-64",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "nested-256",
+      "passed": true,
+      "correction": "D-MCP-FRAME-LIMIT"
+    },
+    {
+      "name": "invalid-flood",
+      "passed": true,
+      "correction": null
+    },
+    {
+      "name": "pre-initialize-recovery",
+      "passed": true
+    },
+    {
+      "name": "unterminated-eof-dropped",
+      "passed": true
+    }
+  ],
+  "stderrBytes": 297,
+  "exitCode": 0,
+  "baseline": "85296773d02bd1dd9ac0df482e27b785be55faa1",
+  "binarySha256": "cfaecdfa7fc3a42d663a243de549e2dadbb494f4af3ee9fa913114518f4063f2",
+  "corpusSha256": "9dd61e4d2e4c0afb21659b7b6cc15dc562f7a5fc636d8d5817a7bdbac971cce1",
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "elapsedSeconds": 0.5684472390000224
+}

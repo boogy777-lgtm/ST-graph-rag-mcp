@@ -1,0 +1,111 @@
+{
+  "scope": "Windows CI run47851577622 on PR6 head352c9ed; failed at paired benchmark before remaining gates, not full Windows acceptance",
+  "runId": 47851577622,
+  "jobId": 146741376422,
+  "head": "352c9edaa0b96fcca82e6258a87714de6f6d248b",
+  "actualSourceRevision": "23e9a924437ee318a9c50a92928c9ccb66eb61b5",
+  "actualSourceTree": "fa3b29717eb137f9e52eb7496b8c3c4374881e38",
+  "actualSourceParents": [
+    "f01737183274778a2845e57c3a7043597e8eb6c4",
+    "352c9edaa0b96fcca82e6258a87714de6f6d248b"
+  ],
+  "sourceTreeEqualsHead": true,
+  "sourceDirty": false,
+  "evidenceArtifact": {
+    "id": 16075246661,
+    "sha256": "7a6f28bb65174707dd757745b65c2da985d573a765eb3c086b717d5fe6fbd5c8",
+    "bytes": 34299
+  },
+  "productArchive": null,
+  "application": {
+    "path": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\st-graph-rag-mcp.exe",
+    "name": "st-graph-rag-mcp.exe",
+    "bytes": 13615616,
+    "sha256": "99d7e25f481b8372954e7b87caadc2208d74ff08cad93e99e3b20f0c65cbf512"
+  },
+  "trustLsp": {
+    "path": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\trust-lsp.exe",
+    "name": "trust-lsp.exe",
+    "bytes": 5899264,
+    "sha256": "7572a8fc55505e1110d71e6f83871a91a9e2afbfa754ca4df2a89898d6271642"
+  },
+  "trustSource": {
+    "revision": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "gitlink": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "dirty": false,
+    "cargoLockSha256": "d8a19c2928c310e70a656db7a031cecab3c1301ed8f71cc2f0f66eb6e8473e7b"
+  },
+  "gates": {
+    "cargo": "passed",
+    "storeCost": "passed",
+    "realTrust": "passed",
+    "product": {
+      "passed": 628,
+      "failed": 0
+    },
+    "upgrade": {
+      "passed": true,
+      "checks": 28
+    },
+    "paired": {
+      "passed": false,
+      "error": "Cold no-op started an analyzer child",
+      "runtime": "unknown from original log",
+      "reportProduced": false
+    },
+    "framing": "skipped",
+    "signalShutdown": "skipped",
+    "nativePackage": "skipped",
+    "browser": "skipped",
+    "archive": "skipped",
+    "archiveCleanupRegression": "skipped"
+  },
+  "artifactAgreement": {
+    "productApplication": true,
+    "productTrust": true,
+    "upgradeApplication": true,
+    "upgradeTrust": true
+  },
+  "files": [
+    {
+      "path": "artifacts/build-artifacts.json",
+      "bytes": 2114,
+      "sha256": "86f4820ea6e787352a33cd6e5600bf0fcbaf04b205b590897f0be65e2c687c37"
+    },
+    {
+      "path": "artifacts/product-verification.json",
+      "bytes": 91856,
+      "sha256": "04eca84aedbec28bfe14b27979ca3d73ce1e00f520e02723a1b82f67ceb08e47"
+    },
+    {
+      "path": "artifacts/real-trust-tests.txt",
+      "bytes": 426,
+      "sha256": "7a9da660bc361062342931946470d373afc2cd1415964498c6eb74eb4596bb60"
+    },
+    {
+      "path": "artifacts/rust-tests.txt",
+      "bytes": 25747,
+      "sha256": "262d23bc149edf053685013179716eb3ea17c5e52ae235deb71a2057f3e24acd"
+    },
+    {
+      "path": "artifacts/sqlite-profile.json",
+      "bytes": 1695,
+      "sha256": "5b6e4a79c874b5b902e71a35cee7a8cc6d6366c49b93d2e07ae3bd01892d9982"
+    },
+    {
+      "path": "artifacts/store-cost.json",
+      "bytes": 48609,
+      "sha256": "6ae8ff4d39197d34ace1e825c6cc37cd348facdc6cb1fa6249544562751a622f"
+    },
+    {
+      "path": "artifacts/ui-unit.txt",
+      "bytes": 3693,
+      "sha256": "4384df3cfff33e027365a48082688d9dd9e31e04a67cf95298ca71fa1c972740"
+    },
+    {
+      "path": "artifacts/upgrade-rollback.json",
+      "bytes": 3895,
+      "sha256": "6e548d643cb9abe50ee5e464e25f18ff082687013799c4993f6c581c248c1fc3"
+    }
+  ]
+}

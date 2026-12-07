@@ -1,0 +1,376 @@
+{
+  "scope": "Read-only review of PR7 aa9d7b1 normalized_fact_field in the prepared PR6/PR7 integration; actual captured Windows failures replayed with PureWindowsPath on Linux. This does not constitute a Windows runtime rerun.",
+  "helperSource": {
+    "path": "scripts/verify-rust-r1.py",
+    "sha256": "a1be5b79fddd66e0bd5f97f9844e068848afb230d64e23d7c7764e247048a184"
+  },
+  "capturedFailureSource": {
+    "runId": 47844307265,
+    "jobId": 146715873321,
+    "head": "36ad8533d452293ad1b7f16abf6f69eadd70bc9b",
+    "path": "stgraph-windows-36ad-failures.json",
+    "sha256": "b7b91536f8d57f2fa31b5033d5c6937f5c4cf78554d2d0ea1f95c4e7576db3c9",
+    "passed": 624,
+    "failed": 3
+  },
+  "normalization": "Only SQL fact fields path, file_path and target_file accept a Windows case-insensitive ancestor root match. Relative component case is retained. Other fields and global normalized retain exact-prefix behavior.",
+  "existingUnitTests": {
+    "command": "python3 -m unittest discover -s scripts/tests -p test_workspace_normalization.py -v",
+    "passed": 5,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "name": "paired/full/st_symbolic_references/expected/changed-only-target_file",
+      "passed": true,
+      "details": [
+        {
+          "row": 0,
+          "field": "target_file"
+        }
+      ]
+    },
+    {
+      "name": "paired/full/st_symbolic_references/actual/changed-only-target_file",
+      "passed": true,
+      "details": [
+        {
+          "row": 0,
+          "field": "target_file"
+        }
+      ]
+    },
+    {
+      "name": "paired/full/st_symbolic_references/captured-payload-equal",
+      "passed": true,
+      "details": {
+        "expected": [
+          {
+            "id": "st:rel:call:$WORKSPACE\\main.st:Main:CHILD:5",
+            "from_id": "st:$WORKSPACE\\main.st:Main",
+            "target_name": "Child",
+            "target_kind": "pou",
+            "target_file": "$WORKSPACE\\_common.st",
+            "type": "CALLS",
+            "file_path": "$WORKSPACE\\main.st",
+            "line": 5,
+            "metadata": {
+              "context": "lsp_callHierarchy"
+            }
+          },
+          {
+            "id": "st:rel:uses-type:st:$WORKSPACE\\main.st:Main:CHILD",
+            "from_id": "st:$WORKSPACE\\main.st:Main",
+            "target_name": "Child",
+            "target_kind": "any",
+            "target_file": null,
+            "type": "USES_TYPE",
+            "file_path": "$WORKSPACE\\main.st",
+            "line": 3,
+            "metadata": null
+          }
+        ],
+        "actual": [
+          {
+            "id": "st:rel:call:$WORKSPACE\\main.st:Main:CHILD:5",
+            "from_id": "st:$WORKSPACE\\main.st:Main",
+            "target_name": "Child",
+            "target_kind": "pou",
+            "target_file": "$WORKSPACE\\_common.st",
+            "type": "CALLS",
+            "file_path": "$WORKSPACE\\main.st",
+            "line": 5,
+            "metadata": {
+              "context": "lsp_callHierarchy"
+            }
+          },
+          {
+            "id": "st:rel:uses-type:st:$WORKSPACE\\main.st:Main:CHILD",
+            "from_id": "st:$WORKSPACE\\main.st:Main",
+            "target_name": "Child",
+            "target_kind": "any",
+            "target_file": null,
+            "type": "USES_TYPE",
+            "file_path": "$WORKSPACE\\main.st",
+            "line": 3,
+            "metadata": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "paired/edit/st_symbolic_references/expected/changed-only-target_file",
+      "passed": true,
+      "details": [
+        {
+          "row": 0,
+          "field": "target_file"
+        }
+      ]
+    },
+    {
+      "name": "paired/edit/st_symbolic_references/actual/changed-only-target_file",
+      "passed": true,
+      "details": [
+        {
+          "row": 0,
+          "field": "target_file"
+        }
+      ]
+    },
+    {
+      "name": "paired/edit/st_symbolic_references/captured-payload-equal",
+      "passed": true,
+      "details": {
+        "expected": [
+          {
+            "id": "st:rel:call:$WORKSPACE\\main.st:Main:CHILD:5",
+            "from_id": "st:$WORKSPACE\\main.st:Main",
+            "target_name": "Child",
+            "target_kind": "pou",
+            "target_file": "$WORKSPACE\\_common.st",
+            "type": "CALLS",
+            "file_path": "$WORKSPACE\\main.st",
+            "line": 5,
+            "metadata": {
+              "context": "lsp_callHierarchy"
+            }
+          },
+          {
+            "id": "st:rel:uses-type:st:$WORKSPACE\\main.st:Main:CHILD",
+            "from_id": "st:$WORKSPACE\\main.st:Main",
+            "target_name": "Child",
+            "target_kind": "any",
+            "target_file": null,
+            "type": "USES_TYPE",
+            "file_path": "$WORKSPACE\\main.st",
+            "line": 3,
+            "metadata": null
+          }
+        ],
+        "actual": [
+          {
+            "id": "st:rel:call:$WORKSPACE\\main.st:Main:CHILD:5",
+            "from_id": "st:$WORKSPACE\\main.st:Main",
+            "target_name": "Child",
+            "target_kind": "pou",
+            "target_file": "$WORKSPACE\\_common.st",
+            "type": "CALLS",
+            "file_path": "$WORKSPACE\\main.st",
+            "line": 5,
+            "metadata": {
+              "context": "lsp_callHierarchy"
+            }
+          },
+          {
+            "id": "st:rel:uses-type:st:$WORKSPACE\\main.st:Main:CHILD",
+            "from_id": "st:$WORKSPACE\\main.st:Main",
+            "target_name": "Child",
+            "target_kind": "any",
+            "target_file": null,
+            "type": "USES_TYPE",
+            "file_path": "$WORKSPACE\\main.st",
+            "line": 3,
+            "metadata": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "paired/delete/st_symbolic_references/expected/changed-only-target_file",
+      "passed": true,
+      "details": [
+        {
+          "row": 0,
+          "field": "target_file"
+        }
+      ]
+    },
+    {
+      "name": "paired/delete/st_symbolic_references/actual/changed-only-target_file",
+      "passed": true,
+      "details": [
+        {
+          "row": 0,
+          "field": "target_file"
+        }
+      ]
+    },
+    {
+      "name": "paired/delete/st_symbolic_references/captured-payload-equal",
+      "passed": true,
+      "details": {
+        "expected": [
+          {
+            "id": "st:rel:call:$WORKSPACE\\main.st:Main:CHILD:5",
+            "from_id": "st:$WORKSPACE\\main.st:Main",
+            "target_name": "Child",
+            "target_kind": "pou",
+            "target_file": "$WORKSPACE\\_common.st",
+            "type": "CALLS",
+            "file_path": "$WORKSPACE\\main.st",
+            "line": 5,
+            "metadata": {
+              "context": "lsp_callHierarchy"
+            }
+          },
+          {
+            "id": "st:rel:uses-type:st:$WORKSPACE\\main.st:Main:CHILD",
+            "from_id": "st:$WORKSPACE\\main.st:Main",
+            "target_name": "Child",
+            "target_kind": "any",
+            "target_file": null,
+            "type": "USES_TYPE",
+            "file_path": "$WORKSPACE\\main.st",
+            "line": 3,
+            "metadata": null
+          }
+        ],
+        "actual": [
+          {
+            "id": "st:rel:call:$WORKSPACE\\main.st:Main:CHILD:5",
+            "from_id": "st:$WORKSPACE\\main.st:Main",
+            "target_name": "Child",
+            "target_kind": "pou",
+            "target_file": "$WORKSPACE\\_common.st",
+            "type": "CALLS",
+            "file_path": "$WORKSPACE\\main.st",
+            "line": 5,
+            "metadata": {
+              "context": "lsp_callHierarchy"
+            }
+          },
+          {
+            "id": "st:rel:uses-type:st:$WORKSPACE\\main.st:Main:CHILD",
+            "from_id": "st:$WORKSPACE\\main.st:Main",
+            "target_name": "Child",
+            "target_kind": "any",
+            "target_file": null,
+            "type": "USES_TYPE",
+            "file_path": "$WORKSPACE\\main.st",
+            "line": 3,
+            "metadata": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "allowed-field/path/'\\\\Types\\\\Motor.ST'",
+      "passed": true
+    },
+    {
+      "name": "allowed-field/path/'/Types/Motor.ST'",
+      "passed": true
+    },
+    {
+      "name": "allowed-field/file_path/'\\\\Types\\\\Motor.ST'",
+      "passed": true
+    },
+    {
+      "name": "allowed-field/file_path/'/Types/Motor.ST'",
+      "passed": true
+    },
+    {
+      "name": "allowed-field/target_file/'\\\\Types\\\\Motor.ST'",
+      "passed": true
+    },
+    {
+      "name": "allowed-field/target_file/'/Types/Motor.ST'",
+      "passed": true
+    },
+    {
+      "name": "suffix-case-retained",
+      "passed": true
+    },
+    {
+      "name": "opaque-field-no-new-alias/id",
+      "passed": true
+    },
+    {
+      "name": "opaque-field-no-new-alias/from_id",
+      "passed": true
+    },
+    {
+      "name": "opaque-field-no-new-alias/target_name",
+      "passed": true
+    },
+    {
+      "name": "opaque-field-no-new-alias/metadata",
+      "passed": true
+    },
+    {
+      "name": "opaque-field-no-new-alias/description",
+      "passed": true
+    },
+    {
+      "name": "opaque-field-no-new-alias/file",
+      "passed": true
+    },
+    {
+      "name": "opaque-field-no-new-alias/filePath",
+      "passed": true
+    },
+    {
+      "name": "metadata-dict-no-new-alias",
+      "passed": true
+    },
+    {
+      "name": "global-normalized-no-new-alias",
+      "passed": true
+    },
+    {
+      "name": "outside-or-not-absolute/C:\\Projects\\WorkSpace-other\\Motor.st",
+      "passed": true
+    },
+    {
+      "name": "outside-or-not-absolute/c:\\projects\\workspace-other\\Motor.st",
+      "passed": true
+    },
+    {
+      "name": "outside-or-not-absolute/C:\\Projects\\Elsewhere\\Motor.st",
+      "passed": true
+    },
+    {
+      "name": "outside-or-not-absolute/D:\\Projects\\WorkSpace\\Motor.st",
+      "passed": true
+    },
+    {
+      "name": "outside-or-not-absolute/C:\\Projects\\WorkSpace\\..\\Elsewhere\\Motor.st",
+      "passed": true
+    },
+    {
+      "name": "outside-or-not-absolute/C:\\PROJEC~1\\WORKSP~1\\Motor.st",
+      "passed": true
+    },
+    {
+      "name": "outside-or-not-absolute/Types\\Motor.ST",
+      "passed": true
+    },
+    {
+      "name": "outside-or-not-absolute/st:c:\\projects\\workspace\\Types\\Motor.ST:Main",
+      "passed": true
+    },
+    {
+      "name": "unc-root-alias",
+      "passed": true
+    },
+    {
+      "name": "posix-case-sensitive",
+      "passed": true
+    },
+    {
+      "name": "posix-existing-prefix",
+      "passed": true
+    },
+    {
+      "name": "null-retained",
+      "passed": true
+    },
+    {
+      "name": "integer-retained",
+      "passed": true
+    }
+  ],
+  "passed": 38,
+  "failed": 0
+}

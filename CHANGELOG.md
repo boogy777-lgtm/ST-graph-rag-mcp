@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Replace the Bun backend with native Rust for all 21 MCP tools, resources, indexing, CLI, HTTP/WebSocket dashboard and Obsidian export.
+- Distribute Windows and Linux ZIP archives containing the application, embedded UI, exact pinned Trust LSP and build provenance. Bun remains a frontend build/test tool and an isolated comparison baseline in CI.
+- Preserve SQLite schema v5, extraction version 1 and existing entity identities. Keep code-mode metadata concise with shared MCP instructions.
+- Publish explicit `rust-v1` contract changes, source-size limits and analysis boundaries in the [target contract](docs/RUST-R1-TARGET-CONTRACT.md).
+
+### Fixed
+
+- Keep workspace selection and multi-query database snapshots consistent across concurrent requests; await owned SQLite, Trust and WebSocket shutdown.
+- Bound telemetry queues, replay and slow-client delivery with observable gaps and cleanup.
+- Protect exported pages with source checks, ownership, staged publication and process-crash recovery. Existing vaults require the documented [cutover procedure](docs/RUST-CUTOVER.md).
+
+### Removed
+
+- Remove the TypeScript server sources and root runtime dependencies. Retain the React dashboard, immutable baseline fixtures and historical evidence.
+
 ## [3.0.0-rc.1] - 2026-06-19
 
 ### Changed

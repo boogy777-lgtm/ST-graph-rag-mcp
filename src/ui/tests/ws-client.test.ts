@@ -34,6 +34,11 @@ class Socket extends EventTarget {
 			}),
 		);
 	}
+	message(value: unknown) {
+		this.dispatchEvent(
+			new MessageEvent("message", { data: JSON.stringify(value) }),
+		);
+	}
 }
 let client: WsClient;
 beforeEach(() => {
@@ -114,4 +119,127 @@ test("closing deliberately cancels a queued retry", async () => {
 	await Bun.sleep(15);
 	expect(Socket.instances).toHaveLength(1);
 	expect(client.state.status).toBe("closed");
+});
+
+test("v2 replay is scoped to a stream and a reset accepts restarted IDs", () => {
+	const firstStream = "a".repeat(32);
+	const secondStream = "b".repeat(32);
+	client.connect();
+	const first = Socket.instances[0];
+	first.open();
+	first.message({
+		type: "events",
+		schemaVersion: 2,
+		streamId: firstStream,
+		events: [event(80), event(81)],
+	});
+	expect(client.streamId).toBe(firstStream);
+	client.reconnect();
+	const second = Socket.instances[1];
+	second.open();
+	expect(JSON.parse(second.sent[0])).toEqual({
+		type: "replay",
+		sinceId: 81,
+		streamId: firstStream,
+	});
+	const generation = client.snapshotVersion;
+	second.message({
+		type: "telemetry_reset",
+		schemaVersion: 2,
+		streamId: secondStream,
+		reason: "stream_changed",
+	});
+	expect(client.lastEventId).toBe(0);
+	expect(client.events).toEqual([]);
+	expect(client.snapshotVersion).toBeGreaterThan(generation);
+	second.message({
+		type: "events",
+		schemaVersion: 2,
+		streamId: secondStream,
+		events: [event(1)],
+	});
+	second.message({
+		type: "events",
+		schemaVersion: 2,
+		streamId: secondStream,
+		events: [event(2)],
+	});
+	expect(client.events.map((item) => item.id)).toEqual([1, 2]);
+});
+
+test("telemetry gaps request an authoritative refresh without inventing tool events", () => {
+	const streamId = "a".repeat(32);
+	client.connect();
+	const socket = Socket.instances[0];
+	socket.open();
+	socket.message({
+		type: "events",
+		schemaVersion: 2,
+		streamId,
+		events: [event(1)],
+	});
+	const generation = client.snapshotVersion;
+	socket.message({
+		type: "telemetry_gap",
+		schemaVersion: 2,
+		streamId,
+		firstDroppedId: 2,
+		lastDroppedId: 5,
+		reason: "pending_overflow",
+		oldestAvailableId: 1,
+		newestAvailableId: 6,
+	});
+	expect(client.snapshotVersion).toBe(generation + 1);
+	expect(client.lastGap?.lastDroppedId).toBe(5);
+	expect(client.events.map((item) => item.id)).toEqual([1]);
+});
+
+test("same-stream reconnect merges replay chunks with the retained history", () => {
+	const streamId = "a".repeat(32);
+	client.connect();
+	Socket.instances[0].open();
+	Socket.instances[0].message({
+		type: "events",
+		schemaVersion: 2,
+		streamId,
+		events: [event(1), event(2)],
+	});
+	client.reconnect();
+	const socket = Socket.instances[1];
+	socket.open();
+	socket.message({
+		type: "events",
+		schemaVersion: 2,
+		streamId,
+		events: [event(3)],
+	});
+	socket.message({
+		type: "events",
+		schemaVersion: 2,
+		streamId,
+		events: [event(4)],
+	});
+	expect(client.events.map((item) => item.id)).toEqual([1, 2, 3, 4]);
+});
+
+test("large retained event payloads respect the four MiB UI budget", () => {
+	const streamId = "a".repeat(32);
+	client.connect();
+	const socket = Socket.instances[0];
+	socket.open();
+	for (let index = 1; index <= 100; index++) {
+		socket.message({
+			type: "events",
+			schemaVersion: 2,
+			streamId,
+			events: [{ ...event(index), argsPreview: "x".repeat(60_000) }],
+		});
+	}
+	const bytes = client.events.reduce(
+		(sum, item) => sum + new TextEncoder().encode(JSON.stringify(item)).length,
+		0,
+	);
+	expect(bytes).toBeLessThanOrEqual(4 * 1024 * 1024);
+	expect(client.events.length).toBeLessThan(100);
+	expect(client.lastEventId).toBe(100);
 });

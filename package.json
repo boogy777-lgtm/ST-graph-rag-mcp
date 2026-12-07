@@ -1,7 +1,7 @@
 {
 	"name": "@boogy777-lgtm/st-graph-rag-mcp",
 	"version": "3.0.0-rc.1",
-	"description": "MCP server for ST (Structured Text) CODESYS code analysis with graph-based representations and SQLite-based graph queries",
+	"description": "Native Rust MCP server; root package contains development tooling only",
 	"license": "MIT",
 	"author": "Ruslan Semenishin",
 	"homepage": "https://github.com/boogy777-lgtm/ST-graph-rag-mcp#readme",
@@ -22,59 +22,41 @@
 		"structured-text",
 		"st",
 		"plc",
-		"typescript",
+		"rust",
 		"sqlite",
 		"lsp",
 		"obsidian",
-		"trust-lsp",
-		"bun"
+		"trust-lsp"
 	],
 	"type": "module",
-	"main": "bin/st-graph-rag-mcp.exe",
-	"bin": {
-		"st-graph-rag-mcp": "bin/st-graph-rag-mcp.exe"
-	},
-	"files": [
-		"bin/st-graph-rag-mcp.exe",
-		"README.md",
-		"LICENSE",
-		"CHANGELOG.md"
-	],
 	"scripts": {
-		"setup": "bun run scripts/setup.ts",
+		"setup": "bun run scripts/build.ts --init-submodules",
 		"build": "bun run scripts/build.ts",
-		"build:watch": "bun run --watch scripts/build.ts",
-		"typecheck": "tsc --noEmit",
-		"lint": "biome check src/ scripts/",
-		"lint:fix": "biome check --write src/ scripts/",
-		"format": "biome format --write src/ scripts/",
-		"test": "bun run scripts/run-tests.js",
-		"smoke": "bun run scripts/smoke.js",
-		"obsidian:export": "bun run src/index.ts export-obsidian",
-		"obsidian:export:build": "bun run src/index.ts export-obsidian",
-		"obsidian:export:force": "bun run src/index.ts export-obsidian --full",
-		"clean": "bun run scripts/clean.ts",
-		"prepublishOnly": "bun run build && bun run smoke",
-		"publish:npm": "bun publish",
-		"pack:dry": "bun pm pack --dry-run"
+		"typecheck": "bun run --cwd src/ui typecheck",
+		"lint": "cargo clippy --workspace --all-targets --locked -- -D warnings",
+		"lint:ui": "biome check src/ui/ scripts/build.ts",
+		"lint:fix": "biome check --write src/ui/ scripts/build.ts",
+		"format": "cargo fmt --all",
+		"format:ui": "biome format --write src/ui/ scripts/build.ts",
+		"test": "cargo test --workspace --locked",
+		"smoke": "python scripts/smoke-rust.py",
+		"package:native": "python scripts/package-rust.py",
+		"obsidian:export": "python scripts/run-native.py export-obsidian",
+		"obsidian:export:build": "python scripts/run-native.py export-obsidian",
+		"obsidian:export:force": "python scripts/run-native.py export-obsidian --full",
+		"clean": "cargo clean",
+		"package": "python scripts/package-rust.py",
+		"test:ui": "bun run --cwd src/ui test:unit",
+		"test:browser": "bun run --cwd src/ui test:e2e",
+		"check:rust": "cargo fmt --all -- --check && cargo clippy --workspace --all-targets --locked -- -D warnings"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.2.4",
 		"@commitlint/cli": "^20.1.0",
-		"@commitlint/config-conventional": "^20.0.0",
-		"@types/bun": "latest",
-		"typescript": "^5.9.2"
-	},
-	"dependencies": {
-		"@modelcontextprotocol/sdk": "^1.5.0",
-		"yaml": "^2.8.1",
-		"zod": "^3.23.0",
-		"zod-to-json-schema": "^3.23.0"
-	},
-	"engines": {
-		"bun": ">=1.4.5"
+		"@commitlint/config-conventional": "^20.0.0"
 	},
 	"trustedDependencies": [
 		"@biomejs/biome"
-	]
+	],
+	"private": true
 }

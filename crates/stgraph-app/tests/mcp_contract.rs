@@ -272,15 +272,13 @@ async fn real_handler_keeps_legacy_result_envelope_on_old_and_current_protocols(
                 .expect("inner JSON"),
         )
         .expect("version payload");
-        payload["features"]
-            .as_array_mut()
-            .expect("features")
-            .retain(|name| {
-                matches!(
-                    name.as_str(),
-                    Some("references" | "call_hierarchy" | "get_version" | "reset_graph")
-                )
-            });
+        payload["features"] = json!(
+            stgraph_app::mcp::registry::TOOLS
+                .iter()
+                .map(|tool| tool.name())
+                .collect::<Vec<_>>()
+        );
+        payload["contractVersion"] = json!("rust-v1");
         expected["result"]["content"][0]["text"] = json!(payload.to_string());
         let actual = wire.exchange(request_from(&entry)).await;
         assert_eq!(actual, expected);

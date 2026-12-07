@@ -1,0 +1,27 @@
+{
+  "scope": "Prepared-merge archive verifier tested against a previously built clean 36ad archive and its unchanged genuine UI assets; this is not a final merged-source UI build",
+  "sourceRevision": "36ad8533d452293ad1b7f16abf6f69eadd70bc9b",
+  "archive": "/tmp/stgraph-integrated-native-packages/st-graph-rag-mcp-3.0.0-rc.1-linux-x64.zip",
+  "archiveSha256": "b4b58dcac34290f386ea312bd88f9da01a45c460b319772b9a575f31bccd487d",
+  "referenceAssets": "/workspace/scratch/1e3329c67dc2/ST-graph-rag-mcp/src/ui/dist",
+  "copiedExpectedAssets": "/tmp/stgraph-pr7-integration/src/ui/dist",
+  "assets": [
+    {
+      "path": "assets/index-BisbS-nE.css",
+      "bytes": 51983,
+      "sha256": "2b8618e40ab07d2866554a35b0e728ccc551299c9c68db6e48f134a6a81bbf2b"
+    },
+    {
+      "path": "assets/index-CZ1G0yzr.js",
+      "bytes": 468516,
+      "sha256": "4c2d269d5daa4b2060142ccb599e3cfcf3aa7e985e7b61cbea1592a438946011"
+    },
+    {
+      "path": "index.html",
+      "bytes": 501,
+      "sha256": "0794fad028650d3df652bfb4ca3f8c83b9412eabd90f28722fec2e415ce33d07"
+    }
+  ],
+  "verifierSha256": "96f2088d1b34f7567d3181750c83027520c438ce7dedf389b13e5d0170f9599f",
+  "passed": true
+}

@@ -16,6 +16,12 @@ permission:
   skill: allow
 ---
 
+## Repository scope
+
+- Apply this TypeScript role only to `src/ui/` and TypeScript build tooling.
+- The backend is native Rust; follow root `AGENTS.md` for backend work. Runtime adapters below are general references, not permission to reintroduce a Bun/Node server.
+
+
 # TS Architect (God Object)
 
 ## Role

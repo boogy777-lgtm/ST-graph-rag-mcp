@@ -2,10 +2,9 @@
 	"$schema": "https://biomejs.dev/schemas/2.5.0/schema.json",
 	"files": {
 		"includes": [
-			"**/src/**/*.ts",
-			"**/src/**/*.tsx",
-			"**/scripts/**/*.ts",
-			"!**/src/ui-embed.gen.ts"
+			"src/ui/**/*.ts",
+			"src/ui/**/*.tsx",
+			"!src/ui/dist/**"
 		]
 	},
 	"formatter": {
@@ -35,15 +34,7 @@
 				"noCommonJs": "error",
 				"useNodejsImportProtocol": "off",
 				"noNonNullAssertion": "off",
-				"useTemplate": "off",
-				"noRestrictedImports": {
-					"level": "error",
-					"options": {
-						"paths": {
-							"better-sqlite3": "\u0418\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439 bun:sqlite \u0432\u043c\u0435\u0441\u0442\u043e better-sqlite3"
-						}
-					}
-				}
+				"useTemplate": "off"
 			},
 			"correctness": {
 				"noUnusedVariables": "off",

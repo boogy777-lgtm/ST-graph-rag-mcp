@@ -1,14 +1,29 @@
+mod analysis;
+mod analysis_types;
+mod api;
+mod catalog;
+mod projections;
 mod query;
+mod query_types;
+mod read;
+mod rows;
 mod schema;
+mod search;
 mod types;
+mod write;
 
 use std::path::PathBuf;
 use std::thread::JoinHandle;
 
+use api::ReadCommand;
 use rusqlite::Connection;
 use tokio::sync::{mpsc, oneshot};
 use tokio_util::sync::CancellationToken;
 
+pub use analysis_types::*;
+pub use projections::{CallsOverview, DashboardHealth, DashboardHotspot, EntityOverview};
+pub use query_types::*;
+pub use rows::*;
 pub use types::{
     CallDirection, CallHierarchy, CallLocation, FileRow, Reference, References, ResetCounts,
     SqliteInfo,
@@ -32,6 +47,8 @@ pub enum StoreError {
     BackupBusy,
     #[error("SQLite backup returned an unsupported step result")]
     BackupStep,
+    #[error("{0}")]
+    InvalidInput(String),
     #[error(transparent)]
     Sqlite(#[from] rusqlite::Error),
     #[error(transparent)]
@@ -113,9 +130,17 @@ impl<T> Job<T> {
 }
 
 enum Command {
+    Read(ReadCommand),
     References(String, Job<References>),
     Calls(String, CallDirection, Job<CallHierarchy>),
     Files(Job<Vec<FileRow>>),
+    File(String, Job<Option<FileRow>>),
+    Snapshot(Job<GraphSnapshot>),
+    PublishFile(FilePublication, Job<PublishCounts>),
+    RemoveFiles(Vec<String>, Job<RemovalCounts>),
+    MarkFileDirty(String, Job<()>),
+    GetMeta(String, Job<Option<String>>),
+    SetMeta(String, String, Job<()>),
     Reset(Job<ResetCounts>),
     Info(Job<SqliteInfo>),
     Backup(PathBuf, Job<()>),
@@ -127,6 +152,7 @@ enum Command {
 impl Command {
     fn run(self, state: &mut DbState, closing: &CancellationToken) {
         match self {
+            Self::Read(command) => command.run(state, closing),
             Self::References(name, job) => {
                 job.run(state, closing, |state, _| query::references(state, name));
             }
@@ -136,6 +162,23 @@ impl Command {
                 });
             }
             Self::Files(job) => job.run(state, closing, |state, _| query::files(state)),
+            Self::File(path, job) => job.run(state, closing, |state, _| read::file(state, path)),
+            Self::Snapshot(job) => job.run(state, closing, read::snapshot),
+            Self::PublishFile(publication, job) => job.run(state, closing, |state, control| {
+                write::publish_file(state, publication, control)
+            }),
+            Self::RemoveFiles(paths, job) => job.run(state, closing, |state, control| {
+                write::remove_files(state, paths, control)
+            }),
+            Self::MarkFileDirty(path, job) => job.run(state, closing, |state, control| {
+                write::mark_file_dirty(state, path, control)
+            }),
+            Self::GetMeta(key, job) => {
+                job.run(state, closing, |state, _| read::get_meta(state, key))
+            }
+            Self::SetMeta(key, value, job) => job.run(state, closing, |state, control| {
+                write::set_meta(state, key, value, control)
+            }),
             Self::Reset(job) => job.run(state, closing, query::reset),
             Self::Info(job) => job.run(state, closing, |state, _| query::info(state)),
             Self::Backup(path, job) => {
@@ -151,9 +194,17 @@ impl Command {
 
     fn reject(self) {
         match self {
+            Self::Read(command) => command.reject(),
             Self::References(_, job) => job.reject(),
             Self::Calls(_, _, job) => job.reject(),
             Self::Files(job) => job.reject(),
+            Self::File(_, job) => job.reject(),
+            Self::Snapshot(job) => job.reject(),
+            Self::PublishFile(_, job) => job.reject(),
+            Self::RemoveFiles(_, job) => job.reject(),
+            Self::MarkFileDirty(_, job) => job.reject(),
+            Self::GetMeta(_, job) => job.reject(),
+            Self::SetMeta(_, _, job) => job.reject(),
             Self::Reset(job) => job.reject(),
             Self::Info(job) => job.reject(),
             Self::Backup(_, job) => job.reject(),
@@ -213,6 +264,59 @@ impl DbHandle {
 
     pub async fn files(&self, token: CancellationToken) -> StoreResult<Vec<FileRow>> {
         self.submit(token, Command::Files).await
+    }
+
+    pub async fn file(
+        &self,
+        path: String,
+        token: CancellationToken,
+    ) -> StoreResult<Option<FileRow>> {
+        self.submit(token, |job| Command::File(path, job)).await
+    }
+
+    pub async fn snapshot(&self, token: CancellationToken) -> StoreResult<GraphSnapshot> {
+        self.submit(token, Command::Snapshot).await
+    }
+
+    pub async fn publish_file(
+        &self,
+        publication: FilePublication,
+        token: CancellationToken,
+    ) -> StoreResult<PublishCounts> {
+        self.submit(token, |job| Command::PublishFile(publication, job))
+            .await
+    }
+
+    pub async fn remove_files(
+        &self,
+        paths: Vec<String>,
+        token: CancellationToken,
+    ) -> StoreResult<RemovalCounts> {
+        self.submit(token, |job| Command::RemoveFiles(paths, job))
+            .await
+    }
+
+    pub async fn mark_file_dirty(&self, path: String, token: CancellationToken) -> StoreResult<()> {
+        self.submit(token, |job| Command::MarkFileDirty(path, job))
+            .await
+    }
+
+    pub async fn get_meta(
+        &self,
+        key: String,
+        token: CancellationToken,
+    ) -> StoreResult<Option<String>> {
+        self.submit(token, |job| Command::GetMeta(key, job)).await
+    }
+
+    pub async fn set_meta(
+        &self,
+        key: String,
+        value: String,
+        token: CancellationToken,
+    ) -> StoreResult<()> {
+        self.submit(token, |job| Command::SetMeta(key, value, job))
+            .await
     }
 
     pub async fn reset(&self, token: CancellationToken) -> StoreResult<ResetCounts> {

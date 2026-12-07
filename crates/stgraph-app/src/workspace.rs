@@ -2,7 +2,7 @@ use std::{
     collections::BTreeMap,
     future::Future,
     path::{Component, Path, PathBuf},
-    sync::{Arc, OnceLock},
+    sync::{Arc, OnceLock, RwLock},
 };
 
 use futures_util::{FutureExt, future::BoxFuture, future::Shared};
@@ -12,7 +12,10 @@ use tokio::{
 };
 use tokio_util::sync::CancellationToken;
 
-use crate::store::{DbHandle, DbOwner, ResetCounts, StoreError};
+use crate::{
+    indexing::{IndexConfig, IndexEngine, IndexError, IndexOptions, IndexStats, ProgressSink},
+    store::{DbHandle, DbOwner, ResetCounts, StoreError},
+};
 
 const MAX_WORKSPACES: usize = 8;
 const QUEUE_CAPACITY: usize = 32;
@@ -21,14 +24,26 @@ const QUEUE_CAPACITY: usize = 32;
 pub enum WorkspaceError {
     #[error("Workspace manager is shutting down")]
     Closed,
+    #[error("{0}")]
+    Operation(String),
     #[error("Too many open workspaces (maximum {MAX_WORKSPACES})")]
     Capacity,
+    #[error("Workspace mutation queue is full (maximum {QUEUE_CAPACITY})")]
+    MutationCapacity,
+    #[error("Captured workspace path must be absolute: {0}")]
+    RelativeCapturedPath(PathBuf),
+    #[error("Workspace path is not a directory: {0}")]
+    NotDirectory(PathBuf),
     #[error("Workspace startup failed: {0}")]
     Startup(String),
     #[error("Workspace shutdown failed: {0}")]
     Shutdown(String),
     #[error(transparent)]
     Store(#[from] StoreError),
+    #[error(transparent)]
+    Index(#[from] IndexError),
+    #[error(transparent)]
+    Export(#[from] crate::export::ExportError),
     #[error(transparent)]
     Io(#[from] std::io::Error),
     #[error("Workspace task failed: {0}")]
@@ -92,11 +107,13 @@ struct ManagerState {
 pub struct WorkspaceManager {
     root: PathBuf,
     state: Arc<ManagerState>,
+    active: RwLock<PathBuf>,
 }
 
 impl WorkspaceManager {
     pub fn new(root: PathBuf) -> Self {
         Self {
+            active: RwLock::new(root.clone()),
             root,
             state: Arc::new(ManagerState::default()),
         }
@@ -109,7 +126,11 @@ impl WorkspaceManager {
     pub fn resolve_directory(&self, directory: Option<&str>) -> Result<PathBuf, WorkspaceError> {
         let requested = match directory.filter(|value| !value.is_empty()) {
             Some(value) => self.root.join(value),
-            None => self.root.clone(),
+            None => self
+                .active
+                .read()
+                .unwrap_or_else(|error| error.into_inner())
+                .clone(),
         };
         let absolute = std::path::absolute(requested)?;
         let mut logical = PathBuf::new();
@@ -125,11 +146,27 @@ impl WorkspaceManager {
         Ok(logical)
     }
 
+    pub fn set_active(&self, root: PathBuf) {
+        *self
+            .active
+            .write()
+            .unwrap_or_else(|error| error.into_inner()) = root;
+    }
+
     pub async fn get(&self, directory: Option<&str>) -> Result<Arc<Workspace>, WorkspaceError> {
-        self.check_open()?;
         let requested = self.resolve_directory(directory)?;
-        tokio::fs::create_dir_all(&requested).await?;
-        let physical = tokio::fs::canonicalize(requested).await?;
+        self.get_captured(requested).await
+    }
+
+    pub async fn get_captured(&self, requested: PathBuf) -> Result<Arc<Workspace>, WorkspaceError> {
+        self.check_open()?;
+        if !requested.is_absolute() {
+            return Err(WorkspaceError::RelativeCapturedPath(requested));
+        }
+        if !tokio::fs::metadata(&requested).await?.is_dir() {
+            return Err(WorkspaceError::NotDirectory(requested));
+        }
+        let physical = tokio::fs::canonicalize(&requested).await?;
         self.check_open()?;
         let (startup, finished) = {
             let mut registry = self.state.registry.lock().await;
@@ -152,7 +189,7 @@ impl WorkspaceManager {
                 }
                 let startup = Arc::new(Startup::default());
                 let pending = startup.clone();
-                let root = physical.clone();
+                let root = requested.clone();
                 let task = tokio::spawn(async move {
                     let result = std::panic::AssertUnwindSafe(Workspace::open(root))
                         .catch_unwind()
@@ -258,13 +295,58 @@ impl ManagerState {
 }
 
 enum Mutation {
+    #[cfg(test)]
+    Hold {
+        token: CancellationToken,
+        entered: oneshot::Sender<()>,
+        release: oneshot::Receiver<()>,
+    },
+    Export {
+        options: crate::export::ExportOptions,
+        token: CancellationToken,
+        reply: oneshot::Sender<Result<crate::export::ExportStats, WorkspaceError>>,
+    },
+    Index {
+        options: IndexOptions,
+        token: CancellationToken,
+        progress: Option<ProgressSink>,
+        reply: oneshot::Sender<Result<IndexStats, WorkspaceError>>,
+    },
     Reset {
         token: CancellationToken,
-        reply: oneshot::Sender<Result<ResetCounts, StoreError>>,
+        reply: oneshot::Sender<Result<ResetCounts, WorkspaceError>>,
     },
 }
 
-type WorkspaceOwner = Arc<Mutex<Option<(DbOwner, JoinHandle<()>)>>>;
+impl Mutation {
+    fn token(&self) -> &CancellationToken {
+        match self {
+            #[cfg(test)]
+            Self::Hold { token, .. } => token,
+            Self::Index { token, .. } | Self::Reset { token, .. } | Self::Export { token, .. } => {
+                token
+            }
+        }
+    }
+
+    fn reject(self, error: WorkspaceError) {
+        match self {
+            #[cfg(test)]
+            Self::Hold { .. } => {}
+            Self::Index { reply, .. } => {
+                let _ = reply.send(Err(error));
+            }
+            Self::Reset { reply, .. } => {
+                let _ = reply.send(Err(error));
+            }
+            Self::Export { reply, .. } => {
+                let _ = reply.send(Err(error));
+            }
+        }
+    }
+}
+
+type WorkspaceOwner = Arc<Mutex<Option<(DbOwner, JoinHandle<Result<(), IndexError>>)>>>;
 
 pub struct Workspace {
     root: PathBuf,
@@ -273,6 +355,7 @@ pub struct Workspace {
     mutations: mpsc::Sender<Mutation>,
     owner: WorkspaceOwner,
     shutdown: OnceLock<ShutdownFuture>,
+    last_stats: Arc<RwLock<Option<IndexStats>>>,
 }
 
 impl Workspace {
@@ -281,7 +364,11 @@ impl Workspace {
         let db = owner.handle();
         let closing = CancellationToken::new();
         let (mutations, mut receiver) = mpsc::channel::<Mutation>(QUEUE_CAPACITY);
-        let work_db = db.clone();
+        let mut engine = IndexEngine::new(root.clone(), db.clone(), IndexConfig::default());
+        let export_db = db.clone();
+        let export_root = root.clone();
+        let last_stats = Arc::new(RwLock::new(None));
+        let work_stats = last_stats.clone();
         let work_closing = closing.clone();
         let task = tokio::spawn(async move {
             loop {
@@ -293,15 +380,76 @@ impl Workspace {
                 let Some(command) = command else {
                     break;
                 };
+                if command.token().is_cancelled() {
+                    command.reject(StoreError::Cancelled.into());
+                    continue;
+                }
                 match command {
+                    #[cfg(test)]
+                    Mutation::Hold {
+                        entered, release, ..
+                    } => {
+                        let _ = entered.send(());
+                        let _ = release.await;
+                    }
+                    Mutation::Export {
+                        options,
+                        token,
+                        reply,
+                    } => {
+                        let cancel = token.child_token();
+                        let result = finish_on_shutdown(
+                            crate::export::export(
+                                &export_db,
+                                &export_root,
+                                options,
+                                cancel.clone(),
+                            ),
+                            cancel,
+                            &work_closing,
+                        )
+                        .await;
+                        let _ = reply.send(result.map_err(WorkspaceError::from));
+                    }
                     Mutation::Reset { token, reply } => {
-                        let _ = reply.send(work_db.reset(token).await);
+                        let cancel = token.child_token();
+                        let result =
+                            finish_on_shutdown(engine.reset(cancel.clone()), cancel, &work_closing)
+                                .await;
+                        if result.is_ok() {
+                            *work_stats
+                                .write()
+                                .unwrap_or_else(|error| error.into_inner()) = None;
+                        }
+                        let _ = reply.send(result.map_err(WorkspaceError::from));
+                    }
+                    Mutation::Index {
+                        options,
+                        token,
+                        progress,
+                        reply,
+                    } => {
+                        let cancel = token.child_token();
+                        let result = finish_on_shutdown(
+                            engine.index(options, cancel.clone(), progress),
+                            cancel,
+                            &work_closing,
+                        )
+                        .await;
+                        if let Ok(stats) = &result {
+                            *work_stats
+                                .write()
+                                .unwrap_or_else(|error| error.into_inner()) = Some(stats.clone());
+                        }
+                        let _ = reply.send(result.map_err(WorkspaceError::from));
                     }
                 }
             }
-            while let Some(Mutation::Reset { reply, .. }) = receiver.recv().await {
-                let _ = reply.send(Err(StoreError::Closed));
+            receiver.close();
+            while let Some(command) = receiver.recv().await {
+                command.reject(WorkspaceError::Closed);
             }
+            engine.shutdown().await
         });
         Ok(Self {
             root,
@@ -310,6 +458,7 @@ impl Workspace {
             mutations,
             owner: Arc::new(Mutex::new(Some((owner, task)))),
             shutdown: OnceLock::new(),
+            last_stats,
         })
     }
 
@@ -321,20 +470,63 @@ impl Workspace {
         &self.db
     }
 
+    pub fn last_stats(&self) -> Option<IndexStats> {
+        self.last_stats
+            .read()
+            .unwrap_or_else(|error| error.into_inner())
+            .clone()
+    }
+
+    pub async fn export(
+        &self,
+        options: crate::export::ExportOptions,
+        token: CancellationToken,
+    ) -> Result<crate::export::ExportStats, WorkspaceError> {
+        let (reply, result) = oneshot::channel();
+        self.admit(&token)?.send(Mutation::Export {
+            options,
+            token,
+            reply,
+        });
+        result.await.map_err(|_| WorkspaceError::Closed)?
+    }
+
+    pub async fn index(
+        &self,
+        options: IndexOptions,
+        token: CancellationToken,
+        progress: Option<ProgressSink>,
+    ) -> Result<IndexStats, WorkspaceError> {
+        let (reply, result) = oneshot::channel();
+        self.admit(&token)?.send(Mutation::Index {
+            options,
+            token,
+            progress,
+            reply,
+        });
+        result.await.map_err(|_| WorkspaceError::Closed)?
+    }
+
     pub async fn reset(&self, token: CancellationToken) -> Result<ResetCounts, WorkspaceError> {
         let (reply, result) = oneshot::channel();
-        tokio::select! {
-            biased;
-            () = self.closing.cancelled() => return Err(WorkspaceError::Closed),
-            () = token.cancelled() => return Err(StoreError::Cancelled.into()),
-            permit = self.mutations.reserve() => {
-                permit.map_err(|_| WorkspaceError::Closed)?.send(Mutation::Reset { token, reply });
-            }
+        self.admit(&token)?.send(Mutation::Reset { token, reply });
+        result.await.map_err(|_| WorkspaceError::Closed)?
+    }
+
+    fn admit(
+        &self,
+        token: &CancellationToken,
+    ) -> Result<mpsc::Permit<'_, Mutation>, WorkspaceError> {
+        if self.closing.is_cancelled() {
+            return Err(WorkspaceError::Closed);
         }
-        result
-            .await
-            .map_err(|_| WorkspaceError::Closed)?
-            .map_err(Into::into)
+        if token.is_cancelled() {
+            return Err(StoreError::Cancelled.into());
+        }
+        self.mutations.try_reserve().map_err(|error| match error {
+            mpsc::error::TrySendError::Full(()) => WorkspaceError::MutationCapacity,
+            mpsc::error::TrySendError::Closed(()) => WorkspaceError::Closed,
+        })
     }
 
     fn start_shutdown(&self) -> ShutdownFuture {
@@ -345,10 +537,21 @@ impl Workspace {
                 owned_shutdown(async move {
                     let owned = owner.lock().await.take();
                     if let Some((owner, task)) = owned {
-                        let db_result = owner.shutdown().await;
                         let task_result = task.await;
-                        db_result?;
-                        task_result?;
+                        let db_result = owner.shutdown().await;
+                        let task_result = task_result
+                            .map_err(WorkspaceError::from)
+                            .and_then(|result| result.map_err(WorkspaceError::from));
+                        match (task_result, db_result) {
+                            (Err(actor), Err(database)) => {
+                                return Err(WorkspaceError::Shutdown(format!(
+                                    "{actor}; database cleanup: {database}"
+                                )));
+                            }
+                            (Err(error), Ok(())) => return Err(error),
+                            (Ok(()), Err(error)) => return Err(error.into()),
+                            (Ok(()), Ok(())) => {}
+                        }
                     }
                     Ok(())
                 })
@@ -360,6 +563,19 @@ impl Workspace {
         self.start_shutdown()
             .await
             .map_err(|error| WorkspaceError::Shutdown(error.to_string()))
+    }
+}
+
+async fn finish_on_shutdown<T>(
+    operation: impl Future<Output = T>,
+    cancel: CancellationToken,
+    closing: &CancellationToken,
+) -> T {
+    tokio::pin!(operation);
+    tokio::select! {
+        biased;
+        () = closing.cancelled() => { cancel.cancel(); operation.await }
+        result = &mut operation => result,
     }
 }
 
@@ -376,6 +592,136 @@ mod tests {
     use rusqlite::Connection;
 
     use super::*;
+
+    async fn hold(workspace: &Workspace) -> oneshot::Sender<()> {
+        let (entered, waiting) = oneshot::channel();
+        let (release, released) = oneshot::channel();
+        assert!(
+            workspace
+                .mutations
+                .try_send(Mutation::Hold {
+                    token: CancellationToken::new(),
+                    entered,
+                    release: released
+                })
+                .is_ok()
+        );
+        waiting.await.unwrap();
+        release
+    }
+
+    async fn seed_file(workspace: &Workspace) {
+        workspace
+            .db()
+            .publish_file(
+                crate::store::FilePublication {
+                    file: crate::store::FileRow {
+                        path: workspace
+                            .root()
+                            .join("known.st")
+                            .to_string_lossy()
+                            .into_owned(),
+                        hash: stgraph_core::source::SourceSnapshot::from_utf8_bytes(Vec::new())
+                            .revision()
+                            .to_string(),
+                        index_version: 1,
+                        ..crate::store::FileRow::default()
+                    },
+                    ..crate::store::FilePublication::default()
+                },
+                CancellationToken::new(),
+            )
+            .await
+            .unwrap();
+    }
+
+    #[tokio::test]
+    async fn mutation_admission_is_bounded_and_cancelled_queued_commands_have_no_effect() {
+        let directory = tempfile::tempdir().unwrap();
+        let manager = WorkspaceManager::new(directory.path().to_path_buf());
+        let workspace = manager.get(None).await.unwrap();
+        seed_file(&workspace).await;
+        let release = hold(&workspace).await;
+        let cancel = CancellationToken::new();
+        let mut outcomes = Vec::new();
+        for _ in 0..QUEUE_CAPACITY {
+            let (reply, result) = oneshot::channel();
+            workspace.admit(&cancel).unwrap().send(Mutation::Reset {
+                token: cancel.clone(),
+                reply,
+            });
+            outcomes.push(result);
+        }
+        assert!(matches!(
+            workspace.reset(CancellationToken::new()).await,
+            Err(WorkspaceError::MutationCapacity)
+        ));
+        cancel.cancel();
+        assert!(matches!(
+            workspace.reset(cancel).await,
+            Err(WorkspaceError::Store(StoreError::Cancelled))
+        ));
+        release.send(()).unwrap();
+        for result in outcomes {
+            assert!(matches!(
+                result.await.unwrap(),
+                Err(WorkspaceError::Store(StoreError::Cancelled))
+            ));
+        }
+        assert_eq!(
+            workspace
+                .db()
+                .files(CancellationToken::new())
+                .await
+                .unwrap()
+                .len(),
+            1
+        );
+        assert!(workspace.last_stats().is_none());
+        manager.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn dropping_an_admitted_receiver_does_not_drop_the_mutation() {
+        let directory = tempfile::tempdir().unwrap();
+        let manager = WorkspaceManager::new(directory.path().to_path_buf());
+        let workspace = manager.get(None).await.unwrap();
+        seed_file(&workspace).await;
+        let release = hold(&workspace).await;
+        let (reply, receiver) = oneshot::channel();
+        workspace
+            .admit(&CancellationToken::new())
+            .unwrap()
+            .send(Mutation::Reset {
+                token: CancellationToken::new(),
+                reply,
+            });
+        drop(receiver);
+        let (reply, next) = oneshot::channel();
+        workspace
+            .admit(&CancellationToken::new())
+            .unwrap()
+            .send(Mutation::Index {
+                options: IndexOptions {
+                    file_paths: Some(Vec::new()),
+                    ..IndexOptions::default()
+                },
+                token: CancellationToken::new(),
+                progress: None,
+                reply,
+            });
+        release.send(()).unwrap();
+        assert!(!next.await.unwrap().unwrap().aborted);
+        assert!(
+            workspace
+                .db()
+                .files(CancellationToken::new())
+                .await
+                .unwrap()
+                .is_empty()
+        );
+        manager.shutdown().await.unwrap();
+    }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn shutdown_waits_for_startup_and_survives_cancelled_waiter() {

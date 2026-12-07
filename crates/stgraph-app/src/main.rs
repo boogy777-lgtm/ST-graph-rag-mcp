@@ -25,6 +25,14 @@ fn run() -> Result<(), String> {
             println!("{text}");
             Ok(())
         }
+        Action::Export { workspace, options } => {
+            let runtime = tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(2)
+                .enable_all()
+                .build()
+                .map_err(|error| error.to_string())?;
+            runtime.block_on(cli::export_workspace(workspace, options))
+        }
         Action::Serve => {
             tracing_subscriber::fmt()
                 .with_writer(std::io::stderr)

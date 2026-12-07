@@ -1,0 +1,30 @@
+{
+  "tokenizer": "tiktoken o200k_base",
+  "scope": "Compact serialized MCP tools/list plus server instructions; proxy, not provider tokenizer or end-to-end task cost",
+  "baselineRevision": "f01737183274778a2845e57c3a7043597e8eb6c4",
+  "baseline": {
+    "utf8Bytes": 8511,
+    "tokens": 2037
+  },
+  "rustTools": {
+    "utf8Bytes": 7880,
+    "tokens": 1810
+  },
+  "rustInstructions": {
+    "utf8Bytes": 215,
+    "tokens": 46
+  },
+  "tools": 21,
+  "properties": 73,
+  "propertyDescriptions": 7,
+  "changes": [
+    "Concise directive descriptions",
+    "18 visible directory selectors",
+    "Integer/range validation constraints",
+    "Removed repeated optional JSON Schema dialect tags",
+    "No outputSchema-only change; preserved JSON text result compatibility"
+  ],
+  "rustTotalTokens": 1856,
+  "deltaTokens": -181,
+  "deltaPercent": -8.89
+}

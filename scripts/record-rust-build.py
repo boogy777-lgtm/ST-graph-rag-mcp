@@ -22,7 +22,7 @@ def digest(path: Path) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Record the exact R1 development build inputs and artifact.")
+    parser = argparse.ArgumentParser(description="Record the native Rust build inputs and artifact identity.")
     parser.add_argument("binary", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--target", required=True)
@@ -43,7 +43,7 @@ def main() -> None:
         for package in metadata["packages"] if package["id"] in nodes
     ]
     report = {
-        "scope": "R1 development slice; this inventory is not a license/security audit or a full migration acceptance",
+        "scope": "Native Rust artifact build inputs and dependency inventory; functional acceptance is recorded separately",
         "revision": command("git", "rev-parse", "HEAD"),
         "target": args.target,
         "workingTree": command("git", "status", "--porcelain"),

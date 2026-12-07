@@ -15,6 +15,7 @@ axum = { version = "=0.8.9", default-features = false, features = ["http1", "jso
 bytes = { version = "=1.12.2", default-features = false, features = ["std"] }
 clap = { version = "=4.6.10", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
 futures-util = { version = "=0.3.34", default-features = false, features = ["std", "sink"] }
+getrandom = { version = "=0.4.3", default-features = false, features = ["std"] }
 include_dir = { version = "=0.7.4", default-features = false }
 jiff = { version = "=1.1.0", default-features = false, features = ["std"] }
 lsp-server = { version = "=0.10.0", default-features = false }

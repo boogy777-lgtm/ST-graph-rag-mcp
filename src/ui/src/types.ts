@@ -1,14 +1,26 @@
 /**
  * Domain types shared between UI components and the WS client.
  *
- * MUST stay in sync with `src/telemetry/domain/events.ts` on the backend.
+ * MUST stay in sync with `crates/stgraph-app/src/telemetry/events.rs`.
  * The backend serializes TelemetryEvent to JSON over WebSocket; the UI
  * consumes the same shape via `TelemetryEventSchema` runtime guards.
  */
 
 /** Backend → client notification envelope. */
 export type ServerMessage =
-	| { readonly type: "events"; readonly events: readonly TelemetryEvent[] }
+	| {
+			readonly type: "events";
+			readonly events: readonly TelemetryEvent[];
+			readonly schemaVersion?: 2;
+			readonly streamId?: string;
+	  }
+	| {
+			readonly type: "telemetry_reset";
+			readonly schemaVersion: 2;
+			readonly streamId: string;
+			readonly reason: "stream_changed";
+	  }
+	| TelemetryGap
 	| {
 			readonly type: "hello";
 			readonly serverVersion: string;
@@ -19,7 +31,68 @@ export type ServerMessage =
 export type ClientMessage = {
 	readonly type: "replay";
 	readonly sinceId: number;
+	readonly streamId?: string;
 };
+
+export interface TelemetryGap {
+	readonly type: "telemetry_gap";
+	readonly schemaVersion: 2;
+	readonly streamId: string;
+	readonly firstDroppedId: number;
+	readonly lastDroppedId: number;
+	readonly reason: "replay_overflow" | "pending_overflow" | "event_too_large";
+	readonly oldestAvailableId: number;
+	readonly newestAvailableId: number;
+}
+
+export interface RuntimeInfo {
+	readonly kind: "rust" | "bun";
+	readonly version: string;
+	readonly build?: {
+		readonly applicationVersion: string;
+		readonly revision: string;
+		readonly target: string;
+	};
+}
+
+export function runtimeInfo(event: TelemetryEvent): RuntimeInfo | null {
+	if (event.kind !== "server_started") return null;
+	if (
+		event.schemaVersion === 2 &&
+		event.runtime &&
+		typeof event.runtime === "object"
+	) {
+		const runtime = event.runtime as Record<string, unknown>;
+		if (runtime.kind !== "rust" || typeof runtime.version !== "string")
+			return null;
+		const build =
+			runtime.build && typeof runtime.build === "object"
+				? (runtime.build as Record<string, unknown>)
+				: {};
+		return {
+			kind: "rust",
+			version: runtime.version,
+			build: {
+				applicationVersion:
+					typeof build.applicationVersion === "string"
+						? build.applicationVersion
+						: "unknown",
+				revision:
+					typeof build.revision === "string" && build.revision
+						? build.revision
+						: "unknown",
+				target: typeof build.target === "string" ? build.target : "unknown",
+			},
+		};
+	}
+	if (
+		event.schemaVersion === undefined &&
+		typeof event.bunVersion === "string"
+	) {
+		return { kind: "bun", version: event.bunVersion };
+	}
+	return null;
+}
 
 /**
  * Mirrors `TelemetryEvent` from the backend. The `kind` discriminant is
@@ -27,7 +100,7 @@ export type ClientMessage = {
  * surfaces as a TS error here when we extend the discriminated switch.
  *
  * Phase 3.0: unified with the actual `EventKind` from
- * `src/telemetry/domain/events.ts`. Legacy Phase 2 kinds are kept for
+ * `crates/stgraph-app/src/telemetry/events.rs`. Legacy Phase 2 kinds are kept for
  * backward compatibility with any in-flight buffered events.
  */
 export type TelemetryEventKind =
@@ -138,11 +211,50 @@ export function parseServerMessage(raw: unknown): ServerMessage | null {
 	if (typeof raw !== "object" || raw === null) return null;
 	const v = raw as Record<string, unknown>;
 	if (v.type === "events" && Array.isArray(v.events)) {
+		if (
+			v.schemaVersion !== undefined &&
+			(v.schemaVersion !== 2 || !validStreamId(v.streamId))
+		)
+			return null;
 		const events: TelemetryEvent[] = [];
 		for (const ev of v.events) {
 			if (isTelemetryEvent(ev)) events.push(ev);
 		}
-		return { type: "events", events };
+		return v.schemaVersion === 2 && validStreamId(v.streamId)
+			? { type: "events", events, schemaVersion: 2, streamId: v.streamId }
+			: { type: "events", events };
+	}
+	if (v.schemaVersion === 2 && validStreamId(v.streamId)) {
+		if (v.type === "telemetry_reset" && v.reason === "stream_changed") {
+			return {
+				type: "telemetry_reset",
+				schemaVersion: 2,
+				streamId: v.streamId,
+				reason: "stream_changed",
+			};
+		}
+		if (
+			v.type === "telemetry_gap" &&
+			validEventId(v.firstDroppedId) &&
+			validEventId(v.lastDroppedId) &&
+			v.firstDroppedId <= v.lastDroppedId &&
+			validEventId(v.oldestAvailableId) &&
+			validEventId(v.newestAvailableId) &&
+			(v.reason === "replay_overflow" ||
+				v.reason === "pending_overflow" ||
+				v.reason === "event_too_large")
+		) {
+			return {
+				type: "telemetry_gap",
+				schemaVersion: 2,
+				streamId: v.streamId,
+				firstDroppedId: v.firstDroppedId,
+				lastDroppedId: v.lastDroppedId,
+				oldestAvailableId: v.oldestAvailableId,
+				newestAvailableId: v.newestAvailableId,
+				reason: v.reason,
+			};
+		}
 	}
 	if (v.type === "hello" && typeof v.serverVersion === "string") {
 		return {
@@ -152,6 +264,14 @@ export function parseServerMessage(raw: unknown): ServerMessage | null {
 		};
 	}
 	return null;
+}
+
+function validStreamId(value: unknown): value is string {
+	return typeof value === "string" && /^[0-9a-f]{32}$/.test(value);
+}
+
+function validEventId(value: unknown): value is number {
+	return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
 /**

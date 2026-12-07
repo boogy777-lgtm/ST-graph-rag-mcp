@@ -1,0 +1,159 @@
+{
+  "platform": "Windows-2022Server-10.0.20348-SP0",
+  "scope": "Closed SQLite backup; existing Bun v5 DB queries/no-op/edit/delete/export under Rust; explicit backup restore and original Bun queries/no-op. Source files are restored independently. No live dual writer.",
+  "artifacts": {
+    "rust": {
+      "bytes": 13615616,
+      "sha256": "da44af7efb206b395c5d4f33b0c6318db9bc1f08aceb69c75392fbe275fb95c3"
+    },
+    "bun": {
+      "bytes": 116722688,
+      "sha256": "31af3cf1a4e7470b4039aee589969742d0de06fe918a7d7580732b4f7cb67fcb"
+    },
+    "trust": {
+      "bytes": 5899264,
+      "sha256": "be8c37ba8478d075116a9bb850ca2166941bcfe755af2c6c254e64a60eedc605"
+    }
+  },
+  "database": {
+    "baselineTables": {
+      "st_diagnostics": 1,
+      "st_fields": 0,
+      "st_files": 3,
+      "st_meta": 1,
+      "st_pous": 2,
+      "st_relationships": 2,
+      "st_symbolic_references": 2,
+      "st_types": 1,
+      "st_variable_lists": 0,
+      "st_variables": 3
+    },
+    "backupSha256": "b0a162358ba3ed6f331087d2828235eaca699f456bd0fd0022a471880fe4c32d"
+  },
+  "checks": [
+    {
+      "name": "baseline/indexed-files",
+      "passed": true
+    },
+    {
+      "name": "shutdown/baseline",
+      "passed": true
+    },
+    {
+      "name": "shutdown/baseline/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/baseline/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "backup/exact-schema-rows-meta",
+      "passed": true
+    },
+    {
+      "name": "upgrade/legacy-queries",
+      "passed": true
+    },
+    {
+      "name": "upgrade/noop-indexed",
+      "passed": true
+    },
+    {
+      "name": "upgrade/noop-skipped",
+      "passed": true
+    },
+    {
+      "name": "upgrade/noop-preserves-schema-facts-timestamps",
+      "passed": true
+    },
+    {
+      "name": "upgrade/one-changed-file",
+      "passed": true
+    },
+    {
+      "name": "upgrade/one-deleted-file",
+      "passed": true
+    },
+    {
+      "name": "upgrade/remaining-source-files",
+      "passed": true
+    },
+    {
+      "name": "upgrade/changed-snapshot-persisted",
+      "passed": true
+    },
+    {
+      "name": "upgrade/export-success",
+      "passed": true,
+      "detail": {
+        "success": true,
+        "vaultPath": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\stgraph-upgrade-knno30je\\rust-vault",
+        "mode": "incremental",
+        "pousExported": 2,
+        "typesExported": 0,
+        "filesWritten": 3,
+        "filesSkipped": 0,
+        "durationMs": 103,
+        "indexWritten": true
+      }
+    },
+    {
+      "name": "upgrade/export-markdown",
+      "passed": true
+    },
+    {
+      "name": "shutdown/rust-upgrade",
+      "passed": true
+    },
+    {
+      "name": "shutdown/rust-upgrade/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/rust-upgrade/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/database-integrity",
+      "passed": true
+    },
+    {
+      "name": "shutdown/database-exclusive-write-and-rename",
+      "passed": true
+    },
+    {
+      "name": "rollback/exact-restored-schema-rows-meta",
+      "passed": true
+    },
+    {
+      "name": "rollback/legacy-query-results",
+      "passed": true
+    },
+    {
+      "name": "rollback/noop-indexed",
+      "passed": true
+    },
+    {
+      "name": "rollback/noop-skipped",
+      "passed": true
+    },
+    {
+      "name": "shutdown/bun-rollback",
+      "passed": true
+    },
+    {
+      "name": "shutdown/bun-rollback/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/bun-rollback/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "rollback/old-runtime-keeps-restored-facts",
+      "passed": true
+    }
+  ],
+  "passed": true
+}

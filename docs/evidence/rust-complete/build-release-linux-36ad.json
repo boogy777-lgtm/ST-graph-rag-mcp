@@ -1,0 +1,55 @@
+{
+  "formatVersion": 1,
+  "version": "3.0.0-rc.1",
+  "target": "x86_64-unknown-linux-gnu",
+  "profile": "release",
+  "source": {
+    "revision": "36ad8533d452293ad1b7f16abf6f69eadd70bc9b",
+    "dirty": false,
+    "cargoLockSha256": "b27a0503fee1cad6c99794136c380365bc75d05bde024cbef0467cfe65cb14ac"
+  },
+  "trust": {
+    "revision": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "gitlink": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "dirty": false,
+    "cargoLockSha256": "b0cc0b06c7cc9123e84df6fd860eecc9a541a40b7d4521b251039128b7e96256"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "bunBuildOnly": null,
+    "rustToolchainSha256": "a28f5dcc5cbeb3fe45425efaf10a4bb1a46cd22b50af04328f394b39a3fd1636"
+  },
+  "application": {
+    "path": "/workspace/scratch/1e3329c67dc2/ST-graph-rag-mcp/bin/st-graph-rag-mcp",
+    "name": "st-graph-rag-mcp",
+    "bytes": 11932776,
+    "sha256": "7887922d3dcffc5fc33c904a6c3065658f48b94877060bd816f505bb7434d361"
+  },
+  "trustLsp": {
+    "path": "/workspace/scratch/1e3329c67dc2/ST-graph-rag-mcp/bin/trust-lsp",
+    "name": "trust-lsp",
+    "bytes": 6256840,
+    "sha256": "54de694b2d3878d0efafdec44599345dbba8f7c57253be887ee30079b6177e54"
+  },
+  "ui": {
+    "lockSha256": "8d1a6b355d02fcd18d9fa556e55825f8bc49f352815114f9e3de8b9da7f70112",
+    "assets": [
+      {
+        "path": "assets/index-BisbS-nE.css",
+        "bytes": 51983,
+        "sha256": "2b8618e40ab07d2866554a35b0e728ccc551299c9c68db6e48f134a6a81bbf2b"
+      },
+      {
+        "path": "assets/index-CZ1G0yzr.js",
+        "bytes": 468516,
+        "sha256": "4c2d269d5daa4b2060142ccb599e3cfcf3aa7e985e7b61cbea1592a438946011"
+      },
+      {
+        "path": "index.html",
+        "bytes": 501,
+        "sha256": "0794fad028650d3df652bfb4ca3f8c83b9412eabd90f28722fec2e415ce33d07"
+      }
+    ]
+  }
+}

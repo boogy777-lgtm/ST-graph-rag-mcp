@@ -1,0 +1,175 @@
+{
+  "passed": 624,
+  "failed": 3,
+  "artifactBytes": 13615616,
+  "failures": [
+    {
+      "name": "paired/full/st_symbolic_references",
+      "passed": false,
+      "expected": [
+        {
+          "id": "st:rel:call:$WORKSPACE\\main.st:Main:CHILD:5",
+          "from_id": "st:$WORKSPACE\\main.st:Main",
+          "target_name": "Child",
+          "target_kind": "pou",
+          "target_file": "c:\\users\\runneradmin\\appdata\\local\\temp\\st-product-paired-bun-6pdf9yx9\\_common.st",
+          "type": "CALLS",
+          "file_path": "$WORKSPACE\\main.st",
+          "line": 5,
+          "metadata": {
+            "context": "lsp_callHierarchy"
+          }
+        },
+        {
+          "id": "st:rel:uses-type:st:$WORKSPACE\\main.st:Main:CHILD",
+          "from_id": "st:$WORKSPACE\\main.st:Main",
+          "target_name": "Child",
+          "target_kind": "any",
+          "target_file": null,
+          "type": "USES_TYPE",
+          "file_path": "$WORKSPACE\\main.st",
+          "line": 3,
+          "metadata": null
+        }
+      ],
+      "actual": [
+        {
+          "id": "st:rel:call:$WORKSPACE\\main.st:Main:CHILD:5",
+          "from_id": "st:$WORKSPACE\\main.st:Main",
+          "target_name": "Child",
+          "target_kind": "pou",
+          "target_file": "c:\\users\\runneradmin\\appdata\\local\\temp\\st-product-paired-rust-ztsyfic3\\_common.st",
+          "type": "CALLS",
+          "file_path": "$WORKSPACE\\main.st",
+          "line": 5,
+          "metadata": {
+            "context": "lsp_callHierarchy"
+          }
+        },
+        {
+          "id": "st:rel:uses-type:st:$WORKSPACE\\main.st:Main:CHILD",
+          "from_id": "st:$WORKSPACE\\main.st:Main",
+          "target_name": "Child",
+          "target_kind": "any",
+          "target_file": null,
+          "type": "USES_TYPE",
+          "file_path": "$WORKSPACE\\main.st",
+          "line": 3,
+          "metadata": null
+        }
+      ]
+    },
+    {
+      "name": "paired/edit/st_symbolic_references",
+      "passed": false,
+      "expected": [
+        {
+          "id": "st:rel:call:$WORKSPACE\\main.st:Main:CHILD:5",
+          "from_id": "st:$WORKSPACE\\main.st:Main",
+          "target_name": "Child",
+          "target_kind": "pou",
+          "target_file": "c:\\users\\runneradmin\\appdata\\local\\temp\\st-product-paired-bun-6pdf9yx9\\_common.st",
+          "type": "CALLS",
+          "file_path": "$WORKSPACE\\main.st",
+          "line": 5,
+          "metadata": {
+            "context": "lsp_callHierarchy"
+          }
+        },
+        {
+          "id": "st:rel:uses-type:st:$WORKSPACE\\main.st:Main:CHILD",
+          "from_id": "st:$WORKSPACE\\main.st:Main",
+          "target_name": "Child",
+          "target_kind": "any",
+          "target_file": null,
+          "type": "USES_TYPE",
+          "file_path": "$WORKSPACE\\main.st",
+          "line": 3,
+          "metadata": null
+        }
+      ],
+      "actual": [
+        {
+          "id": "st:rel:call:$WORKSPACE\\main.st:Main:CHILD:5",
+          "from_id": "st:$WORKSPACE\\main.st:Main",
+          "target_name": "Child",
+          "target_kind": "pou",
+          "target_file": "c:\\users\\runneradmin\\appdata\\local\\temp\\st-product-paired-rust-ztsyfic3\\_common.st",
+          "type": "CALLS",
+          "file_path": "$WORKSPACE\\main.st",
+          "line": 5,
+          "metadata": {
+            "context": "lsp_callHierarchy"
+          }
+        },
+        {
+          "id": "st:rel:uses-type:st:$WORKSPACE\\main.st:Main:CHILD",
+          "from_id": "st:$WORKSPACE\\main.st:Main",
+          "target_name": "Child",
+          "target_kind": "any",
+          "target_file": null,
+          "type": "USES_TYPE",
+          "file_path": "$WORKSPACE\\main.st",
+          "line": 3,
+          "metadata": null
+        }
+      ]
+    },
+    {
+      "name": "paired/delete/st_symbolic_references",
+      "passed": false,
+      "expected": [
+        {
+          "id": "st:rel:call:$WORKSPACE\\main.st:Main:CHILD:5",
+          "from_id": "st:$WORKSPACE\\main.st:Main",
+          "target_name": "Child",
+          "target_kind": "pou",
+          "target_file": "c:\\users\\runneradmin\\appdata\\local\\temp\\st-product-paired-bun-6pdf9yx9\\_common.st",
+          "type": "CALLS",
+          "file_path": "$WORKSPACE\\main.st",
+          "line": 5,
+          "metadata": {
+            "context": "lsp_callHierarchy"
+          }
+        },
+        {
+          "id": "st:rel:uses-type:st:$WORKSPACE\\main.st:Main:CHILD",
+          "from_id": "st:$WORKSPACE\\main.st:Main",
+          "target_name": "Child",
+          "target_kind": "any",
+          "target_file": null,
+          "type": "USES_TYPE",
+          "file_path": "$WORKSPACE\\main.st",
+          "line": 3,
+          "metadata": null
+        }
+      ],
+      "actual": [
+        {
+          "id": "st:rel:call:$WORKSPACE\\main.st:Main:CHILD:5",
+          "from_id": "st:$WORKSPACE\\main.st:Main",
+          "target_name": "Child",
+          "target_kind": "pou",
+          "target_file": "c:\\users\\runneradmin\\appdata\\local\\temp\\st-product-paired-rust-ztsyfic3\\_common.st",
+          "type": "CALLS",
+          "file_path": "$WORKSPACE\\main.st",
+          "line": 5,
+          "metadata": {
+            "context": "lsp_callHierarchy"
+          }
+        },
+        {
+          "id": "st:rel:uses-type:st:$WORKSPACE\\main.st:Main:CHILD",
+          "from_id": "st:$WORKSPACE\\main.st:Main",
+          "target_name": "Child",
+          "target_kind": "any",
+          "target_file": null,
+          "type": "USES_TYPE",
+          "file_path": "$WORKSPACE\\main.st",
+          "line": 3,
+          "metadata": null
+        }
+      ]
+    }
+  ]
+}

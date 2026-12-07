@@ -37,17 +37,25 @@ interface GraphFilters {
 
 export function GraphCanvas({
 	theme = "dark",
+	snapshotVersion = 0,
 }: {
 	theme?: "light" | "dark";
+	snapshotVersion?: number;
 }): ReactElement {
 	return (
 		<ReactFlowProvider>
-			<GraphExplorer theme={theme} />
+			<GraphExplorer theme={theme} snapshotVersion={snapshotVersion} />
 		</ReactFlowProvider>
 	);
 }
 
-function GraphExplorer({ theme }: { theme: "light" | "dark" }): ReactElement {
+function GraphExplorer({
+	theme,
+	snapshotVersion,
+}: {
+	theme: "light" | "dark";
+	snapshotVersion: number;
+}): ReactElement {
 	const graph = useGraphStore();
 	const [filters, setFilters] = useState(readFilters);
 	const [page, setPage] = useState(0);
@@ -57,15 +65,15 @@ function GraphExplorer({ theme }: { theme: "light" | "dark" }): ReactElement {
 	const { fetchGraph, cancelFetch } = graph;
 
 	useEffect(() => {
-		void fetchGraph();
+		void fetchGraph(snapshotVersion);
 		const interval = setInterval(() => {
-			if (!document.hidden) void fetchGraph();
+			if (!document.hidden) void fetchGraph(snapshotVersion);
 		}, 10_000);
 		return () => {
 			clearInterval(interval);
 			cancelFetch();
 		};
-	}, [fetchGraph, cancelFetch]);
+	}, [fetchGraph, cancelFetch, snapshotVersion]);
 	useEffect(() => {
 		const sync = () => {
 			setFilters(readFilters());

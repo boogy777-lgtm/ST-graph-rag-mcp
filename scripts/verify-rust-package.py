@@ -66,7 +66,7 @@ def native_dependencies(binary: Path) -> dict:
                       and not name.startswith(("api-ms-win-core-", "ext-ms-win-"))]
         return {"format": "PE", "tool": "dumpbin /DEPENDENTS", "imports": imports,
                 "unexpected": unexpected, "raw": raw,
-                "contract": "Windows system DLLs only; static MSVC CRT and bundled SQLite"}
+                "contract": "Windows system DLLs only; static MSVC CRT"}
     if platform.system() == "Linux":
         raw = command("readelf", "--dynamic", str(binary))
         imports = sorted(set(re.findall(r"\(NEEDED\).*\[([^]]+)\]", raw)))
@@ -86,19 +86,19 @@ def native_dependencies(binary: Path) -> dict:
                 "unresolved": "not found" in resolution, "raw": raw,
                 "searchPaths": search_paths, "outsideSystem": outside_system,
                 "resolution": resolution, "requiredGlibc": glibc[-1] if glibc else None,
-                "contract": "GNU system libraries only; SQLite is linked into the executable"}
+                "contract": "GNU system libraries only"}
     raise RuntimeError(f"Unsupported package evidence platform: {platform.system()}")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Verify native imports and isolated R1 binary packaging.")
+    parser = argparse.ArgumentParser(description="Verify native imports and isolated native application launch.")
     parser.add_argument("binary", type=Path)
     parser.add_argument("--evidence", type=Path, required=True)
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
     expected_version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
     report = {
-        "scope": "R1 native dependency/package gate; not the complete product release or security audit",
+        "scope": "Native dependency and isolated application launch gate; full product acceptance is recorded separately",
         "checkoutRevision": command("git", "rev-parse", "HEAD"),
         "provenance": "checkout revision is contextual; CI must build this artifact first and retain its SHA-256",
         "workingTree": command("git", "status", "--porcelain"),

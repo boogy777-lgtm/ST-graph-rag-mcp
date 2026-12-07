@@ -1,0 +1,48 @@
+{
+  "checks": [
+    {
+      "name": "mismatched-revision",
+      "passed": true,
+      "error": "trust-platform is at bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; this application requires aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. No reset was performed; use a clean checkout of the recorded gitlink"
+    },
+    {
+      "name": "dirty-pinned",
+      "passed": true,
+      "error": "trust-platform has local changes. No files were reset or overwritten; preserve those changes and build from a clean checkout of the pinned revision"
+    },
+    {
+      "name": "untracked-pinned",
+      "passed": true,
+      "error": "trust-platform has local changes. No files were reset or overwritten; preserve those changes and build from a clean checkout of the pinned revision"
+    },
+    {
+      "name": "clean-exact-pin-accepted-without-mutation",
+      "passed": true
+    },
+    {
+      "name": "uninitialized-nonempty-preserved",
+      "passed": true
+    },
+    {
+      "name": "archive-rejects-traversal",
+      "passed": true
+    },
+    {
+      "name": "archive-rejects-windows-drive",
+      "passed": true
+    },
+    {
+      "name": "archive-rejects-backslash",
+      "passed": true
+    },
+    {
+      "name": "archive-rejects-duplicate-case",
+      "passed": true
+    },
+    {
+      "name": "archive-rejects-symlink",
+      "passed": true
+    }
+  ],
+  "passed": true
+}

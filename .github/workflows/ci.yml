@@ -2,130 +2,19 @@ name: CI
 
 on:
   push:
-    branches: [ "main", "migration/*", "v3.*" ]
+    branches: [main, "migration/rust-r1-continuation", "v3.*"]
   pull_request:
-    branches: [ "main", "v3.*" ]
+    branches: [main, "v3.*"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: native-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build-and-test:
-    name: Build & Test on Windows
-    runs-on: windows-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          persist-credentials: false
-
-      - name: Record source revisions
-        id: source
-        shell: pwsh
-        run: |
-          $sha = git rev-parse HEAD
-          $lsp = git -C trust-platform rev-parse HEAD
-          "sha=$sha" >> $env:GITHUB_OUTPUT
-          "lsp=$lsp" >> $env:GITHUB_OUTPUT
-          Write-Host "Source: $sha; trust-platform: $lsp"
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Install Dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Type Check
-        run: bun run typecheck
-
-      - name: Lint & Format Check
-        run: bun run lint
-
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Rust cache
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: trust-platform -> target
-
-      - name: Build pinned Rust binaries
-        working-directory: trust-platform
-        run: cargo build --locked --release -p trust-lsp -p trust-hir-cli
-
-      - name: Stage Rust binaries for integration tests
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force bin | Out-Null
-          Copy-Item trust-platform/target/release/trust-lsp.exe bin/ -Force
-          Copy-Item trust-platform/target/release/trust-hir-cli.exe bin/ -Force
-
-      - name: Run Tests
-        run: bun run test
-
-      - name: Build
-        run: bun run build
-
-      - name: Smoke Test
-        run: bun run smoke
-
-      - name: Stage verified Windows build
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force dist-ci | Out-Null
-          foreach ($binary in @("trust-lsp.exe", "trust-hir-cli.exe", "st-graph-rag-mcp.exe")) {
-            Copy-Item "bin/$binary" dist-ci/ -ErrorAction Stop
-          }
-          Copy-Item README.md, LICENSE, CHANGELOG.md, opencode.json dist-ci/ -ErrorAction Stop
-          @(
-            "ST-Graph-RAG-MCP: ${{ steps.source.outputs.sha }}"
-            "trust-platform: ${{ steps.source.outputs.lsp }}"
-          ) | Set-Content dist-ci/BUILD.txt
-
-      - name: Upload Windows build
-        uses: actions/upload-artifact@v4
-        with:
-          name: st-graph-rag-mcp-windows-${{ steps.source.outputs.sha }}
-          path: dist-ci/
-          if-no-files-found: error
-          retention-days: 14
-
-  dashboard-checks:
-    name: Dashboard interaction & accessibility
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: src/ui
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-      - name: Install UI dependencies
-        run: bun install --frozen-lockfile
-      - name: UI state regression tests
-        run: bun run test:unit
-      - name: Build dashboard
-        run: bun run build
-      - name: Install Chromium
-        run: bunx playwright install --with-deps chromium
-      - name: Browser interaction and accessibility tests
-        run: bun run test:e2e
-      - name: Upload dashboard review evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dashboard-review-${{ github.sha }}
-          path: |
-            src/ui/playwright-report/
-            src/ui/test-results/
-          if-no-files-found: warn
-          retention-days: 14
+  native-product:
+    name: Verify native Windows and Linux product
+    uses: ./.github/workflows/rust-ci.yml
