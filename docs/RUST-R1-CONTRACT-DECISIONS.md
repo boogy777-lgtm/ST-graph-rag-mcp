@@ -1,6 +1,6 @@
 # R1: наблюдаемые контракты и решения по совместимости
 
-Дата: 7 декабря 2026 года. **Статус: R1 выполняется; этот документ не закрывает R1 или функциональную матрицу.**
+Дата: 7 декабря 2026 года. **Статус: контрактная часть R1 завершена; работающий срез подтверждён Windows/Linux CI. Выбранные решения не закрывают последующую реализацию всех строк функциональной матрицы.** Итоговые доказательства: [CI evidence](evidence/rust-r1/ci-47757105494/README.md).
 
 Реестр требований остаётся в [RUST-PARITY-MATRIX.md](RUST-PARITY-MATRIX.md). Здесь записаны наблюдения Bun corpus и выбранные контракты последующей реализации. «Контракт выбран» и «функция реализована/проверена» — разные состояния. Полный интерфейс, индексирование, экспорт и переключение поставки остаются в R2–R6 согласно [основному плану](RUST-MIGRATION-PLAN.md).
 
@@ -76,4 +76,4 @@ bun scripts/capture-rust-baseline.ts
 
 Дополнительный [source corpus](../test/fixtures/rust-migration/source-snapshots.json) содержит 35 реальных Bun случаев decoding/hash/UTF-16; Rust source tests сравнивают их без нормализации текста. [Framing corpus](../test/fixtures/rust-migration/mcp-framing.json) отделяет прежнее поведение от двух выбранных transport deltas. Signal/EOF с открытым input и заблокированным output проверяется на отдельном executable, а не только на mock transport.
 
-Пробы целевого поиска/пагинации доказывают выбранные механизмы, но не публикуют несуществующий search/get_graph. Real Trust, полный набор 21 tool/resources, индексирование, export recovery, telemetry stress и Rust browser suite остаются этапами R2–R5. Точные актуальные CI revision/hash и результаты Windows/Linux находятся в PR №5 и его artifacts; исторические Linux evidence не переписываются под новый бинарник.
+Пробы целевого поиска/пагинации доказывают выбранные механизмы, но не публикуют несуществующий search/get_graph. Real Trust, полный набор 21 tool/resources, индексирование, export recovery, telemetry stress и Rust browser suite остаются этапами R2–R5. Итоговые checkout SHA, binary hash и результаты Windows/Linux R1 сохранены в [CI evidence](evidence/rust-r1/ci-47757105494/README.md); исторические Linux evidence не переписываются под новый бинарник.

@@ -1,8 +1,8 @@
 # Основной план миграции ST Graph RAG на Rust
 
-Дата: 7 декабря 2026 года. **Статус: R1 выполняется; создан первый работающий Rust-срез. Полная миграция и приёмка R1 ещё не завершены.**
+Дата: 7 декабря 2026 года. **Статус: R1 завершён как этап контрактов и работающего вертикального среза. Следующий этап — R2; полная миграция и приёмка продукта продолжаются.**
 
-Текущий результат, команды проверки и оставшиеся gates описаны в [RUST-R1-IMPLEMENTATION.md](RUST-R1-IMPLEMENTATION.md). Реализованы четыре MCP tools, SQLite owner и миграции, embedded HTTP UI, основы LSP transport/process и внешний replay baseline. Production остаётся TypeScript/Bun до R5/R6.
+Результат R1, команды проверки и границы реализованного интерфейса описаны в [RUST-R1-IMPLEMENTATION.md](RUST-R1-IMPLEMENTATION.md); итоговые Windows/Linux отчёты сохранены в [CI evidence](evidence/rust-r1/ci-47757105494/README.md). Работают четыре MCP tools и один ресурс, SQLite owner и миграции, embedded HTTP UI, source snapshot, MCP/LSP transport и управляемое завершение процессов. Production остаётся TypeScript/Bun до R5/R6.
 
 Этот документ заменяет [план Go](GO-MIGRATION-PLAN.md). Go-документы сохраняются как история рассмотренной альтернативы и не задают следующие работы. Действующий сервер до завершения миграции остаётся TypeScript/Bun. Подготовленный ранее единый CLI используется как исходный контракт Rust-переноса.
 

@@ -1,0 +1,131 @@
+# Excerpt from GitHub Actions job 146422857657
+# Run: https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47757105494
+# Checkout: 2ae8e1ccd6dd5d81674c174d202a5c58458ae0fd (PR merge)
+# Unmodified matching cargo test log lines; all test-result blocks included.
+
+2026-12-07T05:33:37.3754632Z     Finished `test` profile [unoptimized + debuginfo] target(s) in 10.74s
+2026-12-07T05:33:37.3899211Z      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/build/stgraph-app/7b0523a565b067bc/out/stgraph_app-7b0523a565b067bc)
+2026-12-07T05:33:37.3915387Z running 20 tests
+2026-12-07T05:33:37.3919984Z test lsp::requests::tests::rejects_before_the_library_counter_can_overflow ... ok
+2026-12-07T05:33:37.3923109Z test cli::stdio::tests::cancellation_wakes_writer_blocked_by_client_backpressure ... ok
+2026-12-07T05:33:37.3924224Z test cli::stdio::tests::broken_output_cancels_service_and_retains_failure ... ok
+2026-12-07T05:33:37.3925245Z test cli::tests::worker_failure_is_not_reported_as_normal_service_shutdown ... ok
+2026-12-07T05:33:37.3927669Z test mcp::wire::tests::eof_drops_unterminated_frame_and_any_oversized_tail ... ok
+2026-12-07T05:33:37.3928847Z test mcp::wire::tests::exact_limit_is_accepted_and_one_extra_byte_is_dropped_before_next_request ... ok
+2026-12-07T05:33:37.4037022Z test mcp::wire::tests::cancelling_partial_receive_preserves_frame_and_following_request ... ok
+2026-12-07T05:33:37.4041382Z test source::tests::byte_limit_is_enforced_by_reads_without_trusting_file_metadata ... ok
+2026-12-07T05:33:37.4052770Z test source::tests::failed_partial_read_never_yields_a_source_revision ... ok
+2026-12-07T05:33:37.4068343Z test mcp::wire::tests::captured_small_frames_keep_legacy_behavior_and_explicit_scalar_correction ... ok
+2026-12-07T05:33:37.4200777Z test store::tests::active_sql_cancellation_rolls_back_and_cannot_poison_next_job ... ok
+2026-12-07T05:33:37.4222174Z test store::tests::cancellation_after_commit_preserves_success ... ok
+2026-12-07T05:33:37.4302264Z test mcp::wire::tests::oversized_fragment_stream_is_drained_with_bounded_buffer_and_recovers ... ok
+2026-12-07T05:33:37.4322673Z test store::tests::dropped_receiver_does_not_cancel_accepted_transaction ... ok
+2026-12-07T05:33:37.4341089Z test store::tests::foreign_keys_reject_invalid_ownership_without_poisoning_connection ... ok
+2026-12-07T05:33:37.4355668Z test mcp::wire::tests::output_close_deadline_covers_lock_acquisition_and_blocked_flush ... ok
+2026-12-07T05:33:37.4453328Z test store::tests::queued_and_pre_admission_cancellation_do_not_execute_work ... ok
+2026-12-07T05:33:37.4486431Z test store::tests::shutdown_cancels_active_sql_rejects_queue_and_joins_with_live_handles ... ok
+2026-12-07T05:33:37.4488331Z test workspace::tests::shutdown_failure_is_shared_and_database_is_still_closed ... ok
+2026-12-07T05:33:37.5012413Z test workspace::tests::shutdown_waits_for_startup_and_survives_cancelled_waiter ... ok
+2026-12-07T05:33:37.5014431Z test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+2026-12-07T05:33:37.5021678Z      Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/build/stgraph-app/77e5c763e92612a0/out/st_graph_rag_mcp-77e5c763e92612a0)
+2026-12-07T05:33:37.5034790Z running 0 tests
+2026-12-07T05:33:37.5035624Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-07T05:33:37.5037780Z      Running tests/dependency_mechanisms.rs (target/x86_64-unknown-linux-gnu/debug/build/stgraph-app/f8021715124badd0/out/dependency_mechanisms-f8021715124badd0)
+2026-12-07T05:33:37.5053526Z running 8 tests
+2026-12-07T05:33:37.5058989Z test file_urls_round_trip_unicode_spaces_and_fragment_characters ... ok
+2026-12-07T05:33:37.5066570Z test file_walk_returns_real_files_and_does_not_follow_symlink_targets ... ok
+2026-12-07T05:33:37.5072837Z test no_clobber_preserves_existing_bytes_and_returns_staged_file ... ok
+2026-12-07T05:33:37.5078097Z test selected_clap_features_parse_optional_serve_and_typed_export_options ... ok
+2026-12-07T05:33:37.5079291Z test tower_body_limit_rejects_oversized_content_with_or_without_length_header ... ok
+2026-12-07T05:33:37.5080367Z test typed_markdown_template_keeps_literal_source_characters ... ok
+2026-12-07T05:33:37.5082758Z test same_directory_replacement_preserves_siblings_and_failed_targets ... ok
+2026-12-07T05:33:37.5107051Z test regex_case_unicode_syntax_and_compilation_budgets_are_explicit ... ok
+2026-12-07T05:33:37.5108102Z test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2026-12-07T05:33:37.5112475Z      Running tests/http_lifecycle.rs (target/x86_64-unknown-linux-gnu/debug/build/stgraph-app/2825749c517e3c52/out/http_lifecycle-2825749c517e3c52)
+2026-12-07T05:33:37.5125810Z running 8 tests
+2026-12-07T05:33:37.5133683Z test cancelled_application_requests_have_no_workspace_creation_effects ... ok
+2026-12-07T05:33:37.5668327Z test cancelled_shutdown_waiter_does_not_abandon_discovery_cleanup ... ok
+2026-12-07T05:33:37.5689230Z test http_serves_health_and_stops_cleanly_after_a_real_connection ... ok
+2026-12-07T05:33:37.5693145Z test discovery_parent_file_failure_preserves_existing_bytes ... ok
+2026-12-07T05:33:37.5719660Z test http_shutdown_restores_previous_port_files_and_releases_listener ... ok
+2026-12-07T05:33:37.5772341Z test partial_discovery_publication_restores_previous_port_and_retains_foreign_directory ... ok
+2026-12-07T05:33:37.5795817Z test partial_publication_removes_new_owned_port_file_and_successful_stop_removes_both ... ok
+2026-12-07T05:33:37.5815002Z test shutdown_preserves_foreign_replacements_of_discovery_files ... ok
+2026-12-07T05:33:37.5815953Z test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+2026-12-07T05:33:37.5821056Z      Running tests/lsp_process.rs (target/x86_64-unknown-linux-gnu/debug/build/stgraph-app/6edac7a853bd959a/out/lsp_process-6edac7a853bd959a)
+2026-12-07T05:33:37.5836005Z running 4 tests
+2026-12-07T05:33:37.6931114Z test already_exited_child_is_reaped_without_waiting_for_protocol_deadline ... ok
+2026-12-07T05:33:37.6939859Z test shutdown_handles_server_requests_and_joins_bounded_stderr ... ok
+2026-12-07T05:33:37.6956779Z test protocol_error_and_rejected_shutdown_still_reap_owned_child ... ok
+2026-12-07T05:33:38.0963802Z      Running tests/lsp_protocol.rs (target/x86_64-unknown-linux-gnu/debug/build/stgraph-app/f782bc88fa001cd1/out/lsp_protocol-f782bc88fa001cd1)
+2026-12-07T05:33:38.0965414Z test unresponsive_child_is_killed_and_reaped_before_success ... ok
+2026-12-07T05:33:38.0967043Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+2026-12-07T05:33:38.0978375Z running 13 tests
+2026-12-07T05:33:38.0993590Z test bounded_admission_duplicates_and_close_are_explicit ... ok
+2026-12-07T05:33:38.1007416Z test deadlines_cancellation_late_replies_and_next_request_remain_isolated ... ok
+2026-12-07T05:33:38.1008727Z test encoder_leaves_destination_unchanged_when_body_exceeds_budget ... ok
+2026-12-07T05:33:38.1009875Z test encoder_uses_utf8_bytes_and_required_jsonrpc_version ... ok
+2026-12-07T05:33:38.1010962Z test eof_distinguishes_clean_close_from_partial_header_and_body ... ok
+2026-12-07T05:33:38.1012319Z test incoming_and_outgoing_with_numeric_zero_or_string_zero_never_collide ... ok
+2026-12-07T05:33:38.1013584Z test invalid_headers_are_rejected_without_panics_or_length_truncation ... ok
+2026-12-07T05:33:38.1014814Z test lsp_positions_cross_the_core_boundary_without_byte_or_scalar_narrowing ... ok
+2026-12-07T05:33:38.1015927Z test malformed_envelopes_do_not_become_notifications ... ok
+2026-12-07T05:33:38.1017007Z test previous_generation_cannot_finish_or_cancel_new_numeric_zero ... ok
+2026-12-07T05:33:38.1032937Z      Running tests/mcp_contract.rs (target/x86_64-unknown-linux-gnu/debug/build/stgraph-app/8b86e1e05f4288ab/out/mcp_contract-8b86e1e05f4288ab)
+2026-12-07T05:33:38.1034281Z test rejects_oversized_length_before_reserving_body_memory ... ok
+2026-12-07T05:33:38.1035592Z test response_at_deadline_is_timeout_even_before_expiry_poll ... ok
+2026-12-07T05:33:38.1036637Z test all_frame_split_points_and_coalesced_messages_decode ... ok
+2026-12-07T05:33:38.1037809Z test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-07T05:33:38.1044288Z running 4 tests
+2026-12-07T05:33:38.1104515Z test sdk_keeps_nonempty_legacy_resource_templates_in_the_same_list_result ... ok
+2026-12-07T05:33:38.1106976Z test sdk_preserves_progress_zero_and_string_and_omits_progress_without_token ... ok
+2026-12-07T05:33:38.1214673Z test real_handler_keeps_legacy_result_envelope_on_old_and_current_protocols ... ok
+2026-12-07T05:33:38.1407585Z test legacy_transport_distinguishes_omitted_and_malformed_arguments_and_recovers ... ok
+2026-12-07T05:33:38.1413351Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+2026-12-07T05:33:38.1416766Z      Running tests/source_contract.rs (target/x86_64-unknown-linux-gnu/debug/build/stgraph-app/2f4d8be3b1c8a403/out/source_contract-2f4d8be3b1c8a403)
+2026-12-07T05:33:38.1429368Z running 5 tests
+2026-12-07T05:33:38.1462895Z test file_reader_limits_raw_bytes_before_decoding_and_rejects_missing_sources ... ok
+2026-12-07T05:33:38.1512619Z test a_source_revision_stays_attached_to_the_read_bytes_after_path_changes ... ok
+2026-12-07T05:33:38.1542650Z test revision_identifies_decoded_source_and_never_switches_to_raw_byte_hashing ... ok
+2026-12-07T05:33:38.1558375Z test source_decoding_does_not_depend_on_file_read_chunk_boundaries ... ok
+2026-12-07T05:33:38.1573735Z test immutable_source_and_file_reader_match_actual_bun_decoding_hash_and_positions ... ok
+2026-12-07T05:33:38.1575168Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2026-12-07T05:33:38.1578934Z      Running tests/store_contract.rs (target/x86_64-unknown-linux-gnu/debug/build/stgraph-app/84b0c86f367aeb4d/out/store_contract-84b0c86f367aeb4d)
+2026-12-07T05:33:38.1591808Z running 7 tests
+2026-12-07T05:33:38.1627173Z test failed_startup_returns_error_and_zero_capacity_is_rejected ... ok
+2026-12-07T05:33:38.1864248Z test failed_migration_does_not_publish_partial_schema_or_legacy_cleanup ... ok
+2026-12-07T05:33:38.2028932Z test legacy_migration_preserves_rows_metadata_and_is_idempotent ... ok
+2026-12-07T05:33:38.2202972Z test unavailable_legacy_vec0_is_reported_without_losing_current_schema ... ok
+2026-12-07T05:33:38.2793175Z test queries_preserve_exact_lookup_directions_nulls_and_self_reference_duplicates ... ok
+2026-12-07T05:33:38.2965023Z test actual_sqlite_profile_and_backup_include_wal_data_and_do_not_clobber ... ok
+2026-12-07T05:33:38.3151502Z test reset_is_atomic_preserves_metadata_and_releases_windows_handles ... ok
+2026-12-07T05:33:38.3166913Z      Running tests/target_contracts.rs (target/x86_64-unknown-linux-gnu/debug/build/stgraph-app/39f12d8fa6835be8/out/target_contracts-39f12d8fa6835be8)
+2026-12-07T05:33:38.3168771Z test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+2026-12-07T05:33:38.3183157Z running 6 tests
+2026-12-07T05:33:38.3220744Z test reference_probe_graph_cursor_grammar_keeps_safe_offsets_and_rejects_junk ... ok
+2026-12-07T05:33:38.3293194Z test reference_probe_filters_precede_limit_and_binary_exact_resolve_precedes_regex ... ok
+2026-12-07T05:33:38.3353701Z test reference_probe_native_like_limit_counts_prepared_pattern_bytes ... ok
+2026-12-07T05:33:38.3354747Z test reference_probe_sqlite_union_binary_order_and_shared_pagination_match_fixtures ... ok
+2026-12-07T05:33:38.3646814Z test reference_probe_selected_sqlite_and_regex_engines_match_four_mode_fixtures ... ok
+2026-12-07T05:33:38.7419516Z test reference_probe_regex_syntax_and_budgets_are_errors_without_like_fallback ... ok
+2026-12-07T05:33:38.7420400Z test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+2026-12-07T05:33:38.7437356Z      Running tests/workspace_contract.rs (target/x86_64-unknown-linux-gnu/debug/build/stgraph-app/0488493c5db3a5a4/out/workspace_contract-0488493c5db3a5a4)
+2026-12-07T05:33:38.7453731Z running 5 tests
+2026-12-07T05:33:38.7669384Z test symlink_aliases_share_owner_but_keep_distinct_logical_prefixes ... ok
+2026-12-07T05:33:38.7682211Z test logical_paths_survive_canonical_keys_and_missing_directory_creation ... ok
+2026-12-07T05:33:38.7699497Z test concurrent_open_returns_one_owner_and_shutdown_closes_all_live_handles ... ok
+2026-12-07T05:33:38.7714996Z test failed_startups_can_retry_and_do_not_consume_workspace_capacity ... ok
+2026-12-07T05:33:38.8216390Z test workspace_capacity_is_bounded_and_closed_manager_has_no_new_filesystem_effects ... ok
+2026-12-07T05:33:38.8217863Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+2026-12-07T05:33:38.8222685Z      Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/build/stgraph-core/627fa9dfe21e0239/out/stgraph_core-627fa9dfe21e0239)
+2026-12-07T05:33:38.8235171Z running 3 tests
+2026-12-07T05:33:38.8238581Z test source::tests::every_representable_boundary_round_trips ... ok
+2026-12-07T05:33:38.8239420Z test source::tests::invalid_positions_do_not_silently_clamp_or_panic ... ok
+2026-12-07T05:33:38.8240467Z test source::tests::utf16_bom_cyrillic_non_bmp_and_crlf_have_exact_coordinates ... ok
+2026-12-07T05:33:38.8241725Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-07T05:33:38.8242786Z    Doc-tests stgraph_app
+2026-12-07T05:33:38.9257867Z running 0 tests
+2026-12-07T05:33:38.9258610Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-07T05:33:38.9275978Z    Doc-tests stgraph_core
+2026-12-07T05:33:38.9459942Z running 0 tests
+2026-12-07T05:33:38.9460564Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

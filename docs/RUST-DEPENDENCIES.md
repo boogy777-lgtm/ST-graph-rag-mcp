@@ -1,6 +1,6 @@
 # Основной стек Rust-бэкенда
 
-Дата исследования: 7 декабря 2026 года. Статус: точные версии разрешены в Cargo.lock; первый срез и библиотечные проверки собраны на Linux. Windows и полный продукт проверяются отдельно; [состояние R1](RUST-R1-IMPLEMENTATION.md).
+Дата исследования: 7 декабря 2026 года. Статус: точные версии разрешены в Cargo.lock; механизмы R1 и работающий вертикальный срез проверены на Windows/Linux. Build/dependency inventory, SQLite compile options, native imports и measured artifacts сохранены в [CI evidence](evidence/rust-r1/ci-47757105494/README.md). Полная реализация продукта и security/license audit поставки продолжаются; [состояние миграции](RUST-R1-IMPLEMENTATION.md).
 
 База сравнения — [`85296773d02bd1dd9ac0df482e27b785be55faa1`](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/commit/85296773d02bd1dd9ac0df482e27b785be55faa1), уже с единым Bun executable. Связанные документы: [план миграции](RUST-MIGRATION-PLAN.md), [архитектура](RUST-BACKEND-ARCHITECTURE.md), [матрица полного функционального соответствия](RUST-PARITY-MATRIX.md).
 
@@ -168,6 +168,8 @@ Windows replacement, открытый target, диск без места и пр
 В R1 фиксируются выбранные toolchain/targets, `Cargo.lock`, фактическое feature tree и compile options SQLite. Последующие проверки используют `--locked`; `--frozen` применим после подготовки доступного cache/vendor. Две версии native SQLite binding с одним Cargo `links` не должны скрыто появиться из добавленного альтернативного driver. Licenses и notices собираются из реально разрешённых пакетов, а не только прямой таблицы. [Cargo reproducibility](https://doc.rust-lang.org/cargo/commands/cargo-build.html#manifest-options), [cargo-deny](https://embarkstudios.github.io/cargo-deny/).
 
 ### Условия подтверждения выбранного стека
+
+Следующие условия относятся к полной реализации и выпуску Rust-бэкенда в R2–R6. Завершение R1 подтверждает механизмы и ограниченный работающий срез; перечисленные ниже продуктовые возможности сохраняют свои этапы приёмки.
 
 1. **MCP:** compiled stdio handshake, все tools, advertised/accepted schema differences, error envelopes, progress `0`, старый `resources/list` через `CustomResult` и resource reads проходят внешние fixtures.
 2. **SQLite:** настоящая v5 БД, round trip Bun→Rust→Bun на копии, rollback, scoped cancel, queued cancel, FK/WAL, migrations и Windows close/rename/delete. Отмена клиента не оставляет скрыто работающий job или успешный hash неполного снимка.

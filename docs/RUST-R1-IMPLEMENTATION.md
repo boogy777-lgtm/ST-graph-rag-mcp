@@ -1,8 +1,19 @@
 # R1: контракты и работающий Rust-срез
 
-Дата: 7 декабря 2026 года. **R1 выполняется. Это разработческая сборка, а не полная замена production backend.** Основной план: [RUST-MIGRATION-PLAN.md](RUST-MIGRATION-PLAN.md).
+Дата: 7 декабря 2026 года. **R1 завершён: контракты и работающий вертикальный срез проверены на Windows и Linux. Сборка остаётся разработческим этапом миграции; production backend остаётся на Bun.** Основной план: [RUST-MIGRATION-PLAN.md](RUST-MIGRATION-PLAN.md).
 
-Первый пакет `099dd83` прошёл 61 Rust-тест и 131 external replay на Windows/Linux. Продолжение добавляет source snapshot, восстанавливаемый MCP transport и управляемый stdio. Локально на Linux прошли **83 Rust-теста, 131 legacy replay, 62 framing-проверок, 6 process shutdown-сценариев и package gate**. Новый Windows-пакет должен пройти тот же CI плюс Windows-specific stdio tests и CONIN$ shutdown перед закрытием R1. Текущие revision/hash и результаты сохраняются в PR №5 и его artifacts. [Первоначальное Linux evidence](evidence/rust-r1/linux/README.md) сохраняет исходные числа и не выдаётся за измерение новой сборки.
+Закрывающий пакет ветки `migration/rust-r1` включает commit `1ae97b17a6e37966583d1f75dd52cebd385b2a0f`. [CI run 47757105494](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47757105494) проверил PR merge revision `2ae8e1ccd6dd5d81674c174d202a5c58458ae0fd` на Windows и Linux. Исходные отчёты, SQLite profile, binary bytes/hash и измерения сохранены в [CI evidence](evidence/rust-r1/ci-47757105494/README.md). [Первоначальное Linux evidence](evidence/rust-r1/linux/README.md) сохраняет результаты прежней сборки.
+
+| Проверка итогового пакета R1 | Linux | Windows |
+|---|---:|---:|
+| Rust unit/integration tests | 83 passed | 86 passed |
+| Внешний legacy replay | 131 passed | 131 passed |
+| Framing/recovery corpus | 62 passed | 62 passed |
+| Process shutdown | 6 passed | 7 passed, включая CONIN$ |
+| Native imports и isolated executable | passed | passed, static MSVC CRT |
+| Fresh-process startup/memory | 5 successful samples | 5 successful samples |
+
+Первый Windows continuation run выявил незакрытое SQLite-соединение в Python-проверке перед rename. Commit `1ae97b1` закрывает соединение самого verifier; проверка блокировки/переименования сохранена. Итоговый run выше прошёл полностью, включая реальные Windows handles и stdio cleanup.
 
 ## Реализованный интерфейс
 
@@ -101,10 +112,10 @@ python scripts/measure-rust-r1.py target/x86_64-pc-windows-msvc/release/st-graph
 
 ## Завершение R1 и последующие этапы
 
-Контракты D-* выбраны; source, framing и shutdown механизмы реализованы. До финального подтверждения этого пакета обязательны реальные результаты Windows CI, включая отмену чтения/записи, native imports/static CRT и запуск одиночного executable. Cross-target typecheck не заменяет эти результаты. Linux package gate показывает только системные GNU dependencies и фактическую GLIBC floor; она записывается для каждого artifact, а не объявляется одинаковой для всех сборочных машин.
+Контракты D-* выбраны; source, framing и shutdown механизмы реализованы. Итоговый Windows/Linux CI подтвердил отмену чтения/записи, освобождение SQLite handles, native imports, Windows static CRT и запуск одиночного executable без Bun/Node. Windows CONIN$ case проверяет завершение чтения консоли. Linux package gate фиксирует системные GNU dependencies и фактическую GLIBC floor конкретного artifact. Исходные результаты и SHA-256 находятся в [CI evidence](evidence/rust-r1/ci-47757105494/README.md).
 
 R1 measurements выполняют пять новых процессов/временных workspace, проверяют initialize и настоящий seeded DB query и сохраняют raw timing/RSS. OS caches не очищаются; это process-start measurement с Python/stdio overhead, не disk-cold benchmark и не сравнение четырёх инструментов с полным Bun-продуктом. Binary hash, checkout revision и dirty status сохраняются отдельно. Связь со сборкой подтверждается последовательностью CI build → gates → artifact upload.
 
-Следующий этап после подтверждения R1 — **R2: repositories, graph queries и атомарная per-file publication**, затем интеграция R3 с настоящим Trust. Оставшиеся 17 tools/resources, HTTP/WS telemetry, browser acceptance и export относятся к R3–R5. Они не становятся выполненными после выбора контракта или library probe.
+Следующий этап — **R2: repositories, graph queries и атомарная per-file publication**, затем интеграция R3 с настоящим Trust. Оставшиеся 17 tools/resources, HTTP/WS telemetry, browser acceptance и export относятся к R3–R5. Они не становятся выполненными после выбора контракта или library probe.
 
 Security/license audit полного выпуска, ownership migration/recovery exporter, парные Bun/Rust benchmarks, полный GUI gate и OpenCode cutover остаются выпускными требованиями R5/R6 согласно основному плану. Package inventory, текущий малый artifact и пять startup samples не заменяют эти проверки. Production остаётся на Bun до полного паритета; PR №5 остаётся draft.
