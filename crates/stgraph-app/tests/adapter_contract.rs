@@ -196,6 +196,10 @@ fn accepted_codec_errors_and_existing_numeric_checks_match_the_captured_zod_issu
             );
         }
     }
+}
+
+#[test]
+fn multiple_invalid_fields_keep_baseline_schema_issue_order() {
     for (kind, args, expected_paths) in [
         (
             ToolKind::Index,
@@ -217,6 +221,46 @@ fn accepted_codec_errors_and_existing_numeric_checks_match_the_captured_zod_issu
             .collect::<Vec<_>>();
         assert_eq!(json!(paths), expected_paths, "{} issue order", kind.name());
     }
+}
+
+#[test]
+fn index_removed_file_strings_keep_baseline_absolute_array_semantics() {
+    let directory = tempfile::tempdir().unwrap();
+    let removed = directory
+        .path()
+        .join("removed.st")
+        .to_string_lossy()
+        .into_owned();
+    let failed = directory
+        .path()
+        .join("failed.st")
+        .to_string_lossy()
+        .into_owned();
+    let stats = stgraph_app::indexing::IndexStats {
+        removed_files: vec![removed.clone()],
+        failed_files: vec![stgraph_app::indexing::FailedFile {
+            file: failed.clone(),
+            error: "failure".into(),
+        }],
+        ..Default::default()
+    };
+    let relative = stgraph_app::mcp::presentation::present_response(
+        Response::Index(stats.clone()),
+        directory.path(),
+        false,
+    );
+    assert_eq!(relative["stats"]["removedFiles"], json!([removed]));
+    assert_eq!(relative["stats"]["failedFiles"][0]["file"], "failed.st");
+    let absolute = stgraph_app::mcp::presentation::present_response(
+        Response::Index(stats),
+        directory.path(),
+        true,
+    );
+    assert_eq!(
+        absolute["stats"]["removedFiles"],
+        relative["stats"]["removedFiles"]
+    );
+    assert_eq!(absolute["stats"]["failedFiles"][0]["file"], failed);
 }
 
 async fn seed(root: &std::path::Path, name: &str) {
@@ -333,5 +377,94 @@ async fn graph_ids_join_and_relative_paths_round_trip_in_an_explicit_workspace()
         "State extraction is not implemented for this candidate"
     );
     assert!(unsupported.get("content").is_none());
+    app.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn batch_status_and_abort_keep_workspace_scope_and_present_session_file_paths() {
+    let directory = tempfile::tempdir().unwrap();
+    let first = directory.path().join("first");
+    let second = directory.path().join("second");
+    std::fs::create_dir_all(&first).unwrap();
+    std::fs::create_dir_all(&second).unwrap();
+    std::fs::File::create(first.join("large.st"))
+        .unwrap()
+        .set_len(5 * 1024 * 1024)
+        .unwrap();
+    let app = Application::new(directory.path().to_path_buf());
+    let request = |args| decode(ToolKind::BatchIndex, args).unwrap();
+    app.execute(
+        request(json!({"directory":first,"sessionId":"owned"})),
+        CancellationToken::new(),
+        None,
+    )
+    .await
+    .unwrap();
+    for action in ["statusOnly", "abort"] {
+        let response = app
+            .execute(
+                request(json!({"directory":second,"sessionId":"owned",action:true})),
+                CancellationToken::new(),
+                None,
+            )
+            .await
+            .unwrap();
+        match response.value {
+            Response::BusinessError(error) => assert_eq!(error, "Session 'owned' not found"),
+            _ => panic!("a foreign workspace cannot inspect or abort the session"),
+        }
+        assert_eq!(app.active_workspace().unwrap(), first);
+    }
+    let missing = directory.path().join("missing");
+    assert!(
+        app.execute(
+            request(json!({"directory":missing,"sessionId":"owned","statusOnly":true})),
+            CancellationToken::new(),
+            None,
+        )
+        .await
+        .is_err()
+    );
+    assert!(!missing.exists());
+    let complete = tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        loop {
+            let response = app
+                .execute(
+                    request(json!({"directory":first,"sessionId":"owned","statusOnly":true})),
+                    CancellationToken::new(),
+                    None,
+                )
+                .await
+                .unwrap();
+            if matches!(&response.value, Response::Batch(status) if status.status == "running") {
+                tokio::task::yield_now().await;
+                continue;
+            }
+            break response;
+        }
+    })
+    .await
+    .unwrap();
+    assert_eq!(complete.workspace, first);
+    assert_eq!(complete.source_workspace.as_ref(), Some(&first));
+    let value = stgraph_app::mcp::presentation::present_response_roots(
+        complete.value,
+        complete.source_workspace.as_ref().unwrap(),
+        &complete.workspace,
+        false,
+    );
+    assert_eq!(value["status"], "error");
+    assert_eq!(value["result"]["failedFiles"][0]["file"], "large.st");
+    let response = app
+        .execute(
+            request(json!({"sessionId":"owned","abort":true})),
+            CancellationToken::new(),
+            None,
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.workspace, first);
+    assert_eq!(response.source_workspace.as_ref(), Some(&first));
+    assert!(matches!(response.value, Response::Batch(status) if status.status == "error"));
     app.shutdown().await.unwrap();
 }

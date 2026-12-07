@@ -22,7 +22,7 @@ def digest(path: Path) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Record native build inputs, resolved Cargo features, and artifact identity.")
+    parser = argparse.ArgumentParser(description="Record the native Rust build inputs and artifact identity.")
     parser.add_argument("binary", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--target", required=True)
@@ -43,7 +43,7 @@ def main() -> None:
         for package in metadata["packages"] if package["id"] in nodes
     ]
     report = {
-        "scope": "Native build and resolved dependency inventory; full product acceptance is recorded separately",
+        "scope": "Native Rust artifact build inputs and dependency inventory; functional acceptance is recorded separately",
         "revision": command("git", "rev-parse", "HEAD"),
         "target": args.target,
         "workingTree": command("git", "status", "--porcelain"),

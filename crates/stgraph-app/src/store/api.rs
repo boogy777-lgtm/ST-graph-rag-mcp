@@ -9,9 +9,15 @@ pub(super) enum ReadCommand {
     Diagnostics(DiagnosticFilter, Job<Vec<DiagnosticRow>>),
     FsmCandidates(Option<String>, Job<Vec<FsmCandidate>>),
     PouDetails(String, Job<PouDetails>),
+    EntityOverview(String, Job<EntityOverview>),
+    CallsOverview(String, Job<CallsOverview>),
+    DashboardHotspots(Job<Vec<DashboardHotspot>>),
+    DashboardHealth(Job<DashboardHealth>),
     VariableFlow(String, Job<VariableFlow>),
     FbInstances(String, Job<Vec<FbInstance>>),
     CallChain(String, u64, u64, Job<CallChain>),
+    Inheritance(String, InheritanceDirection, u64, Job<Vec<InheritanceRow>>),
+    InterfaceImplementers(String, Job<Vec<InterfaceImplementer>>),
     GlobalVariables(Option<String>, u64, Job<LimitedRows<VariableListRow>>),
     ImpactAnalysis(String, u64, Job<ImpactAnalysis>),
     PouMetrics(
@@ -55,6 +61,18 @@ impl ReadCommand {
             Self::PouDetails(name, job) => job.run(state, closing, |state, control| {
                 catalog::pou_details(state, name, control)
             }),
+            Self::EntityOverview(name, job) => job.run(state, closing, |state, control| {
+                projections::entity_overview(state, name, control)
+            }),
+            Self::CallsOverview(name, job) => job.run(state, closing, |state, control| {
+                projections::calls_overview(state, name, control)
+            }),
+            Self::DashboardHotspots(job) => {
+                job.run(state, closing, projections::dashboard_hotspots)
+            }
+            Self::DashboardHealth(job) => job.run(state, closing, |state, _| {
+                projections::dashboard_health(state)
+            }),
             Self::VariableFlow(name, job) => job.run(state, closing, |state, control| {
                 catalog::variable_flow(state, name, control)
             }),
@@ -66,6 +84,14 @@ impl ReadCommand {
                     analysis::call_chain(state, name, max_depth, limit, control)
                 })
             }
+            Self::Inheritance(id, direction, max_depth, job) => {
+                job.run(state, closing, |state, control| {
+                    analysis::inheritance(state, id, direction, max_depth, control)
+                })
+            }
+            Self::InterfaceImplementers(name, job) => job.run(state, closing, |state, control| {
+                analysis::interface_implementers(state, name, control)
+            }),
             Self::GlobalVariables(name, limit, job) => job.run(state, closing, |state, control| {
                 analysis::global_variables(state, name, limit, control)
             }),
@@ -102,9 +128,15 @@ impl ReadCommand {
             Self::Diagnostics(_, job) => job.reject(),
             Self::FsmCandidates(_, job) => job.reject(),
             Self::PouDetails(_, job) => job.reject(),
+            Self::EntityOverview(_, job) => job.reject(),
+            Self::CallsOverview(_, job) => job.reject(),
+            Self::DashboardHotspots(job) => job.reject(),
+            Self::DashboardHealth(job) => job.reject(),
             Self::VariableFlow(_, job) => job.reject(),
             Self::FbInstances(_, job) => job.reject(),
             Self::CallChain(_, _, _, job) => job.reject(),
+            Self::Inheritance(_, _, _, job) => job.reject(),
+            Self::InterfaceImplementers(_, job) => job.reject(),
             Self::GlobalVariables(_, _, job) => job.reject(),
             Self::ImpactAnalysis(_, _, job) => job.reject(),
             Self::PouMetrics(_, _, _, job) => job.reject(),
@@ -200,6 +232,45 @@ impl DbHandle {
         .await
     }
 
+    pub async fn entity_overview(
+        &self,
+        name: String,
+        token: CancellationToken,
+    ) -> StoreResult<EntityOverview> {
+        self.submit(token, |job| {
+            Command::Read(ReadCommand::EntityOverview(name, job))
+        })
+        .await
+    }
+
+    pub async fn calls_overview(
+        &self,
+        name: String,
+        token: CancellationToken,
+    ) -> StoreResult<CallsOverview> {
+        self.submit(token, |job| {
+            Command::Read(ReadCommand::CallsOverview(name, job))
+        })
+        .await
+    }
+
+    pub async fn dashboard_hotspots(
+        &self,
+        token: CancellationToken,
+    ) -> StoreResult<Vec<DashboardHotspot>> {
+        self.submit(token, |job| {
+            Command::Read(ReadCommand::DashboardHotspots(job))
+        })
+        .await
+    }
+
+    pub async fn dashboard_health(&self, token: CancellationToken) -> StoreResult<DashboardHealth> {
+        self.submit(token, |job| {
+            Command::Read(ReadCommand::DashboardHealth(job))
+        })
+        .await
+    }
+
     pub async fn variable_flow(
         &self,
         name: String,
@@ -243,6 +314,50 @@ impl DbHandle {
     ) -> StoreResult<LimitedRows<VariableListRow>> {
         self.submit(token, |job| {
             Command::Read(ReadCommand::GlobalVariables(name, limit, job))
+        })
+        .await
+    }
+
+    pub async fn ancestors(
+        &self,
+        id: String,
+        max_depth: u64,
+        token: CancellationToken,
+    ) -> StoreResult<Vec<InheritanceRow>> {
+        self.inheritance(id, InheritanceDirection::Ancestors, max_depth, token)
+            .await
+    }
+
+    pub async fn descendants(
+        &self,
+        id: String,
+        max_depth: u64,
+        token: CancellationToken,
+    ) -> StoreResult<Vec<InheritanceRow>> {
+        self.inheritance(id, InheritanceDirection::Descendants, max_depth, token)
+            .await
+    }
+
+    async fn inheritance(
+        &self,
+        id: String,
+        direction: InheritanceDirection,
+        max_depth: u64,
+        token: CancellationToken,
+    ) -> StoreResult<Vec<InheritanceRow>> {
+        self.submit(token, |job| {
+            Command::Read(ReadCommand::Inheritance(id, direction, max_depth, job))
+        })
+        .await
+    }
+
+    pub async fn interface_implementers(
+        &self,
+        name: String,
+        token: CancellationToken,
+    ) -> StoreResult<Vec<InterfaceImplementer>> {
+        self.submit(token, |job| {
+            Command::Read(ReadCommand::InterfaceImplementers(name, job))
         })
         .await
     }

@@ -112,9 +112,15 @@ export function MainPanel({
 				{active === "radar" && (
 					<ActivityView events={events} connectionState={connectionState} />
 				)}
-				{active === "graph" && <GraphCanvas theme={theme} snapshotVersion={snapshotVersion} />}
+				{active === "graph" && (
+					<GraphCanvas theme={theme} snapshotVersion={snapshotVersion} />
+				)}
 				{active === "analytics" && (
-					<AnalyticsView events={events} connectionState={connectionState} snapshotVersion={snapshotVersion} />
+					<AnalyticsView
+						events={events}
+						connectionState={connectionState}
+						snapshotVersion={snapshotVersion}
+					/>
 				)}
 				{active === "settings" && (
 					<ConnectionView

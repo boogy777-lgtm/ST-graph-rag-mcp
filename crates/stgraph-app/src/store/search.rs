@@ -119,6 +119,23 @@ pub(super) fn search(
     Ok(result)
 }
 
+pub(super) fn resolve_entity(
+    connection: &Connection,
+    name: String,
+    control: &JobControl,
+) -> StoreResult<Option<ResolvedEntity>> {
+    let request = SearchRequest {
+        query: name,
+        limit: 1,
+        mode: SearchMode::Resolve,
+        ..Default::default()
+    };
+    let matcher = Matcher::new(&request, false)?;
+    Ok(resolve(connection, &request, &matcher, control)?
+        .into_iter()
+        .next())
+}
+
 fn basic_search(
     connection: &Connection,
     request: &SearchRequest,

@@ -62,7 +62,7 @@ All images below are actual Chromium captures from [CI run 47679135363](https://
 
 ## Develop the UI
 
-Use the pinned Bun 1.4.5 frontend build tool. The product backend is native Rust. From the repository root:
+Use the project's Bun 1.4.5 or later runtime. From the repository root:
 
 ```bash
 cd src/ui
@@ -95,19 +95,20 @@ The UI build runs TypeScript validation and writes Vite output to `src/ui/dist/`
 Run the application build from the **repository root**:
 
 ```bash
-python scripts/build-rust.py --release
+bun install --frozen-lockfile
+bun run build
 ```
 
-The root [build script](../../scripts/build-rust.py):
+The root [native builder](../../scripts/build-rust.py):
 
 1. Installs UI dependencies with the frozen UI lockfile and runs its TypeScript/Vite build.
-2. Builds the Rust app with generated UI bytes embedded through `include_dir`.
-3. Builds Trust LSP from the exact clean submodule revision recorded by the checkout.
-4. Stages `bin/st-graph-rag-mcp` and `bin/trust-lsp` (`.exe` on Windows), with artifact/source/asset hashes in a build manifest.
+2. Builds the Rust application with embedded assets from `src/ui/dist/`.
+3. Builds the exact `trust-platform` submodule revision with its own locked dependencies.
+4. Stages the application and sibling `trust-lsp` in `bin/`, and records build provenance in `artifacts/build-artifacts.json`.
 
-The [native HTTP adapter](../../crates/stgraph-app/src/http.rs) serves embedded bytes. It does not read a UI directory from disk at runtime. Rebuild and restart the MCP process to use changed frontend code. Binary assets are supported by the byte-based embedding; add the appropriate MIME mapping when introducing a new asset format.
+The [native HTTP adapter](../../crates/stgraph-app/src/http.rs) serves embedded asset bytes and content types. It does not read a UI directory from disk at runtime. Binary assets are supported. Rebuild and restart the MCP process to use changed frontend code; `dist/` is generated output.
 
-Treat `dist/` as generated output. Bun runs the frontend build and unit tests; the packaged application does not require a JavaScript runtime.
+The shipped server executes MCP, HTTP, WebSocket and export operations in Rust. Bun is used to build and test this dashboard. See the [release pipeline](../../docs/release-pipeline.md) for verified Windows/Linux archives and the pinned analyzer.
 
 ## Tests
 
@@ -122,11 +123,9 @@ bun run test:e2e
 
 Unit tests cover telemetry validation/replay, tool-call aggregation, graph state/layout and indexing-run transitions.
 
-By default Playwright starts Vite preview on `127.0.0.1:4173` and uses recorded HTTP/WS fixtures. Native CI sets absolute `STGRAPH_TEST_BINARY` and `STGRAPH_REAL_TRUST_LSP` paths: the fixture launcher creates a temporary ST workspace, indexes it with the real Rust server and Trust, then serves the embedded dashboard at `127.0.0.1:61131`. The native test checks the unmocked graph, telemetry runtime, indexing and export actions. Existing interaction/accessibility cases use the same embedded assets and their explicit scenario fixtures.
+By default Playwright starts the built preview on `127.0.0.1:4173`; most browser fixtures simulate HTTP and WebSocket responses. Set `STGRAPH_TEST_BINARY` and `STGRAPH_REAL_TRUST_LSP` to run against the embedded dashboard from the native application. The native fixture owns a temporary workspace, indexes actual ST with Trust, and exercises runtime identity, graph, indexing and export. It does not use a real user workspace. Coverage includes navigation, theme persistence, graph interaction, loading/error/empty states, responsive layouts and automated axe accessibility checks. Reports, failure traces and screenshots are produced by the [Playwright configuration](playwright.config.ts).
 
-Coverage includes navigation, theme persistence, graph interaction, loading/error/empty states, responsive layouts and automated axe checks. Reports, failure traces and screenshots are produced by the [Playwright configuration](playwright.config.ts). Temporary native test workspaces are removed after the process has shut down.
-
-`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` can point tests to an installed Chromium executable. Browser checks complement native Windows/Linux integration; automated accessibility checks do not replace manual keyboard and screen-reader review.
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` can point the tests to an already installed Chromium executable. Browser checks complement the repository’s real LSP integration and Windows binary checks; automated accessibility checks do not replace manual keyboard and screen-reader review.
 
 Run the shared TypeScript and Biome gates from the repository root:
 

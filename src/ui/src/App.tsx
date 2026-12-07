@@ -43,7 +43,10 @@ export function App(): ReactElement {
 	const state = useWsState(client);
 	const events = useWsEvents(client);
 	const snapshotVersion = useSyncExternalStore(
-		useCallback((listener: () => void) => client.subscribeSync(listener), [client]),
+		useCallback(
+			(listener: () => void) => client.subscribeSync(listener),
+			[client],
+		),
 		() => client.snapshotVersion,
 		() => client.snapshotVersion,
 	);
@@ -95,8 +98,12 @@ export function App(): ReactElement {
 			<Sidebar active={active} workspace={workspace} />
 			<div className="workspace-region">
 				{client.lastGap && (
-					<p className="border-b border-warning/40 bg-warning/10 px-4 py-2 text-sm text-warning" role="status">
-						Some telemetry events were not retained. The workspace snapshot has been requested again.
+					<p
+						className="border-b border-warning/40 bg-warning/10 px-4 py-2 text-sm text-warning"
+						role="status"
+					>
+						Some telemetry events were not retained. The workspace snapshot has
+						been requested again.
 					</p>
 				)}
 				<MainPanel

@@ -80,9 +80,15 @@ export class WsClient {
 		return this.#lastEventId;
 	}
 
-	get streamId(): string | null { return this.#streamId; }
-	get snapshotVersion(): number { return this.#snapshotVersion; }
-	get lastGap(): TelemetryGap | null { return this.#lastGap; }
+	get streamId(): string | null {
+		return this.#streamId;
+	}
+	get snapshotVersion(): number {
+		return this.#snapshotVersion;
+	}
+	get lastGap(): TelemetryGap | null {
+		return this.#lastGap;
+	}
 	subscribeSync(listener: Listener<number>): () => void {
 		this.#syncListeners.add(listener);
 		listener(this.#snapshotVersion);
@@ -168,7 +174,11 @@ export class WsClient {
 			this.#attempt = 0;
 			this.#setState({ status: "open", since: Date.now() });
 			if (this.#replayOnReconnect) {
-				this.#send({ type: "replay", sinceId: this.#lastEventId, ...(this.#streamId ? { streamId: this.#streamId } : {}) });
+				this.#send({
+					type: "replay",
+					sinceId: this.#lastEventId,
+					...(this.#streamId ? { streamId: this.#streamId } : {}),
+				});
 			}
 		});
 
@@ -197,7 +207,11 @@ export class WsClient {
 		// WebSocket message data is either string or Blob; we only expect strings.
 		if (typeof data !== "string") return;
 		const messageLimit = 1024 * 1024;
-		if (data.length > messageLimit || new TextEncoder().encode(data).length > messageLimit) return;
+		if (
+			data.length > messageLimit ||
+			new TextEncoder().encode(data).length > messageLimit
+		)
+			return;
 		let parsed: unknown;
 		try {
 			parsed = JSON.parse(data);
@@ -211,14 +225,16 @@ export class WsClient {
 			return;
 		}
 		if (message.type === "telemetry_gap") {
-			if (this.#streamId !== message.streamId) this.#resetStream(message.streamId);
+			if (this.#streamId !== message.streamId)
+				this.#resetStream(message.streamId);
 			this.#lastGap = message;
 			this.#refreshSnapshot();
 			return;
 		}
 		if (message.type === "events") {
 			if (message.streamId) {
-				if (this.#streamId !== message.streamId) this.#resetStream(message.streamId);
+				if (this.#streamId !== message.streamId)
+					this.#resetStream(message.streamId);
 				this.#awaitingSnapshot = false;
 			} else if (this.#streamId !== null) {
 				this.#resetStream(null);
@@ -261,7 +277,9 @@ export class WsClient {
 		let bytes = 0;
 		let start = ordered.length;
 		for (let index = ordered.length - 1; index >= 0; index--) {
-			const size = new TextEncoder().encode(JSON.stringify(ordered[index])).length;
+			const size = new TextEncoder().encode(
+				JSON.stringify(ordered[index]),
+			).length;
 			if (bytes + size > 4 * 1024 * 1024) break;
 			bytes += size;
 			start = index;

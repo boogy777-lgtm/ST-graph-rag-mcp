@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
 import copy
 import hashlib
 import json
@@ -108,7 +109,7 @@ def restore_database(workspace: Path) -> Path:
         (workspace / relative).write_text(source, encoding="utf-8", newline="")
     database = workspace / ".code-graph-rag" / "st-graph.db"
     database.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.execute("PRAGMA foreign_keys = ON")
         connection.execute("PRAGMA journal_mode = WAL")
         for kind in ("table", "index", "trigger", "view"):
@@ -128,7 +129,6 @@ def restore_database(workspace: Path) -> Path:
             connection.execute("INSERT INTO st_meta (key, value) VALUES (?, ?)", (row["key"], row["value"]))
         connection.commit()
         connection.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-    connection.close()
     return database
 
 
@@ -153,7 +153,11 @@ class Checks:
 
 
 class Server:
-    def __init__(self, binary: Path, workspace: Path, timeout: float, explicit_serve: bool = True, *, environment_overrides: dict[str, str] | None = None) -> None:
+    def __init__(
+        self, binary: Path, workspace: Path, timeout: float,
+        explicit_serve: bool = True,
+        environment_overrides: dict[str, str | None] | None = None,
+    ) -> None:
         self.workspace = workspace
         self.timeout = timeout
         self.port_file = workspace / ".code-graph-rag" / "ui.port"
@@ -172,8 +176,11 @@ class Server:
             MCP_PROGRESS_JSON="",
             RUST_LOG="warn",
         )
-        if environment_overrides is not None:
-            environment.update(environment_overrides)
+        for key, value in (environment_overrides or {}).items():
+            if value is None:
+                environment.pop(key, None)
+            else:
+                environment[key] = value
         args = [str(binary)] + (["serve"] if explicit_serve else [])
         self.process = subprocess.Popen(
             args, cwd=workspace, env=environment,
@@ -312,12 +319,11 @@ def verify_close(server: Server, checks: Checks, label: str) -> None:
 
 
 def verify_database_release(database: Path, checks: Checks) -> None:
-    with sqlite3.connect(database, timeout=0.1) as connection:
+    with closing(sqlite3.connect(database, timeout=0.1)) as connection, connection:
         connection.execute("BEGIN IMMEDIATE")
         connection.execute("INSERT INTO st_meta (key,value) VALUES ('r1-release-probe','rollback')")
         connection.rollback()
         checks.equal("shutdown/database-integrity", connection.execute("PRAGMA integrity_check").fetchall(), [("ok",)])
-    connection.close()
     renamed = database.with_name("released.db")
     database.rename(renamed)
     renamed.rename(database)

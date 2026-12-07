@@ -1,7 +1,7 @@
-use std::{
-    path::{Path, PathBuf},
-    time::Duration,
-};
+use std::{path::PathBuf, time::Duration};
+
+#[cfg(unix)]
+use std::path::Path;
 
 use stgraph_app::{
     indexing::{IndexConfig, IndexEngine, IndexOptions},
@@ -125,7 +125,7 @@ async fn real_trust_indexes_utf16_incremental_edits_rename_delete_and_relinks() 
         .index(IndexOptions::default(), CancellationToken::new(), None)
         .await
         .unwrap();
-    assert_eq!(moved.removed_files, ["_common.st"]);
+    assert_eq!(moved.removed_files, [child.to_str().unwrap()]);
     assert_eq!(moved.indexed_files, 2, "{moved:?}");
     assert_eq!(moved.errors, 0, "{moved:?}");
     assert_ne!(engine.lsp_process_id(), Some(first_process));
@@ -155,7 +155,7 @@ async fn real_trust_indexes_utf16_incremental_edits_rename_delete_and_relinks() 
         .index(IndexOptions::default(), CancellationToken::new(), None)
         .await
         .unwrap();
-    assert_eq!(deleted.removed_files, ["renamed.st"]);
+    assert_eq!(deleted.removed_files, [renamed.to_str().unwrap()]);
     assert_eq!(deleted.indexed_files, 1, "{deleted:?}");
     assert_eq!(deleted.errors, 0, "{deleted:?}");
     let deleted_snapshot = db.snapshot(CancellationToken::new()).await.unwrap();
@@ -198,10 +198,32 @@ async fn real_trust_indexes_utf16_incremental_edits_rename_delete_and_relinks() 
         graph(&incremental),
         graph(&db.snapshot(CancellationToken::new()).await.unwrap())
     );
+    let before_cold_open = db.snapshot(CancellationToken::new()).await.unwrap();
+    #[cfg(target_os = "linux")]
     let final_process = engine.lsp_process_id().unwrap();
     engine.shutdown().await.unwrap();
     #[cfg(target_os = "linux")]
     assert!(!Path::new(&format!("/proc/{final_process}")).exists());
+
+    let mut engine = IndexEngine::new(root, db.clone(), config());
+    let unchanged = engine
+        .index(IndexOptions::default(), CancellationToken::new(), None)
+        .await
+        .unwrap();
+    assert_eq!(unchanged.indexed_files, 0, "{unchanged:?}");
+    assert_eq!(unchanged.skipped_files, 2, "{unchanged:?}");
+    assert_eq!(unchanged.errors, 0, "{unchanged:?}");
+    assert!(engine.lsp_process_id().is_none());
+    let after_cold_open = db.snapshot(CancellationToken::new()).await.unwrap();
+    assert_eq!(before_cold_open.files, after_cold_open.files);
+    assert_eq!(before_cold_open.pous, after_cold_open.pous);
+    assert_eq!(before_cold_open.variables, after_cold_open.variables);
+    assert_eq!(
+        before_cold_open.relationships,
+        after_cold_open.relationships
+    );
+    assert_eq!(before_cold_open.diagnostics, after_cold_open.diagnostics);
+    engine.shutdown().await.unwrap();
     owner.shutdown().await.unwrap();
 }
 

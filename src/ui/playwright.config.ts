@@ -1,7 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const nativeBackend = Boolean(process.env.STGRAPH_TEST_BINARY);
-const baseURL = nativeBackend ? "http://127.0.0.1:61131" : "http://127.0.0.1:4173";
+const baseURL = nativeBackend
+	? "http://127.0.0.1:61131"
+	: "http://127.0.0.1:4173";
 
 export default defineConfig({
 	testDir: "./tests/browser",
@@ -24,9 +26,14 @@ export default defineConfig({
 	},
 	projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 	webServer: {
-		command: nativeBackend ? "python ../../scripts/run-rust-ui-server.py" : "bun run preview --host 127.0.0.1 --port 4173 --strictPort",
+		command: nativeBackend
+			? "python ../../scripts/run-rust-ui-server.py"
+			: "bun run preview --host 127.0.0.1 --port 4173 --strictPort",
 		url: `${baseURL}/healthz`,
 		reuseExistingServer: !nativeBackend && !process.env.CI,
-        timeout: 120_000,
+		gracefulShutdown: nativeBackend
+			? { signal: "SIGTERM", timeout: 35_000 }
+			: undefined,
+		timeout: 120_000,
 	},
 });

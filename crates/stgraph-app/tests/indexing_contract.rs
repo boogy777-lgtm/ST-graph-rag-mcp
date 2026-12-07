@@ -121,6 +121,7 @@ async fn symbols_calls_diagnostics_and_hash_publish_once_then_skip_without_analy
                 && reference.metadata.as_deref() == Some("{\"context\":\"lsp_callHierarchy\"}"))
     );
     assert_eq!(snapshot.files[0].index_version, 1);
+    #[cfg(target_os = "linux")]
     let process = engine.lsp_process_id().unwrap();
     engine.shutdown().await.unwrap();
     #[cfg(target_os = "linux")]
@@ -408,6 +409,7 @@ async fn scans_exclusions_selects_paths_and_cleans_only_missing_files() {
         .unwrap();
     assert_eq!(stats.indexed_files, 2, "{stats:?}");
     assert!(events.lock().unwrap()[0].starts_with("_common"));
+    #[cfg(target_os = "linux")]
     let process = engine.lsp_process_id().unwrap();
     let stats = engine
         .index(
@@ -422,7 +424,7 @@ async fn scans_exclusions_selects_paths_and_cleans_only_missing_files() {
         .unwrap();
     assert_eq!(stats.skipped_files, 1);
     assert!(stats.removed_files.is_empty());
-    std::fs::remove_file(main).unwrap();
+    std::fs::remove_file(&main).unwrap();
     let stats = engine
         .index(
             IndexOptions {
@@ -438,7 +440,7 @@ async fn scans_exclusions_selects_paths_and_cleans_only_missing_files() {
         .await
         .unwrap();
     assert_eq!(stats.total_files, 1);
-    assert_eq!(stats.removed_files, ["main.st"]);
+    assert_eq!(stats.removed_files, [main.to_str().unwrap()]);
     assert!(engine.lsp_process_id().is_none());
     #[cfg(target_os = "linux")]
     assert!(!Path::new(&format!("/proc/{process}")).exists());

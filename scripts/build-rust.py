@@ -70,12 +70,17 @@ def main() -> int:
     mode.add_argument("--debug", dest="profile", action="store_const", const="debug")
     parser.set_defaults(profile="release")
     parser.add_argument("--target", choices=TARGETS)
-    parser.add_argument("--cargo", default="cargo")
-    parser.add_argument("--bun", default="bun")
+    parser.add_argument("--cargo", default=os.environ.get("CARGO", "cargo"))
+    parser.add_argument("--bun", default=os.environ.get("BUN", "bun"))
+    parser.add_argument("--init-submodules", action="store_true", help="Initialize pinned nested submodules after verifying the existing Trust checkout")
     parser.add_argument("--skip-ui", action="store_true", help="Reuse an already built src/ui/dist; never build a product without embedded assets")
     parser.add_argument("--require-clean", action="store_true", help="Reject tracked application changes; Trust must always be clean")
     parser.add_argument("--evidence", type=Path, default=ROOT / "artifacts/build-artifacts.json")
     args = parser.parse_args()
+    version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
+    package_version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    if version != package_version:
+        raise RuntimeError(f"Cargo/package.json versions differ: {version} / {package_version}")
     rust_version = tomllib.loads((ROOT / "rust-toolchain.toml").read_text(encoding="utf-8"))["toolchain"]["channel"]
     environment = os.environ.copy()
     environment["RUSTUP_TOOLCHAIN"] = rust_version
@@ -103,6 +108,9 @@ def main() -> int:
         raise RuntimeError("Tracked application files differ from HEAD; commit the reviewed source before a release build")
     trust_revision = pinned_trust()
     verify_trust(trust_revision)
+    if args.init_submodules:
+        run(["git", "submodule", "update", "--init", "--recursive", "--", "trust-platform"])
+        verify_trust(trust_revision)
     ui = ROOT / "src/ui"
     bun_version = None
     if not args.skip_ui:
@@ -117,17 +125,18 @@ def main() -> int:
     if not (ui / "dist/index.html").is_file() or not (ui / "dist/assets").is_dir():
         raise RuntimeError("Embedded dashboard assets are missing; run the UI build before --skip-ui")
     profile_flags = ["--release"] if args.profile == "release" else []
-    run([cargo, "build", "--locked", *profile_flags, "--target", target, "--target-dir", str(ROOT / "target"), "-p", "stgraph-app", "--bin", "st-graph-rag-mcp"], environment=environment)
-    run([cargo, "build", "--locked", *profile_flags, "--target", target, "--target-dir", str(TRUST / "target"), "-p", "trust-lsp"], cwd=TRUST, environment=environment)
+    target_flags = ["--target", target] if args.target else []
+    target_subdirectory = Path(target) if args.target else Path()
+    run([cargo, "build", "--locked", *profile_flags, *target_flags, "--target-dir", str(ROOT / "target"), "-p", "stgraph-app", "--bin", "st-graph-rag-mcp"], environment=environment)
+    run([cargo, "build", "--locked", *profile_flags, *target_flags, "--target-dir", str(TRUST / "target"), "-p", "trust-lsp"], cwd=TRUST, environment=environment)
     verify_trust(trust_revision)
     extension = ".exe" if target.endswith("windows-msvc") else ""
     stage = ROOT / "bin"
     stage.mkdir(exist_ok=True)
     application = stage / f"st-graph-rag-mcp{extension}"
     trust_lsp = stage / f"trust-lsp{extension}"
-    shutil.copy2(ROOT / "target" / target / args.profile / application.name, application)
-    shutil.copy2(TRUST / "target" / target / args.profile / trust_lsp.name, trust_lsp)
-    version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
+    shutil.copy2(ROOT / "target" / target_subdirectory / args.profile / application.name, application)
+    shutil.copy2(TRUST / "target" / target_subdirectory / args.profile / trust_lsp.name, trust_lsp)
     observed_version = command([str(application), "--version"], environment=environment)
     if observed_version != version:
         raise RuntimeError(f"Staged native executable reports {observed_version!r}, expected {version!r}")

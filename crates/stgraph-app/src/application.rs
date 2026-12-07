@@ -1,4 +1,5 @@
 pub mod batch;
+pub mod dashboard;
 pub mod requests;
 pub mod resources;
 pub mod response;
