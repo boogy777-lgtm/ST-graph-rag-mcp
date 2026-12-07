@@ -44,8 +44,9 @@ def initialize(server):
 
 
 def call(server, name, arguments):
+    server.benchmark_request_count = getattr(server, "benchmark_request_count", 0) + 1
     start = time.perf_counter()
-    response = server.request({"jsonrpc": "2.0", "id": name, "method": "tools/call", "params": {"name": name, "arguments": arguments}})
+    response = server.request({"jsonrpc": "2.0", "id": f"{name}-{server.benchmark_request_count}", "method": "tools/call", "params": {"name": name, "arguments": arguments}})
     elapsed = (time.perf_counter() - start) * 1000
     if "error" in response:
         raise RuntimeError(response)
@@ -130,7 +131,12 @@ def sample(binary, trust, number, label):
                 output["querySamplesMs"][name] = [call(server, name, arguments)[0] for _ in range(20)]
             vault = workspace / "benchmark-vault"
             output["firstExportMs"], output["firstExportStats"] = call(server, "obsidian_export", {"vaultPath": str(vault), "mode": "full"})
-            output["incrementalExportSamplesMs"] = [call(server, "obsidian_export", {"vaultPath": str(vault)})[0] for _ in range(20)]
+            output["incrementalExportSamplesMs"] = []
+            output["incrementalExportServerSamplesMs"] = []
+            for _ in range(20):
+                elapsed, exported = call(server, "obsidian_export", {"vaultPath": str(vault)})
+                output["incrementalExportSamplesMs"].append(elapsed)
+                output["incrementalExportServerSamplesMs"].append(exported["durationMs"])
             output["warmNoopMs"], unchanged, output["warmNoopDatabase"] = noop(server, trust, workspace)
             if unchanged["stats"]["indexedFiles"] != 0 or unchanged["stats"]["skippedFiles"] != len(SOURCES):
                 raise RuntimeError(unchanged)
@@ -207,6 +213,7 @@ def main():
     report["medians"] = {label: {metric: statistics.median(row[metric] for row in report["samples"] if row["runtime"] == label) for metric in metrics} for label in binaries}
     report["queryDistributions"] = {label: {name: distribution([sample for row in report["samples"] if row["runtime"] == label for sample in row["querySamplesMs"][name]]) for name in ("search", "references", "get_graph")} for label in binaries}
     report["incrementalExport"] = {label: distribution([sample for row in report["samples"] if row["runtime"] == label for sample in row["incrementalExportSamplesMs"]]) for label in binaries}
+    report["incrementalExportServer"] = {label: distribution([sample for row in report["samples"] if row["runtime"] == label for sample in row["incrementalExportServerSamplesMs"]]) for label in binaries}
     report["passed"] = passed
     args.evidence.parent.mkdir(parents=True, exist_ok=True)
     args.evidence.write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
