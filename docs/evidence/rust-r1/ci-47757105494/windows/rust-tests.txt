@@ -1,0 +1,134 @@
+# Excerpt from GitHub Actions job 146422857969
+# Run: https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47757105494
+# Checkout: 2ae8e1ccd6dd5d81674c174d202a5c58458ae0fd (PR merge)
+# Unmodified matching cargo test log lines; all test-result blocks included.
+
+2026-12-07T05:35:00.7730709Z     Finished `test` profile [unoptimized + debuginfo] target(s) in 38.59s
+2026-12-07T05:35:00.7894419Z      Running unittests src\lib.rs (target\x86_64-pc-windows-msvc\debug\build\stgraph-app/fffeff8e22967ca3\out\stgraph_app-fffeff8e22967ca3.exe)
+2026-12-07T05:35:00.8005928Z running 23 tests
+2026-12-07T05:35:00.8029254Z test cli::stdio::tests::cancellation_wakes_writer_blocked_by_client_backpressure ... ok
+2026-12-07T05:35:00.8034302Z test cli::stdio::tests::broken_output_cancels_service_and_retains_failure ... ok
+2026-12-07T05:35:00.8041022Z test cli::stdio::windows::tests::input_pipe_eof_preserves_bytes_and_joins_cleanly ... ok
+2026-12-07T05:35:00.8044307Z test lsp::requests::tests::rejects_before_the_library_counter_can_overflow ... ok
+2026-12-07T05:35:00.8046178Z test cli::tests::worker_failure_is_not_reported_as_normal_service_shutdown ... ok
+2026-12-07T05:35:00.8120502Z test mcp::wire::tests::captured_small_frames_keep_legacy_behavior_and_explicit_scalar_correction ... ok
+2026-12-07T05:35:00.8122284Z test mcp::wire::tests::eof_drops_unterminated_frame_and_any_oversized_tail ... ok
+2026-12-07T05:35:00.8125877Z test mcp::wire::tests::exact_limit_is_accepted_and_one_extra_byte_is_dropped_before_next_request ... ok
+2026-12-07T05:35:00.8175393Z test mcp::wire::tests::cancelling_partial_receive_preserves_frame_and_following_request ... ok
+2026-12-07T05:35:00.8182906Z test cli::stdio::windows::tests::failed_output_cancels_open_input_and_preserves_failure ... ok
+2026-12-07T05:35:00.8187506Z test source::tests::byte_limit_is_enforced_by_reads_without_trusting_file_metadata ... ok
+2026-12-07T05:35:00.8188934Z test source::tests::failed_partial_read_never_yields_a_source_revision ... ok
+2026-12-07T05:35:00.8356171Z test mcp::wire::tests::oversized_fragment_stream_is_drained_with_bounded_buffer_and_recovers ... ok
+2026-12-07T05:35:00.8811067Z test mcp::wire::tests::output_close_deadline_covers_lock_acquisition_and_blocked_flush ... ok
+2026-12-07T05:35:00.9641170Z test store::tests::active_sql_cancellation_rolls_back_and_cannot_poison_next_job ... ok
+2026-12-07T05:35:00.9911919Z test cli::stdio::windows::tests::cancelled_pumps_join_with_both_pipe_peers_open ... ok
+2026-12-07T05:35:01.1235186Z test store::tests::cancellation_after_commit_preserves_success ... ok
+2026-12-07T05:35:01.1486460Z test store::tests::dropped_receiver_does_not_cancel_accepted_transaction ... ok
+2026-12-07T05:35:01.3198226Z test store::tests::foreign_keys_reject_invalid_ownership_without_poisoning_connection ... ok
+2026-12-07T05:35:01.4153532Z test store::tests::queued_and_pre_admission_cancellation_do_not_execute_work ... ok
+2026-12-07T05:35:01.4765141Z test workspace::tests::shutdown_failure_is_shared_and_database_is_still_closed ... ok
+2026-12-07T05:35:01.4805097Z test store::tests::shutdown_cancels_active_sql_rejects_queue_and_joins_with_live_handles ... ok
+2026-12-07T05:35:01.6068291Z test workspace::tests::shutdown_waits_for_startup_and_survives_cancelled_waiter ... ok
+2026-12-07T05:35:01.6069187Z test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+2026-12-07T05:35:01.6097085Z      Running unittests src\main.rs (target\x86_64-pc-windows-msvc\debug\build\stgraph-app/b454e9fa6befae85\out\st_graph_rag_mcp-b454e9fa6befae85.exe)
+2026-12-07T05:35:01.6191003Z running 0 tests
+2026-12-07T05:35:01.6191767Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-07T05:35:01.6208283Z      Running tests\dependency_mechanisms.rs (target\x86_64-pc-windows-msvc\debug\build\stgraph-app/03ba1a87e0718825\out\dependency_mechanisms-03ba1a87e0718825.exe)
+2026-12-07T05:35:01.6300642Z running 8 tests
+2026-12-07T05:35:01.6325445Z test file_urls_round_trip_unicode_spaces_and_fragment_characters ... ok
+2026-12-07T05:35:01.6358887Z test regex_case_unicode_syntax_and_compilation_budgets_are_explicit ... ok
+2026-12-07T05:35:01.6370505Z test selected_clap_features_parse_optional_serve_and_typed_export_options ... ok
+2026-12-07T05:35:01.6382508Z test tower_body_limit_rejects_oversized_content_with_or_without_length_header ... ok
+2026-12-07T05:35:01.6384555Z test typed_markdown_template_keeps_literal_source_characters ... ok
+2026-12-07T05:35:01.6505802Z test file_walk_returns_real_files_and_does_not_follow_symlink_targets ... ok
+2026-12-07T05:35:01.6542480Z test no_clobber_preserves_existing_bytes_and_returns_staged_file ... ok
+2026-12-07T05:35:01.6633450Z test same_directory_replacement_preserves_siblings_and_failed_targets ... ok
+2026-12-07T05:35:01.6634147Z test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+2026-12-07T05:35:01.6656226Z      Running tests\http_lifecycle.rs (target\x86_64-pc-windows-msvc\debug\build\stgraph-app/c2228ffecde5836b\out\http_lifecycle-c2228ffecde5836b.exe)
+2026-12-07T05:35:01.6748593Z running 8 tests
+2026-12-07T05:35:01.6787574Z test cancelled_application_requests_have_no_workspace_creation_effects ... ok
+2026-12-07T05:35:01.6803408Z test discovery_parent_file_failure_preserves_existing_bytes ... ok
+2026-12-07T05:35:01.7623710Z test cancelled_shutdown_waiter_does_not_abandon_discovery_cleanup ... ok
+2026-12-07T05:35:01.7782269Z test http_serves_health_and_stops_cleanly_after_a_real_connection ... ok
+2026-12-07T05:35:01.8119292Z test http_shutdown_restores_previous_port_files_and_releases_listener ... ok
+2026-12-07T05:35:01.8517938Z test partial_discovery_publication_restores_previous_port_and_retains_foreign_directory ... ok
+2026-12-07T05:35:01.8754648Z test partial_publication_removes_new_owned_port_file_and_successful_stop_removes_both ... ok
+2026-12-07T05:35:01.8928159Z test shutdown_preserves_foreign_replacements_of_discovery_files ... ok
+2026-12-07T05:35:01.8928872Z test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+2026-12-07T05:35:01.8957870Z      Running tests\lsp_process.rs (target\x86_64-pc-windows-msvc\debug\build\stgraph-app/333ca917afacb2b2\out\lsp_process-333ca917afacb2b2.exe)
+2026-12-07T05:35:01.9063641Z running 4 tests
+2026-12-07T05:35:02.1457106Z test already_exited_child_is_reaped_without_waiting_for_protocol_deadline ... ok
+2026-12-07T05:35:02.1518019Z test shutdown_handles_server_requests_and_joins_bounded_stderr ... ok
+2026-12-07T05:35:02.1609455Z test protocol_error_and_rejected_shutdown_still_reap_owned_child ... ok
+2026-12-07T05:35:02.5514636Z test unresponsive_child_is_killed_and_reaped_before_success ... ok
+2026-12-07T05:35:02.5515290Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+2026-12-07T05:35:02.5536855Z      Running tests\lsp_protocol.rs (target\x86_64-pc-windows-msvc\debug\build\stgraph-app/c646fa56dc795e56\out\lsp_protocol-c646fa56dc795e56.exe)
+2026-12-07T05:35:02.5632003Z running 13 tests
+2026-12-07T05:35:02.5640717Z test bounded_admission_duplicates_and_close_are_explicit ... ok
+2026-12-07T05:35:02.5642784Z test deadlines_cancellation_late_replies_and_next_request_remain_isolated ... ok
+2026-12-07T05:35:02.5643935Z test encoder_leaves_destination_unchanged_when_body_exceeds_budget ... ok
+2026-12-07T05:35:02.5645761Z test encoder_uses_utf8_bytes_and_required_jsonrpc_version ... ok
+2026-12-07T05:35:02.5647035Z test eof_distinguishes_clean_close_from_partial_header_and_body ... ok
+2026-12-07T05:35:02.5649088Z test incoming_and_outgoing_with_numeric_zero_or_string_zero_never_collide ... ok
+2026-12-07T05:35:02.5650024Z test invalid_headers_are_rejected_without_panics_or_length_truncation ... ok
+2026-12-07T05:35:02.5652392Z test lsp_positions_cross_the_core_boundary_without_byte_or_scalar_narrowing ... ok
+2026-12-07T05:35:02.5653130Z test previous_generation_cannot_finish_or_cancel_new_numeric_zero ... ok
+2026-12-07T05:35:02.5656772Z test malformed_envelopes_do_not_become_notifications ... ok
+2026-12-07T05:35:02.5657597Z test rejects_oversized_length_before_reserving_body_memory ... ok
+2026-12-07T05:35:02.5658081Z test response_at_deadline_is_timeout_even_before_expiry_poll ... ok
+2026-12-07T05:35:02.5667403Z test all_frame_split_points_and_coalesced_messages_decode ... ok
+2026-12-07T05:35:02.5667955Z test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-07T05:35:02.5685270Z      Running tests\mcp_contract.rs (target\x86_64-pc-windows-msvc\debug\build\stgraph-app/315b99bc19a0b064\out\mcp_contract-315b99bc19a0b064.exe)
+2026-12-07T05:35:02.5778509Z running 4 tests
+2026-12-07T05:35:02.5867089Z test sdk_keeps_nonempty_legacy_resource_templates_in_the_same_list_result ... ok
+2026-12-07T05:35:02.5873956Z test sdk_preserves_progress_zero_and_string_and_omits_progress_without_token ... ok
+2026-12-07T05:35:02.5936676Z test real_handler_keeps_legacy_result_envelope_on_old_and_current_protocols ... ok
+2026-12-07T05:35:02.6645666Z test legacy_transport_distinguishes_omitted_and_malformed_arguments_and_recovers ... ok
+2026-12-07T05:35:02.6646477Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+2026-12-07T05:35:02.6669541Z      Running tests\source_contract.rs (target\x86_64-pc-windows-msvc\debug\build\stgraph-app/9ece97d31b7e6939\out\source_contract-9ece97d31b7e6939.exe)
+2026-12-07T05:35:02.6756786Z running 5 tests
+2026-12-07T05:35:02.6778225Z test a_source_revision_stays_attached_to_the_read_bytes_after_path_changes ... ok
+2026-12-07T05:35:02.6780679Z test file_reader_limits_raw_bytes_before_decoding_and_rejects_missing_sources ... ok
+2026-12-07T05:35:02.6782247Z test revision_identifies_decoded_source_and_never_switches_to_raw_byte_hashing ... ok
+2026-12-07T05:35:02.6849419Z test source_decoding_does_not_depend_on_file_read_chunk_boundaries ... ok
+2026-12-07T05:35:02.6943099Z test immutable_source_and_file_reader_match_actual_bun_decoding_hash_and_positions ... ok
+2026-12-07T05:35:02.6943745Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+2026-12-07T05:35:02.6960607Z      Running tests\store_contract.rs (target\x86_64-pc-windows-msvc\debug\build\stgraph-app/6e275ef68188fcd8\out\store_contract-6e275ef68188fcd8.exe)
+2026-12-07T05:35:02.7046583Z running 7 tests
+2026-12-07T05:35:02.7095438Z test failed_startup_returns_error_and_zero_capacity_is_rejected ... ok
+2026-12-07T05:35:03.5016926Z test failed_migration_does_not_publish_partial_schema_or_legacy_cleanup ... ok
+2026-12-07T05:35:03.9861769Z test legacy_migration_preserves_rows_metadata_and_is_idempotent ... ok
+2026-12-07T05:35:04.4768347Z test unavailable_legacy_vec0_is_reported_without_losing_current_schema ... ok
+2026-12-07T05:35:08.3932667Z test queries_preserve_exact_lookup_directions_nulls_and_self_reference_duplicates ... ok
+2026-12-07T05:35:08.4944656Z test actual_sqlite_profile_and_backup_include_wal_data_and_do_not_clobber ... ok
+2026-12-07T05:35:08.7148686Z test reset_is_atomic_preserves_metadata_and_releases_windows_handles ... ok
+2026-12-07T05:35:08.7149269Z test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.01s
+2026-12-07T05:35:08.7173168Z      Running tests\target_contracts.rs (target\x86_64-pc-windows-msvc\debug\build\stgraph-app/856ff8691daea398\out\target_contracts-856ff8691daea398.exe)
+2026-12-07T05:35:08.7273218Z running 6 tests
+2026-12-07T05:35:08.7293495Z test reference_probe_graph_cursor_grammar_keeps_safe_offsets_and_rejects_junk ... ok
+2026-12-07T05:35:08.7336049Z test reference_probe_filters_precede_limit_and_binary_exact_resolve_precedes_regex ... ok
+2026-12-07T05:35:08.7378673Z test reference_probe_sqlite_union_binary_order_and_shared_pagination_match_fixtures ... ok
+2026-12-07T05:35:08.7406188Z test reference_probe_native_like_limit_counts_prepared_pattern_bytes ... ok
+2026-12-07T05:35:08.7578019Z test reference_probe_selected_sqlite_and_regex_engines_match_four_mode_fixtures ... ok
+2026-12-07T05:35:08.9858242Z test reference_probe_regex_syntax_and_budgets_are_errors_without_like_fallback ... ok
+2026-12-07T05:35:08.9858946Z test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+2026-12-07T05:35:08.9883631Z      Running tests\workspace_contract.rs (target\x86_64-pc-windows-msvc\debug\build\stgraph-app/8fa90db69a201836\out\workspace_contract-8fa90db69a201836.exe)
+2026-12-07T05:35:08.9980291Z running 5 tests
+2026-12-07T05:35:08.9991448Z test logical_windows_paths_do_not_gain_verbatim_or_expanded_prefixes ... ok
+2026-12-07T05:35:09.2901363Z test concurrent_open_returns_one_owner_and_shutdown_closes_all_live_handles ... ok
+2026-12-07T05:35:09.2915584Z test logical_paths_survive_canonical_keys_and_missing_directory_creation ... ok
+2026-12-07T05:35:09.3032683Z test failed_startups_can_retry_and_do_not_consume_workspace_capacity ... ok
+2026-12-07T05:35:09.7643769Z test workspace_capacity_is_bounded_and_closed_manager_has_no_new_filesystem_effects ... ok
+2026-12-07T05:35:09.7644427Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+2026-12-07T05:35:09.7667553Z      Running unittests src\lib.rs (target\x86_64-pc-windows-msvc\debug\build\stgraph-core/abde77db03e67a52\out\stgraph_core-abde77db03e67a52.exe)
+2026-12-07T05:35:09.7762288Z running 3 tests
+2026-12-07T05:35:09.7766545Z test source::tests::every_representable_boundary_round_trips ... ok
+2026-12-07T05:35:09.7767115Z test source::tests::utf16_bom_cyrillic_non_bmp_and_crlf_have_exact_coordinates ... ok
+2026-12-07T05:35:09.7767612Z test source::tests::invalid_positions_do_not_silently_clamp_or_panic ... ok
+2026-12-07T05:35:09.7768070Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-07T05:35:09.7781858Z    Doc-tests stgraph_app
+2026-12-07T05:35:09.9491949Z running 0 tests
+2026-12-07T05:35:09.9492583Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-07T05:35:09.9580698Z    Doc-tests stgraph_core
+2026-12-07T05:35:09.9953183Z running 0 tests
+2026-12-07T05:35:09.9953806Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,1037 @@
+{
+  "formatVersion": 1,
+  "contractVersion": "rust-v1",
+  "scope": "Normative R1 expected behavior for later R2-R4 implementation. These examples do not register or implement a migrated tool.",
+  "baseline": "85296773d02bd1dd9ac0df482e27b785be55faa1",
+  "decisions": [
+    {
+      "id": "D-SEARCH-FLAGS",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-FSM-DTO",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-FSM-VIEWS",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-WORKSPACE",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-PAGINATION",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-INPUT",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-URI",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-CANCEL",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-RUNTIME",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-TELEMETRY",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-EXPORT-REPAIR",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-EXPORT-ATOMIC",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-EXPORT-NAMES",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-EXPORT-SNAPSHOT",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-IDENTITY",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-SEMANTIC",
+      "state": "decided",
+      "implementation": "R2-R4",
+      "acceptance": "R5"
+    },
+    {
+      "id": "D-MCP-FRAME-LIMIT",
+      "state": "decided",
+      "implementation": "R1",
+      "acceptance": "R1"
+    },
+    {
+      "id": "D-MCP-SCALAR",
+      "state": "decided",
+      "implementation": "R1",
+      "acceptance": "R1"
+    }
+  ],
+  "numericFields": [
+    {
+      "tool": "search",
+      "field": "limit",
+      "default": 100,
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "schemaType": "integer",
+      "invalidNumericIssue": {
+        "code": "custom",
+        "path": [
+          "limit"
+        ],
+        "message": "Expected an integer between 0 and 9007199254740991"
+      }
+    },
+    {
+      "tool": "call_chain",
+      "field": "limit",
+      "default": 50,
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "schemaType": "integer",
+      "invalidNumericIssue": {
+        "code": "custom",
+        "path": [
+          "limit"
+        ],
+        "message": "Expected an integer between 0 and 9007199254740991"
+      }
+    },
+    {
+      "tool": "call_chain",
+      "field": "maxDepth",
+      "default": 10,
+      "minimum": 1,
+      "maximum": 100,
+      "schemaType": "integer",
+      "invalidNumericIssue": {
+        "code": "custom",
+        "path": [
+          "maxDepth"
+        ],
+        "message": "Expected an integer between 1 and 100"
+      },
+      "existingValidation": "preserve baseline integer/minimum/maximum issue objects"
+    },
+    {
+      "tool": "global_vars",
+      "field": "limit",
+      "default": 50,
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "schemaType": "integer",
+      "invalidNumericIssue": {
+        "code": "custom",
+        "path": [
+          "limit"
+        ],
+        "message": "Expected an integer between 0 and 9007199254740991"
+      }
+    },
+    {
+      "tool": "impact_analysis",
+      "field": "limit",
+      "default": 50,
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "schemaType": "integer",
+      "invalidNumericIssue": {
+        "code": "custom",
+        "path": [
+          "limit"
+        ],
+        "message": "Expected an integer between 0 and 9007199254740991"
+      }
+    },
+    {
+      "tool": "metrics",
+      "field": "limit",
+      "default": 50,
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "schemaType": "integer",
+      "invalidNumericIssue": {
+        "code": "custom",
+        "path": [
+          "limit"
+        ],
+        "message": "Expected an integer between 0 and 9007199254740991"
+      }
+    },
+    {
+      "tool": "get_graph",
+      "field": "limit",
+      "default": 100,
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "schemaType": "integer",
+      "invalidNumericIssue": {
+        "code": "custom",
+        "path": [
+          "limit"
+        ],
+        "message": "Expected an integer between 1 and 9007199254740991"
+      }
+    },
+    {
+      "tool": "get_entity_source",
+      "field": "contextLines",
+      "default": 5,
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "schemaType": "integer",
+      "invalidNumericIssue": {
+        "code": "custom",
+        "path": [
+          "contextLines"
+        ],
+        "message": "Expected an integer between 0 and 9007199254740991"
+      }
+    },
+    {
+      "tool": "detect_code_clones",
+      "field": "minVariables",
+      "default": 3,
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "schemaType": "integer",
+      "invalidNumericIssue": {
+        "code": "custom",
+        "path": [
+          "minVariables"
+        ],
+        "message": "Expected an integer between 0 and 9007199254740991"
+      }
+    },
+    {
+      "tool": "batch_index",
+      "field": "maxFilesPerBatch",
+      "default": 25,
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "schemaType": "integer",
+      "invalidNumericIssue": {
+        "code": "custom",
+        "path": [
+          "maxFilesPerBatch"
+        ],
+        "message": "Expected an integer between 1 and 9007199254740991"
+      },
+      "existingValidation": "preserve baseline integer/positive issues; new upper safe-integer bound uses custom issue"
+    }
+  ],
+  "numericCases": [
+    {
+      "literal": "1",
+      "expectedKind": "integer",
+      "expectedValue": 1
+    },
+    {
+      "literal": "1.0",
+      "expectedKind": "integer",
+      "expectedValue": 1
+    },
+    {
+      "literal": "1e0",
+      "expectedKind": "integer",
+      "expectedValue": 1
+    },
+    {
+      "literal": "-0",
+      "expectedKind": "integer",
+      "expectedValue": 0
+    },
+    {
+      "literal": "0",
+      "expectedKind": "integer",
+      "expectedValue": 0
+    },
+    {
+      "literal": "0.5",
+      "expectedKind": "numeric-error",
+      "expectedValue": null
+    },
+    {
+      "literal": "-1",
+      "expectedKind": "numeric-error",
+      "expectedValue": null
+    },
+    {
+      "literal": "9007199254740991",
+      "expectedKind": "integer",
+      "expectedValue": 9007199254740991
+    },
+    {
+      "literal": "9007199254740992",
+      "expectedKind": "numeric-error",
+      "expectedValue": null
+    },
+    {
+      "literal": "1e20",
+      "expectedKind": "numeric-error",
+      "expectedValue": null
+    },
+    {
+      "literal": "null",
+      "expectedKind": "legacy-type-error",
+      "expectedValue": null
+    },
+    {
+      "literal": "\"1\"",
+      "expectedKind": "legacy-type-error",
+      "expectedValue": null
+    },
+    {
+      "literal": "true",
+      "expectedKind": "legacy-type-error",
+      "expectedValue": null
+    }
+  ],
+  "search": {
+    "limits": {
+      "patternUtf8Bytes": 65536,
+      "compiledBytes": 8388608,
+      "dfaCacheBytes": 2097152
+    },
+    "cases": [
+      {
+        "name": "four-flags-False-False",
+        "query": "pump",
+        "subject": "FB_Pump",
+        "useRegex": false,
+        "caseSensitive": false,
+        "mode": "basic",
+        "expectedMatch": true
+      },
+      {
+        "name": "four-flags-False-True",
+        "query": "pump",
+        "subject": "FB_Pump",
+        "useRegex": false,
+        "caseSensitive": true,
+        "mode": "basic",
+        "expectedMatch": false
+      },
+      {
+        "name": "four-flags-True-False",
+        "query": "pump",
+        "subject": "FB_Pump",
+        "useRegex": true,
+        "caseSensitive": false,
+        "mode": "basic",
+        "expectedMatch": true
+      },
+      {
+        "name": "four-flags-True-True",
+        "query": "pump",
+        "subject": "FB_Pump",
+        "useRegex": true,
+        "caseSensitive": true,
+        "mode": "basic",
+        "expectedMatch": false
+      },
+      {
+        "name": "like-cyrillic-is-not-ascii-casefold",
+        "query": "насос",
+        "subject": "НАСОС",
+        "useRegex": false,
+        "caseSensitive": false,
+        "mode": "basic",
+        "expectedMatch": false
+      },
+      {
+        "name": "regex-unicode-casefold",
+        "query": "насос",
+        "subject": "НАСОС",
+        "useRegex": true,
+        "caseSensitive": false,
+        "mode": "basic",
+        "expectedMatch": true
+      },
+      {
+        "name": "regex-unicode-sensitive",
+        "query": "насос",
+        "subject": "НАСОС",
+        "useRegex": true,
+        "caseSensitive": true,
+        "mode": "basic",
+        "expectedMatch": false
+      },
+      {
+        "name": "basic-wildcard-anchored",
+        "query": "FB_%",
+        "subject": "X_FB_Pump",
+        "useRegex": false,
+        "caseSensitive": false,
+        "mode": "basic",
+        "expectedMatch": false
+      },
+      {
+        "name": "basic-wildcard-matches",
+        "query": "FB_%",
+        "subject": "FB_Pump",
+        "useRegex": false,
+        "caseSensitive": true,
+        "mode": "basic",
+        "expectedMatch": true
+      },
+      {
+        "name": "basic-one-scalar",
+        "query": "_",
+        "subject": "🚀",
+        "useRegex": false,
+        "caseSensitive": true,
+        "mode": "basic",
+        "expectedMatch": true
+      },
+      {
+        "name": "basic-one-scalar-not-substring",
+        "query": "_",
+        "subject": "AB",
+        "useRegex": false,
+        "caseSensitive": false,
+        "mode": "basic",
+        "expectedMatch": false
+      },
+      {
+        "name": "advanced-one-scalar-substring",
+        "query": "_",
+        "subject": "AB",
+        "useRegex": false,
+        "caseSensitive": true,
+        "mode": "advanced",
+        "expectedMatch": true
+      },
+      {
+        "name": "resolve-fallback-wraps",
+        "query": "FB_%",
+        "subject": "X_FB_Pump",
+        "useRegex": false,
+        "caseSensitive": true,
+        "mode": "resolveFallback",
+        "expectedMatch": true
+      },
+      {
+        "name": "literal-backslash",
+        "query": "a\\b",
+        "subject": "xa\\by",
+        "useRegex": false,
+        "caseSensitive": true,
+        "mode": "basic",
+        "expectedMatch": true
+      },
+      {
+        "name": "regex-percent-is-literal",
+        "query": "%",
+        "subject": "FB_Pump",
+        "useRegex": true,
+        "caseSensitive": false,
+        "mode": "basic",
+        "expectedMatch": false
+      },
+      {
+        "name": "regex-anchor",
+        "query": "^FB_",
+        "subject": "X_FB_Pump",
+        "useRegex": true,
+        "caseSensitive": true,
+        "mode": "basic",
+        "expectedMatch": false
+      },
+      {
+        "name": "regex-anchor-positive",
+        "query": "^FB_",
+        "subject": "FB_Pump",
+        "useRegex": true,
+        "caseSensitive": true,
+        "mode": "basic",
+        "expectedMatch": true
+      },
+      {
+        "name": "empty-like",
+        "query": "",
+        "subject": "anything",
+        "useRegex": false,
+        "caseSensitive": false,
+        "mode": "basic",
+        "expectedMatch": true
+      },
+      {
+        "name": "empty-regex",
+        "query": "",
+        "subject": "anything",
+        "useRegex": true,
+        "caseSensitive": true,
+        "mode": "basic",
+        "expectedMatch": true
+      },
+      {
+        "name": "inline-flag",
+        "query": "(?i)pump",
+        "subject": "PUMP",
+        "useRegex": true,
+        "caseSensitive": true,
+        "mode": "basic",
+        "expectedMatch": true
+      },
+      {
+        "name": "one-scalar-newline",
+        "query": "_",
+        "subject": "\n",
+        "useRegex": false,
+        "caseSensitive": true,
+        "mode": "basic",
+        "expectedMatch": true
+      },
+      {
+        "name": "one-scalar-combining-sequence",
+        "query": "_",
+        "subject": "é",
+        "useRegex": false,
+        "caseSensitive": true,
+        "mode": "basic",
+        "expectedMatch": false
+      },
+      {
+        "name": "wildcard-covers-newline",
+        "query": "a%b",
+        "subject": "a\nb",
+        "useRegex": false,
+        "caseSensitive": true,
+        "mode": "basic",
+        "expectedMatch": true
+      },
+      {
+        "name": "percent-anything",
+        "query": "%",
+        "subject": "",
+        "useRegex": false,
+        "caseSensitive": true,
+        "mode": "basic",
+        "expectedMatch": true
+      }
+    ],
+    "invalidRegex": [
+      "[",
+      "(?<=FB_)Pump",
+      "(Pump)\\1"
+    ],
+    "filterBeforeLimit": {
+      "candidates": [
+        {
+          "name": "FB_pump",
+          "type": "PROGRAM"
+        },
+        {
+          "name": "FB_Pump",
+          "type": "FUNCTION_BLOCK"
+        }
+      ],
+      "query": "^FB_P",
+      "useRegex": true,
+      "caseSensitive": true,
+      "type": "FUNCTION_BLOCK",
+      "limit": 1,
+      "expectedNames": [
+        "FB_Pump"
+      ]
+    },
+    "resolve": {
+      "query": "FB_Pump",
+      "useRegex": true,
+      "caseSensitive": false,
+      "candidates": [
+        "FB_Pump",
+        "fb_pump",
+        "X_FB_Pump"
+      ],
+      "expectedNames": [
+        "FB_Pump"
+      ],
+      "rule": "binary exact match first per family; regex only for fallback"
+    }
+  },
+  "pagination": {
+    "inputNodes": [
+      {
+        "id": "t-a",
+        "name": "A",
+        "kind": "TYPE"
+      },
+      {
+        "id": "p-b",
+        "name": "A",
+        "kind": "POU"
+      },
+      {
+        "id": "p-a",
+        "name": "A",
+        "kind": "POU"
+      },
+      {
+        "id": "p-c",
+        "name": "B",
+        "kind": "POU"
+      },
+      {
+        "id": "t-c",
+        "name": "Насос",
+        "kind": "TYPE"
+      },
+      {
+        "id": "p-d",
+        "name": "😀",
+        "kind": "POU"
+      }
+    ],
+    "orderedIds": [
+      "p-a",
+      "p-b",
+      "t-a",
+      "p-c",
+      "t-c",
+      "p-d"
+    ],
+    "pages": [
+      {
+        "offset": 0,
+        "limit": 2,
+        "includeTypes": [
+          "POU",
+          "TYPE"
+        ],
+        "expected": {
+          "ids": [
+            "p-a",
+            "p-b"
+          ],
+          "total": 6,
+          "nextCursor": "g1:2"
+        }
+      },
+      {
+        "offset": 2,
+        "limit": 2,
+        "includeTypes": [
+          "POU",
+          "TYPE"
+        ],
+        "expected": {
+          "ids": [
+            "t-a",
+            "p-c"
+          ],
+          "total": 6,
+          "nextCursor": "g1:4"
+        }
+      },
+      {
+        "offset": 4,
+        "limit": 2,
+        "includeTypes": [
+          "POU",
+          "TYPE"
+        ],
+        "expected": {
+          "ids": [
+            "t-c",
+            "p-d"
+          ],
+          "total": 6
+        }
+      },
+      {
+        "offset": 6,
+        "limit": 2,
+        "includeTypes": [
+          "POU",
+          "TYPE"
+        ],
+        "expected": {
+          "ids": [],
+          "total": 6
+        }
+      },
+      {
+        "offset": 0,
+        "limit": 2,
+        "includeTypes": [
+          "TYPE"
+        ],
+        "expected": {
+          "ids": [
+            "t-a",
+            "t-c"
+          ],
+          "total": 2
+        }
+      },
+      {
+        "offset": 0,
+        "limit": 2,
+        "includeTypes": [],
+        "expected": {
+          "ids": [],
+          "total": 0
+        }
+      }
+    ],
+    "cursors": [
+      {
+        "input": "",
+        "offset": 0
+      },
+      {
+        "input": "0",
+        "offset": 0
+      },
+      {
+        "input": "0002",
+        "offset": 2
+      },
+      {
+        "input": "g1:2",
+        "offset": 2
+      },
+      {
+        "input": "g1:02",
+        "offset": 2
+      },
+      {
+        "input": "9007199254740991",
+        "offset": 9007199254740991
+      },
+      {
+        "input": " ",
+        "error": "Invalid graph cursor"
+      },
+      {
+        "input": "-1",
+        "error": "Invalid graph cursor"
+      },
+      {
+        "input": "+1",
+        "error": "Invalid graph cursor"
+      },
+      {
+        "input": "1.5",
+        "error": "Invalid graph cursor"
+      },
+      {
+        "input": "1e2",
+        "error": "Invalid graph cursor"
+      },
+      {
+        "input": "1tail",
+        "error": "Invalid graph cursor"
+      },
+      {
+        "input": "g2:1",
+        "error": "Invalid graph cursor"
+      },
+      {
+        "input": "g1:",
+        "error": "Invalid graph cursor"
+      },
+      {
+        "input": "9007199254740992",
+        "error": "Invalid graph cursor"
+      }
+    ],
+    "consistency": "completeness only while graph is unchanged; restart enumeration after backend upgrade"
+  },
+  "uri": {
+    "expected": "preserve all policy-baseline.json uris outcomes; malformed decoding is Result error, not panic",
+    "format": "legacy parser; not form-urlencoded"
+  },
+  "fsm": {
+    "candidate": {
+      "id": "pou-pump",
+      "pouName": "FB_Pump",
+      "pouType": "FUNCTION_BLOCK",
+      "filePath": "$WORKSPACE/FB_Pump.st",
+      "startLine": 1,
+      "endLine": 6
+    },
+    "full": {
+      "uri": "st://statechart/FB_Pump",
+      "view": "full",
+      "id": "pou-pump",
+      "pouName": "FB_Pump",
+      "pouType": "FUNCTION_BLOCK",
+      "filePath": "$WORKSPACE/FB_Pump.st",
+      "startLine": 1,
+      "endLine": 6,
+      "analysisLevel": "candidate",
+      "states": [],
+      "transitions": [],
+      "metrics": null,
+      "note": "State extraction is not implemented for this candidate"
+    },
+    "unsupportedViews": [
+      {
+        "view": "flat",
+        "expected": {
+          "error": "State extraction is not implemented for this candidate",
+          "uri": "st://statechart/FB_Pump",
+          "view": "flat",
+          "analysisLevel": "candidate"
+        }
+      },
+      {
+        "view": "tree",
+        "expected": {
+          "error": "State extraction is not implemented for this candidate",
+          "uri": "st://statechart/FB_Pump",
+          "view": "tree",
+          "analysisLevel": "candidate"
+        }
+      },
+      {
+        "view": "transitions",
+        "expected": {
+          "error": "State extraction is not implemented for this candidate",
+          "uri": "st://statechart/FB_Pump",
+          "view": "transitions",
+          "analysisLevel": "candidate"
+        }
+      },
+      {
+        "view": "dot",
+        "expected": {
+          "error": "State extraction is not implemented for this candidate",
+          "uri": "st://statechart/FB_Pump",
+          "view": "dot",
+          "analysisLevel": "candidate"
+        }
+      },
+      {
+        "view": "mermaid",
+        "expected": {
+          "error": "State extraction is not implemented for this candidate",
+          "uri": "st://statechart/FB_Pump",
+          "view": "mermaid",
+          "analysisLevel": "candidate"
+        }
+      }
+    ]
+  },
+  "runtime": {
+    "serverStarted": {
+      "schemaVersion": 2,
+      "id": 1,
+      "ts": 1735689600000,
+      "kind": "server_started",
+      "pid": 42,
+      "uiPort": 61131,
+      "runtime": {
+        "kind": "rust",
+        "version": "rustc 1.100.1",
+        "build": {
+          "applicationVersion": "3.0.0-rc.1",
+          "revision": "$REVISION",
+          "target": "$TARGET"
+        }
+      }
+    },
+    "legacyUiInput": {
+      "id": 1,
+      "ts": 1735689600000,
+      "kind": "server_started",
+      "pid": 42,
+      "uiPort": 61131,
+      "bunVersion": "1.4.5"
+    },
+    "legacyUiExpectedRuntime": {
+      "kind": "bun",
+      "version": "1.4.5"
+    }
+  },
+  "telemetry": {
+    "replay": {
+      "count": 1000,
+      "bytes": 4194304
+    },
+    "pendingLive": {
+      "count": 256,
+      "bytes": 1048576
+    },
+    "perClient": {
+      "count": 256,
+      "bytes": 1048576
+    },
+    "eventBytes": 65536,
+    "messageBytes": 1048576,
+    "clients": 32,
+    "slowClientClose": {
+      "code": 1013,
+      "reason": "telemetry_backpressure"
+    },
+    "gapExample": {
+      "type": "telemetry_gap",
+      "schemaVersion": 2,
+      "firstDroppedId": 11,
+      "lastDroppedId": 21,
+      "reason": "replay_evicted",
+      "oldestAvailableId": 22,
+      "newestAvailableId": 30,
+      "streamId": "$STREAM"
+    },
+    "streamId": "128-bit OS-random lowercase hex, new per process",
+    "resetExample": {
+      "type": "telemetry_reset",
+      "schemaVersion": 2,
+      "streamId": "$NEW_STREAM",
+      "reason": "stream_changed"
+    },
+    "replayMismatch": "reset then current replay; ignore sinceId from missing/different stream"
+  },
+  "cancellation": [
+    {
+      "checkpoint": "before-admission",
+      "expected": "cancelled-no-effect"
+    },
+    {
+      "checkpoint": "queued",
+      "expected": "cancelled-no-effect"
+    },
+    {
+      "checkpoint": "active-before-commit",
+      "expected": "rolled-back"
+    },
+    {
+      "checkpoint": "after-commit",
+      "expected": "committed"
+    },
+    {
+      "checkpoint": "receiver-dropped",
+      "expected": "executor-owned-known-result"
+    },
+    {
+      "checkpoint": "cleanup-waiter-dropped",
+      "expected": "cleanup-continues"
+    }
+  ],
+  "export": {
+    "manifestVersion": 1,
+    "frontmatterVersion": 2,
+    "snapshot": "one DB snapshot per export job; one source snapshot per page checked against index hash",
+    "recovery": [
+      {
+        "expectedBefore": "Absent",
+        "current": "Absent",
+        "staging": "present",
+        "expected": "publish-no-clobber"
+      },
+      {
+        "expectedBefore": "Hash(E)",
+        "current": "Hash(E)",
+        "staging": "present",
+        "expected": "replace-without-delete"
+      },
+      {
+        "expectedBefore": "Hash(E)",
+        "current": "Hash(D)",
+        "staging": "missing",
+        "expected": "already-published"
+      },
+      {
+        "expectedBefore": "Hash(E)",
+        "current": "Absent",
+        "staging": "present",
+        "expected": "conflict"
+      },
+      {
+        "expectedBefore": "Absent",
+        "current": "Hash(Foreign)",
+        "staging": "present",
+        "expected": "conflict"
+      },
+      {
+        "expectedBefore": "Hash(E)",
+        "current": "Hash(E)",
+        "staging": "missing",
+        "expected": "conflict"
+      }
+    ],
+    "ownership": "no automatic adoption of legacy cache or unowned pages",
+    "publicationOrder": [
+      "prepared-intent-and-staging",
+      "pages",
+      "authoritative-manifest",
+      "legacy-cache",
+      "remove-intent"
+    ],
+    "nameIdentityInput": "UTF-8(kind + U+0000 + stableId)",
+    "suffix": "~ followed by full lowercase SHA256 hex",
+    "ordinaryExample": {
+      "name": "FB_Pump",
+      "kind": "POU",
+      "path": "pous/FB_Pump.md",
+      "link": "[[FB_Pump]]"
+    }
+  },
+  "identity": {
+    "changeIds": false,
+    "changeExtractionVersion": false,
+    "claimLanguageComplete": false
+  },
+  "semantic": {
+    "restartTrustAfterDelete": true,
+    "claimAutomaticCallerSemanticInvalidation": false
+  },
+  "mcp": {
+    "maxRawLineBytes": 16777216,
+    "serdeJsonRecursionBudget": 128,
+    "oversizedPolicy": "discard through LF and resume",
+    "loneSurrogatePolicy": "discard frame without lossy identity conversion",
+    "expected": "mcp-framing.json"
+  }
+}

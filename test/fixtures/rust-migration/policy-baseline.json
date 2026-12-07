@@ -1,0 +1,3820 @@
+{
+  "formatVersion": 1,
+  "scope": "Actual baseline codec/URI/handler observations; target contract lives separately in target-contracts.json. No real LSP or runtime migration claim.",
+  "baseline": "85296773d02bd1dd9ac0df482e27b785be55faa1",
+  "bun": "1.4.5",
+  "platform": "linux",
+  "sourceHashes": {
+    "src/mcp/handlers/schemas.ts": "7c5b8b3bb6958b2388dca63bd2b04f1f3a5d2d6a81d1a605abe9cc3ce5ff2eb8",
+    "src/mcp/handlers/core.ts": "2a73cec5ee9f4fea93de09b0c52061fbd3c1fcdec6f4de7564142a2f807dd8ca",
+    "src/mcp/handlers/sql-graph.ts": "3613d5a7a2fb34b2d8840c02c4f46caebd1fed39a8ab439156c9f7dc67f444b6",
+    "src/mcp/resources/handlers.ts": "8198db3ac68c6bce942e7fb658ecfc224efc8ca73a8d63df61cb6dfc64e4be76",
+    "src/storage/graph-repository.ts": "984da6f80a2fefaf38a510599f41da5b885defc9756a7b571fb65120d52075fe",
+    "src/storage/pou-repository.ts": "4840f54d435b685862e24ac8f5962f6dfca5ea82f92e0112c9f60485511f52cc",
+    "src/storage/type-repository.ts": "846c6fe92700495b79b4777c0e8e99cff927a497aff5584cd7499220788721ba",
+    "src/storage/field-repository.ts": "8abda670b1c85682f2096d71c0d5e1f632d96786598c87bfc6625e1284409265",
+    "src/st/sqlite-manager.ts": "e8cc83c4b68e1371d875abfbda12585b35fe4f21b20939a65aecad6cf2c4ba23"
+  },
+  "numbers": [
+    {
+      "tool": "search",
+      "field": "limit",
+      "cases": [
+        {
+          "literal": "missing",
+          "input": {
+            "query": "Pump"
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "query": "Pump",
+              "limit": 100,
+              "caseSensitive": false,
+              "useRegex": false,
+              "mode": "search"
+            }
+          }
+        },
+        {
+          "literal": "null",
+          "input": {
+            "query": "Pump",
+            "limit": null
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "null",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received null"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "\"1\"",
+          "input": {
+            "query": "Pump",
+            "limit": "1"
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "string",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received string"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "true",
+          "input": {
+            "query": "Pump",
+            "limit": true
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "boolean",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received boolean"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "-1",
+          "input": {
+            "query": "Pump",
+            "limit": -1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "query": "Pump",
+              "limit": -1,
+              "caseSensitive": false,
+              "useRegex": false,
+              "mode": "search"
+            }
+          }
+        },
+        {
+          "literal": "-0",
+          "input": {
+            "query": "Pump",
+            "limit": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "query": "Pump",
+              "limit": 0,
+              "caseSensitive": false,
+              "useRegex": false,
+              "mode": "search"
+            }
+          }
+        },
+        {
+          "literal": "0",
+          "input": {
+            "query": "Pump",
+            "limit": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "query": "Pump",
+              "limit": 0,
+              "caseSensitive": false,
+              "useRegex": false,
+              "mode": "search"
+            }
+          }
+        },
+        {
+          "literal": "0.5",
+          "input": {
+            "query": "Pump",
+            "limit": 0.5
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "query": "Pump",
+              "limit": 0.5,
+              "caseSensitive": false,
+              "useRegex": false,
+              "mode": "search"
+            }
+          }
+        },
+        {
+          "literal": "1",
+          "input": {
+            "query": "Pump",
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "query": "Pump",
+              "limit": 1,
+              "caseSensitive": false,
+              "useRegex": false,
+              "mode": "search"
+            }
+          }
+        },
+        {
+          "literal": "1.0",
+          "input": {
+            "query": "Pump",
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "query": "Pump",
+              "limit": 1,
+              "caseSensitive": false,
+              "useRegex": false,
+              "mode": "search"
+            }
+          }
+        },
+        {
+          "literal": "1e0",
+          "input": {
+            "query": "Pump",
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "query": "Pump",
+              "limit": 1,
+              "caseSensitive": false,
+              "useRegex": false,
+              "mode": "search"
+            }
+          }
+        },
+        {
+          "literal": "100",
+          "input": {
+            "query": "Pump",
+            "limit": 100
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "query": "Pump",
+              "limit": 100,
+              "caseSensitive": false,
+              "useRegex": false,
+              "mode": "search"
+            }
+          }
+        },
+        {
+          "literal": "101",
+          "input": {
+            "query": "Pump",
+            "limit": 101
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "query": "Pump",
+              "limit": 101,
+              "caseSensitive": false,
+              "useRegex": false,
+              "mode": "search"
+            }
+          }
+        },
+        {
+          "literal": "9007199254740991",
+          "input": {
+            "query": "Pump",
+            "limit": 9007199254740991
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "query": "Pump",
+              "limit": 9007199254740991,
+              "caseSensitive": false,
+              "useRegex": false,
+              "mode": "search"
+            }
+          }
+        },
+        {
+          "literal": "9007199254740992",
+          "input": {
+            "query": "Pump",
+            "limit": 9007199254740992
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "query": "Pump",
+              "limit": 9007199254740992,
+              "caseSensitive": false,
+              "useRegex": false,
+              "mode": "search"
+            }
+          }
+        },
+        {
+          "literal": "1e20",
+          "input": {
+            "query": "Pump",
+            "limit": 100000000000000000000
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "query": "Pump",
+              "limit": 100000000000000000000,
+              "caseSensitive": false,
+              "useRegex": false,
+              "mode": "search"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "call_chain",
+      "field": "limit",
+      "cases": [
+        {
+          "literal": "missing",
+          "input": {
+            "pouName": "FB_Pump"
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 10,
+              "limit": 50
+            }
+          }
+        },
+        {
+          "literal": "null",
+          "input": {
+            "pouName": "FB_Pump",
+            "limit": null
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "null",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received null"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "\"1\"",
+          "input": {
+            "pouName": "FB_Pump",
+            "limit": "1"
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "string",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received string"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "true",
+          "input": {
+            "pouName": "FB_Pump",
+            "limit": true
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "boolean",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received boolean"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "-1",
+          "input": {
+            "pouName": "FB_Pump",
+            "limit": -1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 10,
+              "limit": -1
+            }
+          }
+        },
+        {
+          "literal": "-0",
+          "input": {
+            "pouName": "FB_Pump",
+            "limit": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 10,
+              "limit": 0
+            }
+          }
+        },
+        {
+          "literal": "0",
+          "input": {
+            "pouName": "FB_Pump",
+            "limit": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 10,
+              "limit": 0
+            }
+          }
+        },
+        {
+          "literal": "0.5",
+          "input": {
+            "pouName": "FB_Pump",
+            "limit": 0.5
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 10,
+              "limit": 0.5
+            }
+          }
+        },
+        {
+          "literal": "1",
+          "input": {
+            "pouName": "FB_Pump",
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 10,
+              "limit": 1
+            }
+          }
+        },
+        {
+          "literal": "1.0",
+          "input": {
+            "pouName": "FB_Pump",
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 10,
+              "limit": 1
+            }
+          }
+        },
+        {
+          "literal": "1e0",
+          "input": {
+            "pouName": "FB_Pump",
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 10,
+              "limit": 1
+            }
+          }
+        },
+        {
+          "literal": "100",
+          "input": {
+            "pouName": "FB_Pump",
+            "limit": 100
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 10,
+              "limit": 100
+            }
+          }
+        },
+        {
+          "literal": "101",
+          "input": {
+            "pouName": "FB_Pump",
+            "limit": 101
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 10,
+              "limit": 101
+            }
+          }
+        },
+        {
+          "literal": "9007199254740991",
+          "input": {
+            "pouName": "FB_Pump",
+            "limit": 9007199254740991
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 10,
+              "limit": 9007199254740991
+            }
+          }
+        },
+        {
+          "literal": "9007199254740992",
+          "input": {
+            "pouName": "FB_Pump",
+            "limit": 9007199254740992
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 10,
+              "limit": 9007199254740992
+            }
+          }
+        },
+        {
+          "literal": "1e20",
+          "input": {
+            "pouName": "FB_Pump",
+            "limit": 100000000000000000000
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 10,
+              "limit": 100000000000000000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "call_chain",
+      "field": "maxDepth",
+      "cases": [
+        {
+          "literal": "missing",
+          "input": {
+            "pouName": "FB_Pump"
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 10,
+              "limit": 50
+            }
+          }
+        },
+        {
+          "literal": "null",
+          "input": {
+            "pouName": "FB_Pump",
+            "maxDepth": null
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "null",
+                "path": [
+                  "maxDepth"
+                ],
+                "message": "Expected number, received null"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "\"1\"",
+          "input": {
+            "pouName": "FB_Pump",
+            "maxDepth": "1"
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "string",
+                "path": [
+                  "maxDepth"
+                ],
+                "message": "Expected number, received string"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "true",
+          "input": {
+            "pouName": "FB_Pump",
+            "maxDepth": true
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "boolean",
+                "path": [
+                  "maxDepth"
+                ],
+                "message": "Expected number, received boolean"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "-1",
+          "input": {
+            "pouName": "FB_Pump",
+            "maxDepth": -1
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "too_small",
+                "minimum": 1,
+                "type": "number",
+                "inclusive": true,
+                "exact": false,
+                "message": "Number must be greater than or equal to 1",
+                "path": [
+                  "maxDepth"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "literal": "-0",
+          "input": {
+            "pouName": "FB_Pump",
+            "maxDepth": 0
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "too_small",
+                "minimum": 1,
+                "type": "number",
+                "inclusive": true,
+                "exact": false,
+                "message": "Number must be greater than or equal to 1",
+                "path": [
+                  "maxDepth"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "literal": "0",
+          "input": {
+            "pouName": "FB_Pump",
+            "maxDepth": 0
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "too_small",
+                "minimum": 1,
+                "type": "number",
+                "inclusive": true,
+                "exact": false,
+                "message": "Number must be greater than or equal to 1",
+                "path": [
+                  "maxDepth"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "literal": "0.5",
+          "input": {
+            "pouName": "FB_Pump",
+            "maxDepth": 0.5
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "integer",
+                "received": "float",
+                "message": "Expected integer, received float",
+                "path": [
+                  "maxDepth"
+                ]
+              },
+              {
+                "code": "too_small",
+                "minimum": 1,
+                "type": "number",
+                "inclusive": true,
+                "exact": false,
+                "message": "Number must be greater than or equal to 1",
+                "path": [
+                  "maxDepth"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "literal": "1",
+          "input": {
+            "pouName": "FB_Pump",
+            "maxDepth": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 1,
+              "limit": 50
+            }
+          }
+        },
+        {
+          "literal": "1.0",
+          "input": {
+            "pouName": "FB_Pump",
+            "maxDepth": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 1,
+              "limit": 50
+            }
+          }
+        },
+        {
+          "literal": "1e0",
+          "input": {
+            "pouName": "FB_Pump",
+            "maxDepth": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 1,
+              "limit": 50
+            }
+          }
+        },
+        {
+          "literal": "100",
+          "input": {
+            "pouName": "FB_Pump",
+            "maxDepth": 100
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "pouName": "FB_Pump",
+              "maxDepth": 100,
+              "limit": 50
+            }
+          }
+        },
+        {
+          "literal": "101",
+          "input": {
+            "pouName": "FB_Pump",
+            "maxDepth": 101
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "too_big",
+                "maximum": 100,
+                "type": "number",
+                "inclusive": true,
+                "exact": false,
+                "message": "Number must be less than or equal to 100",
+                "path": [
+                  "maxDepth"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "literal": "9007199254740991",
+          "input": {
+            "pouName": "FB_Pump",
+            "maxDepth": 9007199254740991
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "too_big",
+                "maximum": 100,
+                "type": "number",
+                "inclusive": true,
+                "exact": false,
+                "message": "Number must be less than or equal to 100",
+                "path": [
+                  "maxDepth"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "literal": "9007199254740992",
+          "input": {
+            "pouName": "FB_Pump",
+            "maxDepth": 9007199254740992
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "too_big",
+                "maximum": 100,
+                "type": "number",
+                "inclusive": true,
+                "exact": false,
+                "message": "Number must be less than or equal to 100",
+                "path": [
+                  "maxDepth"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "literal": "1e20",
+          "input": {
+            "pouName": "FB_Pump",
+            "maxDepth": 100000000000000000000
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "too_big",
+                "maximum": 100,
+                "type": "number",
+                "inclusive": true,
+                "exact": false,
+                "message": "Number must be less than or equal to 100",
+                "path": [
+                  "maxDepth"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "global_vars",
+      "field": "limit",
+      "cases": [
+        {
+          "literal": "missing",
+          "input": {},
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 50
+            }
+          }
+        },
+        {
+          "literal": "null",
+          "input": {
+            "limit": null
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "null",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received null"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "\"1\"",
+          "input": {
+            "limit": "1"
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "string",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received string"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "true",
+          "input": {
+            "limit": true
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "boolean",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received boolean"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "-1",
+          "input": {
+            "limit": -1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": -1
+            }
+          }
+        },
+        {
+          "literal": "-0",
+          "input": {
+            "limit": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 0
+            }
+          }
+        },
+        {
+          "literal": "0",
+          "input": {
+            "limit": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 0
+            }
+          }
+        },
+        {
+          "literal": "0.5",
+          "input": {
+            "limit": 0.5
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 0.5
+            }
+          }
+        },
+        {
+          "literal": "1",
+          "input": {
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 1
+            }
+          }
+        },
+        {
+          "literal": "1.0",
+          "input": {
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 1
+            }
+          }
+        },
+        {
+          "literal": "1e0",
+          "input": {
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 1
+            }
+          }
+        },
+        {
+          "literal": "100",
+          "input": {
+            "limit": 100
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 100
+            }
+          }
+        },
+        {
+          "literal": "101",
+          "input": {
+            "limit": 101
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 101
+            }
+          }
+        },
+        {
+          "literal": "9007199254740991",
+          "input": {
+            "limit": 9007199254740991
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 9007199254740991
+            }
+          }
+        },
+        {
+          "literal": "9007199254740992",
+          "input": {
+            "limit": 9007199254740992
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 9007199254740992
+            }
+          }
+        },
+        {
+          "literal": "1e20",
+          "input": {
+            "limit": 100000000000000000000
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 100000000000000000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "impact_analysis",
+      "field": "limit",
+      "cases": [
+        {
+          "literal": "missing",
+          "input": {
+            "entityName": "FB_Pump"
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "limit": 50
+            }
+          }
+        },
+        {
+          "literal": "null",
+          "input": {
+            "entityName": "FB_Pump",
+            "limit": null
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "null",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received null"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "\"1\"",
+          "input": {
+            "entityName": "FB_Pump",
+            "limit": "1"
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "string",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received string"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "true",
+          "input": {
+            "entityName": "FB_Pump",
+            "limit": true
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "boolean",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received boolean"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "-1",
+          "input": {
+            "entityName": "FB_Pump",
+            "limit": -1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "limit": -1
+            }
+          }
+        },
+        {
+          "literal": "-0",
+          "input": {
+            "entityName": "FB_Pump",
+            "limit": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "limit": 0
+            }
+          }
+        },
+        {
+          "literal": "0",
+          "input": {
+            "entityName": "FB_Pump",
+            "limit": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "limit": 0
+            }
+          }
+        },
+        {
+          "literal": "0.5",
+          "input": {
+            "entityName": "FB_Pump",
+            "limit": 0.5
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "limit": 0.5
+            }
+          }
+        },
+        {
+          "literal": "1",
+          "input": {
+            "entityName": "FB_Pump",
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "limit": 1
+            }
+          }
+        },
+        {
+          "literal": "1.0",
+          "input": {
+            "entityName": "FB_Pump",
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "limit": 1
+            }
+          }
+        },
+        {
+          "literal": "1e0",
+          "input": {
+            "entityName": "FB_Pump",
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "limit": 1
+            }
+          }
+        },
+        {
+          "literal": "100",
+          "input": {
+            "entityName": "FB_Pump",
+            "limit": 100
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "limit": 100
+            }
+          }
+        },
+        {
+          "literal": "101",
+          "input": {
+            "entityName": "FB_Pump",
+            "limit": 101
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "limit": 101
+            }
+          }
+        },
+        {
+          "literal": "9007199254740991",
+          "input": {
+            "entityName": "FB_Pump",
+            "limit": 9007199254740991
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "limit": 9007199254740991
+            }
+          }
+        },
+        {
+          "literal": "9007199254740992",
+          "input": {
+            "entityName": "FB_Pump",
+            "limit": 9007199254740992
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "limit": 9007199254740992
+            }
+          }
+        },
+        {
+          "literal": "1e20",
+          "input": {
+            "entityName": "FB_Pump",
+            "limit": 100000000000000000000
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "limit": 100000000000000000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "metrics",
+      "field": "limit",
+      "cases": [
+        {
+          "literal": "missing",
+          "input": {},
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 50,
+              "mode": "metrics",
+              "metric": "combined"
+            }
+          }
+        },
+        {
+          "literal": "null",
+          "input": {
+            "limit": null
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "null",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received null"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "\"1\"",
+          "input": {
+            "limit": "1"
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "string",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received string"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "true",
+          "input": {
+            "limit": true
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "boolean",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received boolean"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "-1",
+          "input": {
+            "limit": -1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": -1,
+              "mode": "metrics",
+              "metric": "combined"
+            }
+          }
+        },
+        {
+          "literal": "-0",
+          "input": {
+            "limit": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 0,
+              "mode": "metrics",
+              "metric": "combined"
+            }
+          }
+        },
+        {
+          "literal": "0",
+          "input": {
+            "limit": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 0,
+              "mode": "metrics",
+              "metric": "combined"
+            }
+          }
+        },
+        {
+          "literal": "0.5",
+          "input": {
+            "limit": 0.5
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 0.5,
+              "mode": "metrics",
+              "metric": "combined"
+            }
+          }
+        },
+        {
+          "literal": "1",
+          "input": {
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 1,
+              "mode": "metrics",
+              "metric": "combined"
+            }
+          }
+        },
+        {
+          "literal": "1.0",
+          "input": {
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 1,
+              "mode": "metrics",
+              "metric": "combined"
+            }
+          }
+        },
+        {
+          "literal": "1e0",
+          "input": {
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 1,
+              "mode": "metrics",
+              "metric": "combined"
+            }
+          }
+        },
+        {
+          "literal": "100",
+          "input": {
+            "limit": 100
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 100,
+              "mode": "metrics",
+              "metric": "combined"
+            }
+          }
+        },
+        {
+          "literal": "101",
+          "input": {
+            "limit": 101
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 101,
+              "mode": "metrics",
+              "metric": "combined"
+            }
+          }
+        },
+        {
+          "literal": "9007199254740991",
+          "input": {
+            "limit": 9007199254740991
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 9007199254740991,
+              "mode": "metrics",
+              "metric": "combined"
+            }
+          }
+        },
+        {
+          "literal": "9007199254740992",
+          "input": {
+            "limit": 9007199254740992
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 9007199254740992,
+              "mode": "metrics",
+              "metric": "combined"
+            }
+          }
+        },
+        {
+          "literal": "1e20",
+          "input": {
+            "limit": 100000000000000000000
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 100000000000000000000,
+              "mode": "metrics",
+              "metric": "combined"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "get_graph",
+      "field": "limit",
+      "cases": [
+        {
+          "literal": "missing",
+          "input": {},
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 100
+            }
+          }
+        },
+        {
+          "literal": "null",
+          "input": {
+            "limit": null
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "null",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received null"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "\"1\"",
+          "input": {
+            "limit": "1"
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "string",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received string"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "true",
+          "input": {
+            "limit": true
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "boolean",
+                "path": [
+                  "limit"
+                ],
+                "message": "Expected number, received boolean"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "-1",
+          "input": {
+            "limit": -1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": -1
+            }
+          }
+        },
+        {
+          "literal": "-0",
+          "input": {
+            "limit": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 0
+            }
+          }
+        },
+        {
+          "literal": "0",
+          "input": {
+            "limit": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 0
+            }
+          }
+        },
+        {
+          "literal": "0.5",
+          "input": {
+            "limit": 0.5
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 0.5
+            }
+          }
+        },
+        {
+          "literal": "1",
+          "input": {
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 1
+            }
+          }
+        },
+        {
+          "literal": "1.0",
+          "input": {
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 1
+            }
+          }
+        },
+        {
+          "literal": "1e0",
+          "input": {
+            "limit": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 1
+            }
+          }
+        },
+        {
+          "literal": "100",
+          "input": {
+            "limit": 100
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 100
+            }
+          }
+        },
+        {
+          "literal": "101",
+          "input": {
+            "limit": 101
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 101
+            }
+          }
+        },
+        {
+          "literal": "9007199254740991",
+          "input": {
+            "limit": 9007199254740991
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 9007199254740991
+            }
+          }
+        },
+        {
+          "literal": "9007199254740992",
+          "input": {
+            "limit": 9007199254740992
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 9007199254740992
+            }
+          }
+        },
+        {
+          "literal": "1e20",
+          "input": {
+            "limit": 100000000000000000000
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "limit": 100000000000000000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "get_entity_source",
+      "field": "contextLines",
+      "cases": [
+        {
+          "literal": "missing",
+          "input": {
+            "entityName": "FB_Pump"
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "contextLines": 5
+            }
+          }
+        },
+        {
+          "literal": "null",
+          "input": {
+            "entityName": "FB_Pump",
+            "contextLines": null
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "null",
+                "path": [
+                  "contextLines"
+                ],
+                "message": "Expected number, received null"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "\"1\"",
+          "input": {
+            "entityName": "FB_Pump",
+            "contextLines": "1"
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "string",
+                "path": [
+                  "contextLines"
+                ],
+                "message": "Expected number, received string"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "true",
+          "input": {
+            "entityName": "FB_Pump",
+            "contextLines": true
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "boolean",
+                "path": [
+                  "contextLines"
+                ],
+                "message": "Expected number, received boolean"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "-1",
+          "input": {
+            "entityName": "FB_Pump",
+            "contextLines": -1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "contextLines": -1
+            }
+          }
+        },
+        {
+          "literal": "-0",
+          "input": {
+            "entityName": "FB_Pump",
+            "contextLines": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "contextLines": 0
+            }
+          }
+        },
+        {
+          "literal": "0",
+          "input": {
+            "entityName": "FB_Pump",
+            "contextLines": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "contextLines": 0
+            }
+          }
+        },
+        {
+          "literal": "0.5",
+          "input": {
+            "entityName": "FB_Pump",
+            "contextLines": 0.5
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "contextLines": 0.5
+            }
+          }
+        },
+        {
+          "literal": "1",
+          "input": {
+            "entityName": "FB_Pump",
+            "contextLines": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "contextLines": 1
+            }
+          }
+        },
+        {
+          "literal": "1.0",
+          "input": {
+            "entityName": "FB_Pump",
+            "contextLines": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "contextLines": 1
+            }
+          }
+        },
+        {
+          "literal": "1e0",
+          "input": {
+            "entityName": "FB_Pump",
+            "contextLines": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "contextLines": 1
+            }
+          }
+        },
+        {
+          "literal": "100",
+          "input": {
+            "entityName": "FB_Pump",
+            "contextLines": 100
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "contextLines": 100
+            }
+          }
+        },
+        {
+          "literal": "101",
+          "input": {
+            "entityName": "FB_Pump",
+            "contextLines": 101
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "contextLines": 101
+            }
+          }
+        },
+        {
+          "literal": "9007199254740991",
+          "input": {
+            "entityName": "FB_Pump",
+            "contextLines": 9007199254740991
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "contextLines": 9007199254740991
+            }
+          }
+        },
+        {
+          "literal": "9007199254740992",
+          "input": {
+            "entityName": "FB_Pump",
+            "contextLines": 9007199254740992
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "contextLines": 9007199254740992
+            }
+          }
+        },
+        {
+          "literal": "1e20",
+          "input": {
+            "entityName": "FB_Pump",
+            "contextLines": 100000000000000000000
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "entityName": "FB_Pump",
+              "contextLines": 100000000000000000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "detect_code_clones",
+      "field": "minVariables",
+      "cases": [
+        {
+          "literal": "missing",
+          "input": {},
+          "outcome": {
+            "success": true,
+            "data": {
+              "minVariables": 3,
+              "scope": "all"
+            }
+          }
+        },
+        {
+          "literal": "null",
+          "input": {
+            "minVariables": null
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "null",
+                "path": [
+                  "minVariables"
+                ],
+                "message": "Expected number, received null"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "\"1\"",
+          "input": {
+            "minVariables": "1"
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "string",
+                "path": [
+                  "minVariables"
+                ],
+                "message": "Expected number, received string"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "true",
+          "input": {
+            "minVariables": true
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "boolean",
+                "path": [
+                  "minVariables"
+                ],
+                "message": "Expected number, received boolean"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "-1",
+          "input": {
+            "minVariables": -1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "minVariables": -1,
+              "scope": "all"
+            }
+          }
+        },
+        {
+          "literal": "-0",
+          "input": {
+            "minVariables": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "minVariables": 0,
+              "scope": "all"
+            }
+          }
+        },
+        {
+          "literal": "0",
+          "input": {
+            "minVariables": 0
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "minVariables": 0,
+              "scope": "all"
+            }
+          }
+        },
+        {
+          "literal": "0.5",
+          "input": {
+            "minVariables": 0.5
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "minVariables": 0.5,
+              "scope": "all"
+            }
+          }
+        },
+        {
+          "literal": "1",
+          "input": {
+            "minVariables": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "minVariables": 1,
+              "scope": "all"
+            }
+          }
+        },
+        {
+          "literal": "1.0",
+          "input": {
+            "minVariables": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "minVariables": 1,
+              "scope": "all"
+            }
+          }
+        },
+        {
+          "literal": "1e0",
+          "input": {
+            "minVariables": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "minVariables": 1,
+              "scope": "all"
+            }
+          }
+        },
+        {
+          "literal": "100",
+          "input": {
+            "minVariables": 100
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "minVariables": 100,
+              "scope": "all"
+            }
+          }
+        },
+        {
+          "literal": "101",
+          "input": {
+            "minVariables": 101
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "minVariables": 101,
+              "scope": "all"
+            }
+          }
+        },
+        {
+          "literal": "9007199254740991",
+          "input": {
+            "minVariables": 9007199254740991
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "minVariables": 9007199254740991,
+              "scope": "all"
+            }
+          }
+        },
+        {
+          "literal": "9007199254740992",
+          "input": {
+            "minVariables": 9007199254740992
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "minVariables": 9007199254740992,
+              "scope": "all"
+            }
+          }
+        },
+        {
+          "literal": "1e20",
+          "input": {
+            "minVariables": 100000000000000000000
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "minVariables": 100000000000000000000,
+              "scope": "all"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "batch_index",
+      "field": "maxFilesPerBatch",
+      "cases": [
+        {
+          "literal": "missing",
+          "input": {
+            "statusOnly": true
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "incremental": true,
+              "fullScan": false,
+              "reset": false,
+              "maxFilesPerBatch": 25,
+              "statusOnly": true,
+              "abort": false
+            }
+          }
+        },
+        {
+          "literal": "null",
+          "input": {
+            "statusOnly": true,
+            "maxFilesPerBatch": null
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "null",
+                "path": [
+                  "maxFilesPerBatch"
+                ],
+                "message": "Expected number, received null"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "\"1\"",
+          "input": {
+            "statusOnly": true,
+            "maxFilesPerBatch": "1"
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "string",
+                "path": [
+                  "maxFilesPerBatch"
+                ],
+                "message": "Expected number, received string"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "true",
+          "input": {
+            "statusOnly": true,
+            "maxFilesPerBatch": true
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "number",
+                "received": "boolean",
+                "path": [
+                  "maxFilesPerBatch"
+                ],
+                "message": "Expected number, received boolean"
+              }
+            ]
+          }
+        },
+        {
+          "literal": "-1",
+          "input": {
+            "statusOnly": true,
+            "maxFilesPerBatch": -1
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "too_small",
+                "minimum": 0,
+                "type": "number",
+                "inclusive": false,
+                "exact": false,
+                "message": "Number must be greater than 0",
+                "path": [
+                  "maxFilesPerBatch"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "literal": "-0",
+          "input": {
+            "statusOnly": true,
+            "maxFilesPerBatch": 0
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "too_small",
+                "minimum": 0,
+                "type": "number",
+                "inclusive": false,
+                "exact": false,
+                "message": "Number must be greater than 0",
+                "path": [
+                  "maxFilesPerBatch"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "literal": "0",
+          "input": {
+            "statusOnly": true,
+            "maxFilesPerBatch": 0
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "too_small",
+                "minimum": 0,
+                "type": "number",
+                "inclusive": false,
+                "exact": false,
+                "message": "Number must be greater than 0",
+                "path": [
+                  "maxFilesPerBatch"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "literal": "0.5",
+          "input": {
+            "statusOnly": true,
+            "maxFilesPerBatch": 0.5
+          },
+          "outcome": {
+            "success": false,
+            "issues": [
+              {
+                "code": "invalid_type",
+                "expected": "integer",
+                "received": "float",
+                "message": "Expected integer, received float",
+                "path": [
+                  "maxFilesPerBatch"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "literal": "1",
+          "input": {
+            "statusOnly": true,
+            "maxFilesPerBatch": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "incremental": true,
+              "fullScan": false,
+              "reset": false,
+              "maxFilesPerBatch": 1,
+              "statusOnly": true,
+              "abort": false
+            }
+          }
+        },
+        {
+          "literal": "1.0",
+          "input": {
+            "statusOnly": true,
+            "maxFilesPerBatch": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "incremental": true,
+              "fullScan": false,
+              "reset": false,
+              "maxFilesPerBatch": 1,
+              "statusOnly": true,
+              "abort": false
+            }
+          }
+        },
+        {
+          "literal": "1e0",
+          "input": {
+            "statusOnly": true,
+            "maxFilesPerBatch": 1
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "incremental": true,
+              "fullScan": false,
+              "reset": false,
+              "maxFilesPerBatch": 1,
+              "statusOnly": true,
+              "abort": false
+            }
+          }
+        },
+        {
+          "literal": "100",
+          "input": {
+            "statusOnly": true,
+            "maxFilesPerBatch": 100
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "incremental": true,
+              "fullScan": false,
+              "reset": false,
+              "maxFilesPerBatch": 100,
+              "statusOnly": true,
+              "abort": false
+            }
+          }
+        },
+        {
+          "literal": "101",
+          "input": {
+            "statusOnly": true,
+            "maxFilesPerBatch": 101
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "incremental": true,
+              "fullScan": false,
+              "reset": false,
+              "maxFilesPerBatch": 101,
+              "statusOnly": true,
+              "abort": false
+            }
+          }
+        },
+        {
+          "literal": "9007199254740991",
+          "input": {
+            "statusOnly": true,
+            "maxFilesPerBatch": 9007199254740991
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "incremental": true,
+              "fullScan": false,
+              "reset": false,
+              "maxFilesPerBatch": 9007199254740991,
+              "statusOnly": true,
+              "abort": false
+            }
+          }
+        },
+        {
+          "literal": "9007199254740992",
+          "input": {
+            "statusOnly": true,
+            "maxFilesPerBatch": 9007199254740992
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "incremental": true,
+              "fullScan": false,
+              "reset": false,
+              "maxFilesPerBatch": 9007199254740992,
+              "statusOnly": true,
+              "abort": false
+            }
+          }
+        },
+        {
+          "literal": "1e20",
+          "input": {
+            "statusOnly": true,
+            "maxFilesPerBatch": 100000000000000000000
+          },
+          "outcome": {
+            "success": true,
+            "data": {
+              "incremental": true,
+              "fullScan": false,
+              "reset": false,
+              "maxFilesPerBatch": 100000000000000000000,
+              "statusOnly": true,
+              "abort": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "uris": [
+    {
+      "uri": "st://entity/FB%5FPump",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://entity",
+          "params": {
+            "name": "FB_Pump"
+          },
+          "query": {}
+        }
+      }
+    },
+    {
+      "uri": "st://entity/A%2FB",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://entity",
+          "params": {
+            "name": "A/B"
+          },
+          "query": {}
+        }
+      }
+    },
+    {
+      "uri": "st://entity/A+B",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://entity",
+          "params": {
+            "name": "A+B"
+          },
+          "query": {}
+        }
+      }
+    },
+    {
+      "uri": "st://entity/A%2BB",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://entity",
+          "params": {
+            "name": "A+B"
+          },
+          "query": {}
+        }
+      }
+    },
+    {
+      "uri": "st://entity/%D0%9D%D0%B0%D1%81%D0%BE%D1%81",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://entity",
+          "params": {
+            "name": "Насос"
+          },
+          "query": {}
+        }
+      }
+    },
+    {
+      "uri": "st://entity/%F0%9F%9A%80",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://entity",
+          "params": {
+            "name": "🚀"
+          },
+          "query": {}
+        }
+      }
+    },
+    {
+      "uri": "st://entity/%",
+      "outcome": {
+        "success": false,
+        "name": "URIError",
+        "message": "URI error"
+      }
+    },
+    {
+      "uri": "st://entity/%GG",
+      "outcome": {
+        "success": false,
+        "name": "URIError",
+        "message": "URI error"
+      }
+    },
+    {
+      "uri": "st://entity/%FF",
+      "outcome": {
+        "success": false,
+        "name": "URIError",
+        "message": "URI error"
+      }
+    },
+    {
+      "uri": "st://entity/%ED%A0%80",
+      "outcome": {
+        "success": false,
+        "name": "URIError",
+        "message": "URI error"
+      }
+    },
+    {
+      "uri": "st://statechart/FB_Pump?view=flat&view=tree",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://statechart",
+          "params": {
+            "pouName": "FB_Pump"
+          },
+          "query": {
+            "view": "tree"
+          }
+        }
+      }
+    },
+    {
+      "uri": "st://statechart/FB_Pump?view=full&v=dot",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://statechart",
+          "params": {
+            "pouName": "FB_Pump"
+          },
+          "query": {
+            "view": "full",
+            "v": "dot"
+          }
+        }
+      }
+    },
+    {
+      "uri": "st://statechart/FB_Pump?view=a+b",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://statechart",
+          "params": {
+            "pouName": "FB_Pump"
+          },
+          "query": {
+            "view": "a+b"
+          }
+        }
+      }
+    },
+    {
+      "uri": "st://statechart/FB_Pump?view=a%3Db",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://statechart",
+          "params": {
+            "pouName": "FB_Pump"
+          },
+          "query": {
+            "view": "a=b"
+          }
+        }
+      }
+    },
+    {
+      "uri": "st://statechart/FB_Pump?view=a=b",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://statechart",
+          "params": {
+            "pouName": "FB_Pump"
+          },
+          "query": {
+            "view": "a"
+          }
+        }
+      }
+    },
+    {
+      "uri": "st://statechart/FB_Pump?%76iew=flat",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://statechart",
+          "params": {
+            "pouName": "FB_Pump"
+          },
+          "query": {
+            "%76iew": "flat"
+          }
+        }
+      }
+    },
+    {
+      "uri": "st://statechart/FB_Pump?view=&v=tree",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://statechart",
+          "params": {
+            "pouName": "FB_Pump"
+          },
+          "query": {
+            "view": "",
+            "v": "tree"
+          }
+        }
+      }
+    },
+    {
+      "uri": "st://statechart/FB_Pump?view=flat?ignored=1",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://statechart",
+          "params": {
+            "pouName": "FB_Pump"
+          },
+          "query": {
+            "view": "flat"
+          }
+        }
+      }
+    },
+    {
+      "uri": "st://files/list?view=%FF",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://files/list",
+          "params": {},
+          "query": {}
+        }
+      }
+    },
+    {
+      "uri": "st://entity/A//B",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://entity",
+          "params": {
+            "name": "A/B"
+          },
+          "query": {}
+        }
+      }
+    },
+    {
+      "uri": "st://entity/A%00B",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://entity",
+          "params": {
+            "name": "A\u0000B"
+          },
+          "query": {}
+        }
+      }
+    },
+    {
+      "uri": "st://globals?x=a%2Bb",
+      "outcome": {
+        "success": true,
+        "data": {
+          "base": "st://globals",
+          "params": {},
+          "query": {
+            "x": "a+b"
+          }
+        }
+      }
+    }
+  ],
+  "graph": [
+    {
+      "input": {
+        "limit": 1
+      },
+      "outcome": {
+        "success": true,
+        "data": {
+          "nodes": [
+            {
+              "id": "pou-pump",
+              "name": "FB_Pump",
+              "type": "FUNCTION_BLOCK",
+              "file": "$WORKSPACE/FB_Pump.st"
+            },
+            {
+              "id": "type-mode",
+              "name": "T_Mode",
+              "type": "ENUM",
+              "file": "$WORKSPACE/T_Mode.st"
+            }
+          ],
+          "edges": [
+            {
+              "source": "pou-pump",
+              "target": "pou-helper",
+              "type": "CALLS"
+            }
+          ],
+          "total": 4,
+          "nextCursor": "1"
+        }
+      }
+    },
+    {
+      "input": {
+        "limit": 1,
+        "cursor": "1"
+      },
+      "outcome": {
+        "success": true,
+        "data": {
+          "nodes": [
+            {
+              "id": "pou-helper",
+              "name": "FC_Helper",
+              "type": "FUNCTION",
+              "file": "$WORKSPACE/FC_Helper.st"
+            }
+          ],
+          "edges": [
+            {
+              "source": "pou-helper",
+              "target": "pou-pump",
+              "type": "CALLS"
+            }
+          ],
+          "total": 4,
+          "nextCursor": "2"
+        }
+      }
+    },
+    {
+      "input": {
+        "limit": 1,
+        "cursor": "2"
+      },
+      "outcome": {
+        "success": true,
+        "data": {
+          "nodes": [
+            {
+              "id": "pou-main",
+              "name": "PRG_Main",
+              "type": "PROGRAM",
+              "file": "$WORKSPACE/PRG_Main.st"
+            }
+          ],
+          "edges": [
+            {
+              "source": "pou-main",
+              "target": "pou-pump",
+              "type": "CALLS"
+            },
+            {
+              "source": "pou-main",
+              "target": "type-mode",
+              "type": "USES_TYPE"
+            }
+          ],
+          "total": 4,
+          "nextCursor": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "limit": 1,
+        "cursor": "3"
+      },
+      "outcome": {
+        "success": true,
+        "data": {
+          "nodes": [],
+          "edges": [],
+          "total": 4,
+          "nextCursor": "4"
+        }
+      }
+    },
+    {
+      "input": {
+        "limit": 0
+      },
+      "outcome": {
+        "success": true,
+        "data": {
+          "nodes": [],
+          "edges": [],
+          "total": 4,
+          "nextCursor": "0"
+        }
+      }
+    },
+    {
+      "input": {
+        "limit": -1
+      },
+      "outcome": {
+        "success": true,
+        "data": {
+          "nodes": [
+            {
+              "id": "pou-pump",
+              "name": "FB_Pump",
+              "type": "FUNCTION_BLOCK",
+              "file": "$WORKSPACE/FB_Pump.st"
+            },
+            {
+              "id": "pou-helper",
+              "name": "FC_Helper",
+              "type": "FUNCTION",
+              "file": "$WORKSPACE/FC_Helper.st"
+            },
+            {
+              "id": "pou-main",
+              "name": "PRG_Main",
+              "type": "PROGRAM",
+              "file": "$WORKSPACE/PRG_Main.st"
+            },
+            {
+              "id": "type-mode",
+              "name": "T_Mode",
+              "type": "ENUM",
+              "file": "$WORKSPACE/T_Mode.st"
+            }
+          ],
+          "edges": [
+            {
+              "source": "pou-helper",
+              "target": "pou-pump",
+              "type": "CALLS"
+            },
+            {
+              "source": "pou-main",
+              "target": "pou-pump",
+              "type": "CALLS"
+            },
+            {
+              "source": "pou-main",
+              "target": "type-mode",
+              "type": "USES_TYPE"
+            },
+            {
+              "source": "pou-pump",
+              "target": "pou-helper",
+              "type": "CALLS"
+            }
+          ],
+          "total": 4
+        }
+      }
+    },
+    {
+      "input": {
+        "limit": 0.5
+      },
+      "outcome": {
+        "success": false,
+        "name": "SQLiteError",
+        "message": "datatype mismatch"
+      }
+    },
+    {
+      "input": {
+        "limit": 1,
+        "cursor": "1tail"
+      },
+      "outcome": {
+        "success": true,
+        "data": {
+          "nodes": [
+            {
+              "id": "pou-helper",
+              "name": "FC_Helper",
+              "type": "FUNCTION",
+              "file": "$WORKSPACE/FC_Helper.st"
+            }
+          ],
+          "edges": [
+            {
+              "source": "pou-helper",
+              "target": "pou-pump",
+              "type": "CALLS"
+            }
+          ],
+          "total": 4,
+          "nextCursor": "2"
+        }
+      }
+    },
+    {
+      "input": {
+        "limit": 1,
+        "cursor": "-1"
+      },
+      "outcome": {
+        "success": true,
+        "data": {
+          "nodes": [
+            {
+              "id": "pou-pump",
+              "name": "FB_Pump",
+              "type": "FUNCTION_BLOCK",
+              "file": "$WORKSPACE/FB_Pump.st"
+            },
+            {
+              "id": "type-mode",
+              "name": "T_Mode",
+              "type": "ENUM",
+              "file": "$WORKSPACE/T_Mode.st"
+            }
+          ],
+          "edges": [
+            {
+              "source": "pou-pump",
+              "target": "pou-helper",
+              "type": "CALLS"
+            }
+          ],
+          "total": 4,
+          "nextCursor": "0"
+        }
+      }
+    },
+    {
+      "input": {
+        "limit": 1,
+        "cursor": "1.5"
+      },
+      "outcome": {
+        "success": true,
+        "data": {
+          "nodes": [
+            {
+              "id": "pou-helper",
+              "name": "FC_Helper",
+              "type": "FUNCTION",
+              "file": "$WORKSPACE/FC_Helper.st"
+            }
+          ],
+          "edges": [
+            {
+              "source": "pou-helper",
+              "target": "pou-pump",
+              "type": "CALLS"
+            }
+          ],
+          "total": 4,
+          "nextCursor": "2"
+        }
+      }
+    },
+    {
+      "input": {
+        "limit": 1,
+        "cursor": "1e2"
+      },
+      "outcome": {
+        "success": true,
+        "data": {
+          "nodes": [
+            {
+              "id": "pou-helper",
+              "name": "FC_Helper",
+              "type": "FUNCTION",
+              "file": "$WORKSPACE/FC_Helper.st"
+            }
+          ],
+          "edges": [
+            {
+              "source": "pou-helper",
+              "target": "pou-pump",
+              "type": "CALLS"
+            }
+          ],
+          "total": 4,
+          "nextCursor": "2"
+        }
+      }
+    },
+    {
+      "input": {
+        "limit": 1,
+        "cursor": " "
+      },
+      "outcome": {
+        "success": false,
+        "name": "SQLiteError",
+        "message": "datatype mismatch"
+      }
+    },
+    {
+      "input": {
+        "limit": 1,
+        "cursor": "g1:1"
+      },
+      "outcome": {
+        "success": false,
+        "name": "SQLiteError",
+        "message": "datatype mismatch"
+      }
+    },
+    {
+      "input": {
+        "limit": 1,
+        "includeTypes": [
+          "TYPE"
+        ]
+      },
+      "outcome": {
+        "success": true,
+        "data": {
+          "nodes": [
+            {
+              "id": "type-mode",
+              "name": "T_Mode",
+              "type": "ENUM",
+              "file": "$WORKSPACE/T_Mode.st"
+            }
+          ],
+          "edges": [],
+          "total": 1
+        }
+      }
+    },
+    {
+      "input": {
+        "limit": 1,
+        "includeTypes": []
+      },
+      "outcome": {
+        "success": true,
+        "data": {
+          "nodes": [],
+          "edges": [],
+          "total": 0
+        }
+      }
+    }
+  ],
+  "search": [
+    {
+      "input": {
+        "query": "pump",
+        "useRegex": false,
+        "caseSensitive": false,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "pump",
+        "type": "all",
+        "limit": 1,
+        "count": 1,
+        "entities": [
+          {
+            "name": "FB_Pump",
+            "type": "FUNCTION_BLOCK",
+            "file": "$WORKSPACE/FB_Pump.st",
+            "line": 1,
+            "parent": null,
+            "signature": null
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "query": "pump",
+        "useRegex": false,
+        "caseSensitive": true,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "pump",
+        "type": "all",
+        "limit": 1,
+        "count": 1,
+        "entities": [
+          {
+            "name": "FB_Pump",
+            "type": "FUNCTION_BLOCK",
+            "file": "$WORKSPACE/FB_Pump.st",
+            "line": 1,
+            "parent": null,
+            "signature": null
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "query": "pump",
+        "useRegex": true,
+        "caseSensitive": false,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "pump",
+        "type": "all",
+        "limit": 1,
+        "count": 1,
+        "entities": [
+          {
+            "name": "FB_Pump",
+            "type": "FUNCTION_BLOCK",
+            "file": "$WORKSPACE/FB_Pump.st",
+            "line": 1,
+            "parent": null,
+            "signature": null
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "query": "pump",
+        "useRegex": true,
+        "caseSensitive": true,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "pump",
+        "type": "all",
+        "limit": 1,
+        "count": 1,
+        "entities": [
+          {
+            "name": "FB_Pump",
+            "type": "FUNCTION_BLOCK",
+            "file": "$WORKSPACE/FB_Pump.st",
+            "line": 1,
+            "parent": null,
+            "signature": null
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "query": "Pump",
+        "useRegex": false,
+        "caseSensitive": false,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "Pump",
+        "type": "all",
+        "limit": 1,
+        "count": 1,
+        "entities": [
+          {
+            "name": "FB_Pump",
+            "type": "FUNCTION_BLOCK",
+            "file": "$WORKSPACE/FB_Pump.st",
+            "line": 1,
+            "parent": null,
+            "signature": null
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "query": "Pump",
+        "useRegex": false,
+        "caseSensitive": true,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "Pump",
+        "type": "all",
+        "limit": 1,
+        "count": 1,
+        "entities": [
+          {
+            "name": "FB_Pump",
+            "type": "FUNCTION_BLOCK",
+            "file": "$WORKSPACE/FB_Pump.st",
+            "line": 1,
+            "parent": null,
+            "signature": null
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "query": "Pump",
+        "useRegex": true,
+        "caseSensitive": false,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "Pump",
+        "type": "all",
+        "limit": 1,
+        "count": 1,
+        "entities": [
+          {
+            "name": "FB_Pump",
+            "type": "FUNCTION_BLOCK",
+            "file": "$WORKSPACE/FB_Pump.st",
+            "line": 1,
+            "parent": null,
+            "signature": null
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "query": "Pump",
+        "useRegex": true,
+        "caseSensitive": true,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "Pump",
+        "type": "all",
+        "limit": 1,
+        "count": 1,
+        "entities": [
+          {
+            "name": "FB_Pump",
+            "type": "FUNCTION_BLOCK",
+            "file": "$WORKSPACE/FB_Pump.st",
+            "line": 1,
+            "parent": null,
+            "signature": null
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "query": "^FB_",
+        "useRegex": false,
+        "caseSensitive": false,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "^FB_",
+        "type": "all",
+        "limit": 1,
+        "count": 0,
+        "entities": []
+      }
+    },
+    {
+      "input": {
+        "query": "^FB_",
+        "useRegex": false,
+        "caseSensitive": true,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "^FB_",
+        "type": "all",
+        "limit": 1,
+        "count": 0,
+        "entities": []
+      }
+    },
+    {
+      "input": {
+        "query": "^FB_",
+        "useRegex": true,
+        "caseSensitive": false,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "^FB_",
+        "type": "all",
+        "limit": 1,
+        "count": 0,
+        "entities": []
+      }
+    },
+    {
+      "input": {
+        "query": "^FB_",
+        "useRegex": true,
+        "caseSensitive": true,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "^FB_",
+        "type": "all",
+        "limit": 1,
+        "count": 0,
+        "entities": []
+      }
+    },
+    {
+      "input": {
+        "query": "[",
+        "useRegex": false,
+        "caseSensitive": false,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "[",
+        "type": "all",
+        "limit": 1,
+        "count": 0,
+        "entities": []
+      }
+    },
+    {
+      "input": {
+        "query": "[",
+        "useRegex": false,
+        "caseSensitive": true,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "[",
+        "type": "all",
+        "limit": 1,
+        "count": 0,
+        "entities": []
+      }
+    },
+    {
+      "input": {
+        "query": "[",
+        "useRegex": true,
+        "caseSensitive": false,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "[",
+        "type": "all",
+        "limit": 1,
+        "count": 0,
+        "entities": []
+      }
+    },
+    {
+      "input": {
+        "query": "[",
+        "useRegex": true,
+        "caseSensitive": true,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "[",
+        "type": "all",
+        "limit": 1,
+        "count": 0,
+        "entities": []
+      }
+    },
+    {
+      "input": {
+        "query": "%",
+        "useRegex": false,
+        "caseSensitive": false,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "%",
+        "type": "all",
+        "limit": 1,
+        "count": 1,
+        "entities": [
+          {
+            "name": "FC_Helper",
+            "type": "FUNCTION",
+            "file": "$WORKSPACE/FC_Helper.st",
+            "line": 1,
+            "parent": null,
+            "signature": null
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "query": "%",
+        "useRegex": false,
+        "caseSensitive": true,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "%",
+        "type": "all",
+        "limit": 1,
+        "count": 1,
+        "entities": [
+          {
+            "name": "FC_Helper",
+            "type": "FUNCTION",
+            "file": "$WORKSPACE/FC_Helper.st",
+            "line": 1,
+            "parent": null,
+            "signature": null
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "query": "%",
+        "useRegex": true,
+        "caseSensitive": false,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "%",
+        "type": "all",
+        "limit": 1,
+        "count": 1,
+        "entities": [
+          {
+            "name": "FC_Helper",
+            "type": "FUNCTION",
+            "file": "$WORKSPACE/FC_Helper.st",
+            "line": 1,
+            "parent": null,
+            "signature": null
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "query": "%",
+        "useRegex": true,
+        "caseSensitive": true,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "%",
+        "type": "all",
+        "limit": 1,
+        "count": 1,
+        "entities": [
+          {
+            "name": "FC_Helper",
+            "type": "FUNCTION",
+            "file": "$WORKSPACE/FC_Helper.st",
+            "line": 1,
+            "parent": null,
+            "signature": null
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "query": "_",
+        "useRegex": false,
+        "caseSensitive": false,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "_",
+        "type": "all",
+        "limit": 1,
+        "count": 0,
+        "entities": []
+      }
+    },
+    {
+      "input": {
+        "query": "_",
+        "useRegex": false,
+        "caseSensitive": true,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "_",
+        "type": "all",
+        "limit": 1,
+        "count": 0,
+        "entities": []
+      }
+    },
+    {
+      "input": {
+        "query": "_",
+        "useRegex": true,
+        "caseSensitive": false,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "_",
+        "type": "all",
+        "limit": 1,
+        "count": 0,
+        "entities": []
+      }
+    },
+    {
+      "input": {
+        "query": "_",
+        "useRegex": true,
+        "caseSensitive": true,
+        "limit": 1,
+        "directory": "$WORKSPACE"
+      },
+      "outcome": {
+        "method": "basic_search",
+        "query": "_",
+        "type": "all",
+        "limit": 1,
+        "count": 0,
+        "entities": []
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Основная архитектура бэкенда ST Graph RAG на Rust
 
-Дата: 7 декабря 2026 года. Статус: целевая архитектура; Rust-бэкенд ещё не реализован.
+Дата: 7 декабря 2026 года. Статус: целевая архитектура; первый срез R1 реализуется в `crates/stgraph-core` и `crates/stgraph-app`. [Отчёт R1](RUST-R1-IMPLEMENTATION.md) отделяет работающие компоненты от последующих этапов.
 
 **Rust — основное направление миграции.** [Архитектура Go](GO-BACKEND-ARCHITECTURE.md) сохраняется как исторический материал, а не второй параллельный план реализации. Базовый контракт — [`85296773d02bd1dd9ac0df482e27b785be55faa1`](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/commit/85296773d02bd1dd9ac0df482e27b785be55faa1), уже содержащий единый CLI для MCP и Obsidian export. Закреплённый Trust LSP — `6666e94ca8231ba45d951137b086dabe9f1ab66b`.
 
@@ -16,7 +16,7 @@
 
 Внутри выбирается обычный Rust: newtypes для разных идентификаторов, `enum` для вариантов, `Option` для отсутствия, `Result` для ошибок, владение для ресурсов и явные преобразования для чистой логики. `match` по закрытому набору команд и короткие проверки предусловий нужны; заменять их callback-цепочками ради запрета `if` не требуется. [Enums в Rust](https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html).
 
-Принятый стек: Tokio, `tokio-util`, официальный `rmcp`, `rusqlite` с bundled SQLite, типы сообщений `lsp-server` и `lsp-types`, Axum WS, Serde, `thiserror`, `tracing`, Clap, Askama, `include_dir`. Конкретные версии/features фиксируются в документе зависимостей и будущем `Cargo.lock`; архитектура не использует случайную latest-версию независимо от этого набора.
+Принятый стек: Tokio, `tokio-util`, официальный `rmcp`, `rusqlite` с bundled SQLite, типы сообщений `lsp-server` и `lsp-types`, Axum WS, Serde, `thiserror`, `tracing`, Clap, Askama, `include_dir`. Конкретные версии/features фиксируются в документе зависимостей, [Cargo.toml](../Cargo.toml) и [Cargo.lock](../Cargo.lock); архитектура не использует случайную latest-версию независимо от этого набора. Ещё не используемые продуктовым кодом библиотеки сначала проверяются в dev-dependencies R1.
 
 ## 2. Небольшое число crates и понятные зависимости
 

@@ -1,0 +1,67 @@
+{
+  "run": "https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47757105506",
+  "sourceHead": "1ae97b17a6e37966583d1f75dd52cebd385b2a0f",
+  "checkoutRevision": "2ae8e1ccd6dd5d81674c174d202a5c58458ae0fd",
+  "checkoutKind": "pull request merge",
+  "trustRevision": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+  "windows": {
+    "jobId": 146422857568,
+    "conclusion": "success",
+    "typecheck": true,
+    "lint": true,
+    "testFiles": 7,
+    "testsPassed": 90,
+    "testsFailed": 0,
+    "assertions": 526,
+    "standaloneBuild": true,
+    "smoke": true
+  },
+  "dashboard": {
+    "jobId": 146422857823,
+    "conclusion": "success",
+    "stateTestsPassed": 28,
+    "assertions": 90,
+    "browserTestsPassed": 17,
+    "testsFailed": 0
+  },
+  "artifacts": [
+    {
+      "id": 16032243755,
+      "name": "st-graph-rag-mcp-windows-2ae8e1ccd6dd5d81674c174d202a5c58458ae0fd",
+      "size_in_bytes": 59439099,
+      "url": "https://api.github.com/repos/boogy777-lgtm/ST-graph-rag-mcp/actions/artifacts/16032243755",
+      "archive_download_url": "https://api.github.com/repos/boogy777-lgtm/ST-graph-rag-mcp/actions/artifacts/16032243755/zip",
+      "expired": false,
+      "created_at": "2026-12-07T05:38:10Z",
+      "expires_at": "2026-12-21T05:38:05Z",
+      "updated_at": "2026-12-07T05:38:10Z",
+      "digest": "sha256:3513182b60d376859d6558480f303bdb44399ce6cce85a8009d61df4a792ccac",
+      "workflow_run": {
+        "id": 47757105506,
+        "repository_id": 1200278801,
+        "head_repository_id": 1200278801,
+        "head_branch": "migration/rust-r1",
+        "head_sha": "1ae97b17a6e37966583d1f75dd52cebd385b2a0f"
+      }
+    },
+    {
+      "id": 16032104646,
+      "name": "dashboard-review-2ae8e1ccd6dd5d81674c174d202a5c58458ae0fd",
+      "size_in_bytes": 5479568,
+      "url": "https://api.github.com/repos/boogy777-lgtm/ST-graph-rag-mcp/actions/artifacts/16032104646",
+      "archive_download_url": "https://api.github.com/repos/boogy777-lgtm/ST-graph-rag-mcp/actions/artifacts/16032104646/zip",
+      "expired": false,
+      "created_at": "2026-12-07T05:33:41Z",
+      "expires_at": "2026-12-21T05:33:40Z",
+      "updated_at": "2026-12-07T05:33:41Z",
+      "digest": "sha256:155f1c824173ad24f9111f08d8eacf17eca84b40e764decfff5870e1b28f2b9b",
+      "workflow_run": {
+        "id": 47757105506,
+        "repository_id": 1200278801,
+        "head_repository_id": 1200278801,
+        "head_branch": "migration/rust-r1",
+        "head_sha": "1ae97b17a6e37966583d1f75dd52cebd385b2a0f"
+      }
+    }
+  ]
+}

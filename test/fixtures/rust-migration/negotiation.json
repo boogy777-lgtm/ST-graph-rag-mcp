@@ -1,0 +1,56 @@
+[
+  {
+    "requestedProtocolVersion": "2024-10-07",
+    "request": {
+      "protocolVersion": "2024-10-07",
+      "capabilities": {},
+      "clientInfo": {
+        "name": "stgraph-rust-baseline",
+        "version": "1"
+      }
+    },
+    "response": {
+      "result": {
+        "protocolVersion": "2024-10-07",
+        "capabilities": {
+          "tools": {},
+          "resources": {}
+        },
+        "serverInfo": {
+          "name": "st-only-mcp-server",
+          "version": "3.0.0-rc.1"
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": "initialize-2024-10-07"
+    },
+    "exitCode": 0
+  },
+  {
+    "requestedProtocolVersion": "1900-01-01",
+    "request": {
+      "protocolVersion": "1900-01-01",
+      "capabilities": {},
+      "clientInfo": {
+        "name": "stgraph-rust-baseline",
+        "version": "1"
+      }
+    },
+    "response": {
+      "result": {
+        "protocolVersion": "2025-11-25",
+        "capabilities": {
+          "tools": {},
+          "resources": {}
+        },
+        "serverInfo": {
+          "name": "st-only-mcp-server",
+          "version": "3.0.0-rc.1"
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": "initialize-1900-01-01"
+    },
+    "exitCode": 0
+  }
+]

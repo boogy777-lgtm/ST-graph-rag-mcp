@@ -1,0 +1,358 @@
+mod query;
+mod schema;
+mod types;
+
+use std::path::PathBuf;
+use std::thread::JoinHandle;
+
+use rusqlite::Connection;
+use tokio::sync::{mpsc, oneshot};
+use tokio_util::sync::CancellationToken;
+
+pub use types::{
+    CallDirection, CallHierarchy, CallLocation, FileRow, Reference, References, ResetCounts,
+    SqliteInfo,
+};
+
+pub type StoreResult<T> = Result<T, StoreError>;
+
+#[derive(Debug, thiserror::Error)]
+pub enum StoreError {
+    #[error("Database job cancelled")]
+    Cancelled,
+    #[error("Database owner is closed")]
+    Closed,
+    #[error("Database queue capacity must be positive")]
+    InvalidCapacity,
+    #[error("Database owner thread panicked")]
+    WorkerPanicked,
+    #[error("Database owner join failed: {0}")]
+    Join(String),
+    #[error("SQLite backup could not finish within its busy budget")]
+    BackupBusy,
+    #[error("SQLite backup returned an unsupported step result")]
+    BackupStep,
+    #[error(transparent)]
+    Sqlite(#[from] rusqlite::Error),
+    #[error(transparent)]
+    Io(#[from] std::io::Error),
+}
+
+struct DbState {
+    connection: Connection,
+    migration_warnings: Vec<String>,
+    hook_failure: Option<rusqlite::Error>,
+}
+
+struct JobControl {
+    request: CancellationToken,
+    closing: CancellationToken,
+}
+
+impl JobControl {
+    fn check(&self) -> StoreResult<()> {
+        if self.closing.is_cancelled() {
+            Err(StoreError::Closed)
+        } else if self.request.is_cancelled() {
+            Err(StoreError::Cancelled)
+        } else {
+            Ok(())
+        }
+    }
+}
+
+struct Job<T> {
+    token: CancellationToken,
+    reply: oneshot::Sender<StoreResult<T>>,
+}
+
+impl<T> Job<T> {
+    fn run(
+        self,
+        state: &mut DbState,
+        closing: &CancellationToken,
+        operation: impl FnOnce(&mut DbState, &JobControl) -> StoreResult<T>,
+    ) {
+        let control = JobControl {
+            request: self.token,
+            closing: closing.clone(),
+        };
+        let result =
+            control.check().and_then(|()| {
+                let request = control.request.clone();
+                let closing = closing.clone();
+                if let Err(error) = state.connection.progress_handler(
+                    1000,
+                    Some(move || request.is_cancelled() || closing.is_cancelled()),
+                ) {
+                    control.closing.cancel();
+                    return Err(StoreError::Sqlite(error));
+                }
+                let result = operation(state, &control);
+                if let Err(error) = state.connection.progress_handler(0, None::<fn() -> bool>) {
+                    state.hook_failure = Some(error);
+                    control.closing.cancel();
+                }
+                match result {
+                    Err(StoreError::Sqlite(rusqlite::Error::SqliteFailure(code, _)))
+                        if code.code == rusqlite::ErrorCode::OperationInterrupted =>
+                    {
+                        control.check().and(Err(StoreError::Sqlite(
+                            rusqlite::Error::SqliteFailure(code, None),
+                        )))
+                    }
+                    other => other,
+                }
+            });
+        let _ = self.reply.send(result);
+    }
+
+    fn reject(self) {
+        let _ = self.reply.send(Err(StoreError::Closed));
+    }
+}
+
+enum Command {
+    References(String, Job<References>),
+    Calls(String, CallDirection, Job<CallHierarchy>),
+    Files(Job<Vec<FileRow>>),
+    Reset(Job<ResetCounts>),
+    Info(Job<SqliteInfo>),
+    Backup(PathBuf, Job<()>),
+    Shutdown,
+    #[cfg(test)]
+    Test(TestCommand),
+}
+
+impl Command {
+    fn run(self, state: &mut DbState, closing: &CancellationToken) {
+        match self {
+            Self::References(name, job) => {
+                job.run(state, closing, |state, _| query::references(state, name));
+            }
+            Self::Calls(name, direction, job) => {
+                job.run(state, closing, |state, _| {
+                    query::call_hierarchy(state, name, direction)
+                });
+            }
+            Self::Files(job) => job.run(state, closing, |state, _| query::files(state)),
+            Self::Reset(job) => job.run(state, closing, query::reset),
+            Self::Info(job) => job.run(state, closing, |state, _| query::info(state)),
+            Self::Backup(path, job) => {
+                job.run(state, closing, |state, control| {
+                    query::backup(state, &path, control)
+                });
+            }
+            Self::Shutdown => {}
+            #[cfg(test)]
+            Self::Test(command) => command.run(state, closing),
+        }
+    }
+
+    fn reject(self) {
+        match self {
+            Self::References(_, job) => job.reject(),
+            Self::Calls(_, _, job) => job.reject(),
+            Self::Files(job) => job.reject(),
+            Self::Reset(job) => job.reject(),
+            Self::Info(job) => job.reject(),
+            Self::Backup(_, job) => job.reject(),
+            Self::Shutdown => {}
+            #[cfg(test)]
+            Self::Test(command) => command.reject(),
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct DbHandle {
+    sender: mpsc::Sender<Command>,
+    closing: CancellationToken,
+}
+
+impl DbHandle {
+    async fn submit<T>(
+        &self,
+        token: CancellationToken,
+        command: impl FnOnce(Job<T>) -> Command,
+    ) -> StoreResult<T> {
+        let permit = tokio::select! {
+            biased;
+            () = self.closing.cancelled() => return Err(StoreError::Closed),
+            () = token.cancelled() => return Err(StoreError::Cancelled),
+            permit = self.sender.reserve() => permit.map_err(|_| StoreError::Closed)?,
+        };
+        JobControl {
+            request: token.clone(),
+            closing: self.closing.clone(),
+        }
+        .check()?;
+        let (reply, result) = oneshot::channel();
+        permit.send(command(Job { token, reply }));
+        result.await.map_err(|_| StoreError::Closed)?
+    }
+
+    pub async fn references(
+        &self,
+        name: String,
+        token: CancellationToken,
+    ) -> StoreResult<References> {
+        self.submit(token, |job| Command::References(name, job))
+            .await
+    }
+
+    pub async fn call_hierarchy(
+        &self,
+        name: String,
+        direction: CallDirection,
+        token: CancellationToken,
+    ) -> StoreResult<CallHierarchy> {
+        self.submit(token, |job| Command::Calls(name, direction, job))
+            .await
+    }
+
+    pub async fn files(&self, token: CancellationToken) -> StoreResult<Vec<FileRow>> {
+        self.submit(token, Command::Files).await
+    }
+
+    pub async fn reset(&self, token: CancellationToken) -> StoreResult<ResetCounts> {
+        self.submit(token, Command::Reset).await
+    }
+
+    pub async fn info(&self, token: CancellationToken) -> StoreResult<SqliteInfo> {
+        self.submit(token, Command::Info).await
+    }
+
+    pub async fn backup(&self, path: PathBuf, token: CancellationToken) -> StoreResult<()> {
+        self.submit(token, |job| Command::Backup(path, job)).await
+    }
+}
+
+pub struct DbOwner {
+    handle: DbHandle,
+    thread: Option<JoinHandle<StoreResult<()>>>,
+}
+
+impl DbOwner {
+    pub async fn open(path: PathBuf, capacity: usize) -> StoreResult<Self> {
+        if capacity == 0 {
+            return Err(StoreError::InvalidCapacity);
+        }
+        let (sender, receiver) = mpsc::channel(capacity);
+        let closing = CancellationToken::new();
+        let worker_closing = closing.clone();
+        let (ready, result) = oneshot::channel();
+        let thread = std::thread::Builder::new()
+            .name("stgraph-sqlite".to_owned())
+            .spawn(move || {
+                let state = open_database(path);
+                match state {
+                    Ok(state) => {
+                        if ready.send(Ok(())).is_err() {
+                            return close_database(state);
+                        }
+                        run_owner(state, receiver, worker_closing)
+                    }
+                    Err(error) => {
+                        let _ = ready.send(Err(error));
+                        Ok(())
+                    }
+                }
+            })?;
+        let owner = Self {
+            handle: DbHandle { sender, closing },
+            thread: Some(thread),
+        };
+        match result.await {
+            Ok(Ok(())) => Ok(owner),
+            Ok(Err(error)) => {
+                owner.shutdown().await?;
+                Err(error)
+            }
+            Err(_) => {
+                owner.shutdown().await?;
+                Err(StoreError::Closed)
+            }
+        }
+    }
+
+    pub fn handle(&self) -> DbHandle {
+        self.handle.clone()
+    }
+
+    pub async fn shutdown(mut self) -> StoreResult<()> {
+        self.request_shutdown();
+        if let Some(thread) = self.thread.take() {
+            tokio::task::spawn_blocking(move || {
+                thread.join().map_err(|_| StoreError::WorkerPanicked)?
+            })
+            .await
+            .map_err(|error| StoreError::Join(error.to_string()))??;
+        }
+        Ok(())
+    }
+
+    fn request_shutdown(&self) {
+        self.handle.closing.cancel();
+        let _ = self.handle.sender.try_send(Command::Shutdown);
+    }
+}
+
+impl Drop for DbOwner {
+    fn drop(&mut self) {
+        self.request_shutdown();
+    }
+}
+
+fn open_database(path: PathBuf) -> StoreResult<DbState> {
+    if let Some(parent) = path.parent().filter(|path| !path.as_os_str().is_empty()) {
+        std::fs::create_dir_all(parent)?;
+    }
+    let mut connection = Connection::open(path)?;
+    let migration_warnings = schema::initialize(&mut connection)?;
+    Ok(DbState {
+        connection,
+        migration_warnings,
+        hook_failure: None,
+    })
+}
+
+fn close_database(state: DbState) -> StoreResult<()> {
+    state.connection.flush_prepared_statement_cache();
+    state.connection.close().map_err(|(_, error)| error)?;
+    if let Some(error) = state.hook_failure {
+        return Err(StoreError::Sqlite(error));
+    }
+    Ok(())
+}
+
+fn run_owner(
+    mut state: DbState,
+    mut receiver: mpsc::Receiver<Command>,
+    closing: CancellationToken,
+) -> StoreResult<()> {
+    while let Some(command) = receiver.blocking_recv() {
+        if matches!(command, Command::Shutdown) || closing.is_cancelled() {
+            command.reject();
+            receiver.close();
+            while let Some(pending) = receiver.blocking_recv() {
+                pending.reject();
+            }
+            break;
+        }
+        command.run(&mut state, &closing);
+        if closing.is_cancelled() {
+            receiver.close();
+            while let Some(pending) = receiver.blocking_recv() {
+                pending.reject();
+            }
+            break;
+        }
+    }
+    close_database(state)
+}
+
+#[cfg(test)]
+mod tests;
+#[cfg(test)]
+use tests::TestCommand;

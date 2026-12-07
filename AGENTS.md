@@ -13,6 +13,7 @@
 ## Primary Migration Direction
 
 - Rust is the selected backend migration target. Follow [RUST-MIGRATION-PLAN.md](docs/RUST-MIGRATION-PLAN.md), [RUST-BACKEND-ARCHITECTURE.md](docs/RUST-BACKEND-ARCHITECTURE.md), [RUST-DEPENDENCIES.md](docs/RUST-DEPENDENCIES.md) and [RUST-PARITY-MATRIX.md](docs/RUST-PARITY-MATRIX.md).
+- R1 is complete as the contract and working vertical-slice stage in the root Cargo workspace (`crates/stgraph-core`, `crates/stgraph-app`). Read [RUST-R1-IMPLEMENTATION.md](docs/RUST-R1-IMPLEMENTATION.md) for the implemented scope, build prerequisites, Windows/Linux evidence and remaining migration stages. The next stage is R2: repositories, graph queries and atomic per-file publication. Only four MCP tools and one resource are currently implemented; the existing Bun release still provides the full product.
 - The Go plan and architecture are superseded historical alternatives. Do not start a parallel Go implementation from those documents.
 - The current production backend remains TypeScript/Bun until the Rust acceptance and cutover stages are complete. Existing Bun/ESM rules continue to govern existing TypeScript code and the UI build. Rust-specific code follows the primary Rust architecture when implementation begins.
 - Full functional coverage and the explicit D-* correction register are release requirements. A registered tool, placeholder result or fallback into the old backend does not complete a migrated function. Do not remove behavior or weaken verification to reduce binary size.

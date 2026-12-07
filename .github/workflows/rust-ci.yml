@@ -1,0 +1,114 @@
+name: Rust R1 development slice
+
+on:
+  push:
+    branches: [main, "migration/*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-r1-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Rust R1 on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            executable: st-graph-rag-mcp
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            executable: st-graph-rag-mcp.exe
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_TERM_COLOR: never
+      STGRAPH_SQLITE_EVIDENCE: ${{ github.workspace }}/artifacts/sqlite-profile.json
+    steps:
+      - name: Checkout application source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup pinned Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+          components: clippy, rustfmt
+          targets: ${{ matrix.target }}
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Setup UI build runtime
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Setup external contract verifier
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build embedded dashboard
+        working-directory: src/ui
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Check Clippy
+        run: cargo clippy --workspace --all-targets --locked --target ${{ matrix.target }} -- -D warnings
+
+      - name: Prepare evidence directory
+        run: mkdir -p artifacts
+
+      - name: Verify storage, protocol and process contracts
+        run: cargo test --workspace --locked --target ${{ matrix.target }}
+
+      - name: Build development artifact
+        run: cargo build --locked --release --target ${{ matrix.target }} -p stgraph-app
+
+      - name: Replay captured Bun contract without Bun or Node on runtime PATH
+        run: python scripts/verify-rust-r1.py target/${{ matrix.target }}/release/${{ matrix.executable }} --evidence artifacts/contract-replay.json
+
+      - name: Verify malformed frame recovery and bounded transport
+        run: python scripts/check-mcp-framing.py --verify target/${{ matrix.target }}/release/${{ matrix.executable }} --evidence artifacts/framing-contract.json
+
+      - name: Verify signal shutdown with open input and blocked output
+        run: python scripts/verify-rust-shutdown.py target/${{ matrix.target }}/release/${{ matrix.executable }} --evidence artifacts/shutdown-contract.json
+
+      - name: Verify native dependencies and isolated executable packaging
+        run: python scripts/verify-rust-package.py target/${{ matrix.target }}/release/${{ matrix.executable }} --evidence artifacts/native-package.json
+
+      - name: Measure fresh process startup and memory
+        run: python scripts/measure-rust-r1.py target/${{ matrix.target }}/release/${{ matrix.executable }} --evidence artifacts/startup-memory.json
+
+      - name: Record resolved build and dependency evidence
+        run: |
+          cargo tree --locked -e features --target ${{ matrix.target }} > artifacts/features.txt
+          python scripts/record-rust-build.py target/${{ matrix.target }}/release/${{ matrix.executable }} --target ${{ matrix.target }} --output artifacts/build-profile.json
+          cp target/${{ matrix.target }}/release/${{ matrix.executable }} artifacts/
+          cp LICENSE artifacts/
+
+      - name: Upload development artifact and verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-r1-development-${{ matrix.target }}-${{ github.sha }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14

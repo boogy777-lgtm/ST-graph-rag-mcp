@@ -1,0 +1,532 @@
+{
+  "tools": [
+    {
+      "name": "index",
+      "description": "Index(dir?, lspPath?) → stats(entities, edges). Full|incremental.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lspPath": {
+            "type": "string"
+          },
+          "incremental": {
+            "type": "boolean",
+            "default": true
+          },
+          "forceReindex": {
+            "type": "boolean",
+            "default": false
+          },
+          "filePaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "search",
+      "description": "Search(query, type?, varType?, direction?, pouType?) → POU/vars. Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "search: entity name or free-text"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "FUNCTION_BLOCK",
+              "PROGRAM",
+              "METHOD",
+              "TYPE",
+              "ENUM",
+              "VARIABLE"
+            ]
+          },
+          "limit": {
+            "type": "number",
+            "default": 100
+          },
+          "varType": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string"
+          },
+          "pouType": {
+            "type": "string"
+          },
+          "caseSensitive": {
+            "type": "boolean",
+            "default": false
+          },
+          "useRegex": {
+            "type": "boolean",
+            "default": false
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "search",
+              "resolve"
+            ],
+            "default": "search"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "references",
+      "description": "References(entityName) → edges(usage). Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entityName": {
+            "type": "string",
+            "description": "entity name for references"
+          }
+        },
+        "required": [
+          "entityName"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "call_hierarchy",
+      "description": "CallHierarchy(entityName, direction?) → incoming|outgoing calls. Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entityName": {
+            "type": "string",
+            "description": "entity name"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "incoming",
+              "outgoing",
+              "both"
+            ],
+            "default": "both"
+          }
+        },
+        "required": [
+          "entityName"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "batch_index",
+      "description": "BatchIndex(dir?, sessionId?, statusOnly?, abort?) → session|progress. Async.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          },
+          "excludePatterns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "incremental": {
+            "type": "boolean",
+            "default": true
+          },
+          "fullScan": {
+            "type": "boolean",
+            "default": false
+          },
+          "reset": {
+            "type": "boolean",
+            "default": false
+          },
+          "maxFilesPerBatch": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "default": 25
+          },
+          "statusOnly": {
+            "type": "boolean",
+            "default": false
+          },
+          "abort": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "health",
+      "description": "Health(mode?) → unified health/metrics/stats. mode: basic|extended|metrics|stats|full. Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "extended",
+              "metrics",
+              "stats",
+              "full"
+            ],
+            "default": "full"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "variable_flow",
+      "description": "VariableFlow(pouName) → inputs→outputs. Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pouName": {
+            "type": "string",
+            "description": "POU name for variable flow"
+          }
+        },
+        "required": [
+          "pouName"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "fb_instances",
+      "description": "FBInstances(fbName) → instances(POU, varName, file). Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fbName": {
+            "type": "string",
+            "description": "FB type name for instances"
+          }
+        },
+        "required": [
+          "fbName"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "call_chain",
+      "description": "CallChain(pouName, maxDepth?) → chain(caller, callee, depth). Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pouName": {
+            "type": "string",
+            "description": "start POU for call chain"
+          },
+          "maxDepth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          },
+          "limit": {
+            "type": "number",
+            "default": 50
+          }
+        },
+        "required": [
+          "pouName"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "global_vars",
+      "description": "GlobalVars(varName?) → globals(name, type, file). Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "varName": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number",
+            "default": 50
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "impact_analysis",
+      "description": "Impact(entityName) → direct+transitive dependents. Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entityName": {
+            "type": "string",
+            "description": "entity name for impact analysis"
+          },
+          "limit": {
+            "type": "number",
+            "default": 50
+          }
+        },
+        "required": [
+          "entityName"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "metrics",
+      "description": "Metrics(pouName?, file?, mode?, metric?) → POU metrics or hotspots. mode: metrics|hotspots. Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pouName": {
+            "type": "string"
+          },
+          "filePath": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number",
+            "default": 50
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "metrics",
+              "hotspots"
+            ],
+            "default": "metrics"
+          },
+          "metric": {
+            "type": "string",
+            "enum": [
+              "dependents",
+              "complexity",
+              "variables",
+              "combined"
+            ],
+            "default": "combined"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "state_machine",
+      "description": "StateMachine(pouName?) → CASE candidates. Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pouName": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "data_flow_graph",
+      "description": "DataFlow(startPou) → OUTPUT→INPUT flow. Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "startPou": {
+            "type": "string",
+            "description": "start POU for data flow"
+          }
+        },
+        "required": [
+          "startPou"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "get_version",
+      "description": "Version() → server version, features list.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "reset_graph",
+      "description": "Reset(force?) → clear all. DESTRUCTIVE.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "force": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "list_file_entities",
+      "description": "FileEntities(filePath, types?) → POU/TYPE/VAR in file. Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filePath": {
+            "type": "string",
+            "description": "ST file path"
+          },
+          "entityTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "filePath"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "get_graph",
+      "description": "Graph(limit?, cursor?, types?) → nodes+edges. Paginated.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number",
+            "default": 100
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "includeTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "get_entity_source",
+      "description": "Source(entityName, type?, context?) → ST code snippet. Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entityName": {
+            "type": "string",
+            "description": "entity name for source"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "contextLines": {
+            "type": "number",
+            "default": 5
+          }
+        },
+        "required": [
+          "entityName"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "detect_code_clones",
+      "description": "Clones(minVars?, scope?) → duplicate signatures. Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "minVariables": {
+            "type": "number",
+            "default": 3
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "all",
+              "pou",
+              "type"
+            ],
+            "default": "all"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "obsidian_export",
+      "description": "ObsidianExport(vaultPath, mode?, includeMermaid?) → stats. Writes ST graph to Obsidian vault as .md pages with wikilinks. Req: index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "vaultPath": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Absolute path to the Obsidian vault root (directory containing the .obsidian folder)"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "full",
+              "incremental"
+            ],
+            "default": "incremental",
+            "description": "full: rewrite all pages. incremental: skip files whose SHA256 matches the cache (default)"
+          },
+          "includeMermaid": {
+            "type": "boolean",
+            "default": true,
+            "description": "Render Mermaid graph in the root index (default true)"
+          }
+        },
+        "required": [
+          "vaultPath"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  ]
+}

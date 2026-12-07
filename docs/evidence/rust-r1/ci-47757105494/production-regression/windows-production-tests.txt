@@ -1,0 +1,347 @@
+# GitHub Actions Windows production evidence excerpt
+# Run: https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47757105506
+# Job: 146422857568
+# Branch head: 1ae97b17a6e37966583d1f75dd52cebd385b2a0f
+# Selected test/build/smoke output, excluding runner wrapper/environment sections.
+2026-12-07T05:33:20.1569297Z Source: 2ae8e1ccd6dd5d81674c174d202a5c58458ae0fd; trust-platform: 6666e94ca8231ba45d951137b086dabe9f1ab66b
+
+2026-12-07T05:37:31.3179605Z ##[group]Run bun run test
+2026-12-07T05:37:31.6233971Z $ bun run scripts/run-tests.js
+2026-12-07T05:37:31.6506249Z Found 7 test files:
+2026-12-07T05:37:31.6506766Z   - cli.test.ts
+2026-12-07T05:37:31.6507208Z   - e2e.test.ts
+2026-12-07T05:37:31.6507671Z   - graph-complexity.test.ts
+2026-12-07T05:37:31.6508151Z   - indexing-lifecycle.test.ts
+2026-12-07T05:37:31.6508617Z   - lsp-pipeline.test.ts
+2026-12-07T05:37:31.6509063Z   - pipeline-incremental.test.ts
+2026-12-07T05:37:31.6509548Z   - storage-incremental.test.ts
+2026-12-07T05:37:31.6509907Z 
+2026-12-07T05:37:31.6509913Z 
+2026-12-07T05:37:31.6510479Z ▶ test\cli.test.ts
+2026-12-07T05:37:31.6711435Z 
+2026-12-07T05:37:31.6712268Z ##[group]test\cli.test.ts:
+2026-12-07T05:37:31.9270410Z (pass) the default and explicit serve commands share one handler; validation never starts services [1.26ms]
+2026-12-07T05:37:32.7523329Z (pass) entry imports, help and version exit without creating a workspace, dashboard or LSP [825.31ms]
+2026-12-07T05:37:33.0235817Z (pass) unknown commands and missing export databases fail on stderr without starting MCP [271.22ms]
+2026-12-07T05:37:33.6755700Z (pass) failed dashboard publication exits with an error and preserves pre-existing paths [651.91ms]
+2026-12-07T05:37:33.7073685Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-cli-cW9oFO\.code-graph-rag\st-graph.db
+2026-12-07T05:37:33.7301546Z [ST SQLite] Database connection closed
+2026-12-07T05:37:34.0326483Z (pass) the CLI exports real indexed source, honors full and Mermaid flags, and reuses the incremental cache [357.02ms]
+2026-12-07T05:37:34.0327443Z 
+2026-12-07T05:37:34.0328005Z ##[endgroup]
+2026-12-07T05:37:34.0328231Z 
+2026-12-07T05:37:34.0328380Z  5 pass
+2026-12-07T05:37:34.0328708Z  0 fail
+2026-12-07T05:37:34.0329034Z  73 expect() calls
+2026-12-07T05:37:34.0329429Z Ran 5 tests across 1 file. [2.37s]
+2026-12-07T05:37:34.0395446Z 
+2026-12-07T05:37:34.0396176Z ▶ test\e2e.test.ts
+2026-12-07T05:37:34.0540095Z 
+2026-12-07T05:37:34.0541064Z ##[group]test\e2e.test.ts:
+2026-12-07T05:37:34.1685898Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-graph-rag-e2e-B7DPGU\.code-graph-rag\st-graph.db
+2026-12-07T05:37:34.2951011Z [ST SQLite] Database connection closed
+2026-12-07T05:37:34.2975087Z (pass) indexes a real ST file and exports it to Obsidian [220.12ms]
+2026-12-07T05:37:34.3879444Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-graph-rag-incremental-e2e-JIAFXF\.code-graph-rag\st-graph.db
+2026-12-07T05:37:34.9157041Z [ST SQLite] Database connection closed
+2026-12-07T05:37:34.9181946Z (pass) real LSP indexing keeps forward links correct through incremental edits, rename and deletion [620.63ms]
+2026-12-07T05:37:34.9183024Z 
+2026-12-07T05:37:34.9183774Z ##[endgroup]
+2026-12-07T05:37:34.9183956Z 
+2026-12-07T05:37:34.9184065Z  2 pass
+2026-12-07T05:37:34.9184397Z  0 fail
+2026-12-07T05:37:34.9184965Z  37 expect() calls
+2026-12-07T05:37:34.9185639Z Ran 2 tests across 1 file. [871.00ms]
+2026-12-07T05:37:34.9242490Z 
+2026-12-07T05:37:34.9243212Z ▶ test\graph-complexity.test.ts
+2026-12-07T05:37:34.9385804Z 
+2026-12-07T05:37:34.9386581Z ##[group]test\graph-complexity.test.ts:
+2026-12-07T05:37:34.9701490Z (pass) bounded call graph analysis > empty graphs and non-call edges have zero call depth [17.95ms]
+2026-12-07T05:37:34.9826529Z (pass) bounded call graph analysis > DAG depth counts edges, includes disconnected components, and caps at 50 [12.43ms]
+2026-12-07T05:37:34.9867117Z (pass) bounded call graph analysis > parallel call sites do not increase graph depth [3.82ms]
+2026-12-07T05:37:35.0720162Z (pass) bounded call graph analysis > DAG depths match the original traversal for deterministic varied graphs [85.47ms]
+2026-12-07T05:37:35.0786146Z (pass) bounded call graph analysis > self-recursion and disconnected cycles retain capped-walk depth 50 [6.62ms]
+2026-12-07T05:37:35.1022544Z (pass) bounded call graph analysis > dense cycles and branching diamonds complete without enumerating paths [23.59ms]
+2026-12-07T05:37:35.1058677Z (pass) bounded call graph analysis > later mutations are reflected without stale graph results [3.58ms]
+2026-12-07T05:37:35.1093458Z (pass) recursive call chains > keeps distinct call sites and depths, but not duplicate paths to a call [3.39ms]
+2026-12-07T05:37:35.1138038Z (pass) recursive call chains > only follows outgoing CALLS, including ids containing SQL wildcard characters [4.47ms]
+2026-12-07T05:37:35.1171071Z (pass) recursive call chains > retains the depth boundary, including the existing direct-call minimum [3.33ms]
+2026-12-07T05:37:35.1228191Z (pass) recursive call chains > retains cycle depths while bounding rows by call sites times depth [5.69ms]
+2026-12-07T05:37:35.1275416Z (pass) recursive call chains > a layered diamond emits each edge once at its reachable depth [4.72ms]
+2026-12-07T05:37:35.1307568Z (pass) recursive call chains > rejects non-finite depth instead of allowing an unbounded recursive query [3.17ms]
+2026-12-07T05:37:35.1342933Z (pass) inheritance traversal > ancestors follow child to parent and descendants follow parent to child [3.52ms]
+2026-12-07T05:37:35.1466101Z (pass) inheritance traversal > diamonds and cycles emit at most one row per node and depth [12.30ms]
+2026-12-07T05:37:35.1497430Z (pass) inheritance traversal > rejects non-finite depth for both directions [3.12ms]
+2026-12-07T05:37:35.1533655Z (pass) transitive impact traversal > returns the minimum depth of each dependent and relationship type [3.53ms]
+2026-12-07T05:37:35.1565731Z (pass) transitive impact traversal > allows CONTAINS only on the first step and excludes the starting entity [3.20ms]
+2026-12-07T05:37:35.1596118Z (pass) transitive impact traversal > works when the starting entity is a type, not a POU [3.04ms]
+2026-12-07T05:37:35.1741293Z (pass) transitive impact traversal > dense cycles and deep diamonds visit each dependent once per type [14.45ms]
+2026-12-07T05:37:35.2035501Z (pass) transitive impact traversal > batches wide frontiers without changing depths or dropping edges [29.42ms]
+2026-12-07T05:37:35.2067514Z (pass) transitive impact traversal > uses exact entity keys and rejects non-finite depth [3.17ms]
+2026-12-07T05:37:35.2068208Z 
+2026-12-07T05:37:35.2068712Z ##[endgroup]
+2026-12-07T05:37:35.2068850Z 
+2026-12-07T05:37:35.2068942Z  22 pass
+2026-12-07T05:37:35.2069143Z  0 fail
+2026-12-07T05:37:35.2082143Z  79 expect() calls
+2026-12-07T05:37:35.2082595Z Ran 22 tests across 1 file. [275.00ms]
+2026-12-07T05:37:35.2144237Z 
+2026-12-07T05:37:35.2144756Z ▶ test\indexing-lifecycle.test.ts
+2026-12-07T05:37:35.2300216Z 
+2026-12-07T05:37:35.2301423Z ##[group]test\indexing-lifecycle.test.ts:
+2026-12-07T05:37:35.3263299Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-noop-CaQhNs\.code-graph-rag\st-graph.db
+2026-12-07T05:37:35.3861788Z [ST SQLite] Database connection closed
+2026-12-07T05:37:35.3871730Z (pass) an unchanged index uses the persisted version without starting LSP or writing graph rows [131.85ms]
+2026-12-07T05:37:35.4531204Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-lifecycle-JxBSK0\.code-graph-rag\st-graph.db
+2026-12-07T05:37:35.5142260Z [ST SQLite] Database connection closed
+2026-12-07T05:37:35.5150701Z (pass) reset and all force modes reindex unchanged files without stale memory hashes [127.89ms]
+2026-12-07T05:37:35.6058823Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-lifecycle-GbEufs\.code-graph-rag\st-graph.db
+2026-12-07T05:37:35.6597675Z [ST SQLite] Database connection closed
+2026-12-07T05:37:35.6606726Z (pass) single, full, partial and reset operations serialize; a rejected job releases the queue [145.58ms]
+2026-12-07T05:37:35.7373946Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-lifecycle-f5N8HE\.code-graph-rag\st-graph.db
+2026-12-07T05:37:35.7800862Z [ST SQLite] Database connection closed
+2026-12-07T05:37:35.7810937Z (pass) batch holds the mutation queue across files so reset cannot split a session [120.40ms]
+2026-12-07T05:37:35.8478183Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-lifecycle-Mjv8cF\.code-graph-rag\st-graph.db
+2026-12-07T05:37:35.8492832Z [ST Index] FAILED FB_A.st: controlled failure
+2026-12-07T05:37:35.8955226Z [ST SQLite] Database connection closed
+2026-12-07T05:37:35.8964515Z (pass) failed files are reported and retried; subsequent files remain usable [115.34ms]
+2026-12-07T05:37:35.9857518Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-lifecycle-J01NfV\.code-graph-rag\st-graph.db
+2026-12-07T05:37:36.0336042Z [ST SQLite] Database connection closed
+2026-12-07T05:37:36.0344600Z (pass) one source snapshot is persisted and a concurrent edit is seen on the next pass [137.96ms]
+2026-12-07T05:37:36.1013375Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-lifecycle-Q0yuuq\.code-graph-rag\st-graph.db
+2026-12-07T05:37:36.1599441Z [ST SQLite] Database connection closed
+2026-12-07T05:37:36.1609500Z (pass) full and batch indexing remove deleted files; scanners share extensions and exclusions [126.48ms]
+2026-12-07T05:37:36.2391646Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-lifecycle-rnnjX5\.code-graph-rag\st-graph.db
+2026-12-07T05:37:36.2873872Z [ST SQLite] Database connection closed
+2026-12-07T05:37:36.2882014Z (pass) aborting a queued reset session leaves existing data intact and cleanup drains active work [127.23ms]
+2026-12-07T05:37:36.3629335Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-workspaces-dSRTul\.code-graph-rag\st-graph.db
+2026-12-07T05:37:36.4448231Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-workspaces-dSRTul\other\.code-graph-rag\st-graph.db
+2026-12-07T05:37:36.4769421Z [ST SQLite] Database connection closed
+2026-12-07T05:37:36.5249007Z [ST SQLite] Database connection closed
+2026-12-07T05:37:36.5264674Z (pass) workspace factory shares one indexer and database under concurrent creation and closes cold contexts [238.22ms]
+2026-12-07T05:37:36.5993765Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-lifecycle-uqWG4F\.code-graph-rag\st-graph.db
+2026-12-07T05:37:36.6348998Z [ST SQLite] Database connection closed
+2026-12-07T05:37:36.6357656Z (pass) an outdated extraction format is rebuilt even when its source hash is unchanged [109.28ms]
+2026-12-07T05:37:36.7146513Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-lsp-config-CZcZ7P\.code-graph-rag\st-graph.db
+2026-12-07T05:37:36.7462824Z [ST SQLite] Database connection closed
+2026-12-07T05:37:36.7499226Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-lsp-config-CZcZ7P\.code-graph-rag\st-graph.db
+2026-12-07T05:37:36.8126925Z [ST SQLite] Database connection closed
+2026-12-07T05:37:36.8135130Z (pass) a saved LSP path survives defaults and an explicit cold path change invalidates old snapshots [177.74ms]
+2026-12-07T05:37:36.9753233Z (pass) database lifecycle keeps JSON-RPC stdout free of diagnostic logs [161.75ms]
+2026-12-07T05:37:37.0625242Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-lifecycle-tmhWpR\.code-graph-rag\st-graph.db
+2026-12-07T05:37:37.1131261Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.1139343Z (pass) edits and no-op retain LSP, while removals await its exit before reindexing dirty callers [138.63ms]
+2026-12-07T05:37:37.1899878Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-cold-delete-AqZWhw\.code-graph-rag\st-graph.db
+2026-12-07T05:37:37.2288068Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.2294966Z (pass) cold deletion cleanup does not start LSP when no files need indexing [115.57ms]
+2026-12-07T05:37:37.3002019Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-lifecycle-bWKaD5\.code-graph-rag\st-graph.db
+2026-12-07T05:37:37.3644160Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.3652749Z (pass) deletions discovered after indexing also await retirement before returning [135.73ms]
+2026-12-07T05:37:37.3653453Z 
+2026-12-07T05:37:37.3653906Z ##[endgroup]
+2026-12-07T05:37:37.3654118Z 
+2026-12-07T05:37:37.3654274Z  15 pass
+2026-12-07T05:37:37.3654688Z  0 fail
+2026-12-07T05:37:37.3655078Z  87 expect() calls
+2026-12-07T05:37:37.3655494Z Ran 15 tests across 1 file. [2.14s]
+2026-12-07T05:37:37.3716225Z 
+2026-12-07T05:37:37.3716907Z ▶ test\lsp-pipeline.test.ts
+2026-12-07T05:37:37.3859207Z 
+2026-12-07T05:37:37.3861318Z ##[group]test\lsp-pipeline.test.ts:
+2026-12-07T05:37:37.4101556Z (pass) an explicit empty diagnostic publication is a completed result [2.06ms]
+2026-12-07T05:37:37.4106516Z (pass) reopen invalidates old diagnostics and rejects versioned stale or closed-document publications [0.49ms]
+2026-12-07T05:37:37.4109243Z (pass) a diagnostic waiter does not return the next opening's diagnostics [0.26ms]
+2026-12-07T05:37:37.4111658Z (pass) versionless diagnostics are accepted for an open document and cleared on the next open [0.23ms]
+2026-12-07T05:37:37.4114070Z (pass) closing a document resolves its pending diagnostic waiter and removes listeners [0.20ms]
+2026-12-07T05:37:37.4175904Z (pass) request timeout cancels its request, clears bookkeeping and ignores late replies [6.14ms]
+2026-12-07T05:37:37.4178674Z (pass) shutdown rejects outstanding requests and diagnostic waits rather than abandoning promises [0.26ms]
+2026-12-07T05:37:37.4183578Z (pass) concurrent shutdown callers wait for actual child exit before releasing ownership [0.33ms]
+2026-12-07T05:37:37.4200134Z (pass) stable symbols are reused by parseStage without a third request [1.77ms]
+2026-12-07T05:37:37.4229086Z (pass) changing symbols must become stable before the snapshot is accepted [2.86ms]
+2026-12-07T05:37:37.4257959Z (pass) empty symbols can be ready after an explicit diagnostic publication [2.87ms]
+2026-12-07T05:37:37.4354807Z (pass) empty or failed symbol requests without readiness evidence time out [9.67ms]
+2026-12-07T05:37:37.4357413Z (pass) an aborted readiness wait does not return a symbol snapshot [0.24ms]
+2026-12-07T05:37:37.4667658Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-diagnostics-Zzvb4T\test.db
+2026-12-07T05:37:37.5058640Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.5065510Z (pass) empty diagnostics clear old rows, but a missing publication preserves previous diagnostics [70.77ms]
+2026-12-07T05:37:37.5086458Z (pass) asynchronous notification write failures do not leave unhandled rejections [2.08ms]
+2026-12-07T05:37:37.5279858Z (pass) optional call hierarchy falls back only for unsupported methods, not timeouts or server failures [19.24ms]
+2026-12-07T05:37:37.5297810Z (pass) absent or false call hierarchy capabilities preserve source candidates without sending optional requests [1.81ms]
+2026-12-07T05:37:37.5304220Z (pass) boolean and options-object call hierarchy capabilities are negotiated anew on initialization [0.67ms]
+2026-12-07T05:37:37.5310376Z (pass) bidirectional initialization rejects unsupported dynamic registration and releases hierarchy startup [0.57ms]
+2026-12-07T05:37:37.5315751Z (pass) server request IDs cannot consume client responses and advertised workspace folders are returned [0.51ms]
+2026-12-07T05:37:37.5316442Z 
+2026-12-07T05:37:37.5316946Z ##[endgroup]
+2026-12-07T05:37:37.5317191Z 
+2026-12-07T05:37:37.5317371Z  20 pass
+2026-12-07T05:37:37.5317777Z  0 fail
+2026-12-07T05:37:37.5318121Z  87 expect() calls
+2026-12-07T05:37:37.5319762Z Ran 20 tests across 1 file. [152.00ms]
+2026-12-07T05:37:37.5370090Z 
+2026-12-07T05:37:37.5370852Z ▶ test\pipeline-incremental.test.ts
+2026-12-07T05:37:37.5508180Z 
+2026-12-07T05:37:37.5509061Z ##[group]test\pipeline-incremental.test.ts:
+2026-12-07T05:37:37.5725227Z (pass) comment and literal masking preserves exact offsets and ignores documentation-looking strings [0.89ms]
+2026-12-07T05:37:37.5740059Z (pass) source facts ignore commented declarations and string literals; local TYPE proximity creates no dependency [1.50ms]
+2026-12-07T05:37:37.5815935Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.5905439Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.5924889Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.5927397Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.5929139Z (pass) same-file, forward, instance and type references materialize after one pass in either file order [18.80ms]
+2026-12-07T05:37:37.5939221Z (pass) LSP locations take priority per call token while unrelated unresolved candidates survive [1.09ms]
+2026-12-07T05:37:37.5973625Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.6004410Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.6040883Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.6042537Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.6043349Z (pass) unchanged caller facts follow target rename/delete/reappearance and match a fresh final projection [10.39ms]
+2026-12-07T05:37:37.6076515Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.6092920Z [ST SQLite] /target.st: skipped 0 vars, 1 rels, 0 fields
+2026-12-07T05:37:37.6095254Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.6096854Z (pass) graph, file hash, symbolic references and diagnostics roll back as one publication [5.26ms]
+2026-12-07T05:37:37.6098002Z (pass) type extraction distinguishes user types from builtins and strips nested wrappers [0.07ms]
+2026-12-07T05:37:37.6098719Z 
+2026-12-07T05:37:37.6100492Z ##[endgroup]
+2026-12-07T05:37:37.6101062Z 
+2026-12-07T05:37:37.6101170Z  7 pass
+2026-12-07T05:37:37.6101408Z  0 fail
+2026-12-07T05:37:37.6101648Z  57 expect() calls
+2026-12-07T05:37:37.6101939Z Ran 7 tests across 1 file. [65.00ms]
+2026-12-07T05:37:37.6155603Z 
+2026-12-07T05:37:37.6156392Z ▶ test\storage-incremental.test.ts
+2026-12-07T05:37:37.6297802Z 
+2026-12-07T05:37:37.6298687Z ##[group]test\storage-incremental.test.ts:
+2026-12-07T05:37:37.6720057Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-storage-incremental-xOf4OD\graph.db
+2026-12-07T05:37:37.6918519Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.6933042Z (pass) incremental storage > close finalizes prepared statements and releases SQLite files synchronously [52.72ms]
+2026-12-07T05:37:37.6976872Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.6996049Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.6996963Z (pass) incremental storage > retains incoming POU and TYPE edges when stable definitions are updated [6.35ms]
+2026-12-07T05:37:37.7264267Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-storage-incremental-ZBjgeu\graph.db
+2026-12-07T05:37:37.7457444Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.7491690Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-storage-incremental-ZBjgeu\graph.db
+2026-12-07T05:37:37.7770281Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.7776483Z (pass) incremental storage > resolves durable forward references when a later file arrives [77.99ms]
+2026-12-07T05:37:37.7809453Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.7819530Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.7820436Z (pass) incremental storage > updates only symbolic references affected by changed definitions [4.34ms]
+2026-12-07T05:37:37.7851865Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.7872764Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.7873769Z (pass) incremental storage > withdraws edges on rename/delete and restores them when a definition returns [5.21ms]
+2026-12-07T05:37:37.7904898Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.7920869Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.7921617Z (pass) incremental storage > handles same-ID rename and reports ambiguity instead of binding a random target [4.89ms]
+2026-12-07T05:37:37.7951943Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.7960175Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.7960971Z (pass) incremental storage > prefers same-file definitions and honors pinned target files and kinds [3.91ms]
+2026-12-07T05:37:37.7991135Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.8027839Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.8050162Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.8051912Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.8052794Z (pass) incremental storage > keeps incremental state equivalent to rebuilding the final files [9.19ms]
+2026-12-07T05:37:37.8083820Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.8095436Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.8096537Z (pass) incremental storage > rolls back all file changes on an unexpected SQL error [4.31ms]
+2026-12-07T05:37:37.8155476Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.8165188Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.8165915Z (pass) incremental storage > rejects foreign ID collisions and duplicate definition IDs atomically [6.99ms]
+2026-12-07T05:37:37.8194609Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.8197492Z [ST SQLite] owner.st: skipped 1 vars, 1 rels, 1 fields
+2026-12-07T05:37:37.8199848Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.8201094Z (pass) incremental storage > counts missing foreign keys explicitly without accepting unexpected DB errors [3.45ms]
+2026-12-07T05:37:37.8227986Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.8256674Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.8261535Z (pass) incremental storage > deletes removed file dependents, diagnostics, fields and global lists [6.12ms]
+2026-12-07T05:37:37.8289373Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.8292668Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.8293608Z (pass) incremental storage > replaces diagnostics atomically, including a clean empty result [3.16ms]
+2026-12-07T05:37:37.9067890Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-storage-incremental-FijF0e\v4.db
+2026-12-07T05:37:37.9282319Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.9315461Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-storage-incremental-FijF0e\v4.db
+2026-12-07T05:37:37.9419374Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.9425500Z (pass) incremental storage > migrates v4 file records once and tracks index format and explicit invalidation [113.19ms]
+2026-12-07T05:37:37.9455117Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.9468379Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.9469271Z (pass) incremental storage > invalidates only callers pinned to a deleted target file [4.34ms]
+2026-12-07T05:37:37.9497678Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.9505116Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.9506271Z (pass) incremental storage > invalidates already unresolved pinned references when their file disappears [3.64ms]
+2026-12-07T05:37:37.9507586Z (pass) incremental storage > normalizes pinned paths with platform-specific case and separator rules [0.08ms]
+2026-12-07T05:37:37.9534329Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.9544046Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.9545226Z (pass) incremental storage > rejects foreign reference sources and cross-table edge ID collisions [3.77ms]
+2026-12-07T05:37:37.9572623Z [ST SQLite] Database initialized at :memory:
+2026-12-07T05:37:37.9581919Z [ST SQLite] Database connection closed
+2026-12-07T05:37:37.9582912Z (pass) incremental storage > reset clears every graph-owned table and keeps metadata [3.82ms]
+2026-12-07T05:37:37.9584431Z 
+2026-12-07T05:37:37.9585038Z ##[endgroup]
+2026-12-07T05:37:37.9585240Z 
+2026-12-07T05:37:37.9585378Z  19 pass
+2026-12-07T05:37:37.9585680Z  0 fail
+2026-12-07T05:37:37.9585986Z  106 expect() calls
+2026-12-07T05:37:37.9586453Z Ran 19 tests across 1 file. [336.00ms]
+2026-12-07T05:37:37.9643505Z 
+2026-12-07T05:37:37.9643783Z ==================================================
+2026-12-07T05:37:37.9644285Z Tests: 7 passed, 0 failed, 7 total
+2026-12-07T05:37:37.9644604Z ==================================================
+
+2026-12-07T05:37:38.1153057Z ##[group]Run bun run build
+2026-12-07T05:37:38.4095323Z $ bun run scripts/build.ts
+2026-12-07T05:37:38.4322287Z [build] Building UI in src\ui...
+2026-12-07T05:37:38.4422664Z bun install v1.4.5 (a7733435c)
+2026-12-07T05:37:51.3570931Z 
+2026-12-07T05:37:51.3571769Z + @axe-core/playwright@4.14.1
+2026-12-07T05:37:51.3572697Z + @playwright/test@1.62.1
+2026-12-07T05:37:51.3574146Z + @tailwindcss/postcss@4.3.1
+2026-12-07T05:37:51.3574595Z + @types/react@18.3.31
+2026-12-07T05:37:51.3574967Z + @types/react-dom@18.3.7
+2026-12-07T05:37:51.3575439Z + @vitejs/plugin-react@4.7.0
+2026-12-07T05:37:51.3575842Z + autoprefixer@10.5.0
+2026-12-07T05:37:51.3576191Z + postcss@8.5.15
+2026-12-07T05:37:51.3576757Z + tailwindcss@4.3.1
+2026-12-07T05:37:51.3577117Z + typescript@5.9.3
+2026-12-07T05:37:51.3577441Z + vite@5.4.21
+2026-12-07T05:37:51.3577789Z + @radix-ui/react-alert-dialog@1.2.2
+2026-12-07T05:37:51.3578247Z + @radix-ui/react-tabs@1.2.2
+2026-12-07T05:37:51.3578655Z + @xyflow/react@12.11.0
+2026-12-07T05:37:51.3579023Z + fast-json-patch@3.1.1
+2026-12-07T05:37:51.3579644Z + lucide-react@1.88.0
+2026-12-07T05:37:51.3579991Z + react@18.3.1
+2026-12-07T05:37:51.3580301Z + react-dom@18.3.1
+2026-12-07T05:37:51.3580910Z + recharts@3.8.1
+2026-12-07T05:37:51.3581242Z + zustand@5.0.14
+2026-12-07T05:37:51.3581440Z 
+2026-12-07T05:37:51.3581591Z 178 packages installed [12.91s]
+2026-12-07T05:37:51.3777107Z $ tsc -p tsconfig.json --noEmit && vite build
+2026-12-07T05:37:56.0341642Z ▲ [WARNING] Unrecognized target environment "ES2024" [tsconfig.json]
+2026-12-07T05:37:56.0342126Z 
+2026-12-07T05:37:56.0342225Z     ../../tsconfig.json:3:12:
+2026-12-07T05:37:56.0342551Z       3 │     "target": "ES2024",
+2026-12-07T05:37:56.0342845Z         ╵               ~~~~~~~~
+2026-12-07T05:37:56.0342999Z 
+2026-12-07T05:37:56.5202905Z [36mvite v5.4.21 [32mbuilding for production...[36m[39m
+2026-12-07T05:37:56.5987143Z transforming...
+2026-12-07T05:37:56.9454846Z Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+2026-12-07T05:37:56.9455488Z   npx update-browserslist-db@latest
+2026-12-07T05:37:56.9456052Z   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+2026-12-07T05:38:01.2464851Z [32m✓[39m 2466 modules transformed.
+2026-12-07T05:38:01.5202839Z rendering chunks...
+2026-12-07T05:38:01.5309284Z computing gzip size...
+2026-12-07T05:38:01.6051768Z [2mdist/[22m[32mindex.html                 [39m[1m[2m  0.52 kB[22m[1m[22m[2m │ gzip:   0.33 kB[22m
+2026-12-07T05:38:01.6054160Z [2mdist/[22m[35massets/index-Bjc5gadN.css  [39m[1m[2m 51.62 kB[22m[1m[22m[2m │ gzip:  10.22 kB[22m
+2026-12-07T05:38:01.6056576Z [2mdist/[22m[36massets/index-CxlsSJY2.js   [39m[1m[2m464.89 kB[22m[1m[22m[2m │ gzip: 148.97 kB[22m
+2026-12-07T05:38:01.6060076Z [32m✓ built in 5.06s[39m
+2026-12-07T05:38:01.6552332Z [build] Embedding 3 UI asset(s) as inline strings...
+2026-12-07T05:38:01.6553709Z [build] Compiling unified MCP and export CLI...
+2026-12-07T05:38:01.7051986Z   [42ms]  bundle  286 modules
+2026-12-07T05:38:02.1213316Z  [416ms] compile  D:\a\ST-graph-rag-mcp\ST-graph-rag-mcp\bin\st-graph-rag-mcp.exe
+2026-12-07T05:38:02.1297498Z [build] ✓ bin\st-graph-rag-mcp.exe (111.3 MB)
+2026-12-07T05:38:02.1298133Z [build] done in 23698ms
+
+2026-12-07T05:38:02.2660915Z ##[group]Run bun run smoke
+2026-12-07T05:38:02.5469295Z $ bun run scripts/smoke.js
+2026-12-07T05:38:03.1387225Z SMOKE PASS: help, version and invalid-command behavior without workspace side effects
+2026-12-07T05:38:03.5943818Z SMOKE PASS: failed dashboard publication exits without listeners or destructive path cleanup
+2026-12-07T05:38:03.6275189Z [ST SQLite] Database initialized at C:\Users\RUNNER~1\AppData\Local\Temp\st-unified-smoke-KPLq34\exported\.code-graph-rag\st-graph.db
+2026-12-07T05:38:03.6477068Z [ST SQLite] Database connection closed
+2026-12-07T05:38:03.8514903Z SMOKE PASS: unified export command reads real SQLite/source, writes Markdown and honors export flags
+2026-12-07T05:38:04.0621195Z SMOKE PASS: MCP default: stdio, version 3.0.0-rc.1, 21 tools, lazy LSP and shutdown verified
+2026-12-07T05:38:04.2736344Z SMOKE PASS: MCP serve: stdio, version 3.0.0-rc.1, 21 tools, lazy LSP and shutdown verified

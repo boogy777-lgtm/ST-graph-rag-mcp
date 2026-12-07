@@ -1,0 +1,36 @@
+{
+  "resources": [
+    {
+      "uri": "st://files/list",
+      "name": "Indexed Files List",
+      "description": "List of all indexed ST files with metadata (hash, last indexed, POU count). Use to see what files are tracked.",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "st://globals",
+      "name": "Global Variables",
+      "description": "All VAR_GLOBAL declarations with their types and locations. Use to understand shared state.",
+      "mimeType": "application/json"
+    }
+  ],
+  "resourceTemplates": [
+    {
+      "uriTemplate": "st://entity/{name}",
+      "name": "Entity Info",
+      "description": "Detailed information about a specific ST entity (POU or type). Includes variables, calls, and calledBy relationships. Example: st://entity/FB_Motor",
+      "mimeType": "application/json"
+    },
+    {
+      "uriTemplate": "st://calls/{pouName}",
+      "name": "Call Hierarchy",
+      "description": "Call hierarchy for a specific POU showing incoming and outgoing calls with depth. Example: st://calls/PLC_PRG",
+      "mimeType": "application/json"
+    },
+    {
+      "uriTemplate": "st://statechart/{pouName}",
+      "name": "Statechart",
+      "description": "State machine analysis for a POU. Supports ?view=full|flat|tree|transitions|dot|mermaid query parameter. Example: st://statechart/FB_StateMachine?view=mermaid",
+      "mimeType": "application/json"
+    }
+  ]
+}

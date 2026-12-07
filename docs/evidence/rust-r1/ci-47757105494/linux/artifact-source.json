@@ -1,0 +1,12 @@
+{
+  "runId": 47757105494,
+  "jobId": 146422857657,
+  "branchHead": "1ae97b17a6e37966583d1f75dd52cebd385b2a0f",
+  "mergeRevision": "2ae8e1ccd6dd5d81674c174d202a5c58458ae0fd",
+  "artifactId": 16032975531,
+  "artifactName": "rust-r1-development-x86_64-unknown-linux-gnu-2ae8e1ccd6dd5d81674c174d202a5c58458ae0fd",
+  "archiveSha256": "5d061ec304b9cc9da6183c0e59b67b72cba70e5fe65b524cf68b3d3840afa0b6",
+  "runUrl": "https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47757105494",
+  "jobUrl": "https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47757105494/job/146422857657",
+  "artifactUrl": "https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47757105494/artifacts/16032975531"
+}

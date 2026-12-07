@@ -1,0 +1,66 @@
+# GitHub Actions dashboard evidence excerpt
+# Run: https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47757105506
+# Job: 146422857823
+# Branch head: 1ae97b17a6e37966583d1f75dd52cebd385b2a0f
+# PR merge checkout: 2ae8e1ccd6dd5d81674c174d202a5c58458ae0fd
+# Selected unmodified log lines; no environment/checkout credential sections.
+
+2026-12-07T05:33:02.6027172Z (pass) index run telemetry > a failed file does not finish a run that is still processing files [0.34ms]
+2026-12-07T05:33:02.6027718Z (pass) index run telemetry > terminal completion preserves partial failure and authoritative totals [0.06ms]
+2026-12-07T05:33:02.6034000Z (pass) index run telemetry > a new run clears prior failures and can complete with all files unchanged [0.15ms]
+2026-12-07T05:33:02.6034938Z (pass) index run telemetry > incremental batch totals may exclude unchanged files [0.02ms]
+2026-12-07T05:33:02.6035962Z (pass) index run telemetry > an incremental run with no changed files is complete, not perpetually running [0.02ms]
+2026-12-07T05:33:02.6036942Z (pass) index run telemetry > a run-level failure does not invent a failure for every unprocessed file [0.02ms]
+2026-12-07T05:33:02.6037711Z (pass) index run telemetry > reported terminal errors survive an incomplete event replay [0.02ms]
+2026-12-07T05:33:02.6038155Z (pass) index run telemetry > legacy terminal completion ends the run [0.02ms]
+2026-12-07T05:33:02.6038622Z (pass) index run telemetry > unrelated telemetry does not manufacture an indexing run [0.01ms]
+2026-12-07T05:33:02.6038997Z (pass) index run telemetry > fresh telemetry from a restarted server is newer even when IDs reset [0.03ms]
+2026-12-07T05:33:02.6063130Z (pass) activity telemetry > rejects identifiers that cannot be safely deduplicated and invalid timestamps [0.08ms]
+2026-12-07T05:33:02.6068470Z (pass) activity telemetry > drops malformed events while preserving usable events from a batch [0.07ms]
+2026-12-07T05:33:02.6092387Z (pass) activity telemetry > a replayed start never downgrades a completed call [0.21ms]
+2026-12-07T05:33:02.6093656Z (pass) activity telemetry > failed calls preserve the full error when their start is replayed [0.03ms]
+2026-12-07T05:33:02.6094131Z (pass) activity telemetry > missing and invalid durations stay unknown rather than becoming zero [0.04ms]
+2026-12-07T05:33:02.6094533Z (pass) activity telemetry > calls are newest first and a retained terminal event can stand alone [0.09ms]
+2026-12-07T05:33:02.6095494Z (pass) connect is idempotent and replay does not duplicate counters [0.62ms]
+2026-12-07T05:33:02.6095838Z (pass) reconnect replaces the snapshot and accepts IDs restarted by a new process [0.17ms]
+2026-12-07T05:33:02.6096186Z (pass) superseded socket events cannot close or contaminate the current connection [0.11ms]
+2026-12-07T05:33:02.6096516Z (pass) a replay is bounded and retains the latest thousand distinct events [2.16ms]
+2026-12-07T05:33:02.6241477Z (pass) closing deliberately cancels a queued retry [15.28ms]
+2026-12-07T05:33:02.6709011Z (pass) graph snapshots retain stable IDs and report links outside the POU view [0.33ms]
+2026-12-07T05:33:02.6712811Z (pass) layout handles cycles and disconnected entities without overlapping nodes [0.51ms]
+2026-12-07T05:33:02.6719175Z (pass) refresh preserves a user's node position and selection while updating data [0.63ms]
+2026-12-07T05:33:02.6721232Z (pass) HTTP errors keep the last snapshot visible and a successful retry clears stale state [0.21ms]
+2026-12-07T05:33:02.6723200Z (pass) no active workspace clears previous entities and differs from an empty index [0.18ms]
+2026-12-07T05:33:02.6724570Z (pass) overlapping refreshes make one request [0.15ms]
+2026-12-07T05:33:02.6727078Z (pass) unmount aborts a pending request and its late response cannot replace newer data [0.20ms]
+2026-12-07T05:33:02.6738255Z  28 pass
+2026-12-07T05:33:02.6738467Z  0 fail
+2026-12-07T05:33:02.6738643Z  90 expect() calls
+2026-12-07T05:33:02.6738858Z Ran 28 tests across 4 files. [85.00ms]
+2026-12-07T05:33:06.3433477Z [32m✓[39m 2466 modules transformed.
+2026-12-07T05:33:06.5501231Z [2mdist/[22m[32mindex.html                 [39m[1m[2m  0.50 kB[22m[1m[22m[2m │ gzip:   0.32 kB[22m
+2026-12-07T05:33:06.5502189Z [2mdist/[22m[2massets/[22m[35mindex-Bjc5gadN.css  [39m[1m[2m 51.62 kB[22m[1m[22m[2m │ gzip:  10.22 kB[22m
+2026-12-07T05:33:06.5502979Z [2mdist/[22m[2massets/[22m[36mindex-CxlsSJY2.js   [39m[1m[2m464.89 kB[22m[1m[22m[2m │ gzip: 148.97 kB[22m
+2026-12-07T05:33:06.5503715Z [32m✓ built in 1.95s[39m
+2026-12-07T05:33:29.7017302Z Running 17 tests using 2 workers
+2026-12-07T05:33:30.7606340Z   ✓   1 [chromium] › tests/browser/actions.spec.ts:33:1 › failed index requests surface an actionable message and can be retried (537ms)
+2026-12-07T05:33:30.8829967Z   ✓   2 [chromium] › tests/browser/actions.spec.ts:4:1 › destructive rebuild requires keyboard confirmation and supports cancel (661ms)
+2026-12-07T05:33:31.2023268Z   ✓   3 [chromium] › tests/browser/actions.spec.ts:60:1 › an acknowledged run stays locked through file errors and unlocks only at completion (431ms)
+2026-12-07T05:33:31.2279964Z   ✓   4 [chromium] › tests/browser/actions.spec.ts:115:1 › export uses backend file counts and gives inline completion (329ms)
+2026-12-07T05:33:31.7108996Z   ✓   5 [chromium] › tests/browser/activity.spec.ts:5:1 › tool search is contextual and failed calls expose readable details (470ms)
+2026-12-07T05:33:32.0667332Z   ✓   6 [chromium] › tests/browser/activity.spec.ts:35:1 › raw filters persist in the URL through reload and browser history (825ms)
+2026-12-07T05:33:32.3419405Z   ✓   7 [chromium] › tests/browser/activity.spec.ts:84:1 › paused raw view stays stable and resumes with newest data and a usable export (618ms)
+2026-12-07T05:33:32.8579779Z   ✓   9 [chromium] › tests/browser/activity.spec.ts:177:1 › activity tabs and payload disclosures work from the keyboard (507ms)
+2026-12-07T05:33:32.9041206Z   ✓   8 [chromium] › tests/browser/activity.spec.ts:129:1 › large event buffers remain paginated and inspecting older pages freezes the view (826ms)
+2026-12-07T05:33:33.6700646Z   ✓  10 [chromium] › tests/browser/dashboard.spec.ts:5:1 › navigation, theme, and server diagnostics reflect real state (758ms)
+2026-12-07T05:33:33.7153959Z   ✓  11 [chromium] › tests/browser/dashboard.spec.ts:38:1 › graph search, type filtering, and list inspection survive refresh (749ms)
+2026-12-07T05:33:34.0078893Z   ✓  13 [chromium] › tests/browser/dashboard.spec.ts:94:1 › empty database is not represented as a perfect health score (284ms)
+2026-12-07T05:33:34.0894123Z   ✓  12 [chromium] › tests/browser/dashboard.spec.ts:73:1 › graph distinguishes no workspace, an empty index, and a failed snapshot (410ms)
+2026-12-07T05:33:36.7209411Z   ✓  14 [chromium] › tests/browser/dashboard.spec.ts:114:2 › all screens reflow at 320px in dark theme and expose accessible controls (2.7s)
+2026-12-07T05:33:36.9473250Z   ✓  15 [chromium] › tests/browser/dashboard.spec.ts:114:2 › all screens reflow at 768px in dark theme and expose accessible controls (2.9s)
+2026-12-07T05:33:39.9568592Z   ✓  16 [chromium] › tests/browser/dashboard.spec.ts:114:2 › all screens reflow at 1440px in dark theme and expose accessible controls (3.2s)
+2026-12-07T05:33:40.1700248Z   ✓  17 [chromium] › tests/browser/dashboard.spec.ts:114:2 › all screens reflow at 1440px in light theme and expose accessible controls (3.2s)
+2026-12-07T05:33:40.2431668Z   17 passed (11.2s)
+2026-12-07T05:33:41.2733345Z Artifact dashboard-review-2ae8e1ccd6dd5d81674c174d202a5c58458ae0fd.zip successfully finalized. Artifact ID 16032104646
+2026-12-07T05:33:41.2734118Z Artifact dashboard-review-2ae8e1ccd6dd5d81674c174d202a5c58458ae0fd has been successfully uploaded! Final size is 5479568 bytes. Artifact ID is 16032104646
+2026-12-07T05:33:41.2738238Z Artifact download URL: https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47757105506/artifacts/16032104646

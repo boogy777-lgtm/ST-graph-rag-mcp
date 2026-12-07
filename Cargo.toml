@@ -1,0 +1,46 @@
+[workspace]
+members = ["crates/stgraph-core", "crates/stgraph-app"]
+exclude = ["trust-platform"]
+resolver = "3"
+
+[workspace.package]
+version = "3.0.0-rc.1"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/boogy777-lgtm/ST-graph-rag-mcp"
+
+[workspace.dependencies]
+askama = { version = "=0.16.1", default-features = false, features = ["std", "derive"] }
+axum = { version = "=0.8.9", default-features = false, features = ["http1", "json", "query", "tokio", "ws"] }
+bytes = { version = "=1.12.2", default-features = false, features = ["std"] }
+clap = { version = "=4.6.10", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+futures-util = { version = "=0.3.34", default-features = false, features = ["std", "sink"] }
+include_dir = { version = "=0.7.4", default-features = false }
+jiff = { version = "=1.1.0", default-features = false, features = ["std"] }
+lsp-server = { version = "=0.10.0", default-features = false }
+lsp-types = { version = "=0.97.0", default-features = false }
+oxabl_sys = { version = "=0.2.0", default-features = false }
+regex = { version = "=1.13.2", default-features = false, features = ["std", "perf", "unicode"] }
+rmcp = { version = "=3.12.1", default-features = false, features = ["server", "transport-io"] }
+rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled", "cache", "backup", "hooks"] }
+serde = { version = "=1.0.229", default-features = false, features = ["std", "derive"] }
+serde_json = { version = "=1.0.156", default-features = false, features = ["std", "raw_value", "preserve_order"] }
+sha2 = { version = "=0.11.3", default-features = false }
+tempfile = "=3.27.0"
+thiserror = { version = "=2.0.21", default-features = false, features = ["std"] }
+tokio = { version = "=1.54.1", default-features = false, features = ["rt-multi-thread", "macros", "sync", "time", "process", "io-util", "io-std", "net", "signal", "fs"] }
+tokio-util = { version = "=0.7.20", default-features = false, features = ["rt", "codec"] }
+tower = { version = "=0.5.3", default-features = false, features = ["util"] }
+tower-http = { version = "=0.7.1", default-features = false, features = ["cors", "limit", "trace"] }
+tracing = { version = "=0.1.44", default-features = false, features = ["std", "attributes"] }
+tracing-subscriber = { version = "=0.3.23", default-features = false, features = ["std", "fmt", "registry", "env-filter"] }
+url = { version = "=2.5.9", default-features = false, features = ["std"] }
+walkdir = { version = "=2.5.1", default-features = false }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

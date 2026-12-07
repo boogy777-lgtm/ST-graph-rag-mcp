@@ -92,7 +92,7 @@ The root build generates the frontend assets and compiles one `st-graph-rag-mcp.
 
 ## Architecture
 
-The current release uses TypeScript/Bun. **Rust is the primary backend migration direction**: see the [Rust migration plan](docs/RUST-MIGRATION-PLAN.md), [target architecture](docs/RUST-BACKEND-ARCHITECTURE.md), [selected libraries](docs/RUST-DEPENDENCIES.md) and [functional parity matrix](docs/RUST-PARITY-MATRIX.md). Rust implementation is planned; the earlier Go proposal is retained as a historical alternative.
+The current release uses TypeScript/Bun. **Rust migration has started with the R1 development slice** in `crates/stgraph-core` and `crates/stgraph-app`: four working MCP tools, SQLite storage, embedded dashboard assets and protocol/process foundations. See the [R1 implementation report and build instructions](docs/RUST-R1-IMPLEMENTATION.md), [migration plan](docs/RUST-MIGRATION-PLAN.md), [target architecture](docs/RUST-BACKEND-ARCHITECTURE.md), [selected libraries](docs/RUST-DEPENDENCIES.md) and [functional parity matrix](docs/RUST-PARITY-MATRIX.md). The Rust slice is incomplete and is not the production replacement. The earlier Go proposal is retained as a historical alternative.
 
 ```mermaid
 flowchart LR
@@ -153,6 +153,7 @@ The exporter generates:
 | [Architecture](docs/ARCHITECTURE.md) | Indexing, storage and MCP layers |
 | [Backend incremental audit](docs/BACKEND-INCREMENTAL-AUDIT.md) | Legacy cleanup, incremental persistence, correctness checks and scoped benchmarks |
 | [Primary Rust migration plan](docs/RUST-MIGRATION-PLAN.md) | Delivery stages, complete feature coverage, acceptance and rollout |
+| [Rust R1 implementation](docs/RUST-R1-IMPLEMENTATION.md) | Working development slice, reproducible checks, evidence and remaining gates |
 | [Rust backend architecture](docs/RUST-BACKEND-ARCHITECTURE.md) | Ownership, typed operations, SQLite/LSP lifecycle and standard mechanisms |
 | [Rust dependencies](docs/RUST-DEPENDENCIES.md) | Selected crates, release/API research, features and compatibility gates |
 | [Rust parity matrix](docs/RUST-PARITY-MATRIX.md) | Observable contracts, required corrections and verification inventory |

@@ -1,0 +1,37 @@
+{
+  "scope": "R1 native dependency/package gate; not the complete product release or security audit",
+  "checkoutRevision": "2ae8e1ccd6dd5d81674c174d202a5c58458ae0fd",
+  "provenance": "checkout revision is contextual; CI must build this artifact first and retain its SHA-256",
+  "workingTree": "",
+  "platform": "Windows-2025Server-10.0.26100-SP0",
+  "artifact": {
+    "name": "st-graph-rag-mcp.exe",
+    "bytes": 7679488,
+    "sha256": "4d7fc0474f97bb82ec589b7c9b5a0ba53f0ec22bac9483df0b9c37cbfa325e71"
+  },
+  "native": {
+    "format": "PE",
+    "tool": "dumpbin /DEPENDENTS",
+    "imports": [
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "bcryptprimitives.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "ws2_32.dll"
+    ],
+    "unexpected": [],
+    "raw": "Microsoft (R) COFF/PE Dumper Version 14.29.30159.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n\nDump of file D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\target\\x86_64-pc-windows-msvc\\release\\st-graph-rag-mcp.exe\n\nFile Type: EXECUTABLE IMAGE\n\n  Image has the following dependencies:\n\n    bcryptprimitives.dll\n    api-ms-win-core-synch-l1-2-0.dll\n    ws2_32.dll\n    ntdll.dll\n    kernel32.dll\n    KERNEL32.dll\n\n  Summary\n\n        9000 .data\n        1000 .fptable\n       3D000 .pdata\n      1DC000 .rdata\n        4000 .reloc\n      530000 .text",
+    "contract": "Windows system DLLs only; static MSVC CRT and bundled SQLite"
+  },
+  "isolatedLaunch": {
+    "exitCode": 0,
+    "stdout": "3.0.0-rc.1\n",
+    "stderr": "",
+    "files": [
+      "st-graph-rag-mcp.exe"
+    ],
+    "bunNodeOnPath": false,
+    "siblingLibraries": false
+  },
+  "passed": true
+}

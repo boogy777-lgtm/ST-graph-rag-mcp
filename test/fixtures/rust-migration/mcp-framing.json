@@ -1,0 +1,1690 @@
+{
+  "baseline": "85296773d02bd1dd9ac0df482e27b785be55faa1",
+  "bunVersion": "1.4.5",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "sourceHashes": {
+    "src/cli/serve.ts": "6e929d8d0c80712d490eada6082748cce9d8fec2ade4d31b3c931b38323d309a",
+    "node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js": "623597232e07a70f5c1a5976cb70363e266c373a0a77d64a4482b6a1334a2bb7",
+    "node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js": "f5acc5bf1651b872f62fc574682bae010b5ac56118ed617dffd3710dbfa36b90",
+    "node_modules/@modelcontextprotocol/sdk/dist/esm/types.js": "962836b0f8dad85bcd398ad3ddb5ba81a7c7530c706955aa846dd8dfc02dd6a9"
+  },
+  "lineLimitBytes": 16777216,
+  "cases": [
+    {
+      "name": "empty-line",
+      "frame": {
+        "hex": "0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-empty-line\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-empty-line"
+        }
+      ],
+      "frameBytes": 1,
+      "frameSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "name": "whitespace",
+      "frame": {
+        "hex": "20090d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-whitespace\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-whitespace"
+        }
+      ],
+      "frameBytes": 4,
+      "frameSha256": "bb403f616bb62f0c473c42534601e3d8fe24fa61add49f51f4cdba8bd585ce29"
+    },
+    {
+      "name": "invalid-json",
+      "frame": {
+        "hex": "7b226a736f6e727063223a0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-invalid-json\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-invalid-json"
+        }
+      ],
+      "frameBytes": 12,
+      "frameSha256": "7cbcb3858af4406c74de44eee524aef8be44fc1eaef7ffe4cbc4376368a5f19f"
+    },
+    {
+      "name": "trailing-json",
+      "frame": {
+        "hex": "7b7d7b7d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-trailing-json\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-trailing-json"
+        }
+      ],
+      "frameBytes": 5,
+      "frameSha256": "a406c10449394405303e90f111c7627d2380071bdb30d3142216c2a877526b71"
+    },
+    {
+      "name": "array",
+      "frame": {
+        "hex": "5b5d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-array\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-array"
+        }
+      ],
+      "frameBytes": 3,
+      "frameSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "name": "null",
+      "frame": {
+        "hex": "6e756c6c0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-null\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-null"
+        }
+      ],
+      "frameBytes": 5,
+      "frameSha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed"
+    },
+    {
+      "name": "number",
+      "frame": {
+        "hex": "31320a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-number\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-number"
+        }
+      ],
+      "frameBytes": 3,
+      "frameSha256": "a1fb50e6c86fae1679ef3351296fd6713411a08cf8dd1790a4fd05fae8688164"
+    },
+    {
+      "name": "missing-envelope",
+      "frame": {
+        "hex": "7b7d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-missing-envelope\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-missing-envelope"
+        }
+      ],
+      "frameBytes": 3,
+      "frameSha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "name": "bom",
+      "frame": {
+        "hex": "efbbbf7b226a736f6e727063223a22322e30222c226964223a22626f6d222c226d6574686f64223a2270696e67227d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-bom\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-bom"
+        }
+      ],
+      "frameBytes": 48,
+      "frameSha256": "88f055cf1f87ab366760781971e979b85249783b74383fdf51c32162bb11fec0"
+    },
+    {
+      "name": "invalid-utf8-raw",
+      "frame": {
+        "hex": "ff0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-invalid-utf8-raw\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-invalid-utf8-raw"
+        }
+      ],
+      "frameBytes": 2,
+      "frameSha256": "e4688624e5f1ad0629505e6768e3bb36244f2f3e33e751215afa820334a76ed3"
+    },
+    {
+      "name": "invalid-utf8-string",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a22ff222c226d6574686f64223a2270696e67227d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"\ufffd\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-invalid-utf8-string\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "\ufffd"
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-invalid-utf8-string"
+        }
+      ],
+      "frameBytes": 43,
+      "frameSha256": "64a299f3693b4c8f2c5743632a26fc6c401760aff4df69aebfd3de98d9fec9bd"
+    },
+    {
+      "name": "missing-version",
+      "frame": {
+        "json": {
+          "id": "missing-version",
+          "method": "ping"
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-missing-version\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-missing-version"
+        }
+      ],
+      "frameBytes": 41,
+      "frameSha256": "eaa30a816eab84dd9eb28c08e869231ced8c4ec1b68329470b2c1dba1870909b"
+    },
+    {
+      "name": "wrong-version",
+      "frame": {
+        "json": {
+          "jsonrpc": "1.0",
+          "id": "wrong-version",
+          "method": "ping"
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-wrong-version\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-wrong-version"
+        }
+      ],
+      "frameBytes": 55,
+      "frameSha256": "35e98c6f3edcb0ff522efe39c1512432df50c23882fde210a95ff026522e1eef"
+    },
+    {
+      "name": "null-id",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": null,
+          "method": "ping"
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-null-id\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-null-id"
+        }
+      ],
+      "frameBytes": 44,
+      "frameSha256": "a9900b0328f31fcf483f87db267d159ebee1c9dfd83eba84a87dd586b9214b65"
+    },
+    {
+      "name": "boolean-id",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": true,
+          "method": "ping"
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-boolean-id\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-boolean-id"
+        }
+      ],
+      "frameBytes": 44,
+      "frameSha256": "1f42aa2d0b77b7c5659cf435f8bfaeb25c96bce4ad73bb00e3dae9a15dc3e4ee"
+    },
+    {
+      "name": "fractional-id",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": 0.5,
+          "method": "ping"
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-fractional-id\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-fractional-id"
+        }
+      ],
+      "frameBytes": 43,
+      "frameSha256": "5ba8b9a51672195c57fbf5f8727ae33269a3a25e493424b3c51084d6c98c75f7"
+    },
+    {
+      "name": "missing-method",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "missing-method"
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-missing-method\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-missing-method"
+        }
+      ],
+      "frameBytes": 40,
+      "frameSha256": "a30f69cca450151914e0c4bc192a8f895f74fd6fb669b10b86ec992e87ff4fa1"
+    },
+    {
+      "name": "numeric-method",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "numeric-method",
+          "method": 12
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-method\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-method"
+        }
+      ],
+      "frameBytes": 52,
+      "frameSha256": "3959a5bbfd9e49f84f43aa88e779b090b116b9be65e3f2322da82506e6500a2f"
+    },
+    {
+      "name": "unknown-envelope-field",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "unknown-envelope-field",
+          "method": "ping",
+          "unexpected": true
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-unknown-envelope-field\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-unknown-envelope-field"
+        }
+      ],
+      "frameBytes": 82,
+      "frameSha256": "ce9d3419b6e360898945c52126f32409a0a7efee3a53c696537227fb1f002558"
+    },
+    {
+      "name": "null-params",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "null-params",
+          "method": "ping",
+          "params": null
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-null-params\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-null-params"
+        }
+      ],
+      "frameBytes": 67,
+      "frameSha256": "d47c1042e3d8b12d43bcff63480d812171e8c3334b54435ccd6c9a86bb5c1fc5"
+    },
+    {
+      "name": "array-params",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "array-params",
+          "method": "ping",
+          "params": []
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-array-params\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-array-params"
+        }
+      ],
+      "frameBytes": 66,
+      "frameSha256": "87ac152af00fd2502e34d12d2dd8524c6bcd149abf56490f6b7b890c711898bf"
+    },
+    {
+      "name": "string-params",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "string-params",
+          "method": "ping",
+          "params": "bad"
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-string-params\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-string-params"
+        }
+      ],
+      "frameBytes": 70,
+      "frameSha256": "1c8785e2c2e846ca8db9a0afc17b9c2661c3386acd44e0579e4fa668cc94a978"
+    },
+    {
+      "name": "null-meta",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "null-meta",
+          "method": "ping",
+          "params": {
+            "_meta": null
+          }
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-null-meta\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-null-meta"
+        }
+      ],
+      "frameBytes": 75,
+      "frameSha256": "d3361aa6ad5fca4c71b2feccc3890c6c8c5f02c8d8976443302f0ef76f0fddec"
+    },
+    {
+      "name": "invalid-progress-token",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "invalid-progress-token",
+          "method": "ping",
+          "params": {
+            "_meta": {
+              "progressToken": []
+            }
+          }
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-invalid-progress-token\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-invalid-progress-token"
+        }
+      ],
+      "frameBytes": 104,
+      "frameSha256": "fb5b239a7434483a37dc1a16b6d8ef87f86cfc9d39c70156af1bd143e58c0d39"
+    },
+    {
+      "name": "related-task-null",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "related-task-null",
+          "method": "ping",
+          "params": {
+            "_meta": {
+              "io.modelcontextprotocol/related-task": null
+            }
+          }
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-related-task-null\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-related-task-null"
+        }
+      ],
+      "frameBytes": 124,
+      "frameSha256": "4671e08a14844ae7da86b1c6d614557d72ab77e989092788239374c642a7bdfc"
+    },
+    {
+      "name": "related-task-empty",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "related-task-empty",
+          "method": "ping",
+          "params": {
+            "_meta": {
+              "io.modelcontextprotocol/related-task": {}
+            }
+          }
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-related-task-empty\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-related-task-empty"
+        }
+      ],
+      "frameBytes": 123,
+      "frameSha256": "acd4c7e292e655b1ceb2904fc2d1ee89b57d06311331492c6e78d5e62de763ea"
+    },
+    {
+      "name": "related-task-numeric",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "related-task-numeric",
+          "method": "ping",
+          "params": {
+            "_meta": {
+              "io.modelcontextprotocol/related-task": {
+                "taskId": 123
+              }
+            }
+          }
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-related-task-numeric\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-related-task-numeric"
+        }
+      ],
+      "frameBytes": 137,
+      "frameSha256": "9654ae3ff2e09299d71a3f8bc1dcde8eefeb9d305a0940c899fcd1a014768430"
+    },
+    {
+      "name": "related-task-valid",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "related-task-valid",
+          "method": "ping",
+          "params": {
+            "_meta": {
+              "io.modelcontextprotocol/related-task": {
+                "taskId": "task"
+              }
+            }
+          }
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"related-task-valid\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-related-task-valid\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "related-task-valid"
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-related-task-valid"
+        }
+      ],
+      "frameBytes": 138,
+      "frameSha256": "f7c8b886903241d58cd1740a5e4bdd945e6bf0984661fd92a3ccae3f70080cbb"
+    },
+    {
+      "name": "numeric-id-9007199254740991",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a393030373139393235343734303939312c226d6574686f64223a2270696e67227d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":9007199254740991}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-id-9007199254740991\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": 9007199254740991
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-id-9007199254740991"
+        }
+      ],
+      "frameBytes": 56,
+      "frameSha256": "b2cdbcb087fd2d5a0a9d4ec3e34aad77ee2a6b4585b657b1ccd82584347c6c84"
+    },
+    {
+      "name": "numeric-progress-9007199254740991",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a226e756d657269632d70726f67726573732d39303037313939323534373430393931222c226d6574686f64223a2270696e67222c22706172616d73223a7b225f6d657461223a7b2270726f6772657373546f6b656e223a393030373139393235343734303939317d7d7d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"numeric-progress-9007199254740991\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-progress-9007199254740991\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "numeric-progress-9007199254740991"
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-progress-9007199254740991"
+        }
+      ],
+      "frameBytes": 129,
+      "frameSha256": "ba6cddb2be717e0bafe6beb3113130c0d3c1f7e5a0c761da729e7aafe511f5c8"
+    },
+    {
+      "name": "numeric-id--9007199254740991",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a2d393030373139393235343734303939312c226d6574686f64223a2270696e67227d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":-9007199254740991}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-id--9007199254740991\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": -9007199254740991
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-id--9007199254740991"
+        }
+      ],
+      "frameBytes": 57,
+      "frameSha256": "2f62173a0a70f6f648375dca84234349239776a6eee67ca623a9e02fb7e49ad6"
+    },
+    {
+      "name": "numeric-progress--9007199254740991",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a226e756d657269632d70726f67726573732d2d39303037313939323534373430393931222c226d6574686f64223a2270696e67222c22706172616d73223a7b225f6d657461223a7b2270726f6772657373546f6b656e223a2d393030373139393235343734303939317d7d7d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"numeric-progress--9007199254740991\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-progress--9007199254740991\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "numeric-progress--9007199254740991"
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-progress--9007199254740991"
+        }
+      ],
+      "frameBytes": 131,
+      "frameSha256": "2a113c43fa72d67e8cfc309a9d5d526d5b4606b14513276d5c69bbb97b1cd2de"
+    },
+    {
+      "name": "numeric-id-9007199254740992",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a393030373139393235343734303939322c226d6574686f64223a2270696e67227d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-id-9007199254740992\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-id-9007199254740992"
+        }
+      ],
+      "frameBytes": 56,
+      "frameSha256": "6565623d00b3e1f9bccef15e6012e1df9e5821bb5a535c8b463f907eb60f53c8"
+    },
+    {
+      "name": "numeric-progress-9007199254740992",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a226e756d657269632d70726f67726573732d39303037313939323534373430393932222c226d6574686f64223a2270696e67222c22706172616d73223a7b225f6d657461223a7b2270726f6772657373546f6b656e223a393030373139393235343734303939327d7d7d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-progress-9007199254740992\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-progress-9007199254740992"
+        }
+      ],
+      "frameBytes": 129,
+      "frameSha256": "b965d8c4bce205efde89d954457d311755f6b05c022d3d7b50bec609603ec2dd"
+    },
+    {
+      "name": "numeric-id--9007199254740992",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a2d393030373139393235343734303939322c226d6574686f64223a2270696e67227d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-id--9007199254740992\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-id--9007199254740992"
+        }
+      ],
+      "frameBytes": 57,
+      "frameSha256": "45c050d75d8f852282c620f6bcdf06f177ded37280c8cae24e562b61b548d9de"
+    },
+    {
+      "name": "numeric-progress--9007199254740992",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a226e756d657269632d70726f67726573732d2d39303037313939323534373430393932222c226d6574686f64223a2270696e67222c22706172616d73223a7b225f6d657461223a7b2270726f6772657373546f6b656e223a2d393030373139393235343734303939327d7d7d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-progress--9007199254740992\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-progress--9007199254740992"
+        }
+      ],
+      "frameBytes": 131,
+      "frameSha256": "52713d36f3b5156074650c07e2a604a274124f5df176b674557547e149ca2c6b"
+    },
+    {
+      "name": "numeric-id-1.0",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a312e302c226d6574686f64223a2270696e67227d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":1}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-id-1.0\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": 1
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-id-1.0"
+        }
+      ],
+      "frameBytes": 43,
+      "frameSha256": "ca39b533d2017ececaee3c51159f369dd89a42ce9add3b22ce960270f1ff6f7f"
+    },
+    {
+      "name": "numeric-progress-1.0",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a226e756d657269632d70726f67726573732d312e30222c226d6574686f64223a2270696e67222c22706172616d73223a7b225f6d657461223a7b2270726f6772657373546f6b656e223a312e307d7d7d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"numeric-progress-1.0\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-progress-1.0\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "numeric-progress-1.0"
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-progress-1.0"
+        }
+      ],
+      "frameBytes": 103,
+      "frameSha256": "7b2826c608cf15d528320179be6a21afad67e88e22438c7808cb1fab0ce74f88"
+    },
+    {
+      "name": "numeric-id-1e0",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a3165302c226d6574686f64223a2270696e67227d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":1}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-id-1e0\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": 1
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-id-1e0"
+        }
+      ],
+      "frameBytes": 43,
+      "frameSha256": "2769aa15528a2a69fe39710de3066e6a5b438b6464ce7fbd53fecfc8de9818aa"
+    },
+    {
+      "name": "numeric-progress-1e0",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a226e756d657269632d70726f67726573732d316530222c226d6574686f64223a2270696e67222c22706172616d73223a7b225f6d657461223a7b2270726f6772657373546f6b656e223a3165307d7d7d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"numeric-progress-1e0\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-progress-1e0\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "numeric-progress-1e0"
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-progress-1e0"
+        }
+      ],
+      "frameBytes": 103,
+      "frameSha256": "5bd1ed907ff7d666afc6ebd6f34edaf71d15a10686197b92d1f27d59a6b24721"
+    },
+    {
+      "name": "numeric-id--1.0",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a2d312e302c226d6574686f64223a2270696e67227d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":-1}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-id--1.0\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": -1
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-id--1.0"
+        }
+      ],
+      "frameBytes": 44,
+      "frameSha256": "19c723a9bf8d7f095daff313e0d919a36deab6c8fa5d947b80314e4c2db72fce"
+    },
+    {
+      "name": "numeric-progress--1.0",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a226e756d657269632d70726f67726573732d2d312e30222c226d6574686f64223a2270696e67222c22706172616d73223a7b225f6d657461223a7b2270726f6772657373546f6b656e223a2d312e307d7d7d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"numeric-progress--1.0\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-progress--1.0\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "numeric-progress--1.0"
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-progress--1.0"
+        }
+      ],
+      "frameBytes": 105,
+      "frameSha256": "57f8a86263f49c3c214ceb32ed38a0df049a6cd963778e7fd32c76734ada97b5"
+    },
+    {
+      "name": "numeric-id--1e0",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a2d3165302c226d6574686f64223a2270696e67227d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":-1}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-id--1e0\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": -1
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-id--1e0"
+        }
+      ],
+      "frameBytes": 44,
+      "frameSha256": "d2bacf476ce3f69c46f67b61a0e8ccbae8d6b608c65589cfbd1bc1429e4225f8"
+    },
+    {
+      "name": "numeric-progress--1e0",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a226e756d657269632d70726f67726573732d2d316530222c226d6574686f64223a2270696e67222c22706172616d73223a7b225f6d657461223a7b2270726f6772657373546f6b656e223a2d3165307d7d7d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"numeric-progress--1e0\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-progress--1e0\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "numeric-progress--1e0"
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-progress--1e0"
+        }
+      ],
+      "frameBytes": 105,
+      "frameSha256": "7f369c92c1770ea1e9d10ac27e801fb4f27e0f01639f4d8aa10b3283d4d1f5b7"
+    },
+    {
+      "name": "numeric-id--0.0",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a2d302e302c226d6574686f64223a2270696e67227d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":0}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-id--0.0\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": 0
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-id--0.0"
+        }
+      ],
+      "frameBytes": 44,
+      "frameSha256": "a657a988a41e12d83c322e63b0f252014b3f15276809c8a5b3e519ac291b28b2"
+    },
+    {
+      "name": "numeric-progress--0.0",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a226e756d657269632d70726f67726573732d2d302e30222c226d6574686f64223a2270696e67222c22706172616d73223a7b225f6d657461223a7b2270726f6772657373546f6b656e223a2d302e307d7d7d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"numeric-progress--0.0\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-progress--0.0\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "numeric-progress--0.0"
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-progress--0.0"
+        }
+      ],
+      "frameBytes": 105,
+      "frameSha256": "a50863bb73b83d0c34d3fc4f53a13c088f79de2e65e3e93e8debbc8ec53d87ae"
+    },
+    {
+      "name": "valid-unicode",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "\u043d\u0430\u0441\u043e\u0441-\ud83d\udeb0",
+          "method": "ping"
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"\u043d\u0430\u0441\u043e\u0441-\ud83d\udeb0\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-valid-unicode\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "\u043d\u0430\u0441\u043e\u0441-\ud83d\udeb0"
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-valid-unicode"
+        }
+      ],
+      "frameBytes": 85,
+      "frameSha256": "13855fdeab0aea852ee0987aef1127d4eb95d20f2baa46e545f242767f30adab"
+    },
+    {
+      "name": "escaped-newline",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "line\ninside-id",
+          "method": "ping"
+        }
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"line\\ninside-id\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-escaped-newline\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "line\ninside-id"
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-escaped-newline"
+        }
+      ],
+      "frameBytes": 57,
+      "frameSha256": "e997a20cbaedde8d63e59ac84b28a765c7fa9a5d3bcf6bda1844ba056aa71ff7"
+    },
+    {
+      "name": "crlf",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a2263726c66222c226d6574686f64223a2270696e67227d0d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"crlf\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-crlf\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "crlf"
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-crlf"
+        }
+      ],
+      "frameBytes": 47,
+      "frameSha256": "a83ad1d06b4365bf32b0062e85f1f7a346b4e9a9174143cd45f9302a7260a527"
+    },
+    {
+      "name": "lone-high-surrogate",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a225c7564383030222c226d6574686f64223a2270696e67227d0a"
+      },
+      "correction": "D-MCP-SCALAR",
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"\\ud800\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-lone-high-surrogate\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-lone-high-surrogate"
+        }
+      ],
+      "frameBytes": 48,
+      "frameSha256": "a64943a0105474de1bccb8d6491612d70671507d05fb7930c5f7c41fff35a032"
+    },
+    {
+      "name": "lone-low-surrogate",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a225c7564633030222c226d6574686f64223a2270696e67227d0a"
+      },
+      "correction": "D-MCP-SCALAR",
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"\\udc00\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-lone-low-surrogate\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-lone-low-surrogate"
+        }
+      ],
+      "frameBytes": 48,
+      "frameSha256": "56c7dcefc3a2470e7f83ec053e6145520d0a98ba50c83a10688eaea963edbf14"
+    },
+    {
+      "name": "numeric-argument-1e309",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a226e756d657269632d617267756d656e742d3165333039222c226d6574686f64223a22746f6f6c732f63616c6c222c22706172616d73223a7b226e616d65223a227265666572656e636573222c22617267756d656e7473223a7b22656e746974794e616d65223a31653330397d7d7d0a"
+      },
+      "expectLegacyResponse": true,
+      "correction": "D-MCP-SCALAR",
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-argument-1e309\"}\n",
+        "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"success\\\":false,\\\"error\\\":\\\"[\\\\n  {\\\\n    \\\\\\\"code\\\\\\\": \\\\\\\"invalid_type\\\\\\\",\\\\n    \\\\\\\"expected\\\\\\\": \\\\\\\"string\\\\\\\",\\\\n    \\\\\\\"received\\\\\\\": \\\\\\\"number\\\\\\\",\\\\n    \\\\\\\"path\\\\\\\": [\\\\n      \\\\\\\"entityName\\\\\\\"\\\\n    ],\\\\n    \\\\\\\"message\\\\\\\": \\\\\\\"Expected string, received number\\\\\\\"\\\\n  }\\\\n]\\\"}\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":\"numeric-argument-1e309\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-argument-1e309"
+        }
+      ],
+      "frameBytes": 134,
+      "frameSha256": "af530aae00c4c05c33cd187cbae237cf1778420b0b346af97f2de990f7f20d36"
+    },
+    {
+      "name": "numeric-argument--1e309",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a226e756d657269632d617267756d656e742d2d3165333039222c226d6574686f64223a22746f6f6c732f63616c6c222c22706172616d73223a7b226e616d65223a227265666572656e636573222c22617267756d656e7473223a7b22656e746974794e616d65223a2d31653330397d7d7d0a"
+      },
+      "expectLegacyResponse": true,
+      "correction": "D-MCP-SCALAR",
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-argument--1e309\"}\n",
+        "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"success\\\":false,\\\"error\\\":\\\"[\\\\n  {\\\\n    \\\\\\\"code\\\\\\\": \\\\\\\"invalid_type\\\\\\\",\\\\n    \\\\\\\"expected\\\\\\\": \\\\\\\"string\\\\\\\",\\\\n    \\\\\\\"received\\\\\\\": \\\\\\\"number\\\\\\\",\\\\n    \\\\\\\"path\\\\\\\": [\\\\n      \\\\\\\"entityName\\\\\\\"\\\\n    ],\\\\n    \\\\\\\"message\\\\\\\": \\\\\\\"Expected string, received number\\\\\\\"\\\\n  }\\\\n]\\\"}\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":\"numeric-argument--1e309\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-argument--1e309"
+        }
+      ],
+      "frameBytes": 136,
+      "frameSha256": "37d679f0e35a1a8746e36bddecc77287fcfd4712f86e842a7218853e8b576833"
+    },
+    {
+      "name": "numeric-argument-9007199254740992",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a226e756d657269632d617267756d656e742d39303037313939323534373430393932222c226d6574686f64223a22746f6f6c732f63616c6c222c22706172616d73223a7b226e616d65223a227265666572656e636573222c22617267756d656e7473223a7b22656e746974794e616d65223a393030373139393235343734303939327d7d7d0a"
+      },
+      "expectLegacyResponse": true,
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-numeric-argument-9007199254740992\"}\n",
+        "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"success\\\":false,\\\"error\\\":\\\"[\\\\n  {\\\\n    \\\\\\\"code\\\\\\\": \\\\\\\"invalid_type\\\\\\\",\\\\n    \\\\\\\"expected\\\\\\\": \\\\\\\"string\\\\\\\",\\\\n    \\\\\\\"received\\\\\\\": \\\\\\\"number\\\\\\\",\\\\n    \\\\\\\"path\\\\\\\": [\\\\n      \\\\\\\"entityName\\\\\\\"\\\\n    ],\\\\n    \\\\\\\"message\\\\\\\": \\\\\\\"Expected string, received number\\\\\\\"\\\\n  }\\\\n]\\\"}\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":\"numeric-argument-9007199254740992\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-numeric-argument-9007199254740992"
+        },
+        {
+          "result": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"success\":false,\"error\":\"[\\n  {\\n    \\\"code\\\": \\\"invalid_type\\\",\\n    \\\"expected\\\": \\\"string\\\",\\n    \\\"received\\\": \\\"number\\\",\\n    \\\"path\\\": [\\n      \\\"entityName\\\"\\n    ],\\n    \\\"message\\\": \\\"Expected string, received number\\\"\\n  }\\n]\"}"
+              }
+            ],
+            "isError": true
+          },
+          "jsonrpc": "2.0",
+          "id": "numeric-argument-9007199254740992"
+        }
+      ],
+      "frameBytes": 156,
+      "frameSha256": "b2ea299f6a316a6531c99123b0b17372d51ba4d4e5e7a723fb2a4fc980ab3970"
+    },
+    {
+      "name": "maximum-line",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "maximum-line",
+          "method": "ping"
+        },
+        "lineBytes": 16777216
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"maximum-line\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-maximum-line\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "maximum-line"
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-maximum-line"
+        }
+      ],
+      "frameBytes": 16777217,
+      "frameSha256": "38f3fa302e5d8f74e2cf668fa3b6010db0918c35d808d8e72d171306156db48c"
+    },
+    {
+      "name": "oversized-line",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "oversized-line",
+          "method": "ping"
+        },
+        "lineBytes": 16777217
+      },
+      "correction": "D-MCP-FRAME-LIMIT",
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"oversized-line\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-oversized-line\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-oversized-line"
+        }
+      ],
+      "frameBytes": 16777218,
+      "frameSha256": "8a99fa35856e935477394baad2743fb7fe8848538ab6d08afbdc0c64709161f0"
+    },
+    {
+      "name": "long-oversized-line",
+      "frame": {
+        "json": {
+          "jsonrpc": "2.0",
+          "id": "long-oversized-line",
+          "method": "ping"
+        },
+        "lineBytes": 50331648
+      },
+      "correction": "D-MCP-FRAME-LIMIT",
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"long-oversized-line\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-long-oversized-line\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-long-oversized-line"
+        }
+      ],
+      "frameBytes": 50331649,
+      "frameSha256": "6b5e1568b985c4b0070af138f0f4f8ad51dc218acae6bf80e9273a3b4d085893"
+    },
+    {
+      "name": "nested-64",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a226e65737465642d3634222c226d6574686f64223a2270696e67222c22706172616d73223a7b226e6573746564223a5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b305d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d7d7d0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"nested-64\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-nested-64\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "nested-64"
+        },
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-nested-64"
+        }
+      ],
+      "frameBytes": 201,
+      "frameSha256": "559d47518ad541abbd9f79f82a4bd037f3cd9166deffd0204a8819ccc13ba410"
+    },
+    {
+      "name": "nested-256",
+      "frame": {
+        "hex": "7b226a736f6e727063223a22322e30222c226964223a226e65737465642d323536222c226d6574686f64223a2270696e67222c22706172616d73223a7b226e6573746564223a5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b305d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d7d7d0a"
+      },
+      "correction": "D-MCP-FRAME-LIMIT",
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"nested-256\"}\n",
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-nested-256\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-nested-256"
+        }
+      ],
+      "frameBytes": 586,
+      "frameSha256": "3142583844fcac732bb9232bf2192b83b5df4310c2207f6a0ca6fdad34d4a89d"
+    },
+    {
+      "name": "invalid-flood",
+      "frame": {
+        "hex": "7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a7b0a"
+      },
+      "legacyWire": [
+        "{\"result\":{},\"jsonrpc\":\"2.0\",\"id\":\"after-invalid-flood\"}\n"
+      ],
+      "rustResponses": [
+        {
+          "result": {},
+          "jsonrpc": "2.0",
+          "id": "after-invalid-flood"
+        }
+      ],
+      "frameBytes": 8192,
+      "frameSha256": "2bac3c491fb748e0cf40e547d198b3a7407837108112b8bf85bfba83589ec987"
+    }
+  ],
+  "capture": {
+    "cases": [
+      {
+        "name": "empty-line",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "whitespace",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "invalid-json",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "trailing-json",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "array",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "null",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "number",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "missing-envelope",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "bom",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "invalid-utf8-raw",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "invalid-utf8-string",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "missing-version",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "wrong-version",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "null-id",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "boolean-id",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "fractional-id",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "missing-method",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-method",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "unknown-envelope-field",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "null-params",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "array-params",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "string-params",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "null-meta",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "invalid-progress-token",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "related-task-null",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "related-task-empty",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "related-task-numeric",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "related-task-valid",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-id-9007199254740991",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-progress-9007199254740991",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-id--9007199254740991",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-progress--9007199254740991",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-id-9007199254740992",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-progress-9007199254740992",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-id--9007199254740992",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-progress--9007199254740992",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-id-1.0",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-progress-1.0",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-id-1e0",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-progress-1e0",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-id--1.0",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-progress--1.0",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-id--1e0",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-progress--1e0",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-id--0.0",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "numeric-progress--0.0",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "valid-unicode",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "escaped-newline",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "crlf",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "lone-high-surrogate",
+        "passed": true,
+        "correction": "D-MCP-SCALAR"
+      },
+      {
+        "name": "lone-low-surrogate",
+        "passed": true,
+        "correction": "D-MCP-SCALAR"
+      },
+      {
+        "name": "numeric-argument-1e309",
+        "passed": true,
+        "correction": "D-MCP-SCALAR"
+      },
+      {
+        "name": "numeric-argument--1e309",
+        "passed": true,
+        "correction": "D-MCP-SCALAR"
+      },
+      {
+        "name": "numeric-argument-9007199254740992",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "maximum-line",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "oversized-line",
+        "passed": true,
+        "correction": "D-MCP-FRAME-LIMIT"
+      },
+      {
+        "name": "long-oversized-line",
+        "passed": true,
+        "correction": "D-MCP-FRAME-LIMIT"
+      },
+      {
+        "name": "nested-64",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "nested-256",
+        "passed": true,
+        "correction": "D-MCP-FRAME-LIMIT"
+      },
+      {
+        "name": "invalid-flood",
+        "passed": true,
+        "correction": null
+      },
+      {
+        "name": "pre-initialize-recovery",
+        "passed": true
+      },
+      {
+        "name": "unterminated-eof-dropped",
+        "passed": true
+      }
+    ],
+    "stderrBytes": 1069,
+    "exitCode": 0
+  }
+}

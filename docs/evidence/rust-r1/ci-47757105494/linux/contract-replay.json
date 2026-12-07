@@ -1,0 +1,970 @@
+{
+  "scope": "R1 development slice only; this does not accept all R1 or the full migration",
+  "artifact": {
+    "path": "/home/runner/work/ST-graph-rag-mcp/ST-graph-rag-mcp/target/x86_64-unknown-linux-gnu/release/st-graph-rag-mcp",
+    "bytes": 7116528,
+    "sha256": "7f94524c3250910ae00bc4ae4c0ce3e677a3c58887d0cb07244721ea3c9f7390"
+  },
+  "platform": {
+    "sysPlatform": "linux",
+    "python": "3.12.16"
+  },
+  "baseline": {
+    "formatVersion": 1,
+    "baselineRevision": "85296773d02bd1dd9ac0df482e27b785be55faa1",
+    "captureRevision": "dafa82272a627c1856fcb6388037926d04a6bcaf",
+    "baselineSourceComparison": "Tracked src/package.json/bun.lock identical",
+    "trustRevision": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "runtime": {
+      "bun": "1.4.5",
+      "platform": "linux",
+      "architecture": "x64"
+    },
+    "captureMode": "Actual TypeScript entry under Bun, not a compiled baseline executable",
+    "workspaceNormalization": "Only the exact temporary workspace prefix is replaced by $WORKSPACE, including nested JSON strings; arrays/IDs/errors/capabilities are otherwise preserved.",
+    "seed": {
+      "source": "seed.json",
+      "sha256": "442a552f0f31da87cb7be509e1d1c7907fb13f45b1202485637498cedb3fe56b"
+    },
+    "coverage": {
+      "advertisedTools": 21,
+      "staticResources": 2,
+      "resourceTemplates": 3,
+      "executedTools": 18,
+      "excludedExecution": [
+        "index",
+        "batch_index",
+        "obsidian_export"
+      ],
+      "exitCode": 0
+    },
+    "sourceHashes": [
+      {
+        "path": "bun.lock",
+        "sha256": "9a01351e4f6de0775ab2e4327dfcbdef44294b24138a0fff91cc38bbf5ffd3d2"
+      },
+      {
+        "path": "package.json",
+        "sha256": "e8a725cde3d1bd9ad97cd45c9cdd14fd904c073a63a1038a82620fd04e3b6c42"
+      },
+      {
+        "path": "src/cli/commands.ts",
+        "sha256": "a726b3af3d8f6e1541137b5538c955259dde37987829f217fc089ee773cbb4e4"
+      },
+      {
+        "path": "src/cli/index.ts",
+        "sha256": "0ff653eb5534613347c3beb9625ca08293ef9af7704afe35dde3088e72fb2dcc"
+      },
+      {
+        "path": "src/cli/obsidian-export.ts",
+        "sha256": "e1f409417bea394c82f4f0f3f0afa01f59e5843c596305fa097cf1e871c37d11"
+      },
+      {
+        "path": "src/cli/serve.ts",
+        "sha256": "6e929d8d0c80712d490eada6082748cce9d8fec2ade4d31b3c931b38323d309a"
+      },
+      {
+        "path": "src/graph/builder.ts",
+        "sha256": "2a1770a2852256f4134f93dd276a770afaf449be36c64a61a7f5937df937d6fe"
+      },
+      {
+        "path": "src/graph/index.ts",
+        "sha256": "5cb4208d6cbccca8dc3baa39c3b8cc7336996a37786c45c9f1e9301f28929185"
+      },
+      {
+        "path": "src/index.ts",
+        "sha256": "54a5a351b3d9d0baf9dc391af58813235a7bafaa125ca12135bf5b4a96c06b9b"
+      },
+      {
+        "path": "src/lsp/client.ts",
+        "sha256": "95dd1b1c9464098902144f4829a96029877c605ed01e68a85be82bff97207115"
+      },
+      {
+        "path": "src/lsp/index.ts",
+        "sha256": "d7f384061aeb3b91af20ea60b86fc68cdf4783ebcb581e339fabbb6ab4212d92"
+      },
+      {
+        "path": "src/lsp/poller.ts",
+        "sha256": "1fbe04f7c92116d92fed0a594e009ce5bc1f822a492c239d0fef8964dda14566"
+      },
+      {
+        "path": "src/mcp/dispatcher.ts",
+        "sha256": "ebc29e5c8e9a24409ea1b0991f4fb7344b8da7b7d0c1cfa9dc570a51dca455f0"
+      },
+      {
+        "path": "src/mcp/handlers/advanced.ts",
+        "sha256": "f04783d0f27c71bfff741d4115c9866394292a4001b6635d56b3299965e7ef91"
+      },
+      {
+        "path": "src/mcp/handlers/analysis.ts",
+        "sha256": "75bf1030ef1aa39cc6acef60efb5a3a06833201d3c7f29d4a0b9ce4ef663cae7"
+      },
+      {
+        "path": "src/mcp/handlers/core.ts",
+        "sha256": "2a73cec5ee9f4fea93de09b0c52061fbd3c1fcdec6f4de7564142a2f807dd8ca"
+      },
+      {
+        "path": "src/mcp/handlers/index.ts",
+        "sha256": "cf70d2326a84c1a3c858b652ff91cd79151bef8e99cf954c0734ee997abd6747"
+      },
+      {
+        "path": "src/mcp/handlers/obsidian-export.ts",
+        "sha256": "564f2364c5379cf9d46150088063e58786810d1eed2b03b3dcf57df3019c776d"
+      },
+      {
+        "path": "src/mcp/handlers/schemas.ts",
+        "sha256": "7c5b8b3bb6958b2388dca63bd2b04f1f3a5d2d6a81d1a605abe9cc3ce5ff2eb8"
+      },
+      {
+        "path": "src/mcp/handlers/shutdown.ts",
+        "sha256": "7ae433c4ee0677c6f75bfa561be5ac2729d8e54f01529440b615505b0c97af48"
+      },
+      {
+        "path": "src/mcp/handlers/sql-graph.ts",
+        "sha256": "3613d5a7a2fb34b2d8840c02c4f46caebd1fed39a8ab439156c9f7dc67f444b6"
+      },
+      {
+        "path": "src/mcp/handlers/utility.ts",
+        "sha256": "a0d7bc36b31c6e2e6498bd6f8806693707e3ee32b26352ec683c38500d157d34"
+      },
+      {
+        "path": "src/mcp/index.ts",
+        "sha256": "8b96c1214f2facbfa0128b6a05b36efcd97ff10ef2937c2a24b830553615be81"
+      },
+      {
+        "path": "src/mcp/middleware/telemetry-middleware.ts",
+        "sha256": "c5e7b237501e83667fee4cb709c8a2b454b05b500d3017cec11f2f037403ba8e"
+      },
+      {
+        "path": "src/mcp/registry.ts",
+        "sha256": "9d7c91fc4adf45db8982aa9621ee5cf4ee881a72f837ad3f1c043354a7b66657"
+      },
+      {
+        "path": "src/mcp/resources/handlers.ts",
+        "sha256": "8198db3ac68c6bce942e7fb658ecfc224efc8ca73a8d63df61cb6dfc64e4be76"
+      },
+      {
+        "path": "src/mcp/resources/index.ts",
+        "sha256": "6981a23d1ae1b550b34cb7c4893d66255e91a887da3eaa83183e67c7466836f0"
+      },
+      {
+        "path": "src/mcp/resources/registry.ts",
+        "sha256": "efaf9b1af6b3d15aa465cd3e1ae8fb97ffe3a137b2cdcc562dff5204defc3ff6"
+      },
+      {
+        "path": "src/mcp/resources/schemas.ts",
+        "sha256": "61d4cce7261b0d94d97cce5d2ba623ba6c1557999576a06bf87d393add2cabc5"
+      },
+      {
+        "path": "src/mcp/resources/types.ts",
+        "sha256": "9faded007e4c9323c03c4e07b19ff862afdc6bd2e11503694a09bfe5a10113e5"
+      },
+      {
+        "path": "src/mcp/st-tools.ts",
+        "sha256": "5518357bde859e0ef8339184a9b8a48cbf8bdf124c4dc7cd5557d8d04695b233"
+      },
+      {
+        "path": "src/mcp/workspace-manager.ts",
+        "sha256": "2dc41fe92c00c862c727e26d3661d8e1a7fed475b4bced9fec53efbcc6497e25"
+      },
+      {
+        "path": "src/obsidian/exporter.ts",
+        "sha256": "b3a5905ca51b1c223dd3f417ad54464bfbda6bf17c7c8a6e90050f45ce4f10cf"
+      },
+      {
+        "path": "src/obsidian/frontmatter-builder.ts",
+        "sha256": "df4e16bf46fb3615bc4a17030eb720bfc7546af89289f09dfaa9c84956150693"
+      },
+      {
+        "path": "src/obsidian/incremental.ts",
+        "sha256": "cdad1d669e55e9fb07a2d0bb9c67538690d891a8da7df671a02563a04113df60"
+      },
+      {
+        "path": "src/obsidian/index.ts",
+        "sha256": "b871ee76f2d63974dbdb1b99f973555a56470637bae1d2127123507d0779be35"
+      },
+      {
+        "path": "src/obsidian/templates/index.md.ts",
+        "sha256": "f8766a3b1fe59c171bb7313e88b61ed0b26028faddcbe4541643ad7754aa8323"
+      },
+      {
+        "path": "src/obsidian/templates/pou.md.ts",
+        "sha256": "fc05fd4cd4bfe5891f530470228b232c7d1c74807c2095896919744742a31d92"
+      },
+      {
+        "path": "src/obsidian/templates/type.md.ts",
+        "sha256": "25f670ada1190ec55795537071931431eca601cb75d64e1b30ec557759801074"
+      },
+      {
+        "path": "src/obsidian/types.ts",
+        "sha256": "55f83b0d3dba55bfb240d79e84285b25e19b73158dfde46d7e8ba74799085345"
+      },
+      {
+        "path": "src/obsidian/wikilink-builder.ts",
+        "sha256": "19768758ea0f89b2726d908ba306548cc6b5fad8b43c2cf4ad3392467b1a3b21"
+      },
+      {
+        "path": "src/reporters/composite-reporter.ts",
+        "sha256": "01bbb0c598a22082ec17cca977a15b761793ceaa4b5e070391f76012940a7012"
+      },
+      {
+        "path": "src/reporters/index.ts",
+        "sha256": "a2446cb165f4027eaee3f04b6f43fbf07e7b09ab9564c830f8d679d72a495b5e"
+      },
+      {
+        "path": "src/reporters/mcp-reporter.ts",
+        "sha256": "7b0c423d4591b3299d5f12aa9b3926ae6a097d825a3d8f0e7296399644ca8d49"
+      },
+      {
+        "path": "src/reporters/stderr-reporter.ts",
+        "sha256": "d392d0ef977a4d92d5879265e021674af27572a616b9658f58836ab67ceac1f2"
+      },
+      {
+        "path": "src/st/batch-indexer.ts",
+        "sha256": "84e49aea2a850b61adfeb58ffbe34bcd5518995a72344e9410ae679fb010439f"
+      },
+      {
+        "path": "src/st/call-extractor.ts",
+        "sha256": "f63a35f86d234604271aae04dd620e159565958b0fa7fb8a6cc141a08e294363"
+      },
+      {
+        "path": "src/st/comment-stripper.ts",
+        "sha256": "1f27001e7356579be232fc2e2737ed6ccdd4641a959b15d3ddea84d5c345818b"
+      },
+      {
+        "path": "src/st/entity-extractor.ts",
+        "sha256": "1bf5792d2f8535fad9463e447ae30a9b96d10cf02fc3ebc0b9a10a92b853ae44"
+      },
+      {
+        "path": "src/st/index.ts",
+        "sha256": "5c426ac94d18ca273752251a32023bdb3cbf470a8f820897e8192a40bb0fb0de"
+      },
+      {
+        "path": "src/st/indexer.ts",
+        "sha256": "aaef0bb55cd36d7246272afbfcd7bea3225270b873b75913a2d3966e9dc0822d"
+      },
+      {
+        "path": "src/st/pipeline/build-edges-stage.ts",
+        "sha256": "ccd4e2dd6821cd90af8f48e23ba03d42ed4c3717a346149a04199bdb10651ed1"
+      },
+      {
+        "path": "src/st/pipeline/cleanup-stage.ts",
+        "sha256": "1ab60b97c24e0da5c0ed68ea3288bd831bc4a597cfb47cd05d4018a564c204ed"
+      },
+      {
+        "path": "src/st/pipeline/collect-calls.ts",
+        "sha256": "020b44d0da3d84eba78bb55f5134b1d92fc66e6ed5dde17d4ef7a42bcd8b2bd5"
+      },
+      {
+        "path": "src/st/pipeline/extract-stage.ts",
+        "sha256": "675d7e36f2c4372034cca2fc19b7d4fd98647b85198cf54565d10655ff5fc19a"
+      },
+      {
+        "path": "src/st/pipeline/index.ts",
+        "sha256": "bf805ab2aafdcad18b363aa93fa127be73a4f33f48b2b6f5d38c7d0f945692a0"
+      },
+      {
+        "path": "src/st/pipeline/lsp-open-stage.ts",
+        "sha256": "6b29377b78003da5320466c2abe4243100aff9d064889eeba628fd11ede599bb"
+      },
+      {
+        "path": "src/st/pipeline/parse-stage.ts",
+        "sha256": "2ae3c1204de8ac2c8f777c5c5b1ffed7c6bbf46ed797b07f906c1dae30e09b93"
+      },
+      {
+        "path": "src/st/pipeline/persist-stage.ts",
+        "sha256": "2b61ea8f24d5cd2e8aff0bf6dfa5cbae272ee786033a801aaeb65f3f811c4b47"
+      },
+      {
+        "path": "src/st/pipeline/prepare-stage.ts",
+        "sha256": "337da2c3647065f4b95919de572884fcca153cd4418884d65f610c39909b60d1"
+      },
+      {
+        "path": "src/st/pipeline/resolve-stage.ts",
+        "sha256": "e7f9381a9f9db538bc217cb1a923e8fde414d17ece68cb21cd3990635580b9a6"
+      },
+      {
+        "path": "src/st/pipeline/save-diagnostics.ts",
+        "sha256": "614542f0bf1f2a1f64302f6b76c5cd7535c4de6c97681d4d08356dd2905d364b"
+      },
+      {
+        "path": "src/st/sqlite-manager.ts",
+        "sha256": "e8cc83c4b68e1371d875abfbda12585b35fe4f21b20939a65aecad6cf2c4ba23"
+      },
+      {
+        "path": "src/st/type-reference.ts",
+        "sha256": "2f6feb3cce0e4f006a9f457ffae4265361473b54bb467db14d0b3ef0b2c57dce"
+      },
+      {
+        "path": "src/storage/diagnostic-repository.ts",
+        "sha256": "7d554f995cf99b7ab4fa612e797ba6e3b0714ac9c64ae9c91daf2fc743c61bb5"
+      },
+      {
+        "path": "src/storage/field-repository.ts",
+        "sha256": "8abda670b1c85682f2096d71c0d5e1f632d96786598c87bfc6625e1284409265"
+      },
+      {
+        "path": "src/storage/file-repository.ts",
+        "sha256": "f144ab90694b7437fdb2de919b0d11ce982219c289e5e155b924dec87cbf3639"
+      },
+      {
+        "path": "src/storage/graph-repository.ts",
+        "sha256": "984da6f80a2fefaf38a510599f41da5b885defc9756a7b571fb65120d52075fe"
+      },
+      {
+        "path": "src/storage/index-format.ts",
+        "sha256": "b915a02e7526783cef0d9478065a61d8f2558e9e20a757c423f75b2da91946a3"
+      },
+      {
+        "path": "src/storage/index.ts",
+        "sha256": "5edc8f7f2ad9fa5a4602626c4c12b6ce8476c4a582a233f7f0e58a117653ef64"
+      },
+      {
+        "path": "src/storage/interfaces.ts",
+        "sha256": "eb69da0709428d53a4a725a8e6151c17ff3e36fb7e494ad9415ce7432b3cf7e6"
+      },
+      {
+        "path": "src/storage/metrics-repository.ts",
+        "sha256": "f89bd07b0c0ca2bc1787a9801b8c25d2fac4667998909c489a87730401a3fb07"
+      },
+      {
+        "path": "src/storage/pou-repository.ts",
+        "sha256": "4840f54d435b685862e24ac8f5962f6dfca5ea82f92e0112c9f60485511f52cc"
+      },
+      {
+        "path": "src/storage/relationship-repository.ts",
+        "sha256": "c649905bbebd0c4ecd4f0ddb8d962d0b03a38a4392be62ce22a723f3a75ffc02"
+      },
+      {
+        "path": "src/storage/sqlite-database.ts",
+        "sha256": "ded5b0a3966ada563ffd344de62a3ca035963429e52e68009c00a19a2386c71a"
+      },
+      {
+        "path": "src/storage/symbolic-reference-repository.ts",
+        "sha256": "8068cdbea18397a32bf052a4808a889ef1850f59f48c2c486e7c90438154b7c4"
+      },
+      {
+        "path": "src/storage/type-repository.ts",
+        "sha256": "846c6fe92700495b79b4777c0e8e99cff927a497aff5584cd7499220788721ba"
+      },
+      {
+        "path": "src/storage/unit-of-work.ts",
+        "sha256": "1d31e0ab88cc2a7cedfb49a7faa462d1bc6e69c9c0ca2dd5c2138b3056f6c01e"
+      },
+      {
+        "path": "src/storage/variable-repository.ts",
+        "sha256": "9d9206d6aaa328dbb7fc561332ddbabf42c8ee1da5ee2526c51f1ebe3d42e986"
+      },
+      {
+        "path": "src/telemetry/application/telemetry-bus.ts",
+        "sha256": "2e7142d5ab6768f41ab614df88f4018186612b8d60327fa1d577ced9c15f9960"
+      },
+      {
+        "path": "src/telemetry/domain/events.ts",
+        "sha256": "54ff01f7804ef454004bfa8f1de044493c562b408462695586007526e3ad9928"
+      },
+      {
+        "path": "src/telemetry/domain/ports.ts",
+        "sha256": "057f9019194c1cf7166101783b5e8aad306ce405bb2add7b8c0a1c858fe5d631"
+      },
+      {
+        "path": "src/telemetry/index.ts",
+        "sha256": "3785af2a880ee430fee8772dd93a7cbe4a360594299c4e8be34b164c9eddb5e2"
+      },
+      {
+        "path": "src/telemetry/infrastructure/port-file.ts",
+        "sha256": "6933243afec4ab3f7b8fa6c9bb7bb51a1654f713a6ca2d2c4ae01d2cb06c0f7c"
+      },
+      {
+        "path": "src/telemetry/infrastructure/ws-server.ts",
+        "sha256": "4e23e1bc22b6b10b59f7b0c2d3f0ff3e83f8df3ea293fe9a201974efacb88382"
+      },
+      {
+        "path": "src/types/progress.ts",
+        "sha256": "f588fd34be48551eb9f25e796a34b05241e33d710a92ba8e803c8541f4ade236"
+      },
+      {
+        "path": "src/ui-embed.gen.ts",
+        "sha256": "ca2df91dba2c74c112ad8abd2ce03110b2605a2a22cab9c3e55811a07198c0ee"
+      }
+    ]
+  },
+  "expectedProjection": {
+    "tools": [
+      "references",
+      "call_hierarchy",
+      "get_version",
+      "reset_graph"
+    ],
+    "resources": [
+      "st://files/list"
+    ],
+    "resourceTemplates": []
+  },
+  "excludedCoverage": [
+    "17 unimplemented tools",
+    "other resource reads",
+    "export CLI execution and validation",
+    "LSP/index/batch/cancellation",
+    "WebSocket telemetry",
+    "memory outside Linux"
+  ],
+  "timings": {
+    "coldPortPublicationMs": 21.396386000006373,
+    "initializeRoundTripMs": 0.3159139999979743,
+    "residentAfterInitialize": {
+      "bytes": 7098368,
+      "measurement": "Linux /proc VmRSS after initialization"
+    },
+    "verificationSeconds": 2.197023220999995
+  },
+  "embeddedUi": {
+    "indexBytes": 501,
+    "indexSha256": "7df406175a816b4b5e41209957e2f27f1bb870ddf906f66eb0f5f50e63a3c173",
+    "assets": [
+      {
+        "path": "/assets/index-CxlsSJY2.js",
+        "bytes": 464941,
+        "sha256": "a07352b9a152617ea6d46c2070b646a85f6a7d23a913c58c8e43fad8e136b1e8",
+        "contentType": "application/javascript"
+      },
+      {
+        "path": "/assets/index-Bjc5gadN.css",
+        "bytes": 51617,
+        "sha256": "72d32af688f89c8ed7dd63fc0346896733f010b43cab41579f78527fd68222c8",
+        "contentType": "text/css"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "cli/[\"--help\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"--help\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"-h\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"-h\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"help\",\"serve\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"help\",\"serve\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"serve\",\"--help\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"serve\",\"--help\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"serve\",\"extra\",\"--help\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"serve\",\"extra\",\"--help\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"serve\",\"--\",\"--help\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"serve\",\"--\",\"--help\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"help\",\"export-obsidian\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"help\",\"export-obsidian\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"version\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"version\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"--version\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"--version\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"-v\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"-v\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"version\",\"extra\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"version\",\"extra\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"missing\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"missing\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"help\",\"missing\"]",
+      "passed": true
+    },
+    {
+      "name": "cli/[\"help\",\"missing\"]/no-files",
+      "passed": true
+    },
+    {
+      "name": "startup-failure/exit",
+      "passed": true
+    },
+    {
+      "name": "startup-failure/no-stdout",
+      "passed": true
+    },
+    {
+      "name": "startup-failure/error-prefix",
+      "passed": true
+    },
+    {
+      "name": "startup-failure/foreign-sentinel",
+      "passed": true
+    },
+    {
+      "name": "http/port-range",
+      "passed": true,
+      "detail": 61131
+    },
+    {
+      "name": "http/url-file",
+      "passed": true
+    },
+    {
+      "name": "http/root-status",
+      "passed": true
+    },
+    {
+      "name": "http/root-mime",
+      "passed": true,
+      "detail": "text/html; charset=utf-8"
+    },
+    {
+      "name": "http/root-real-ui",
+      "passed": true
+    },
+    {
+      "name": "http/root-build-bytes",
+      "passed": true
+    },
+    {
+      "name": "http//index.html/status",
+      "passed": true
+    },
+    {
+      "name": "http//index.html/bytes",
+      "passed": true
+    },
+    {
+      "name": "http//index.html/mime",
+      "passed": true
+    },
+    {
+      "name": "http//workspace/review/status",
+      "passed": true
+    },
+    {
+      "name": "http//workspace/review/bytes",
+      "passed": true
+    },
+    {
+      "name": "http//workspace/review/mime",
+      "passed": true
+    },
+    {
+      "name": "http/embedded-assets-present",
+      "passed": true
+    },
+    {
+      "name": "http/asset//assets/index-CxlsSJY2.js/status",
+      "passed": true
+    },
+    {
+      "name": "http/asset//assets/index-CxlsSJY2.js/nonempty",
+      "passed": true
+    },
+    {
+      "name": "http/asset//assets/index-CxlsSJY2.js/mime",
+      "passed": true,
+      "detail": "application/javascript"
+    },
+    {
+      "name": "http/asset//assets/index-CxlsSJY2.js/build-bytes",
+      "passed": true
+    },
+    {
+      "name": "http/asset//assets/index-Bjc5gadN.css/status",
+      "passed": true
+    },
+    {
+      "name": "http/asset//assets/index-Bjc5gadN.css/nonempty",
+      "passed": true
+    },
+    {
+      "name": "http/asset//assets/index-Bjc5gadN.css/mime",
+      "passed": true
+    },
+    {
+      "name": "http/asset//assets/index-Bjc5gadN.css/build-bytes",
+      "passed": true
+    },
+    {
+      "name": "http//api/does-not-exist/404",
+      "passed": true
+    },
+    {
+      "name": "http//api/does-not-exist/not-html",
+      "passed": true
+    },
+    {
+      "name": "http//assets/does-not-exist.js/404",
+      "passed": true
+    },
+    {
+      "name": "http//assets/does-not-exist.js/not-html",
+      "passed": true
+    },
+    {
+      "name": "http/health-status",
+      "passed": true
+    },
+    {
+      "name": "http/health-body",
+      "passed": true
+    },
+    {
+      "name": "http/health-mime",
+      "passed": true
+    },
+    {
+      "name": "http/index/explicitly-unimplemented",
+      "passed": true
+    },
+    {
+      "name": "http/index/no-fake-success",
+      "passed": true
+    },
+    {
+      "name": "http/obsidian/explicitly-unimplemented",
+      "passed": true
+    },
+    {
+      "name": "http/obsidian/no-fake-success",
+      "passed": true
+    },
+    {
+      "name": "wire/initialize-old",
+      "passed": true
+    },
+    {
+      "name": "wire/tools-list",
+      "passed": true
+    },
+    {
+      "name": "wire/resources-list",
+      "passed": true
+    },
+    {
+      "name": "wire/version",
+      "passed": true
+    },
+    {
+      "name": "wire/version-missing-arguments",
+      "passed": true
+    },
+    {
+      "name": "wire/version-unknown-field",
+      "passed": true
+    },
+    {
+      "name": "wire/version-null",
+      "passed": true
+    },
+    {
+      "name": "wire/unknown-method",
+      "passed": true
+    },
+    {
+      "name": "wire/unknown-tool",
+      "passed": true
+    },
+    {
+      "name": "wire/references-arguments-omitted",
+      "passed": true
+    },
+    {
+      "name": "wire/references-arguments-null",
+      "passed": true
+    },
+    {
+      "name": "wire/references-arguments-string",
+      "passed": true
+    },
+    {
+      "name": "wire/references-arguments-array",
+      "passed": true
+    },
+    {
+      "name": "wire/reset_graph-arguments-omitted",
+      "passed": true
+    },
+    {
+      "name": "wire/reset_graph-arguments-null",
+      "passed": true
+    },
+    {
+      "name": "wire/reset_graph-arguments-string",
+      "passed": true
+    },
+    {
+      "name": "wire/reset_graph-arguments-array",
+      "passed": true
+    },
+    {
+      "name": "wire/get_version-arguments-omitted",
+      "passed": true
+    },
+    {
+      "name": "wire/get_version-arguments-null",
+      "passed": true
+    },
+    {
+      "name": "wire/get_version-arguments-string",
+      "passed": true
+    },
+    {
+      "name": "wire/get_version-arguments-array",
+      "passed": true
+    },
+    {
+      "name": "wire/tools-call-params-string",
+      "passed": true
+    },
+    {
+      "name": "wire/recovery-after-tools-call-params-string",
+      "passed": true
+    },
+    {
+      "name": "wire/tools-call-params-array",
+      "passed": true
+    },
+    {
+      "name": "wire/recovery-after-tools-call-params-array",
+      "passed": true
+    },
+    {
+      "name": "wire/references-valid",
+      "passed": true
+    },
+    {
+      "name": "wire/references-not-found",
+      "passed": true
+    },
+    {
+      "name": "wire/references-missing",
+      "passed": true
+    },
+    {
+      "name": "wire/references-null",
+      "passed": true
+    },
+    {
+      "name": "wire/references-unknown-field",
+      "passed": true
+    },
+    {
+      "name": "wire/references-directory",
+      "passed": true
+    },
+    {
+      "name": "wire/call_hierarchy-valid",
+      "passed": true
+    },
+    {
+      "name": "wire/call_hierarchy-not-found",
+      "passed": true
+    },
+    {
+      "name": "wire/call_hierarchy-missing",
+      "passed": true
+    },
+    {
+      "name": "wire/call_hierarchy-null",
+      "passed": true
+    },
+    {
+      "name": "wire/call_hierarchy-unknown-field",
+      "passed": true
+    },
+    {
+      "name": "wire/call_hierarchy-directory",
+      "passed": true
+    },
+    {
+      "name": "wire/hierarchy-direction-incoming",
+      "passed": true
+    },
+    {
+      "name": "wire/hierarchy-direction-outgoing",
+      "passed": true
+    },
+    {
+      "name": "wire/hierarchy-direction-both",
+      "passed": true
+    },
+    {
+      "name": "wire/hierarchy-direction-null",
+      "passed": true
+    },
+    {
+      "name": "wire/hierarchy-direction-invalid",
+      "passed": true
+    },
+    {
+      "name": "wire/resource-st://files/list",
+      "passed": true
+    },
+    {
+      "name": "wire/reset-default",
+      "passed": true
+    },
+    {
+      "name": "wire/reset-false",
+      "passed": true
+    },
+    {
+      "name": "wire/reset-null",
+      "passed": true
+    },
+    {
+      "name": "wire/reset-true",
+      "passed": true
+    },
+    {
+      "name": "wire/references-after-reset",
+      "passed": true
+    },
+    {
+      "name": "wire/files-after-reset",
+      "passed": true
+    },
+    {
+      "name": "shutdown/replayed-session",
+      "passed": true
+    },
+    {
+      "name": "shutdown/replayed-session/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/replayed-session/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/database-integrity",
+      "passed": true
+    },
+    {
+      "name": "shutdown/database-exclusive-write-and-rename",
+      "passed": true
+    },
+    {
+      "name": "negotiation/2024-10-07",
+      "passed": true
+    },
+    {
+      "name": "shutdown/negotiation-2024-10-07",
+      "passed": true
+    },
+    {
+      "name": "shutdown/negotiation-2024-10-07/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/negotiation-2024-10-07/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "negotiation/1900-01-01",
+      "passed": true
+    },
+    {
+      "name": "shutdown/negotiation-1900-01-01",
+      "passed": true
+    },
+    {
+      "name": "shutdown/negotiation-1900-01-01/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/negotiation-1900-01-01/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/eof-before-initialize-port-ready-False",
+      "passed": true
+    },
+    {
+      "name": "shutdown/eof-before-initialize-port-ready-False/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/eof-before-initialize-port-ready-False/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/eof-before-initialize-port-ready-True",
+      "passed": true
+    },
+    {
+      "name": "shutdown/eof-before-initialize-port-ready-True/port-file-removed",
+      "passed": true
+    },
+    {
+      "name": "shutdown/eof-before-initialize-port-ready-True/url-file-removed",
+      "passed": true
+    },
+    {
+      "name": "processes/all-owned-test-processes-waited",
+      "passed": true
+    }
+  ],
+  "passed": 131,
+  "failed": 0
+}

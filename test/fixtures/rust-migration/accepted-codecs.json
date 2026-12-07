@@ -1,0 +1,4368 @@
+[
+  {
+    "tool": "index",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {
+            "incremental": true,
+            "forceReindex": false
+          }
+        }
+      },
+      {
+        "name": "valid",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {
+            "incremental": true,
+            "forceReindex": false
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "unrecognized_keys",
+              "keys": [
+                "unexpected"
+              ],
+              "path": [],
+              "message": "Unrecognized key(s) in object: 'unexpected'"
+            }
+          ]
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "directory": "$WORKSPACE",
+            "incremental": true,
+            "forceReindex": false
+          }
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "lspPath-null",
+        "input": {
+          "lspPath": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "lspPath"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "incremental-null",
+        "input": {
+          "incremental": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "boolean",
+              "received": "null",
+              "path": [
+                "incremental"
+              ],
+              "message": "Expected boolean, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "forceReindex-null",
+        "input": {
+          "forceReindex": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "boolean",
+              "received": "null",
+              "path": [
+                "forceReindex"
+              ],
+              "message": "Expected boolean, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "filePaths-null",
+        "input": {
+          "filePaths": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "array",
+              "received": "null",
+              "path": [
+                "filePaths"
+              ],
+              "message": "Expected array, received null"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "tool": "search",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "query"
+              ],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "valid",
+        "input": {
+          "query": "Pump"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "query": "Pump",
+            "limit": 100,
+            "caseSensitive": false,
+            "useRegex": false,
+            "mode": "search"
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "query": "Pump",
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "query": "Pump",
+            "limit": 100,
+            "caseSensitive": false,
+            "useRegex": false,
+            "mode": "search"
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "query": "Pump",
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "query": "Pump",
+            "limit": 100,
+            "caseSensitive": false,
+            "useRegex": false,
+            "mode": "search",
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "query-null",
+        "input": {
+          "query": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "query"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "type-null",
+        "input": {
+          "query": "Pump",
+          "type": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "expected": "'FUNCTION_BLOCK' | 'PROGRAM' | 'METHOD' | 'TYPE' | 'ENUM' | 'VARIABLE'",
+              "received": "null",
+              "code": "invalid_type",
+              "path": [
+                "type"
+              ],
+              "message": "Expected 'FUNCTION_BLOCK' | 'PROGRAM' | 'METHOD' | 'TYPE' | 'ENUM' | 'VARIABLE', received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "limit-null",
+        "input": {
+          "query": "Pump",
+          "limit": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "number",
+              "received": "null",
+              "path": [
+                "limit"
+              ],
+              "message": "Expected number, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "varType-null",
+        "input": {
+          "query": "Pump",
+          "varType": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "varType"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "direction-null",
+        "input": {
+          "query": "Pump",
+          "direction": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "direction"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "pouType-null",
+        "input": {
+          "query": "Pump",
+          "pouType": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "pouType"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "caseSensitive-null",
+        "input": {
+          "query": "Pump",
+          "caseSensitive": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "boolean",
+              "received": "null",
+              "path": [
+                "caseSensitive"
+              ],
+              "message": "Expected boolean, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "useRegex-null",
+        "input": {
+          "query": "Pump",
+          "useRegex": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "boolean",
+              "received": "null",
+              "path": [
+                "useRegex"
+              ],
+              "message": "Expected boolean, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "mode-null",
+        "input": {
+          "query": "Pump",
+          "mode": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "expected": "'search' | 'resolve'",
+              "received": "null",
+              "code": "invalid_type",
+              "path": [
+                "mode"
+              ],
+              "message": "Expected 'search' | 'resolve', received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "query": "Pump",
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "limit-0",
+        "input": {
+          "query": "Pump",
+          "limit": 0
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "query": "Pump",
+            "limit": 0,
+            "caseSensitive": false,
+            "useRegex": false,
+            "mode": "search"
+          }
+        }
+      },
+      {
+        "name": "limit--1",
+        "input": {
+          "query": "Pump",
+          "limit": -1
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "query": "Pump",
+            "limit": -1,
+            "caseSensitive": false,
+            "useRegex": false,
+            "mode": "search"
+          }
+        }
+      },
+      {
+        "name": "limit-0.5",
+        "input": {
+          "query": "Pump",
+          "limit": 0.5
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "query": "Pump",
+            "limit": 0.5,
+            "caseSensitive": false,
+            "useRegex": false,
+            "mode": "search"
+          }
+        }
+      },
+      {
+        "name": "limit-101",
+        "input": {
+          "query": "Pump",
+          "limit": 101
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "query": "Pump",
+            "limit": 101,
+            "caseSensitive": false,
+            "useRegex": false,
+            "mode": "search"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "tool": "references",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "entityName"
+              ],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "valid",
+        "input": {
+          "entityName": "FB_Pump"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump"
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "entityName": "FB_Pump",
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump"
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "entityName": "FB_Pump",
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "entityName-null",
+        "input": {
+          "entityName": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "entityName"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "entityName": "FB_Pump",
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "tool": "call_hierarchy",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "entityName"
+              ],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "valid",
+        "input": {
+          "entityName": "FB_Pump"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "direction": "both"
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "entityName": "FB_Pump",
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "direction": "both"
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "entityName": "FB_Pump",
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "direction": "both",
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "entityName-null",
+        "input": {
+          "entityName": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "entityName"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "direction-null",
+        "input": {
+          "entityName": "FB_Pump",
+          "direction": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "expected": "'incoming' | 'outgoing' | 'both'",
+              "received": "null",
+              "code": "invalid_type",
+              "path": [
+                "direction"
+              ],
+              "message": "Expected 'incoming' | 'outgoing' | 'both', received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "entityName": "FB_Pump",
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "tool": "batch_index",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {
+            "incremental": true,
+            "fullScan": false,
+            "reset": false,
+            "maxFilesPerBatch": 25,
+            "statusOnly": false,
+            "abort": false
+          }
+        }
+      },
+      {
+        "name": "valid",
+        "input": {
+          "statusOnly": true
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "incremental": true,
+            "fullScan": false,
+            "reset": false,
+            "maxFilesPerBatch": 25,
+            "statusOnly": true,
+            "abort": false
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "statusOnly": true,
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "incremental": true,
+            "fullScan": false,
+            "reset": false,
+            "maxFilesPerBatch": 25,
+            "statusOnly": true,
+            "abort": false
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "statusOnly": true,
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "directory": "$WORKSPACE",
+            "incremental": true,
+            "fullScan": false,
+            "reset": false,
+            "maxFilesPerBatch": 25,
+            "statusOnly": true,
+            "abort": false
+          }
+        }
+      },
+      {
+        "name": "sessionId-null",
+        "input": {
+          "statusOnly": true,
+          "sessionId": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "sessionId"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "statusOnly": true,
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "excludePatterns-null",
+        "input": {
+          "statusOnly": true,
+          "excludePatterns": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "array",
+              "received": "null",
+              "path": [
+                "excludePatterns"
+              ],
+              "message": "Expected array, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "incremental-null",
+        "input": {
+          "statusOnly": true,
+          "incremental": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "boolean",
+              "received": "null",
+              "path": [
+                "incremental"
+              ],
+              "message": "Expected boolean, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "fullScan-null",
+        "input": {
+          "statusOnly": true,
+          "fullScan": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "boolean",
+              "received": "null",
+              "path": [
+                "fullScan"
+              ],
+              "message": "Expected boolean, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "reset-null",
+        "input": {
+          "statusOnly": true,
+          "reset": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "boolean",
+              "received": "null",
+              "path": [
+                "reset"
+              ],
+              "message": "Expected boolean, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "maxFilesPerBatch-null",
+        "input": {
+          "statusOnly": true,
+          "maxFilesPerBatch": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "number",
+              "received": "null",
+              "path": [
+                "maxFilesPerBatch"
+              ],
+              "message": "Expected number, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "statusOnly-null",
+        "input": {
+          "statusOnly": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "boolean",
+              "received": "null",
+              "path": [
+                "statusOnly"
+              ],
+              "message": "Expected boolean, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "abort-null",
+        "input": {
+          "statusOnly": true,
+          "abort": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "boolean",
+              "received": "null",
+              "path": [
+                "abort"
+              ],
+              "message": "Expected boolean, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "maxFilesPerBatch-0",
+        "input": {
+          "statusOnly": true,
+          "maxFilesPerBatch": 0
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "too_small",
+              "minimum": 0,
+              "type": "number",
+              "inclusive": false,
+              "exact": false,
+              "message": "Number must be greater than 0",
+              "path": [
+                "maxFilesPerBatch"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "maxFilesPerBatch--1",
+        "input": {
+          "statusOnly": true,
+          "maxFilesPerBatch": -1
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "too_small",
+              "minimum": 0,
+              "type": "number",
+              "inclusive": false,
+              "exact": false,
+              "message": "Number must be greater than 0",
+              "path": [
+                "maxFilesPerBatch"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "maxFilesPerBatch-0.5",
+        "input": {
+          "statusOnly": true,
+          "maxFilesPerBatch": 0.5
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "integer",
+              "received": "float",
+              "message": "Expected integer, received float",
+              "path": [
+                "maxFilesPerBatch"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "maxFilesPerBatch-101",
+        "input": {
+          "statusOnly": true,
+          "maxFilesPerBatch": 101
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "incremental": true,
+            "fullScan": false,
+            "reset": false,
+            "maxFilesPerBatch": 101,
+            "statusOnly": true,
+            "abort": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "tool": "health",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {
+            "mode": "full"
+          }
+        }
+      },
+      {
+        "name": "valid",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {
+            "mode": "full"
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "mode": "full"
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "mode": "full",
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "mode-null",
+        "input": {
+          "mode": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "expected": "'basic' | 'extended' | 'metrics' | 'stats' | 'full'",
+              "received": "null",
+              "code": "invalid_type",
+              "path": [
+                "mode"
+              ],
+              "message": "Expected 'basic' | 'extended' | 'metrics' | 'stats' | 'full', received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "tool": "variable_flow",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "pouName"
+              ],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "valid",
+        "input": {
+          "pouName": "FB_Pump"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "pouName": "FB_Pump"
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "pouName": "FB_Pump",
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "pouName": "FB_Pump"
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "pouName": "FB_Pump",
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "pouName": "FB_Pump",
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "pouName-null",
+        "input": {
+          "pouName": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "pouName"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "pouName": "FB_Pump",
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "tool": "fb_instances",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "fbName"
+              ],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "valid",
+        "input": {
+          "fbName": "FB_Pump"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "fbName": "FB_Pump"
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "fbName": "FB_Pump",
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "fbName": "FB_Pump"
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "fbName": "FB_Pump",
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "fbName": "FB_Pump",
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "fbName-null",
+        "input": {
+          "fbName": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "fbName"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "fbName": "FB_Pump",
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "tool": "call_chain",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "pouName"
+              ],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "valid",
+        "input": {
+          "pouName": "PRG_Main"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "pouName": "PRG_Main",
+            "maxDepth": 10,
+            "limit": 50
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "pouName": "PRG_Main",
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "pouName": "PRG_Main",
+            "maxDepth": 10,
+            "limit": 50
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "pouName": "PRG_Main",
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "pouName": "PRG_Main",
+            "maxDepth": 10,
+            "limit": 50,
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "pouName-null",
+        "input": {
+          "pouName": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "pouName"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "maxDepth-null",
+        "input": {
+          "pouName": "PRG_Main",
+          "maxDepth": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "number",
+              "received": "null",
+              "path": [
+                "maxDepth"
+              ],
+              "message": "Expected number, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "limit-null",
+        "input": {
+          "pouName": "PRG_Main",
+          "limit": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "number",
+              "received": "null",
+              "path": [
+                "limit"
+              ],
+              "message": "Expected number, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "pouName": "PRG_Main",
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "limit-0",
+        "input": {
+          "pouName": "PRG_Main",
+          "limit": 0
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "pouName": "PRG_Main",
+            "maxDepth": 10,
+            "limit": 0
+          }
+        }
+      },
+      {
+        "name": "limit--1",
+        "input": {
+          "pouName": "PRG_Main",
+          "limit": -1
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "pouName": "PRG_Main",
+            "maxDepth": 10,
+            "limit": -1
+          }
+        }
+      },
+      {
+        "name": "limit-0.5",
+        "input": {
+          "pouName": "PRG_Main",
+          "limit": 0.5
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "pouName": "PRG_Main",
+            "maxDepth": 10,
+            "limit": 0.5
+          }
+        }
+      },
+      {
+        "name": "limit-101",
+        "input": {
+          "pouName": "PRG_Main",
+          "limit": 101
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "pouName": "PRG_Main",
+            "maxDepth": 10,
+            "limit": 101
+          }
+        }
+      },
+      {
+        "name": "maxDepth-0",
+        "input": {
+          "pouName": "PRG_Main",
+          "maxDepth": 0
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "too_small",
+              "minimum": 1,
+              "type": "number",
+              "inclusive": true,
+              "exact": false,
+              "message": "Number must be greater than or equal to 1",
+              "path": [
+                "maxDepth"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "maxDepth--1",
+        "input": {
+          "pouName": "PRG_Main",
+          "maxDepth": -1
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "too_small",
+              "minimum": 1,
+              "type": "number",
+              "inclusive": true,
+              "exact": false,
+              "message": "Number must be greater than or equal to 1",
+              "path": [
+                "maxDepth"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "maxDepth-0.5",
+        "input": {
+          "pouName": "PRG_Main",
+          "maxDepth": 0.5
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "integer",
+              "received": "float",
+              "message": "Expected integer, received float",
+              "path": [
+                "maxDepth"
+              ]
+            },
+            {
+              "code": "too_small",
+              "minimum": 1,
+              "type": "number",
+              "inclusive": true,
+              "exact": false,
+              "message": "Number must be greater than or equal to 1",
+              "path": [
+                "maxDepth"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "maxDepth-101",
+        "input": {
+          "pouName": "PRG_Main",
+          "maxDepth": 101
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "too_big",
+              "maximum": 100,
+              "type": "number",
+              "inclusive": true,
+              "exact": false,
+              "message": "Number must be less than or equal to 100",
+              "path": [
+                "maxDepth"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "tool": "global_vars",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 50
+          }
+        }
+      },
+      {
+        "name": "valid",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 50
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 50
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 50,
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "varName-null",
+        "input": {
+          "varName": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "varName"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "limit-null",
+        "input": {
+          "limit": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "number",
+              "received": "null",
+              "path": [
+                "limit"
+              ],
+              "message": "Expected number, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "limit-0",
+        "input": {
+          "limit": 0
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 0
+          }
+        }
+      },
+      {
+        "name": "limit--1",
+        "input": {
+          "limit": -1
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": -1
+          }
+        }
+      },
+      {
+        "name": "limit-0.5",
+        "input": {
+          "limit": 0.5
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 0.5
+          }
+        }
+      },
+      {
+        "name": "limit-101",
+        "input": {
+          "limit": 101
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 101
+          }
+        }
+      }
+    ]
+  },
+  {
+    "tool": "impact_analysis",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "entityName"
+              ],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "valid",
+        "input": {
+          "entityName": "FB_Pump"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "limit": 50
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "entityName": "FB_Pump",
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "limit": 50
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "entityName": "FB_Pump",
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "limit": 50,
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "entityName-null",
+        "input": {
+          "entityName": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "entityName"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "limit-null",
+        "input": {
+          "entityName": "FB_Pump",
+          "limit": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "number",
+              "received": "null",
+              "path": [
+                "limit"
+              ],
+              "message": "Expected number, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "entityName": "FB_Pump",
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "limit-0",
+        "input": {
+          "entityName": "FB_Pump",
+          "limit": 0
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "limit": 0
+          }
+        }
+      },
+      {
+        "name": "limit--1",
+        "input": {
+          "entityName": "FB_Pump",
+          "limit": -1
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "limit": -1
+          }
+        }
+      },
+      {
+        "name": "limit-0.5",
+        "input": {
+          "entityName": "FB_Pump",
+          "limit": 0.5
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "limit": 0.5
+          }
+        }
+      },
+      {
+        "name": "limit-101",
+        "input": {
+          "entityName": "FB_Pump",
+          "limit": 101
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "limit": 101
+          }
+        }
+      }
+    ]
+  },
+  {
+    "tool": "metrics",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 50,
+            "mode": "metrics",
+            "metric": "combined"
+          }
+        }
+      },
+      {
+        "name": "valid",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 50,
+            "mode": "metrics",
+            "metric": "combined"
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 50,
+            "mode": "metrics",
+            "metric": "combined"
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 50,
+            "mode": "metrics",
+            "metric": "combined",
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "pouName-null",
+        "input": {
+          "pouName": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "pouName"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "filePath-null",
+        "input": {
+          "filePath": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "filePath"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "limit-null",
+        "input": {
+          "limit": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "number",
+              "received": "null",
+              "path": [
+                "limit"
+              ],
+              "message": "Expected number, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "mode-null",
+        "input": {
+          "mode": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "expected": "'metrics' | 'hotspots'",
+              "received": "null",
+              "code": "invalid_type",
+              "path": [
+                "mode"
+              ],
+              "message": "Expected 'metrics' | 'hotspots', received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "metric-null",
+        "input": {
+          "metric": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "expected": "'dependents' | 'complexity' | 'variables' | 'combined'",
+              "received": "null",
+              "code": "invalid_type",
+              "path": [
+                "metric"
+              ],
+              "message": "Expected 'dependents' | 'complexity' | 'variables' | 'combined', received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "limit-0",
+        "input": {
+          "limit": 0
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 0,
+            "mode": "metrics",
+            "metric": "combined"
+          }
+        }
+      },
+      {
+        "name": "limit--1",
+        "input": {
+          "limit": -1
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": -1,
+            "mode": "metrics",
+            "metric": "combined"
+          }
+        }
+      },
+      {
+        "name": "limit-0.5",
+        "input": {
+          "limit": 0.5
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 0.5,
+            "mode": "metrics",
+            "metric": "combined"
+          }
+        }
+      },
+      {
+        "name": "limit-101",
+        "input": {
+          "limit": 101
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 101,
+            "mode": "metrics",
+            "metric": "combined"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "tool": "state_machine",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {}
+        }
+      },
+      {
+        "name": "valid",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {}
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {}
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "pouName-null",
+        "input": {
+          "pouName": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "pouName"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "tool": "data_flow_graph",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "startPou"
+              ],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "valid",
+        "input": {
+          "startPou": "PRG_Main"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "startPou": "PRG_Main"
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "startPou": "PRG_Main",
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "startPou": "PRG_Main"
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "startPou": "PRG_Main",
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "startPou": "PRG_Main",
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "startPou-null",
+        "input": {
+          "startPou": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "startPou"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "startPou": "PRG_Main",
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "tool": "get_version",
+    "codecNote": "This records its exported schema; the baseline handler ignores arguments instead of calling parse.",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {}
+        }
+      },
+      {
+        "name": "valid",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {}
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {}
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {}
+        }
+      }
+    ]
+  },
+  {
+    "tool": "reset_graph",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {
+            "force": false
+          }
+        }
+      },
+      {
+        "name": "valid",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {
+            "force": false
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "force": false
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "force": false
+          }
+        }
+      },
+      {
+        "name": "force-null",
+        "input": {
+          "force": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "boolean",
+              "received": "null",
+              "path": [
+                "force"
+              ],
+              "message": "Expected boolean, received null"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "tool": "list_file_entities",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "filePath"
+              ],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "valid",
+        "input": {
+          "filePath": "$WORKSPACE/PRG_Main.st"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "filePath": "$WORKSPACE/PRG_Main.st"
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "filePath": "$WORKSPACE/PRG_Main.st",
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "filePath": "$WORKSPACE/PRG_Main.st"
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "filePath": "$WORKSPACE/PRG_Main.st",
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "filePath": "$WORKSPACE/PRG_Main.st",
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "filePath-null",
+        "input": {
+          "filePath": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "filePath"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "entityTypes-null",
+        "input": {
+          "filePath": "$WORKSPACE/PRG_Main.st",
+          "entityTypes": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "array",
+              "received": "null",
+              "path": [
+                "entityTypes"
+              ],
+              "message": "Expected array, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "filePath": "$WORKSPACE/PRG_Main.st",
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "tool": "get_graph",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 100
+          }
+        }
+      },
+      {
+        "name": "valid",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 100
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 100
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 100,
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "limit-null",
+        "input": {
+          "limit": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "number",
+              "received": "null",
+              "path": [
+                "limit"
+              ],
+              "message": "Expected number, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "cursor-null",
+        "input": {
+          "cursor": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "cursor"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "includeTypes-null",
+        "input": {
+          "includeTypes": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "array",
+              "received": "null",
+              "path": [
+                "includeTypes"
+              ],
+              "message": "Expected array, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "limit-0",
+        "input": {
+          "limit": 0
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 0
+          }
+        }
+      },
+      {
+        "name": "limit--1",
+        "input": {
+          "limit": -1
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": -1
+          }
+        }
+      },
+      {
+        "name": "limit-0.5",
+        "input": {
+          "limit": 0.5
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 0.5
+          }
+        }
+      },
+      {
+        "name": "limit-101",
+        "input": {
+          "limit": 101
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "limit": 101
+          }
+        }
+      }
+    ]
+  },
+  {
+    "tool": "get_entity_source",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "entityName"
+              ],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "valid",
+        "input": {
+          "entityName": "FB_Pump"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "contextLines": 5
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "entityName": "FB_Pump",
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "contextLines": 5
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "entityName": "FB_Pump",
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "contextLines": 5,
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "entityName-null",
+        "input": {
+          "entityName": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "entityName"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "entityType-null",
+        "input": {
+          "entityName": "FB_Pump",
+          "entityType": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "entityType"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "contextLines-null",
+        "input": {
+          "entityName": "FB_Pump",
+          "contextLines": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "number",
+              "received": "null",
+              "path": [
+                "contextLines"
+              ],
+              "message": "Expected number, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "entityName": "FB_Pump",
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "contextLines-0",
+        "input": {
+          "entityName": "FB_Pump",
+          "contextLines": 0
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "contextLines": 0
+          }
+        }
+      },
+      {
+        "name": "contextLines--1",
+        "input": {
+          "entityName": "FB_Pump",
+          "contextLines": -1
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "contextLines": -1
+          }
+        }
+      },
+      {
+        "name": "contextLines-0.5",
+        "input": {
+          "entityName": "FB_Pump",
+          "contextLines": 0.5
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "contextLines": 0.5
+          }
+        }
+      },
+      {
+        "name": "contextLines-101",
+        "input": {
+          "entityName": "FB_Pump",
+          "contextLines": 101
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "entityName": "FB_Pump",
+            "contextLines": 101
+          }
+        }
+      }
+    ]
+  },
+  {
+    "tool": "detect_code_clones",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {
+            "minVariables": 3,
+            "scope": "all"
+          }
+        }
+      },
+      {
+        "name": "valid",
+        "input": {},
+        "outcome": {
+          "success": true,
+          "data": {
+            "minVariables": 3,
+            "scope": "all"
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "minVariables": 3,
+            "scope": "all"
+          }
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "minVariables": 3,
+            "scope": "all",
+            "directory": "$WORKSPACE"
+          }
+        }
+      },
+      {
+        "name": "minVariables-null",
+        "input": {
+          "minVariables": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "number",
+              "received": "null",
+              "path": [
+                "minVariables"
+              ],
+              "message": "Expected number, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "scope-null",
+        "input": {
+          "scope": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "expected": "'all' | 'pou' | 'type'",
+              "received": "null",
+              "code": "invalid_type",
+              "path": [
+                "scope"
+              ],
+              "message": "Expected 'all' | 'pou' | 'type', received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "directory-null",
+        "input": {
+          "directory": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "directory"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "minVariables-0",
+        "input": {
+          "minVariables": 0
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "minVariables": 0,
+            "scope": "all"
+          }
+        }
+      },
+      {
+        "name": "minVariables--1",
+        "input": {
+          "minVariables": -1
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "minVariables": -1,
+            "scope": "all"
+          }
+        }
+      },
+      {
+        "name": "minVariables-0.5",
+        "input": {
+          "minVariables": 0.5
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "minVariables": 0.5,
+            "scope": "all"
+          }
+        }
+      },
+      {
+        "name": "minVariables-101",
+        "input": {
+          "minVariables": 101
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "minVariables": 101,
+            "scope": "all"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "tool": "obsidian_export",
+    "cases": [
+      {
+        "name": "arguments-missing",
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "undefined",
+              "path": [],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-null",
+        "input": null,
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "null",
+              "path": [],
+              "message": "Expected object, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "arguments-array",
+        "input": [],
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "object",
+              "received": "array",
+              "path": [],
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty-object",
+        "input": {},
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "undefined",
+              "path": [
+                "vaultPath"
+              ],
+              "message": "Required"
+            }
+          ]
+        }
+      },
+      {
+        "name": "valid",
+        "input": {
+          "vaultPath": "$WORKSPACE/vault"
+        },
+        "outcome": {
+          "success": true,
+          "data": {
+            "vaultPath": "$WORKSPACE/vault",
+            "mode": "incremental",
+            "includeMermaid": true
+          }
+        }
+      },
+      {
+        "name": "unknown-field",
+        "input": {
+          "vaultPath": "$WORKSPACE/vault",
+          "unexpected": "kept-or-stripped"
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "unrecognized_keys",
+              "keys": [
+                "unexpected"
+              ],
+              "path": [],
+              "message": "Unrecognized key(s) in object: 'unexpected'"
+            }
+          ]
+        }
+      },
+      {
+        "name": "hidden-directory",
+        "input": {
+          "vaultPath": "$WORKSPACE/vault",
+          "directory": "$WORKSPACE"
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "unrecognized_keys",
+              "keys": [
+                "directory"
+              ],
+              "path": [],
+              "message": "Unrecognized key(s) in object: 'directory'"
+            }
+          ]
+        }
+      },
+      {
+        "name": "vaultPath-null",
+        "input": {
+          "vaultPath": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "string",
+              "received": "null",
+              "path": [
+                "vaultPath"
+              ],
+              "message": "Expected string, received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "mode-null",
+        "input": {
+          "vaultPath": "$WORKSPACE/vault",
+          "mode": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "expected": "'full' | 'incremental'",
+              "received": "null",
+              "code": "invalid_type",
+              "path": [
+                "mode"
+              ],
+              "message": "Expected 'full' | 'incremental', received null"
+            }
+          ]
+        }
+      },
+      {
+        "name": "includeMermaid-null",
+        "input": {
+          "vaultPath": "$WORKSPACE/vault",
+          "includeMermaid": null
+        },
+        "outcome": {
+          "success": false,
+          "issues": [
+            {
+              "code": "invalid_type",
+              "expected": "boolean",
+              "received": "null",
+              "path": [
+                "includeMermaid"
+              ],
+              "message": "Expected boolean, received null"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

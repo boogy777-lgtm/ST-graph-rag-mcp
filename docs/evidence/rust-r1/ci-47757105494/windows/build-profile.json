@@ -1,0 +1,2175 @@
+{
+  "scope": "R1 development slice; this inventory is not a license/security audit or a full migration acceptance",
+  "revision": "2ae8e1ccd6dd5d81674c174d202a5c58458ae0fd",
+  "target": "x86_64-pc-windows-msvc",
+  "workingTree": "",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.1\nLLVM version: 23.1.5",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "platform": {
+    "system": "Windows",
+    "release": "2025Server",
+    "machine": "AMD64"
+  },
+  "cargoLockSha256": "2847e9471af1dbad135e33a3aa8720a93fd6d497f9a2a1914beffe4ff0909527",
+  "toolchainSha256": "b617ab42a04065e0b5a6a4d48ee30f059cb25b4e1d743697baf74f0ffefc27bf",
+  "cargoConfigSha256": "e36953627875c7fb2dd175c5540807ba093659baf907c6a9723fa01b02b3b195",
+  "trustGitlink": "160000 commit 6666e94ca8231ba45d951137b086dabe9f1ab66b\ttrust-platform",
+  "artifact": {
+    "name": "st-graph-rag-mcp.exe",
+    "bytes": 7679488,
+    "sha256": "4d7fc0474f97bb82ec589b7c9b5a0ba53f0ec22bac9483df0b9c37cbfa325e71"
+  },
+  "uiAssets": [
+    {
+      "path": "assets/index-Bjc5gadN.css",
+      "bytes": 51617,
+      "sha256": "72d32af688f89c8ed7dd63fc0346896733f010b43cab41579f78527fd68222c8"
+    },
+    {
+      "path": "assets/index-CxlsSJY2.js",
+      "bytes": 464941,
+      "sha256": "a07352b9a152617ea6d46c2070b646a85f6a7d23a913c58c8e43fad8e136b1e8"
+    },
+    {
+      "path": "index.html",
+      "bytes": 515,
+      "sha256": "d46b95e2428d8f97058d0a8128a78e93cf4531b4429950061d3c119d4cae1bb7"
+    }
+  ],
+  "resolvedPackages": [
+    {
+      "name": "aho-corasick",
+      "version": "1.1.5",
+      "license": "Unlicense OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "perf-literal",
+        "std"
+      ]
+    },
+    {
+      "name": "anstyle",
+      "version": "1.0.15",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "askama",
+      "version": "0.16.1",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "derive",
+        "std"
+      ]
+    },
+    {
+      "name": "askama_derive",
+      "version": "0.16.1",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "external-sources",
+        "proc-macro",
+        "std"
+      ]
+    },
+    {
+      "name": "askama_macros",
+      "version": "0.16.1",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "std"
+      ]
+    },
+    {
+      "name": "askama_parser",
+      "version": "0.16.1",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "atomic-waker",
+      "version": "1.1.2",
+      "license": "Apache-2.0 OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "axum",
+      "version": "0.8.9",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "http1",
+        "json",
+        "query",
+        "tokio",
+        "ws"
+      ]
+    },
+    {
+      "name": "axum-core",
+      "version": "0.5.6",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "base64",
+      "version": "0.22.1",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "bitflags",
+      "version": "1.3.2",
+      "license": "MIT/Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default"
+      ]
+    },
+    {
+      "name": "bitflags",
+      "version": "2.13.2",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "name": "block-buffer",
+      "version": "0.10.4",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "block-buffer",
+      "version": "0.12.1",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "bytes",
+      "version": "1.12.2",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "cc",
+      "version": "1.13.0",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.5",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "clap",
+      "version": "4.6.10",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "derive",
+        "error-context",
+        "help",
+        "std",
+        "usage"
+      ]
+    },
+    {
+      "name": "clap_builder",
+      "version": "4.6.10",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "error-context",
+        "help",
+        "std",
+        "usage"
+      ]
+    },
+    {
+      "name": "clap_derive",
+      "version": "4.6.9",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default"
+      ]
+    },
+    {
+      "name": "clap_lex",
+      "version": "1.1.2",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "const-oid",
+      "version": "0.10.3",
+      "license": "Apache-2.0 OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "cpufeatures",
+      "version": "0.2.17",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "cpufeatures",
+      "version": "0.3.1",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "crossbeam-channel",
+      "version": "0.5.17",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "crossbeam-utils",
+      "version": "0.8.23",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "name": "crypto-common",
+      "version": "0.1.7",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "name": "crypto-common",
+      "version": "0.2.2",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "data-encoding",
+      "version": "2.11.1",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "digest",
+      "version": "0.10.7",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "block-buffer",
+        "core-api",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "digest",
+      "version": "0.11.3",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "block-api",
+        "default",
+        "oid"
+      ]
+    },
+    {
+      "name": "displaydoc",
+      "version": "0.2.7",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "dyn-clone",
+      "version": "1.0.20",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "equivalent",
+      "version": "1.0.3",
+      "license": "Apache-2.0 OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "fallible-iterator",
+      "version": "0.3.0",
+      "license": "MIT/Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default"
+      ]
+    },
+    {
+      "name": "fallible-streaming-iterator",
+      "version": "0.1.9",
+      "license": "MIT/Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "fastrand",
+      "version": "2.5.0",
+      "license": "Apache-2.0 OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "find-msvc-tools",
+      "version": "0.1.17",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "fluent-uri",
+      "version": "0.1.4",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "foldhash",
+      "version": "0.2.0",
+      "license": "Zlib",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "form_urlencoded",
+      "version": "1.2.3",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "futures",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "async-await",
+        "default",
+        "executor",
+        "futures-executor",
+        "std"
+      ]
+    },
+    {
+      "name": "futures-channel",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "futures-sink",
+        "sink",
+        "std"
+      ]
+    },
+    {
+      "name": "futures-core",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "futures-executor",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "name": "futures-io",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "name": "futures-macro",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "futures-sink",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "futures-task",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "std"
+      ]
+    },
+    {
+      "name": "futures-util",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "async-await",
+        "async-await-macro",
+        "channel",
+        "default",
+        "futures-channel",
+        "futures-io",
+        "futures-macro",
+        "futures-sink",
+        "io",
+        "memchr",
+        "sink",
+        "slab",
+        "std"
+      ]
+    },
+    {
+      "name": "generic-array",
+      "version": "0.14.7",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "more_lengths"
+      ]
+    },
+    {
+      "name": "getrandom",
+      "version": "0.3.4",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "name": "getrandom",
+      "version": "0.4.3",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.17.2",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default-hasher"
+      ]
+    },
+    {
+      "name": "hashlink",
+      "version": "0.12.2",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "heck",
+      "version": "0.5.0",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "http",
+      "version": "1.6.0",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "http-body",
+      "version": "1.1.0",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "http-body-util",
+      "version": "0.1.5",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default"
+      ]
+    },
+    {
+      "name": "httparse",
+      "version": "1.10.1",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "httpdate",
+      "version": "1.0.3",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "hybrid-array",
+      "version": "0.4.15",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "hyper",
+      "version": "1.13.0",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "http1",
+        "server"
+      ]
+    },
+    {
+      "name": "hyper-util",
+      "version": "0.1.21",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "http1",
+        "server",
+        "service",
+        "tokio"
+      ]
+    },
+    {
+      "name": "icu_collections",
+      "version": "2.4.0",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "icu_locale_core",
+      "version": "2.4.0",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "zerovec"
+      ]
+    },
+    {
+      "name": "icu_normalizer",
+      "version": "2.4.0",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "compiled_data"
+      ]
+    },
+    {
+      "name": "icu_normalizer_data",
+      "version": "2.4.0",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "icu_properties",
+      "version": "2.4.0",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "compiled_data"
+      ]
+    },
+    {
+      "name": "icu_properties_data",
+      "version": "2.4.0",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "icu_provider",
+      "version": "2.4.0",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "baked"
+      ]
+    },
+    {
+      "name": "idna",
+      "version": "1.1.0",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "compiled_data",
+        "std"
+      ]
+    },
+    {
+      "name": "idna_adapter",
+      "version": "1.2.2",
+      "license": "Apache-2.0 OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "compiled_data"
+      ]
+    },
+    {
+      "name": "include_dir",
+      "version": "0.7.4",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "include_dir_macros",
+      "version": "0.7.4",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "indexmap",
+      "version": "2.14.2",
+      "license": "Apache-2.0 OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "serde",
+        "std"
+      ]
+    },
+    {
+      "name": "itoa",
+      "version": "1.0.19",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "jiff",
+      "version": "1.1.0",
+      "license": "Unlicense OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "std"
+      ]
+    },
+    {
+      "name": "jiff-core",
+      "version": "1.1.0",
+      "license": "Unlicense OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default",
+        "std",
+        "tz-fat"
+      ]
+    },
+    {
+      "name": "lazy_static",
+      "version": "1.5.1",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "libsqlite3-sys",
+      "version": "0.40.0",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": "sqlite3",
+      "features": [
+        "bundled",
+        "bundled_bindings",
+        "cc",
+        "default",
+        "min_sqlite_version_3_45_3",
+        "pkg-config",
+        "vcpkg"
+      ]
+    },
+    {
+      "name": "litemap",
+      "version": "0.8.3",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "log",
+      "version": "0.4.35",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "std"
+      ]
+    },
+    {
+      "name": "lsp-server",
+      "version": "0.10.0",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "lsp-types",
+      "version": "0.97.0",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "matchers",
+      "version": "0.2.0",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "matchit",
+      "version": "0.8.4",
+      "license": "MIT AND BSD-3-Clause",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default"
+      ]
+    },
+    {
+      "name": "memchr",
+      "version": "2.8.4",
+      "license": "Unlicense OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "mime",
+      "version": "0.3.18",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "mio",
+      "version": "1.2.5",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "net",
+        "os-ext",
+        "os-poll"
+      ]
+    },
+    {
+      "name": "once_cell",
+      "version": "1.21.4",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default",
+        "race",
+        "std"
+      ]
+    },
+    {
+      "name": "oxabl_sys",
+      "version": "0.2.0",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "pastey",
+      "version": "0.2.3",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "percent-encoding",
+      "version": "2.3.2",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "pin-project-lite",
+      "version": "0.2.19",
+      "license": "Apache-2.0 OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "pkg-config",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "potential_utf",
+      "version": "0.1.6",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "zerovec"
+      ]
+    },
+    {
+      "name": "ppv-lite86",
+      "version": "0.2.21",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "simd",
+        "std"
+      ]
+    },
+    {
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "proc-macro"
+      ]
+    },
+    {
+      "name": "quote",
+      "version": "1.0.47",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "proc-macro"
+      ]
+    },
+    {
+      "name": "rand",
+      "version": "0.9.5",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default",
+        "os_rng",
+        "small_rng",
+        "std",
+        "std_rng",
+        "thread_rng"
+      ]
+    },
+    {
+      "name": "rand_chacha",
+      "version": "0.9.0",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "name": "rand_core",
+      "version": "0.9.5",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "os_rng",
+        "std"
+      ]
+    },
+    {
+      "name": "ref-cast",
+      "version": "1.0.27",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "ref-cast-impl",
+      "version": "1.0.27",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "regex",
+      "version": "1.13.2",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "perf",
+        "perf-backtrack",
+        "perf-cache",
+        "perf-dfa",
+        "perf-inline",
+        "perf-literal",
+        "perf-onepass",
+        "std",
+        "unicode",
+        "unicode-age",
+        "unicode-bool",
+        "unicode-case",
+        "unicode-gencat",
+        "unicode-perl",
+        "unicode-script",
+        "unicode-segment"
+      ]
+    },
+    {
+      "name": "regex-automata",
+      "version": "0.4.19",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "dfa-build",
+        "dfa-onepass",
+        "dfa-search",
+        "hybrid",
+        "meta",
+        "nfa-backtrack",
+        "nfa-pikevm",
+        "nfa-thompson",
+        "perf-inline",
+        "perf-literal",
+        "perf-literal-multisubstring",
+        "perf-literal-substring",
+        "std",
+        "syntax",
+        "unicode",
+        "unicode-age",
+        "unicode-bool",
+        "unicode-case",
+        "unicode-gencat",
+        "unicode-perl",
+        "unicode-script",
+        "unicode-segment",
+        "unicode-word-boundary"
+      ]
+    },
+    {
+      "name": "regex-syntax",
+      "version": "0.8.12",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "std",
+        "unicode",
+        "unicode-age",
+        "unicode-bool",
+        "unicode-case",
+        "unicode-gencat",
+        "unicode-perl",
+        "unicode-script",
+        "unicode-segment"
+      ]
+    },
+    {
+      "name": "rmcp",
+      "version": "3.12.1",
+      "license": "Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "schemars",
+        "server",
+        "transport-async-rw",
+        "transport-io",
+        "uuid"
+      ]
+    },
+    {
+      "name": "rusqlite",
+      "version": "0.43.0",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "backup",
+        "bundled",
+        "cache",
+        "hashlink",
+        "hooks",
+        "modern_sqlite",
+        "wal"
+      ]
+    },
+    {
+      "name": "rustc-hash",
+      "version": "2.1.4",
+      "license": "Apache-2.0 OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "ryu",
+      "version": "1.0.23",
+      "license": "Apache-2.0 OR BSL-1.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "same-file",
+      "version": "1.0.6",
+      "license": "Unlicense/MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "schemars",
+      "version": "1.2.3",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "derive",
+        "schemars_derive",
+        "std"
+      ]
+    },
+    {
+      "name": "schemars_derive",
+      "version": "1.2.3",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "serde",
+      "version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default",
+        "derive",
+        "rc",
+        "serde_derive",
+        "std"
+      ]
+    },
+    {
+      "name": "serde_core",
+      "version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default",
+        "rc",
+        "result",
+        "std"
+      ]
+    },
+    {
+      "name": "serde_derive",
+      "version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default"
+      ]
+    },
+    {
+      "name": "serde_derive_internals",
+      "version": "0.30.0",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "serde_json",
+      "version": "1.0.156",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default",
+        "indexmap",
+        "preserve_order",
+        "raw_value",
+        "std"
+      ]
+    },
+    {
+      "name": "serde_path_to_error",
+      "version": "0.1.20",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "serde_repr",
+      "version": "0.1.21",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "serde_urlencoded",
+      "version": "0.7.1",
+      "license": "MIT/Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "sha1",
+      "version": "0.10.7",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "sha2",
+      "version": "0.11.3",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default",
+        "oid"
+      ]
+    },
+    {
+      "name": "sharded-slab",
+      "version": "0.1.7",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "shlex",
+      "version": "2.0.1",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "slab",
+      "version": "0.4.12",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "name": "smallvec",
+      "version": "1.16.6",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "const_generics",
+        "const_new"
+      ]
+    },
+    {
+      "name": "socket2",
+      "version": "0.6.5",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "all"
+      ]
+    },
+    {
+      "name": "stable_deref_trait",
+      "version": "1.2.1",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "stgraph-app",
+      "version": "3.0.0-rc.1",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": null,
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "stgraph-core",
+      "version": "3.0.0-rc.1",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": null,
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "syn",
+      "version": "2.0.119",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "clone-impls",
+        "default",
+        "derive",
+        "extra-traits",
+        "full",
+        "parsing",
+        "printing",
+        "proc-macro",
+        "visit-mut"
+      ]
+    },
+    {
+      "name": "syn",
+      "version": "3.0.10",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "clone-impls",
+        "default",
+        "derive",
+        "extra-traits",
+        "fold",
+        "full",
+        "parsing",
+        "printing",
+        "proc-macro",
+        "visit",
+        "visit-mut"
+      ]
+    },
+    {
+      "name": "sync_wrapper",
+      "version": "1.0.3",
+      "license": "Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "synstructure",
+      "version": "0.14.0",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "proc-macro"
+      ]
+    },
+    {
+      "name": "tempfile",
+      "version": "3.27.0",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "getrandom"
+      ]
+    },
+    {
+      "name": "thiserror",
+      "version": "2.0.21",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "thiserror-impl",
+      "version": "2.0.21",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "thread_local",
+      "version": "1.1.10",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "tinystr",
+      "version": "0.8.5",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "zerovec"
+      ]
+    },
+    {
+      "name": "tinyvec",
+      "version": "1.13.3",
+      "license": "Zlib OR Apache-2.0 OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "default"
+      ]
+    },
+    {
+      "name": "tokio",
+      "version": "1.54.1",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "bytes",
+        "default",
+        "fs",
+        "io-std",
+        "io-util",
+        "libc",
+        "macros",
+        "mio",
+        "net",
+        "process",
+        "rt",
+        "rt-multi-thread",
+        "signal",
+        "signal-hook-registry",
+        "socket2",
+        "sync",
+        "time",
+        "tokio-macros",
+        "windows-sys"
+      ]
+    },
+    {
+      "name": "tokio-macros",
+      "version": "2.7.2",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "tokio-tungstenite",
+      "version": "0.29.0",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "connect",
+        "default",
+        "handshake",
+        "stream"
+      ]
+    },
+    {
+      "name": "tokio-util",
+      "version": "0.7.20",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "codec",
+        "default",
+        "futures-util",
+        "libc",
+        "rt"
+      ]
+    },
+    {
+      "name": "tower",
+      "version": "0.5.3",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "futures-core",
+        "futures-util",
+        "make",
+        "pin-project-lite",
+        "sync_wrapper",
+        "tokio",
+        "util"
+      ]
+    },
+    {
+      "name": "tower-http",
+      "version": "0.7.1",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "cors",
+        "limit",
+        "trace",
+        "tracing"
+      ]
+    },
+    {
+      "name": "tower-layer",
+      "version": "0.3.3",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "tower-service",
+      "version": "0.3.3",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "tracing",
+      "version": "0.1.44",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "attributes",
+        "default",
+        "std",
+        "tracing-attributes"
+      ]
+    },
+    {
+      "name": "tracing-attributes",
+      "version": "0.1.31",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "tracing-core",
+      "version": "0.1.36",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "once_cell",
+        "std"
+      ]
+    },
+    {
+      "name": "tracing-subscriber",
+      "version": "0.3.23",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "env-filter",
+        "fmt",
+        "matchers",
+        "once_cell",
+        "registry",
+        "sharded-slab",
+        "std",
+        "thread_local",
+        "tracing"
+      ]
+    },
+    {
+      "name": "tungstenite",
+      "version": "0.29.0",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "data-encoding",
+        "handshake",
+        "http",
+        "httparse",
+        "sha1"
+      ]
+    },
+    {
+      "name": "typenum",
+      "version": "1.20.1",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "const-generics"
+      ]
+    },
+    {
+      "name": "unicode-general-category",
+      "version": "1.1.0",
+      "license": "Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "unicode-ident",
+      "version": "1.0.27",
+      "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "unicode-normalization",
+      "version": "0.1.26",
+      "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "url",
+      "version": "2.5.9",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "name": "utf8_iter",
+      "version": "1.1.0",
+      "license": "Apache-2.0 OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "utf_types",
+      "version": "1.0.0",
+      "license": "Apache-2.0 OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "uuid",
+      "version": "1.29.3",
+      "license": "Apache-2.0 OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "default",
+        "rng",
+        "std",
+        "v4"
+      ]
+    },
+    {
+      "name": "vcpkg",
+      "version": "0.2.15",
+      "license": "MIT/Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "version_check",
+      "version": "0.9.5",
+      "license": "MIT/Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "walkdir",
+      "version": "2.5.1",
+      "license": "Unlicense/MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "winapi-util",
+      "version": "0.1.11",
+      "license": "Unlicense OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "windows-link",
+      "version": "0.2.1",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.61.2",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "Wdk",
+        "Wdk_Foundation",
+        "Wdk_Storage",
+        "Wdk_Storage_FileSystem",
+        "Wdk_System",
+        "Wdk_System_IO",
+        "Win32",
+        "Win32_Foundation",
+        "Win32_Networking",
+        "Win32_Networking_WinSock",
+        "Win32_Security",
+        "Win32_Security_Authorization",
+        "Win32_Storage",
+        "Win32_Storage_FileSystem",
+        "Win32_System",
+        "Win32_System_Console",
+        "Win32_System_Diagnostics",
+        "Win32_System_Diagnostics_Debug",
+        "Win32_System_IO",
+        "Win32_System_JobObjects",
+        "Win32_System_Pipes",
+        "Win32_System_SystemInformation",
+        "Win32_System_SystemServices",
+        "Win32_System_Threading",
+        "Win32_System_WindowsProgramming",
+        "default"
+      ]
+    },
+    {
+      "name": "winnow",
+      "version": "1.0.5",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "alloc",
+        "ascii",
+        "binary",
+        "default",
+        "parser",
+        "simd",
+        "std"
+      ]
+    },
+    {
+      "name": "writeable",
+      "version": "0.6.4",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "yoke",
+      "version": "0.8.4",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "derive",
+        "zerofrom"
+      ]
+    },
+    {
+      "name": "yoke-derive",
+      "version": "0.8.4",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "zerocopy",
+      "version": "0.8.66",
+      "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "simd"
+      ]
+    },
+    {
+      "name": "zerofrom",
+      "version": "0.1.8",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "derive"
+      ]
+    },
+    {
+      "name": "zerofrom-derive",
+      "version": "0.1.8",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "zerotrie",
+      "version": "0.2.5",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "yoke",
+        "zerofrom"
+      ]
+    },
+    {
+      "name": "zerovec",
+      "version": "0.11.9",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": [
+        "derive",
+        "yoke"
+      ]
+    },
+    {
+      "name": "zerovec-derive",
+      "version": "0.11.7",
+      "license": "Unicode-3.0",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    },
+    {
+      "name": "zmij",
+      "version": "1.0.23",
+      "license": "MIT",
+      "licenseFile": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "links": null,
+      "features": []
+    }
+  ]
+}

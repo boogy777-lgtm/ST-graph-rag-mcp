@@ -1,0 +1,338 @@
+{
+  "formatVersion": 1,
+  "scope": "R1 four-tool development artifact: fresh-process startup and resident-memory evidence; not a full-product benchmark or comparison with Bun/Trust",
+  "recordedAtUtc": "2026-12-07T05:36:57.891078+00:00",
+  "checkoutRevision": "2ae8e1ccd6dd5d81674c174d202a5c58458ae0fd",
+  "checkoutWorkingTree": "",
+  "artifactProvenance": "Artifact identity is the SHA256; checkout metadata is not an embedded-revision attestation. CI binds build and measurement in one job.",
+  "platform": {
+    "system": "Windows",
+    "release": "2025Server",
+    "machine": "AMD64"
+  },
+  "python": "3.12.10",
+  "artifact": {
+    "name": "st-graph-rag-mcp.exe",
+    "bytes": 7679488,
+    "sha256": "4d7fc0474f97bb82ec589b7c9b5a0ba53f0ec22bac9483df0b9c37cbfa325e71"
+  },
+  "fixtureSha256": {
+    "database-v5.json": "e1f495bd7e71c6a354b1feda926910fe7ccc730dc93b496327c7ff30ed9b66fe",
+    "seed.json": "77fb66cb9ee3bf2b629d57aef8367bb9f878615c5995c35dbaf6439209a8bea0",
+    "protocol.json": "6f06af09113a9dff5ecfb415b3e5d5a1f3876b73e0898881f28c94de8a5cc265"
+  },
+  "configuration": {
+    "samples": 5,
+    "perRequestAndShutdownTimeoutSeconds": 8.0
+  },
+  "method": {
+    "process": "A fresh process and newly restored seeded SQLite workspace for every sample; sequential samples, no warm-up discarded",
+    "runtime": "Server harness excludes Bun/Node from child PATH and points Trust to an absent executable",
+    "clock": "time.perf_counter; launch starts before subprocess creation and includes Python harness/stdio/reader overhead",
+    "initialize": "Elapsed from launch to receipt of the initialize response",
+    "queryReady": "Elapsed from launch to receipt of the first real seeded references response, validated against the captured contract",
+    "memory": "Read only after query timing stops; resident/working-set counters include shared pages and differ by OS. Peak is the OS-reported process high-water mark",
+    "cache": "OS executable/data caches are not flushed. Fresh process does not mean cold filesystem cache",
+    "summary": "Minimum, median and maximum of successful samples; no p95 or speedup inference from this small series"
+  },
+  "samples": [
+    {
+      "sample": 1,
+      "passed": true,
+      "pid": 8620,
+      "initializeResponse": {
+        "jsonrpc": "2.0",
+        "id": "initialize-old",
+        "result": {
+          "protocolVersion": "2024-11-05",
+          "capabilities": {
+            "resources": {},
+            "tools": {}
+          },
+          "serverInfo": {
+            "name": "st-only-mcp-server",
+            "version": "3.0.0-rc.1"
+          }
+        }
+      },
+      "launchToInitializeMs": 19.44620000000441,
+      "queryResponse": {
+        "jsonrpc": "2.0",
+        "id": "references-valid",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"entityName\":\"FB_Pump\",\"entityId\":\"pou-pump\",\"referenceCount\":3,\"references\":[{\"type\":\"CALLS\",\"file\":\"FB_Pump.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"PRG_Main.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"FC_Helper.st\",\"line\":5}]}"
+            }
+          ]
+        }
+      },
+      "launchToQueryReadyMs": 24.20110000002751,
+      "firstQueryRoundTripMs": 4.694600000050286,
+      "memoryAfterQuery": {
+        "residentBytes": 7766016,
+        "peakResidentBytes": 7766016,
+        "privateCommitBytes": 1650688,
+        "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+      },
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "shutdownMs": 3.4792000000152257,
+      "discoveryFilesRemoved": true,
+      "stderrTail": "Rust R1 development slice: 4 implemented tools; dashboard http://127.0.0.1:61131\n",
+      "processReaped": true
+    },
+    {
+      "sample": 2,
+      "passed": true,
+      "pid": 9928,
+      "initializeResponse": {
+        "jsonrpc": "2.0",
+        "id": "initialize-old",
+        "result": {
+          "protocolVersion": "2024-11-05",
+          "capabilities": {
+            "resources": {},
+            "tools": {}
+          },
+          "serverInfo": {
+            "name": "st-only-mcp-server",
+            "version": "3.0.0-rc.1"
+          }
+        }
+      },
+      "launchToInitializeMs": 19.86379999999599,
+      "queryResponse": {
+        "jsonrpc": "2.0",
+        "id": "references-valid",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"entityName\":\"FB_Pump\",\"entityId\":\"pou-pump\",\"referenceCount\":3,\"references\":[{\"type\":\"CALLS\",\"file\":\"FB_Pump.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"PRG_Main.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"FC_Helper.st\",\"line\":5}]}"
+            }
+          ]
+        }
+      },
+      "launchToQueryReadyMs": 24.55570000000762,
+      "firstQueryRoundTripMs": 4.618699999980436,
+      "memoryAfterQuery": {
+        "residentBytes": 7798784,
+        "peakResidentBytes": 7798784,
+        "privateCommitBytes": 1695744,
+        "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+      },
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "shutdownMs": 3.357499999992797,
+      "discoveryFilesRemoved": true,
+      "stderrTail": "Rust R1 development slice: 4 implemented tools; dashboard http://127.0.0.1:61131\n",
+      "processReaped": true
+    },
+    {
+      "sample": 3,
+      "passed": true,
+      "pid": 1200,
+      "initializeResponse": {
+        "jsonrpc": "2.0",
+        "id": "initialize-old",
+        "result": {
+          "protocolVersion": "2024-11-05",
+          "capabilities": {
+            "resources": {},
+            "tools": {}
+          },
+          "serverInfo": {
+            "name": "st-only-mcp-server",
+            "version": "3.0.0-rc.1"
+          }
+        }
+      },
+      "launchToInitializeMs": 20.669499999996788,
+      "queryResponse": {
+        "jsonrpc": "2.0",
+        "id": "references-valid",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"entityName\":\"FB_Pump\",\"entityId\":\"pou-pump\",\"referenceCount\":3,\"references\":[{\"type\":\"CALLS\",\"file\":\"FB_Pump.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"PRG_Main.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"FC_Helper.st\",\"line\":5}]}"
+            }
+          ]
+        }
+      },
+      "launchToQueryReadyMs": 25.16609999997854,
+      "firstQueryRoundTripMs": 4.441799999995055,
+      "memoryAfterQuery": {
+        "residentBytes": 7761920,
+        "peakResidentBytes": 7761920,
+        "privateCommitBytes": 1662976,
+        "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+      },
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "shutdownMs": 3.500700000017787,
+      "discoveryFilesRemoved": true,
+      "stderrTail": "Rust R1 development slice: 4 implemented tools; dashboard http://127.0.0.1:61131\n",
+      "processReaped": true
+    },
+    {
+      "sample": 4,
+      "passed": true,
+      "pid": 7420,
+      "initializeResponse": {
+        "jsonrpc": "2.0",
+        "id": "initialize-old",
+        "result": {
+          "protocolVersion": "2024-11-05",
+          "capabilities": {
+            "resources": {},
+            "tools": {}
+          },
+          "serverInfo": {
+            "name": "st-only-mcp-server",
+            "version": "3.0.0-rc.1"
+          }
+        }
+      },
+      "launchToInitializeMs": 19.44789999998875,
+      "queryResponse": {
+        "jsonrpc": "2.0",
+        "id": "references-valid",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"entityName\":\"FB_Pump\",\"entityId\":\"pou-pump\",\"referenceCount\":3,\"references\":[{\"type\":\"CALLS\",\"file\":\"FB_Pump.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"PRG_Main.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"FC_Helper.st\",\"line\":5}]}"
+            }
+          ]
+        }
+      },
+      "launchToQueryReadyMs": 24.102699999957622,
+      "firstQueryRoundTripMs": 4.598799999996572,
+      "memoryAfterQuery": {
+        "residentBytes": 7770112,
+        "peakResidentBytes": 7770112,
+        "privateCommitBytes": 1650688,
+        "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+      },
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "shutdownMs": 3.42569999997977,
+      "discoveryFilesRemoved": true,
+      "stderrTail": "Rust R1 development slice: 4 implemented tools; dashboard http://127.0.0.1:61131\n",
+      "processReaped": true
+    },
+    {
+      "sample": 5,
+      "passed": true,
+      "pid": 5832,
+      "initializeResponse": {
+        "jsonrpc": "2.0",
+        "id": "initialize-old",
+        "result": {
+          "protocolVersion": "2024-11-05",
+          "capabilities": {
+            "resources": {},
+            "tools": {}
+          },
+          "serverInfo": {
+            "name": "st-only-mcp-server",
+            "version": "3.0.0-rc.1"
+          }
+        }
+      },
+      "launchToInitializeMs": 20.98879999999781,
+      "queryResponse": {
+        "jsonrpc": "2.0",
+        "id": "references-valid",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"entityName\":\"FB_Pump\",\"entityId\":\"pou-pump\",\"referenceCount\":3,\"references\":[{\"type\":\"CALLS\",\"file\":\"FB_Pump.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"PRG_Main.st\",\"line\":5},{\"type\":\"CALLS\",\"file\":\"FC_Helper.st\",\"line\":5}]}"
+            }
+          ]
+        }
+      },
+      "launchToQueryReadyMs": 26.476099999968028,
+      "firstQueryRoundTripMs": 5.433299999992869,
+      "memoryAfterQuery": {
+        "residentBytes": 7806976,
+        "peakResidentBytes": 7806976,
+        "privateCommitBytes": 1695744,
+        "source": "Windows GetProcessMemoryInfo WorkingSetSize and PeakWorkingSetSize after the first query"
+      },
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "shutdownMs": 3.332199999988461,
+      "discoveryFilesRemoved": true,
+      "stderrTail": "Rust R1 development slice: 4 implemented tools; dashboard http://127.0.0.1:61131\n",
+      "processReaped": true
+    }
+  ],
+  "emergencyReapAttemptPids": [],
+  "emergencyReapedPids": [],
+  "cleanupErrors": [],
+  "artifactUnchangedDuringMeasurement": true,
+  "successfulSamples": 5,
+  "summary": {
+    "launchToInitializeMs": {
+      "count": 5,
+      "minimum": 19.44620000000441,
+      "median": 19.86379999999599,
+      "maximum": 20.98879999999781
+    },
+    "launchToQueryReadyMs": {
+      "count": 5,
+      "minimum": 24.102699999957622,
+      "median": 24.55570000000762,
+      "maximum": 26.476099999968028
+    },
+    "firstQueryRoundTripMs": {
+      "count": 5,
+      "minimum": 4.441799999995055,
+      "median": 4.618699999980436,
+      "maximum": 5.433299999992869
+    },
+    "shutdownMs": {
+      "count": 5,
+      "minimum": 3.332199999988461,
+      "median": 3.42569999997977,
+      "maximum": 3.500700000017787
+    },
+    "residentAfterQueryBytes": {
+      "count": 5,
+      "minimum": 7761920,
+      "median": 7770112,
+      "maximum": 7806976
+    }
+  },
+  "passed": true
+}
