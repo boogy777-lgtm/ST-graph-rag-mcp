@@ -1,6 +1,16 @@
 # Native migration evidence
 
-Evidence is tied to the source revision, executable hash, harness and platform recorded in each file. A successful old report does not verify subsequent fixes. The native backend has been implemented and the Bun runtime sources/dependencies removed; final Windows/Linux acceptance of the integrated cutover revision is tracked separately.
+Evidence is tied to the source revision, executable hash, harness and platform recorded in each file. A successful old report does not verify subsequent fixes. The native backend is implemented, Bun runtime sources/dependencies are removed, and the complete Windows/Linux artifact gates passed for the coordinated candidate. Working-installation cutover and tagged release publication are separate actions.
+
+## Accepted native product
+
+[CI 47857442835](ci-47857442835/README.md) completed successfully on both Windows and Linux for head `6ba9991`. Each platform passed 634 product checks, 28 upgrade/rollback checks, nine paired comparisons, 18 native browser cases, 595 extracted-product checks, sibling Trust discovery and the negative cleanup gate. All six reset→unchanged reindex assertions pass in both the ordinary and extracted product runs. Exact source merge, binaries, UI and ZIP hashes are preserved in the linked raw reports.
+
+The [performance review](performance-review.md) retains substantial export regressions on both platforms and the additional Windows regressions. Metadata savings use the documented tokenizer proxy. The old Windows child-PID observation below remains unexplained and unreproduced in the complete diagnostic run; no assertion was filtered or disabled to obtain green.
+
+## Parallel acceptance follow-up
+
+[CI #64](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47861612426) passed on both platforms for exact source `3a0ffdd44b5d1654cd9435158168f98f02f2e85b`. It retains strict path suffix comparisons, restores two independent HTTP/WS regressions, adds native startup error context and partial-publication recovery coverage, and orders discovery-file observation after the native startup banner. Linux/Windows passed 180/183 Cargo tests, 634 product checks, 28 upgrade checks, nine paired comparisons, 18 browser cases and 595 extracted-product checks. [PR8](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/pull/8) records exact artifact hashes, raw evidence links and the separate same-run performance review. Neither this run nor a later integration relabels the checked-in `6ba9991` evidence.
 
 ## Windows and Linux acceptance at aa9d7b1
 
@@ -18,9 +28,9 @@ Evidence is tied to the source revision, executable hash, harness and platform r
 
 The recorded executable implementation is subsequently retained in the integrated branch. A final acceptance follow-up keeps the exact raw path suffix when normalizing Windows roots, restores two unique HTTP regressions after integration, and includes the new outer-cleanup failure gate. Its exact-head CI is separate from the successful aa9d7b1 run; the earlier reports are not relabelled.
 
-CI #61 subsequently passed on Ubuntu but Windows encountered an access error during startup of one shutdown scenario. The [continuation report](continuation/README.md#ci-61-windows-startup-failure-and-observer-correction) retains that failure, the CI #63 control that disproved the first delete-sharing design, and the replacement readiness-ordered observer. It also covers native startup context and partial-publication recovery. The complete Windows run must pass after that correction before the new artifact receives acceptance.
+CI #61 subsequently passed on Ubuntu but Windows encountered an access error during startup of one shutdown scenario. The [continuation report](continuation/README.md#ci-61-windows-startup-failure-and-observer-correction) retains that failure, the CI #63 control that disproved the first delete-sharing design, and the replacement readiness-ordered observer. It also covers native startup context and partial-publication recovery. The corrected head `3a0ffdd` subsequently passed the complete Windows/Linux CI #64 described above; this does not change the recorded outcomes or hashes of CI #61 and #63.
 
-## Coordinated candidate
+## Earlier coordinated candidate
 
 The histories of PR #6 and PR #7 are preserved in candidate `352c9ed`. [CI 47851577622 and its checked-in raw reports](ci-47851577622/README.md) establish complete Linux acceptance (628 product checks, 18 browser cases, 589 extracted-product checks plus sibling Trust and the cleanup-failure regression). Windows passed all Cargo/real-Trust tests, 628 product checks and 28 upgrade checks, then failed the paired benchmark's cold-child assertion. Its downstream browser/archive gates did not run. The old benchmark lost the runtime/pair/process identity on failure; a diagnostic follow-up retains those observations and partial JSON without weakening the assertion. This checkpoint does not establish complete Windows acceptance.
 

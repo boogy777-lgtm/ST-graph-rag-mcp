@@ -24,11 +24,26 @@ Rust не вызывает Bun, TypeScript или Node для выполнени
 
 `scripts/verify-rust-upgrade.py` создаёт БД настоящим Bun, закрывает всех владельцев, выполняет SQLite backup, открывает прежнюю БД Rust и проверяет query/no-op/change/delete/export. Затем восстанавливает backup и исходники, запускает прежний Bun и сравнивает запросы и полный восстановленный снимок. Старая программа не используется как fallback Rust.
 
-Статус широкой матрицы определяется отчётами конкретного revision и OS. На объединённом head `352c9ed` [CI 47851577622](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47851577622) полностью прошёл на Linux: 177 Rust tests и два отдельно выполненных real-Trust теста, 35 UI unit tests, 18 browser cases, 628 проверок продукта, 28 upgrade/rollback проверок, девять paired semantic comparisons и 589 проверок распакованного архива. Подтверждены sibling Trust, освобождение handles и отказ verifier при поздней ошибке cleanup.
+Полная платформенная приёмка объединённого head `6ba9991` завершена в [CI 47857442835](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47857442835). GitHub собрал clean synthetic merge `216db8cc69c0814df0c6ca13253498b039015356` с тем же source tree. [Индекс приёмки](evidence/rust-complete/ci-47857442835/README.md) сохраняет реальные hashes, raw reports и ссылки на проверенные архивы.
 
-Windows того же дерева прошёл 180 Rust tests, один платформенный real-Trust тест, UI, 628 проверок продукта и 28 upgrade/rollback проверок. Затем paired benchmark обнаружил непустой список дочерних PID после cold no-op. Старый отчёт не сохранил runtime/pair/image/creation time и не позволяет установить причину; следующие Windows gates были пропущены после ошибки. Новый diagnostic harness сохраняет этот контекст и partial failure evidence, сохраняя строгую проверку. Полный Windows run остаётся обязательным до переключения. [Точные manifests, raw reports и исходный failure](evidence/rust-complete/ci-47851577622/README.md).
+| Проверка | Linux x64 | Windows x64 |
+|---|---:|---:|
+| Cargo workspace | 177 passed | 180 passed |
+| Отдельные real Trust tests | 2 passed | 1 passed |
+| UI unit / assertions | 35 / 116 | 35 / 116 |
+| Product с Bun baseline | 634 passed, 0 failed | 634 passed, 0 failed |
+| Existing DB upgrade / backup rollback | 28 passed | 28 passed |
+| Paired full/edit/delete comparisons | 9/9 | 9/9 |
+| Native browser | 18 passed | 18 passed |
+| Extracted product | 595 passed, 0 failed | 595 passed, 0 failed |
 
-Дополнен внешний сценарий `reset_graph(force=true) → index` на неизменённых исходниках: он проверяет очистку всех девяти таблиц, повторное индексирование без skip, восстановление semantic rows и закрытие нового Trust child. Узкий локальный запуск прошёл 96 проверок на уже собранном Linux executable `36ad853`; следующие product/archive CI runs выполняют этот сценарий на своей точной сборке. Старые reports не получают его покрытие задним числом.
+Обе ОС прошли framing, shutdown, store-cost, native imports, поиск sibling Trust, освобождение executable handles и проверку отказа при поздней ошибке cleanup. Все шесть `real-reset/*` assertions прошли в основном product и в распакованном архиве: после `reset_graph(force=true)` обычная индексация неизменённых bytes восстанавливает все semantic rows без ошибочного skip.
+
+Предыдущий Windows benchmark `352c9ed` остановился на неизвестном child PID. Его исходный отчёт не позволял определить процесс; причина остаётся недоказанной. Новый harness сохраняет identity и partial failure evidence, сохраняя прежний строгий verdict. В полном успешном запуске все шесть samples каждой ОС имеют пустые child lists до и после cold no-op. Старый failure не скрыт и не объявлен исправленным runtime-дефектом.
+
+Дополнение [PR8](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/pull/8) отдельно прошло [CI №64](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47861612426) на точном head `3a0ffdd`: 180/183 Cargo tests и те же 634 product / 595 extracted-product checks на Linux/Windows. Оно сохраняет дополнительные HTTP/WS regressions, проверяет восстановление port file при ошибке URL publication, добавляет контекст startup errors и наблюдает discovery только после startup banner. Его artifacts и измерения перечислены отдельно; таблицы этого отчёта сохраняют привязку к `6ba9991`. История Windows startup failure и опровергнутой первой коррекции остаётся в [continuation evidence](evidence/rust-complete/continuation/README.md).
+
+Эти доказательства относятся к указанным artifacts и corpus. Последующие документационные commits не переименовывают прежние бинарники. Слияние исходников и готовность поставки не означают, что рабочий OpenCode пользователя уже переключён или опубликован tag/release; порядок установки и проверенного возврата описан в cutover guide.
 
 ## Контракт и известные границы анализа
 
@@ -40,9 +55,21 @@ Windows того же дерева прошёл 180 Rust tests, один пла�
 
 ## Размер и производительность
 
-Linux artifact CI 47851577622 занимает **11 890 808 байт** (11,34 MiB) против 110 561 456 байт (105,44 MiB) Bun baseline. Startup median — **2,239 против 65,616 мс**, application RSS после полной индексации — **13,777 против 69,551 MiB**. Отдельный Trust занимает 6 257 176 байт и измеряется отдельно от приложения. Это один трёхфайловый корпус на CI runner, не промышленный benchmark.
+Измерения [CI 47857442835](evidence/rust-complete/ci-47857442835/README.md) сравнивают отдельные Bun/Rust executable на одной машине внутри каждой платформы, с одинаковым pinned Trust и трёхфайловым ST corpus.
 
-Экспорт медленнее: first-export median **3,988 против 2,151 мс**, incremental median/p95 — **2,054/2,284 против 0,559/0,745 мс**. Сохраняются staged publication, ownership/source checks и recovery. Предыдущий CI показал ещё большие задержки; его raw samples не исключены из [разбора регрессий](evidence/rust-complete/performance-review.md). Новый запуск не доказывает исчезновение прежних хвостов. Windows timing report этого checkpoint отсутствует из-за описанного выше failure, поэтому Linux результаты на Windows не переносятся.
+| Метрика, Rust / Bun | Linux | Windows |
+|---|---:|---:|
+| Application, MiB | 11,34 / 105,44 | 12,98 / 111,32 |
+| Application RSS / working set, median MiB | 13,727 / 69,621 | 10,184 / 49,438 |
+| Startup median, мс | 3,028 / 71,680 | 17,634 / 106,911 |
+| Full index median, мс | 186,757 / 252,161 | 261,005 / 292,596 |
+| First export median, мс | 7,148 / 2,317 | 93,247 / 5,434 |
+| Incremental export median, мс | 3,848 / 0,556 | 41,527 / 1,634 |
+| Incremental export p95, мс | 4,285 / 0,738 | 46,423 / 2,316 |
+
+Trust измеряется отдельно от приложения. Linux использует VmRSS, Windows — WorkingSetSize; между ОС эти величины не объединяются. Source/Trust revisions, binary/UI hashes и raw samples сохранены в manifests и paired reports.
+
+**Общего ускорения всех операций нет.** Экспорт существенно медленнее; на Windows также выросли warm no-op, edit, delete и references median. [Разбор производительности](evidence/rust-complete/performance-review.md) перечисляет все ухудшения свыше 10%, абсолютные значения, исходные и повторные серии. В новой Linux-серии сохранён export maximum 315,877 мс, не видимый в p95. Гарантии ownership/source checks и recoverable staged publication сохранены. Это принятая стоимость текущей реализации, а не утверждение об исчезновении хвостов или о промышленном SLA.
 
 ## Экономия метаданных для code mode
 

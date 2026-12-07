@@ -1,5 +1,7 @@
 # Переход на нативную Rust-поставку
 
+Продуктовая приёмка Rust завершена на Windows и Linux в [CI 47857442835](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47857442835). В исходниках и поставке отсутствует Bun backend. Этот runbook описывает отдельное переключение рабочей установки; прошедший CI сам по себе его не выполняет.
+
 ## Состав поставки
 
 Архивы `st-graph-rag-mcp-<version>-linux-x64.zip` и `st-graph-rag-mcp-<version>-win-x64.zip` содержат готовый сервер и анализатор Trust. Для запуска архива не нужны Bun, Node.js, Python, Cargo или установленный SQLite. Dashboard встроен в сервер; его отдельная сборка на машине пользователя не требуется.

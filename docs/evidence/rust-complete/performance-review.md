@@ -88,3 +88,72 @@ The coordinated candidate is branch head `352c9edaa0b96fcca82e6258a87714de6f6d24
 The greater-than-10% regressions in this run are exports: first export is 85.43% slower (+1.837 ms), incremental median is 267.71% slower (+1.496 ms), and incremental p95 is 206.47% slower (+1.539 ms). The native incremental medians in the three pairs are 2.037, 2.047 and 2.117 ms; the largest observation is 12.479 ms with server duration 12 ms. Query medians and p95 improve on this corpus; warm no-op is 5.05% slower.
 
 The newer export values do not erase the earlier CI values or its 419.919 ms tail. The same publication/recovery guarantees and their extra I/O work remain. The review accepts the documented export cost and preserves every raw run; it does not claim uniform speedup or a bound on future tails. First-export values still have only three observations per runtime. Linux and Windows reports use different runners and are evaluated within each platform, never pooled into one latency distribution.
+
+## Complete platform acceptance: CI 47857442835
+
+This separate run tests head `6ba9991` through clean synthetic merge `216db8cc69c0814df0c6ca13253498b039015356`. Both [Linux](ci-47857442835/linux/paired-benchmark.json) and [Windows](ci-47857442835/windows/paired-benchmark.json) finish with `passed:true`, `incomplete:false`, six completed samples and nine semantic comparisons. Each platform has its own runner, binaries and measurements. Values are not pooled across platforms or previous runs.
+
+### Linux
+
+| Measure | Bun | Rust |
+|---|---:|---:|
+| Application bytes | 110,561,456 | 11,890,808 |
+| Application RSS after full index, median MiB | 69.621 | 13.727 |
+| Separate Trust RSS, median MiB | 9.039 | 9.211 |
+| Startup median / p95, ms | 71.680 / 75.882 | 3.028 / 3.623 |
+| Full index median, ms | 252.161 | 186.757 |
+| Warm no-op median, ms | 0.852 | 0.859 |
+| One-file edit median, ms | 53.830 | 54.605 |
+| Delete median, ms | 2.397 | 2.169 |
+| Cold no-op median, ms | 9.126 | 3.532 |
+| First export median, ms | 2.317 | 7.148 |
+| Search median / p95, ms | 0.453 / 0.690 | 0.192 / 0.381 |
+| References median / p95, ms | 0.345 / 0.617 | 0.182 / 0.331 |
+| Graph median / p95, ms | 0.334 / 0.597 | 0.261 / 0.422 |
+| Incremental export median / p95, ms | 0.556 / 0.738 | 3.848 / 4.285 |
+
+Only export regressions exceed 10% in this Linux series: first export +208.45% (+4.831 ms), incremental median +591.66% (+3.292 ms), and incremental p95 +480.73% (+3.548 ms). Native incremental medians are 3.726, 3.941 and 3.908 ms in the three pairs. A **315.877 ms maximum** has server duration **315 ms**; Bun's maximum is 0.970 ms. The p95 does not display that large tail, which remains in the raw samples. Neither this run nor the earlier CI run determines a specific sync call's latency.
+
+### Windows
+
+Windows `residentBytes` is `GetProcessMemoryInfo.WorkingSetSize`; Linux uses VmRSS. The memory figures below are compared only within Windows.
+
+| Measure | Bun | Rust |
+|---|---:|---:|
+| Application bytes | 116,722,688 | 13,615,616 |
+| Application working set after full index, median MiB | 49.438 | 10.184 |
+| Separate Trust working set, median MiB | 6.875 | 6.852 |
+| Application private commit after full index, median MiB | 119.117 | 3.227 |
+| Startup median / p95, ms | 106.911 / 109.050 | 17.634 / 19.944 |
+| Full index median, ms | 292.596 | 261.005 |
+| Warm no-op median, ms | 1.617 | 2.231 |
+| One-file edit median, ms | 56.337 | 64.419 |
+| Delete median, ms | 4.130 | 5.569 |
+| Cold no-op median, ms | 13.885 | 6.559 |
+| First export median, ms | 5.434 | 93.247 |
+| Search median / p95, ms | 0.811 / 0.958 | 0.620 / 0.709 |
+| References median / p95, ms | 0.524 / 0.848 | 0.599 / 0.685 |
+| Graph median / p95, ms | 0.709 / 1.037 | 0.743 / 0.806 |
+| Incremental export median / p95, ms | 1.634 / 2.316 | 41.527 / 46.423 |
+
+All Windows regressions above the plan's 10% review threshold are retained:
+
+| Measure | Relative increase | Absolute increase, ms |
+|---|---:|---:|
+| Warm no-op median | 38.01% | 0.615 |
+| One-file edit median | 14.35% | 8.082 |
+| Delete median | 34.85% | 1.439 |
+| References median | 14.30% | 0.075 |
+| First export median | 1615.98% | 87.813 |
+| Incremental export median | 2441.18% | 39.893 |
+| Incremental export p95 | 1904.64% | 44.108 |
+
+The native first exports are 95.289, 93.073 and 93.247 ms; both runtimes write four Markdown pages. Native incremental medians by pair are 40.797, 43.015 and 40.332 ms, against Bun 1.584, 1.587 and 1.958 ms. The native maximum is 49.649 ms, with server duration 49 ms. This is a persistent difference across pairs, not one outlier. The Windows code paths make 22 explicit file sync calls in this first batch and 10 for unchanged incremental export; the Unix directory syncs are not executed. These remain code-derived counts, not a syscall timing profile.
+
+### Review disposition and remaining limits
+
+The migration retains the accepted ownership, source-snapshot, staged intent and recovery guarantees despite the measured export cost. The plan requires review of regressions above 10%, not universal speedup; these observations have been reviewed and accepted as documented costs of the current native implementation. Other Windows differences are also retained. Their exact causes have not been profiled, so they are not attributed to an allocator, SQLite setting or scheduler. No checks, graph facts, diagnostics, publication barriers or result completeness were removed to improve timing.
+
+Application size, memory and startup improve substantially in both measured platform corpora. This is not a general operation-latency, p95 or industrial-project SLA claim. Index phases have only three observations per runtime; query/incremental distributions contain 60 each. Future performance work must preserve the same functional and crash/recovery checks and report disk/OS context.
+
+All six paired samples on both platforms preserve empty child lists before and after cold no-op, along with unchanged data_version and WAL hashes. The earlier Windows child observation remains unexplained and is not relabelled as a fixed runtime bug. Its failed report and the later strict diagnostic run are retained separately.

@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running tests\indexing_real_trust.rs (target\x86_64-pc-windows-msvc\debug\build\stgraph-app/00c1db6f6354a887\out\indexing_real_trust-00c1db6f6354a887.exe)
+
+running 1 test
+test real_trust_indexes_utf16_incremental_edits_rename_delete_and_relinks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+

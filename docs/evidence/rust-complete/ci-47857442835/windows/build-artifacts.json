@@ -1,0 +1,55 @@
+{
+  "formatVersion": 1,
+  "version": "3.0.0-rc.1",
+  "target": "x86_64-pc-windows-msvc",
+  "profile": "release",
+  "source": {
+    "revision": "216db8cc69c0814df0c6ca13253498b039015356",
+    "dirty": false,
+    "cargoLockSha256": "cd1fae59f138d53d9ebe7a282f5dbf7fb55514ee841ba8cab25c893186b2a69c"
+  },
+  "trust": {
+    "revision": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "gitlink": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "dirty": false,
+    "cargoLockSha256": "d8a19c2928c310e70a656db7a031cecab3c1301ed8f71cc2f0f66eb6e8473e7b"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.1\nLLVM version: 23.1.5",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "bunBuildOnly": null,
+    "rustToolchainSha256": "b617ab42a04065e0b5a6a4d48ee30f059cb25b4e1d743697baf74f0ffefc27bf"
+  },
+  "application": {
+    "path": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\st-graph-rag-mcp.exe",
+    "name": "st-graph-rag-mcp.exe",
+    "bytes": 13615616,
+    "sha256": "da44af7efb206b395c5d4f33b0c6318db9bc1f08aceb69c75392fbe275fb95c3"
+  },
+  "trustLsp": {
+    "path": "D:\\a\\ST-graph-rag-mcp\\ST-graph-rag-mcp\\bin\\trust-lsp.exe",
+    "name": "trust-lsp.exe",
+    "bytes": 5899264,
+    "sha256": "be8c37ba8478d075116a9bb850ca2166941bcfe755af2c6c254e64a60eedc605"
+  },
+  "ui": {
+    "lockSha256": "b3543daae54c93444bee9aea2c351634ad0bc6ef211a8740ba67e9b98a527ee6",
+    "assets": [
+      {
+        "path": "assets/index-BisbS-nE.css",
+        "bytes": 51983,
+        "sha256": "2b8618e40ab07d2866554a35b0e728ccc551299c9c68db6e48f134a6a81bbf2b"
+      },
+      {
+        "path": "assets/index-BWC90gOI.js",
+        "bytes": 468565,
+        "sha256": "b2533d3cc32e6d6530d6428b483b30fceedf30efae018ff6b60c7dab2709ccec"
+      },
+      {
+        "path": "index.html",
+        "bytes": 515,
+        "sha256": "25832b214e942fb4d4f16297245beb36a3f22b0e358b9c1e63c7eb01c9c4006d"
+      }
+    ]
+  }
+}

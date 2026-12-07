@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests/indexing_real_trust.rs (target/x86_64-unknown-linux-gnu/debug/build/stgraph-app/d05ab2f2e60a90e5/out/indexing_real_trust-d05ab2f2e60a90e5)
+
+running 2 tests
+test real_trust_keeps_logical_workspace_aliases_in_definitions_and_call_targets ... ok
+test real_trust_indexes_utf16_incremental_edits_rename_delete_and_relinks ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
