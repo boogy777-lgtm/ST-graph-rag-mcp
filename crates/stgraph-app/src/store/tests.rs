@@ -3,6 +3,103 @@ use std::time::Duration;
 
 use super::*;
 
+fn publication_for_cancel(hash: &str) -> FilePublication {
+    FilePublication {
+        file: FileRow {
+            path: "/w/cancel.st".to_owned(),
+            hash: hash.to_owned(),
+            index_version: 1,
+            ..FileRow::default()
+        },
+        pous: vec![PouRow {
+            id: "cancel-pou".to_owned(),
+            name: "Main".to_owned(),
+            file_path: "/w/cancel.st".to_owned(),
+            pou_type: "PROGRAM".to_owned(),
+            start_line: 1,
+            ..PouRow::default()
+        }],
+        diagnostics: vec![DiagnosticRow {
+            id: "cancel-diag".to_owned(),
+            file_path: "/w/cancel.st".to_owned(),
+            message: hash.to_owned(),
+            line: 1,
+            ..DiagnosticRow::default()
+        }],
+        ..FilePublication::default()
+    }
+}
+
+#[tokio::test]
+async fn cancellation_inside_file_publication_rolls_back_with_a_clean_connection() {
+    let directory = tempfile::tempdir().unwrap();
+    let owner = DbOwner::open(directory.path().join("publication-cancel.db"), 4)
+        .await
+        .unwrap();
+    let db = owner.handle();
+    db.publish_file(publication_for_cancel("before"), CancellationToken::new())
+        .await
+        .unwrap();
+    let before = db.snapshot(CancellationToken::new()).await.unwrap();
+    let cancellation = CancellationToken::new();
+    let cancel_from_update = cancellation.clone();
+    let result = enqueue(&db, cancellation, move |state, control| {
+        state.connection.update_hook(Some(
+            move |_: rusqlite::hooks::Action, _: &str, table: &str, _: i64| {
+                if table == "st_pous" {
+                    cancel_from_update.cancel();
+                }
+            },
+        ))?;
+        let result = super::write::publish_file(state, publication_for_cancel("after"), control);
+        state
+            .connection
+            .update_hook(None::<fn(rusqlite::hooks::Action, &str, &str, i64)>)?;
+        result.map(|_| ())
+    })
+    .await
+    .await
+    .unwrap();
+    assert!(matches!(result, Err(StoreError::Cancelled)));
+    assert_eq!(db.snapshot(CancellationToken::new()).await.unwrap(), before);
+    db.publish_file(
+        publication_for_cancel("recovered"),
+        CancellationToken::new(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        db.files(CancellationToken::new()).await.unwrap()[0].hash,
+        "recovered"
+    );
+    owner.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn dropped_file_publication_reply_finishes_the_admitted_transaction() {
+    let directory = tempfile::tempdir().unwrap();
+    let owner = DbOwner::open(directory.path().join("publication-detached.db"), 4)
+        .await
+        .unwrap();
+    let db = owner.handle();
+    let (reply, result) = oneshot::channel();
+    db.sender
+        .send(Command::PublishFile(
+            publication_for_cancel("detached"),
+            Job {
+                token: CancellationToken::new(),
+                reply,
+            },
+        ))
+        .await
+        .unwrap();
+    drop(result);
+    let snapshot = db.snapshot(CancellationToken::new()).await.unwrap();
+    assert_eq!(snapshot.files[0].hash, "detached");
+    assert_eq!(snapshot.diagnostics[0].message, "detached");
+    owner.shutdown().await.unwrap();
+}
+
 type TestOperation = Box<dyn FnOnce(&mut DbState, &JobControl) -> StoreResult<()> + Send>;
 
 pub(super) struct TestCommand {

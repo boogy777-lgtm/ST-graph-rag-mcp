@@ -142,6 +142,7 @@ pub(super) fn reset(state: &mut DbState, control: &JobControl) -> StoreResult<Re
         control.check()?;
         transaction.execute(sql, [])?;
     }
+    super::write::bump_revision(&transaction)?;
     control.check()?;
     transaction.commit()?;
     Ok(ResetCounts {

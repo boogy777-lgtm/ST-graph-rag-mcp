@@ -46,7 +46,7 @@ pub struct CallHierarchy {
     pub outgoing: Vec<CallLocation>,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Deserialize, Serialize)]
 pub struct FileRow {
     pub path: String,
     pub hash: String,
