@@ -1,0 +1,5 @@
+   Compiling stgraph-app v3.0.0-rc.1 (/workspace/scratch/96795b5b182d/ST-graph-rag-mcp/crates/stgraph-app)
+   Compiling stgraph-core v3.0.0-rc.1 (/workspace/scratch/96795b5b182d/ST-graph-rag-mcp/crates/stgraph-core)
+    Finished `release` profile [optimized] target(s) in 1m 49s
+   Compiling stgraph-app v3.0.0-rc.1 (/workspace/scratch/96795b5b182d/ST-graph-rag-mcp/crates/stgraph-app)
+    Finished `release` profile [optimized] target(s) in 1m 12s

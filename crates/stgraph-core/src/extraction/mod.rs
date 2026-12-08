@@ -95,17 +95,18 @@ pub fn extract_file(file_path: String, source: SourceSnapshot, symbols: &[Symbol
         let pou = &facts.pous[*index];
         for group in groups {
             for variable in group.variables {
+                let target_name = named_type(&variable.var_type);
                 facts.variables.push(VariableDeclaration {
                     id: EntityId(format!("st:var:{}:{}", pou.id, variable.name)),
                     pou_id: pou.id.clone(),
                     name: variable.name,
                     direction: group.direction,
-                    var_type: variable.var_type.clone(),
+                    var_type: variable.var_type,
                     default_value: None,
                     start_line: Some(variable.line),
                     end_line: None,
                 });
-                if let Some(target_name) = named_type(&variable.var_type) {
+                if let Some(target_name) = target_name {
                     let id = EntityId(format!(
                         "st:rel:uses-type:{}:{}",
                         pou.id,

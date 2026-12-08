@@ -1,0 +1,25 @@
+   Compiling adler2 v2.0.1
+   Compiling scopeguard v1.2.0
+   Compiling gimli v0.34.0
+   Compiling parking_lot_core v0.9.12
+   Compiling miniz_oxide v0.9.1
+   Compiling lock_api v0.4.14
+   Compiling object v0.40.0
+   Compiling anstyle v1.0.15
+   Compiling rustc-demangle v0.1.28
+   Compiling clap_lex v1.1.2
+   Compiling stgraph-app v3.0.0-rc.1 (/workspace/scratch/96795b5b182d/baseline/crates/stgraph-app)
+   Compiling clap_builder v4.6.10
+   Compiling parking_lot v0.12.5
+   Compiling stgraph-core v3.0.0-rc.1 (/workspace/scratch/96795b5b182d/baseline/crates/stgraph-core)
+   Compiling addr2line v0.27.1
+   Compiling rustc-hash v1.1.0
+   Compiling mintex v0.1.4
+   Compiling thousands v0.2.0
+   Compiling clap v4.6.10
+   Compiling tower-http v0.7.1
+   Compiling backtrace v0.3.77
+   Compiling dhat v0.3.3
+    Finished `release` profile [optimized] target(s) in 1m 17s
+   Compiling stgraph-app v3.0.0-rc.1 (/workspace/scratch/96795b5b182d/baseline/crates/stgraph-app)
+    Finished `release` profile [optimized] target(s) in 1m 15s

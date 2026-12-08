@@ -1,0 +1,58 @@
+   Compiling thiserror v2.0.21
+   Compiling memchr v2.8.4
+   Compiling syn v3.0.10
+   Compiling digest v0.11.3
+   Compiling sha2 v0.11.3
+   Compiling thiserror-impl v2.0.21
+   Compiling stgraph-core v3.0.0-rc.1 (/workspace/scratch/96795b5b182d/ST-graph-rag-mcp/crates/stgraph-core)
+    Finished `release` profile [optimized] target(s) in 9.47s
+     Running unittests src/lib.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-core/90f4dabfb41da384/out/stgraph_core-90f4dabfb41da384)
+
+running 6 tests
+test extraction::lexical::tests::masked_unicode_keeps_utf16_columns_and_crlf_across_st_escapes ... ok
+test source::tests::utf16_bom_cyrillic_non_bmp_and_crlf_have_exact_coordinates ... ok
+test source::tests::every_representable_boundary_round_trips ... ok
+test source::tests::invalid_positions_do_not_silently_clamp_or_panic ... ok
+test extraction::lexical::tests::duplicate_scopes_keep_first_order_and_last_values_at_small_and_large_sizes ... ok
+test extraction::lexical::tests::mixed_corpus_matches_native_3df5bd845e539e686307e9dd06feb7f8a051226e ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/extraction_contract.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-core/ef54e0397a1dbbdd/out/extraction_contract-ef54e0397a1dbbdd)
+
+running 15 tests
+test attributes_and_escaped_or_unterminated_literals_follow_source_scanner_rules ... ok
+test call_candidates_use_ascii_tokens_exact_standard_set_and_utf16_columns ... ok
+test declarations_cover_directions_multiple_names_direct_addresses_and_masked_initializers ... ok
+test extraction_keeps_the_existing_multiline_and_scope_limits ... ok
+test duplicate_bare_method_ids_and_case_sensitive_metadata_remain_explicit_format_limits ... ok
+test file_facts_preserve_storage_ids_type_dedup_structural_edges_and_absent_scope_facts ... ok
+test call_dedup_fallback_and_caller_bounds_match_the_persisted_contract ... ok
+test masking_preserves_utf16_coordinates_nested_comments_and_line_endings ... ok
+test multiline_inheritance_comments_and_nested_end_lines_keep_exact_names_and_order ... ok
+test named_types_strip_nested_wrappers_without_inventing_unavailable_semantics ... ok
+test no_lsp_symbols_means_no_invented_source_definitions ... ok
+test symbol_kind_mapping_position_precedence_and_one_child_level_are_preserved ... ok
+test semantic_ranges_override_overlapping_tokens_without_dropping_unresolved_calls ... ok
+test unusable_semantic_targets_suppress_only_their_ranges_and_standard_names_do_not ... ok
+test pure_source_extraction_matches_the_captured_bun_corpus ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/planning_contract.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-core/b4efa1a1c0ff6610/out/planning_contract-b4efa1a1c0ff6610)
+
+running 5 tests
+test definition_delta_keeps_survivors_and_all_affected_names_for_relinking ... ok
+test target_file_identity_is_supplied_explicitly_by_the_platform_boundary ... ok
+test skip_requires_matching_decoded_source_hash_and_extraction_version ... ok
+test ambiguous_or_non_ascii_casefolded_names_remain_unresolved ... ok
+test target_resolution_applies_kind_then_explicit_or_local_file_then_pou_preference ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests stgraph_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

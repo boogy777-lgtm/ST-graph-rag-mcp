@@ -20,11 +20,13 @@ jobs:
             target: x86_64-unknown-linux-gnu
             executable: st-graph-rag-mcp
             trust_executable: trust-lsp
+            benchmark_executable: perf_hotpaths
             browser: true
           - os: windows-2022
             target: x86_64-pc-windows-msvc
             executable: st-graph-rag-mcp.exe
             trust_executable: trust-lsp.exe
+            benchmark_executable: perf_hotpaths.exe
             browser: true
     defaults:
       run:
@@ -158,6 +160,33 @@ jobs:
 
       - name: Measure native incremental work with exact-result checks
         run: python scripts/measure-native-incremental.py --baseline target/${{ matrix.target }}/release/${{ matrix.executable }} --candidate bin/${{ matrix.executable }} --baseline-ref 50f94c89a457f402f42741fcb023e9ba95e9f656 --candidate-ref ${{ github.sha }} --sizes 100,1000 --pairs 3 --samples 7 --evidence artifacts/native-incremental-benchmark.json
+
+      - name: Checkout immutable hotpath implementation baseline
+        uses: actions/checkout@v4
+        with:
+          ref: 3df5bd845e539e686307e9dd06feb7f8a051226e
+          path: baseline-hotpaths
+          submodules: false
+          persist-credentials: false
+
+      - name: Prepare identical benchmark and dependencies for both implementations
+        run: |
+          python scripts/prepare-hotpath-baseline.py --baseline-dir baseline-hotpaths --baseline-ref 3df5bd845e539e686307e9dd06feb7f8a051226e --evidence artifacts/hotpath-baseline-overlay.json
+          cp -R src/ui/dist baseline-hotpaths/src/ui/dist
+
+      - name: Build separate timing and allocation executables
+        run: |
+          cargo build --release --locked --target ${{ matrix.target }} -p stgraph-app --example perf_hotpaths
+          cp target/${{ matrix.target }}/release/examples/${{ matrix.benchmark_executable }} artifacts/candidate-${{ matrix.benchmark_executable }}
+          cargo build --release --locked --target ${{ matrix.target }} -p stgraph-app --example perf_hotpaths --features allocation-metrics
+          cp target/${{ matrix.target }}/release/examples/${{ matrix.benchmark_executable }} artifacts/candidate-allocations-${{ matrix.benchmark_executable }}
+          CARGO_TARGET_DIR="${GITHUB_WORKSPACE}/target" cargo build --manifest-path baseline-hotpaths/Cargo.toml --release --locked --target ${{ matrix.target }} -p stgraph-app --example perf_hotpaths
+          cp target/${{ matrix.target }}/release/examples/${{ matrix.benchmark_executable }} artifacts/baseline-${{ matrix.benchmark_executable }}
+          CARGO_TARGET_DIR="${GITHUB_WORKSPACE}/target" cargo build --manifest-path baseline-hotpaths/Cargo.toml --release --locked --target ${{ matrix.target }} -p stgraph-app --example perf_hotpaths --features allocation-metrics
+          cp target/${{ matrix.target }}/release/examples/${{ matrix.benchmark_executable }} artifacts/baseline-allocations-${{ matrix.benchmark_executable }}
+
+      - name: Compare hotpaths and reject Rust allocation regressions
+        run: python scripts/measure-rust-hotpaths.py --baseline artifacts/baseline-${{ matrix.benchmark_executable }} --candidate artifacts/candidate-${{ matrix.benchmark_executable }} --baseline-allocations artifacts/baseline-allocations-${{ matrix.benchmark_executable }} --candidate-allocations artifacts/candidate-allocations-${{ matrix.benchmark_executable }} --baseline-ref 3df5bd845e539e686307e9dd06feb7f8a051226e --candidate-ref ${{ github.sha }} --pairs 2 --samples 10 --iterations 2 --text-sizes 102400 --graph-sizes 1000 --frame-sizes 65536 --header-sizes 4096 --max-allocation-regression-percent 0 --evidence artifacts/hotpath-benchmark.json
 
       - name: Verify malformed frame recovery and bounded transport
         run: python scripts/check-mcp-framing.py --verify bin/${{ matrix.executable }} --evidence artifacts/framing-contract.json

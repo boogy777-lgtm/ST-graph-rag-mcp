@@ -1,0 +1,40 @@
+.......index size=5 pair=1/1 runtime=baseline
+{"passed": false, "complete": false, "evidence": "/tmp/tmpesou3347/partial.json", "failure": {"type": "TimeoutError", "message": "injected second-request timeout"}}
+...............sss.timing mask_ascii size=8 pair=1 baseline
+timing mask_ascii size=8 pair=1 candidate
+timing mask_ascii size=8 pair=2 candidate
+timing mask_ascii size=8 pair=2 baseline
+allocations mask_ascii size=8 pair=1 baseline
+allocations mask_ascii size=8 pair=1 candidate
+RuntimeError: Allocation regression gate failed for 1 metrics
+.usage: python -m unittest [-h] --baseline BASELINE --candidate CANDIDATE
+                          [--baseline-allocations BASELINE_ALLOCATIONS]
+                          [--candidate-allocations CANDIDATE_ALLOCATIONS]
+                          --baseline-ref BASELINE_REF --candidate-ref
+                          CANDIDATE_REF [--cases CASES]
+                          [--text-sizes TEXT_SIZES]
+                          [--graph-sizes GRAPH_SIZES]
+                          [--frame-sizes FRAME_SIZES]
+                          [--header-sizes HEADER_SIZES] [--pairs PAIRS]
+                          [--samples SAMPLES] [--iterations ITERATIONS]
+                          [--allocation-samples ALLOCATION_SAMPLES]
+                          [--max-allocation-regression-percent MAX_ALLOCATION_REGRESSION_PERCENT]
+                          [--warmup WARMUP] [--timeout TIMEOUT] --evidence
+                          EVIDENCE
+python -m unittest: error: Allocation regression gates require both allocation binaries
+.timing mask_ascii size=8 pair=1 baseline
+timing mask_ascii size=8 pair=1 candidate
+timing mask_ascii size=8 pair=2 candidate
+timing mask_ascii size=8 pair=2 baseline
+ValueError: Baseline/candidate or repeated fixture/output digests differ
+...timing mask_ascii size=8 pair=1 baseline
+RuntimeError: Benchmark exited 1: database owner cleanup failed
+.timing mask_ascii size=8 pair=1 baseline
+JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+.....timing mask_ascii size=8 pair=1 baseline
+TimeoutExpired: Command '['bench']' timed out after 10 seconds
+..s...........
+----------------------------------------------------------------------
+Ran 51 tests in 0.205s
+
+OK (skipped=4)

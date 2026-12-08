@@ -1,0 +1,218 @@
+{
+  "measuredLocalRevision": "a93dfc5e34dded8f0931bc1903b3c05126b8ae66",
+  "measuredTree": "d67e10f6788755c7dddb4c7419aeb17bb0684fc1",
+  "baselineRevision": "3df5bd845e539e686307e9dd06feb7f8a051226e",
+  "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "target": "x86_64-unknown-linux-gnu",
+  "profile": {
+    "name": "release",
+    "lto": "thin",
+    "codegenUnits": 1,
+    "strip": "symbols",
+    "targetCpuNative": false
+  },
+  "host": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "simdFeatures": [
+      "sse2",
+      "avx",
+      "avx2"
+    ]
+  },
+  "sources": {
+    ".cargo/config.toml": "53329a3ce3b81a3bcb1c083a46a8d47a09a459b457c8f2f5441fd13d9445d8b3",
+    "Cargo.lock": "f37212c447f9a52d6f92e4afd0403fcd735a70dde984ca1ada624d47cbd13c7b",
+    "Cargo.toml": "f77ce4942b2ec4cdd5cb770a51980b68e987bcf33125de487a36c57b05c614a0",
+    "crates/stgraph-app/Cargo.toml": "b916786908b7db5d15d862414d1c3a40beae51e464bc8f9d54839da6679b18b7",
+    "crates/stgraph-app/build.rs": "efca4733b407106f1ebe53106f8a96b6100df45433614d2270bc59e37835abff",
+    "crates/stgraph-app/examples/perf_hotpaths.rs": "1896d80da25f4f0a6cbbc83aad0523f9512a001abd2c71cadbbde40e518437a3",
+    "crates/stgraph-app/src/application.rs": "a4735c8375465fa20060adbf2a2cf5178c625ec9dbc57722d2cfa56927b8a4cf",
+    "crates/stgraph-app/src/application/batch.rs": "f4f32cf09356ae707d5758ee93b8a503a4846c1db78e604cc9b29ccb6ac6c247",
+    "crates/stgraph-app/src/application/dashboard.rs": "45ee6af29e1b969965780a897b49992174700d48ad18b2016be5c2888b789fe3",
+    "crates/stgraph-app/src/application/requests.rs": "45e336731928ccf89e3ffbbba72f574aea9705caa5dc0c3cc43a9956864b3eec",
+    "crates/stgraph-app/src/application/resources.rs": "09f0adf5c317339e5234316732c3175122d674d58d484f3f2858297da4c534a1",
+    "crates/stgraph-app/src/application/response.rs": "00c6fe9f067131d5d786b11ebe27468bf73d810c8f97f01b075b211fb3a2c003",
+    "crates/stgraph-app/src/assets.rs": "5372e4340b18817fc3f623c1015fff7c26278fc79cc5379bd4ffcefb750653f2",
+    "crates/stgraph-app/src/buildinfo.rs": "944c667c52e02a8635334dec69c7f193ae57791fcaeb07ac355cf002c1b25347",
+    "crates/stgraph-app/src/cli.rs": "5ddfc2b484b0e5a1a6d602161e4bc5609ab2a440ba55698ef2d2eb473181d51f",
+    "crates/stgraph-app/src/export/README.md": "a7fcd69de053a94ff0f68cd0f5df3e9bfe1fd649f09c2af8b038132c27bb3189",
+    "crates/stgraph-app/src/export/filesystem.rs": "8ea5ad066e82d9d186be35fe913a2a1bae433421e1128d64ba6ff2c328fa8fc7",
+    "crates/stgraph-app/src/export/fixtures/index-v2.md": "ecf6ac450c9c00369624ec34c717a49d27d8c3d0aad15cdfa365bc33147dd8a0",
+    "crates/stgraph-app/src/export/fixtures/main-v2.md": "f50110c56d5dca3ae62affa0caae2a3d5f841fc37c75f92d0475ae4bf375e2a3",
+    "crates/stgraph-app/src/export/fixtures/mode-v2.md": "e5b5116c649fc475dfd437fb489c352b3b76a7c8b6c61438dfa8e56fd9566901",
+    "crates/stgraph-app/src/export/mod.rs": "547033c87dd721a1a68de7917c604c42e5fd707de512cd6741aec7fead25c404",
+    "crates/stgraph-app/src/export/model.rs": "ee7b1df591983802802aa3297d5df05c2fe9cfd201d494c63fc186c71f702b8d",
+    "crates/stgraph-app/src/export/names.rs": "336cc00b474e697e2a6cef4b44c570ab5642a931262e244d7e6ca29872390e74",
+    "crates/stgraph-app/src/export/render.rs": "0c2d76c904d6ac555688bcf0e3ba50a2483d5e1770af7e44580d703430b43399",
+    "crates/stgraph-app/src/export/tests.rs": "c3f494c325bb2c2e8f7baeaebc52aca5f795cfb3364042aa51620399b35d7877",
+    "crates/stgraph-app/src/http.rs": "cac0df84e5ef34e917681adca13772674f69913fa5fc86bbd9cca228478fb6d9",
+    "crates/stgraph-app/src/indexing/mod.rs": "a694e4093372b1bc5a7096f1ec1f118e47b21cfa98cf64db50ece8c38424134b",
+    "crates/stgraph-app/src/indexing/publication.rs": "ad7076ee8f3a629204b44c52ccf800ae81d8e64f65c49ef906de91e6097798d7",
+    "crates/stgraph-app/src/indexing/scan.rs": "16525720e632611840e8b33a349e5143f91dfcff53091b8ed2928c00295ce99b",
+    "crates/stgraph-app/src/lib.rs": "73142d98d9810c46c432e88cf077cce876f101f3924f330688aaff538337e612",
+    "crates/stgraph-app/src/lsp/codec.rs": "e3ad7541d6aa6f6ca875e32ea1691e7a196fd81ba128b9bd1a6dea1d1afd4fca",
+    "crates/stgraph-app/src/lsp/mod.rs": "a24c94cb25c8b1186896b4a2cbdbb807e9e2cb47fe85d81132d45459947f163f",
+    "crates/stgraph-app/src/lsp/positions.rs": "c00d94f406bc42a843a1d9d5bda565fbb50d871985d67a536a1341c7febaf06f",
+    "crates/stgraph-app/src/lsp/process.rs": "7b76808f32137281d0387f59045c0b63400a209ab81e830a9496d7a22e75bd6c",
+    "crates/stgraph-app/src/lsp/requests.rs": "247b5c1a1f52c9ba3a6faf89aa1a27beae1b5f1bb5a2ae01b3efe1224631e277",
+    "crates/stgraph-app/src/lsp/session.rs": "6456de2383370f4c2218059d32f8bb12fe5cd8195797525f20303725c3446dd2",
+    "crates/stgraph-app/src/main.rs": "b0c7c6730f6fb3777ecfae1596026e62ce1f70aedc4f45c532e40084bf778509",
+    "crates/stgraph-app/src/mcp/catalog.json": "81e2ed4426ab94931a0640324415682a2db5149d0b9670ec92d0bff7f3a0cff8",
+    "crates/stgraph-app/src/mcp/codec.rs": "290a3cae4959080c88a1e4c2313ae9e8f2b7d0a837b09ee427a412c124ba5dc1",
+    "crates/stgraph-app/src/mcp/compat.rs": "38fddc307d6d300b160d51e9807150e6dbc6d47c7780239d0452b9d9607963bf",
+    "crates/stgraph-app/src/mcp/mod.rs": "b295d4accb7605cecc569e7ceb0d30cef03553adb3acf790736de6ff7372cd2d",
+    "crates/stgraph-app/src/mcp/presentation.rs": "5b85d34c98635ebf1447ce71bf3065fd45e85ad1d2ba1e6c15d8a7c52bf66319",
+    "crates/stgraph-app/src/mcp/registry.rs": "ec13bfaf9bb649deeeadf28050f73f15e66fb548d3cb4fe7c7c468272479ba1b",
+    "crates/stgraph-app/src/mcp/resources.rs": "bf09f2c801fea33507aab368aa5ef125e0f8c294fb88ed49f7124da7844d66b3",
+    "crates/stgraph-app/src/mcp/results.rs": "794faf1e97b962f9d337be0817c2732c23c83d47003353f4e3f978b1a6a19c78",
+    "crates/stgraph-app/src/mcp/wire.rs": "37b52e55c65d05c35035377a9d2d4925e0b5b6f3e57795ef3f27f350ffab30e5",
+    "crates/stgraph-app/src/source.rs": "def513a62c15d230fdf42fbe1c5508df01d64e1202ddb3d85cadb0539a9676f3",
+    "crates/stgraph-app/src/stdio.rs": "f781ad47613af2cdc2e9afd88723c147c3a5f017edc5f2101711164042bd6ce2",
+    "crates/stgraph-app/src/store/analysis.rs": "7df40ea09f9e44627e6afe9edf41090aaae4b04abba3e9520dc6458280fe2cb8",
+    "crates/stgraph-app/src/store/analysis_types.rs": "6a4263c74aaafb00ce5e59a0a2762c5f8641ca0be80c5c50df3009f48f029f4c",
+    "crates/stgraph-app/src/store/api.rs": "67cdbde83f8a3637d6649d85924316b8c3eaa239bc7e5b48a63910c00ee47b79",
+    "crates/stgraph-app/src/store/catalog.rs": "79d34016dc2df2d9cfa2cfb40cfcc2b3c9c0b7895bc70fdc854a69a76048d417",
+    "crates/stgraph-app/src/store/mod.rs": "317ac838c69288ab8a727bf5b88ca5441eceb30054d0f57aa45ffff5b719855f",
+    "crates/stgraph-app/src/store/projections.rs": "e572e275663aa4eae2a689535138cdda220bd11bbe422c0c2fc2b1edd26de343",
+    "crates/stgraph-app/src/store/query.rs": "14bcf8d282758e3daec61331309dc18107f95bae6e3c2bff452026f26209accb",
+    "crates/stgraph-app/src/store/query_types.rs": "bdca6c057741761fe2001e84af4be417ee5a46471c008a9a0a80c42474c92eff",
+    "crates/stgraph-app/src/store/read.rs": "fd8e40566c610394ff57b0cc53b1835635f886cb7e371e001ce7cacd442b91ba",
+    "crates/stgraph-app/src/store/rows.rs": "4cf15275d9c0720f50448428f5ef7bf60fc5bbc16cc8cd5a6008aae0402bfbe0",
+    "crates/stgraph-app/src/store/schema.rs": "9f8bb4ce1b16111feda12aa3fe0e80559535305e5b692aabc51ef55059859475",
+    "crates/stgraph-app/src/store/search.rs": "4de944744fa95a84ce038afa863554a685a13bec7724fb85013322d3c03cc23d",
+    "crates/stgraph-app/src/store/sql/base.sql": "80052c4d3b265b7b425fe629886543dec454bc8d65e45823d4c200a8e1d4f165",
+    "crates/stgraph-app/src/store/sql/v5.sql": "99faf07ad40ec2602ef87e2c6b053f244675a3cb0c1b5b7768631218b7147cad",
+    "crates/stgraph-app/src/store/tests.rs": "160ceb9774d355a15d04ff030491f703ee939e98f8796e268200a8b8936d850f",
+    "crates/stgraph-app/src/store/tests/analyzer_configuration.rs": "8933e7d19ac05557d70dd3d6cf9f92782179afa0c3c8b9d5b905fc3a145d6fa7",
+    "crates/stgraph-app/src/store/tests/graph_cost.rs": "391b5b86659c60d2a01288671f79fcc08337480e91866860dd6ad5c649d50d3b",
+    "crates/stgraph-app/src/store/tests/publication_cost.rs": "3a6f6263b1f244f98da8bb9e61e639c85d71de0fb6e1d902a0a5f337cd7e6b90",
+    "crates/stgraph-app/src/store/tests/search_allocations.rs": "3bc263d7a2136ff70c137cc48017da812410b396a1ee3daf21ed64db4632b849",
+    "crates/stgraph-app/src/store/types.rs": "4ceff0c1571afaaf60831f6fe7724122fa542e63be7504f80cf50541c8e79ac4",
+    "crates/stgraph-app/src/store/write.rs": "9af4b8e4944df8e5c6612f262a0394c9e22c447c05e69ae395eff26e54c79be4",
+    "crates/stgraph-app/src/telemetry/events.rs": "eb7807b51e6c0245866fe7c96ecc2242fcb02af1afdf83691dfa9f5d1de22cdf",
+    "crates/stgraph-app/src/telemetry/mod.rs": "a680acfd63c51d316c28e35efdaad75adc7255c4fc0ecb35a88c087f6a97df31",
+    "crates/stgraph-app/src/telemetry/tests.rs": "d1e6076d77a03344b54feec0efdf82ead98d0b316729408f3ad654f1d3df46c0",
+    "crates/stgraph-app/src/workspace.rs": "ef645949b235c95a7d6416deb6737810791e6ad777bb5f52b01fc449243d63d2",
+    "crates/stgraph-app/tests/adapter_contract.rs": "f255c0361c3686869bd74f0c26a17039fb350122fe26eb2a0e601083426e6b9d",
+    "crates/stgraph-app/tests/adapter_payloads.rs": "55cbee599a75253d1ff84aa8deae0b03b1a985160a939d512405558b450b5af4",
+    "crates/stgraph-app/tests/dependency_mechanisms.rs": "eeb22c986b314b18f1eb1499868ea12b62480878b47765c072dae234b9e5d4aa",
+    "crates/stgraph-app/tests/fixtures/indexing_child.rs": "a43961d8024b51dca230362a9c8ecb39ecb45b05a27b8c588c88b941d2ec52d4",
+    "crates/stgraph-app/tests/fixtures/lsp_child.rs": "caf0ecbb798c602c2fb1f2cbda4af563aa4de16aef50d9995722036de839b699",
+    "crates/stgraph-app/tests/http_lifecycle.rs": "2f3da8340fddca137a00b3c089c95ebec2881e3165346c689f37fe2f98e724e5",
+    "crates/stgraph-app/tests/http_rust_backend.rs": "50fd3994a22b4ad7e330130260fcafba5cfef3db4a236fdb6ab23d983cbcb88d",
+    "crates/stgraph-app/tests/indexing_contract.rs": "7456a4d0d7ab9ac3e042c07e749171f1741f1c8f08c89a803feae7baa9e19621",
+    "crates/stgraph-app/tests/indexing_real_trust.rs": "571f3f99954d1f7e14403d0a444d6e55ddc7dbcb71ac86eea3092ca0a0fca3dc",
+    "crates/stgraph-app/tests/lsp_process.rs": "dea742ed693a77bf6ab3e64f4e40ee8ea7db5a383e0f8f68597311e6ea679245",
+    "crates/stgraph-app/tests/lsp_protocol.rs": "57f0385ac8cc03dc24f218ad01b51aa24529207fc2352211d04fdb154b5702a1",
+    "crates/stgraph-app/tests/mcp_contract.rs": "77bf7fc4000e71aa7339e70d14116e3357d76b43d89479622d31a0fb00aa8bc8",
+    "crates/stgraph-app/tests/source_contract.rs": "b50b983ced89b56b51dc918d84929a7ce0145ea0d32adcd6060409a05e21b02f",
+    "crates/stgraph-app/tests/store_contract.rs": "5276d6c7de735a980d484b0ce115a5b70ca1a16106c4602f4364824955e6f5c3",
+    "crates/stgraph-app/tests/store_migration.rs": "d34bb833e18a69b32edd689dcec7b49dec45e1f2380a35a070786df82eca9619",
+    "crates/stgraph-app/tests/target_contracts.rs": "e4b2852f929a5759db6a4cf8a8229997425aac39862c01cc7cbd4c55e66a7af5",
+    "crates/stgraph-app/tests/workspace_contract.rs": "1ba851c0f4f9501d692a42fcb93b9dcc6dbefcf63273ee1e8bd90beb6f34179a",
+    "crates/stgraph-core/Cargo.toml": "7e6cff566220899e81a4fa8a8bc6df2a300aa28d59f296c233837b07ce3bc849",
+    "crates/stgraph-core/src/extraction/calls.rs": "20b169fd99afc885a1a8fd353561134cfc47134a5f57ab71aa0e23c4b55118a6",
+    "crates/stgraph-core/src/extraction/declarations.rs": "e44ecd55a47ef62e17d04c58b7db71fcf3fb0496725f37c698ad948b85d87654",
+    "crates/stgraph-core/src/extraction/entities.rs": "1f2216ca588e9f9cb95ca0ba5064ecd27a94158f10364a3e9d7aca7e42fe46ce",
+    "crates/stgraph-core/src/extraction/lexical.rs": "e4dc0439cef2c9f36e59500794e82f2cc9f15868896c10b2f22c05f75ac11df8",
+    "crates/stgraph-core/src/extraction/mod.rs": "78698e90a13aeb5095b498544620b5c11b5408562a13dad65d649698904e2044",
+    "crates/stgraph-core/src/extraction/scanner_regressions.rs": "e6ce42ace5f309c2b90e7f6eb29f8d1447517bad02683910d7a3a37b6fe9c6fd",
+    "crates/stgraph-core/src/extraction/standard_functions.rs": "8b9991f994de3c67e8431f8cb8ab23ffe0a1cbed3d30470d3dbf6f37a5b8d291",
+    "crates/stgraph-core/src/facts.rs": "f1b3a71f07de48a592346fb2be65277aaf2cf9ee963e3ccd00cf87adf40f4f0a",
+    "crates/stgraph-core/src/lib.rs": "33283fd86e3eb3c50243c450e04dc6077d6e3d2736c0e58d5822aedfd9bf8a92",
+    "crates/stgraph-core/src/planning.rs": "4d6ae8e68e4538e600409c52ebc89bdac7e63845e914494e91b6fa0f3699791c",
+    "crates/stgraph-core/src/resolution.rs": "70bf05e180fc37735aa2166958f91279218731391e118a905b518aeaa9dbe395",
+    "crates/stgraph-core/src/source.rs": "73d637855e5c84ae44946cb350c716b00dee91ed2657a66512f61e3c48c4588e",
+    "crates/stgraph-core/tests/extraction_contract.rs": "9c3f2dd7ccc8b9128a2bf1fa510c50bf8d0ef207f55cc00faf0d4935acd84f9e",
+    "crates/stgraph-core/tests/fixtures/baseline_extraction.rs": "88830fd68696ee915e58b4f6c6d189580771ae7303216db0dfe19c8b252a97e2",
+    "crates/stgraph-core/tests/planning_contract.rs": "167aa4cb342846ba2b6ba463377e5b291b0533ee746646bbcae26fd88ae7e5fd",
+    "rust-toolchain.toml": "a28f5dcc5cbeb3fe45425efaf10a4bb1a46cd22b50af04328f394b39a3fd1636"
+  },
+  "artifacts": {
+    "baseline-allocations": {
+      "path": "/workspace/scratch/96795b5b182d/bench-bin/baseline-allocations",
+      "bytes": 6237544,
+      "sha256": "620c1d9ef52b718f31ec95a5138d2ff76b9a90995ae9a3450b7866ab28e2b93f"
+    },
+    "candidate-hotpaths": {
+      "path": "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+      "bytes": 5835240,
+      "sha256": "f98309f88a6142ca6c3ae3f69598bc63869d5cec6f8f928dff47c606db2f15b4"
+    },
+    "baseline-hotpaths": {
+      "path": "/workspace/scratch/96795b5b182d/bench-bin/baseline-hotpaths",
+      "bytes": 5821160,
+      "sha256": "fbcbcc934daf7e64be2cc0ef075fa22da91dc8ee5ce1026ba5a470128bb03bd8"
+    },
+    "baseline": {
+      "path": "/workspace/scratch/96795b5b182d/bench-bin/baseline",
+      "bytes": 11933928,
+      "sha256": "77e053ec3996d1b2bde1180d95e588a2ef7d0c10665db42492788ef0c90f8935"
+    },
+    "candidate": {
+      "path": "/workspace/scratch/96795b5b182d/bench-bin/candidate",
+      "bytes": 11942376,
+      "sha256": "40c4674ba31ab5e76c2f2f0c64848c0334677562c12c5ae90d23edfd25a9374a"
+    },
+    "candidate-allocations": {
+      "path": "/workspace/scratch/96795b5b182d/bench-bin/candidate-allocations",
+      "bytes": 6250344,
+      "sha256": "21a8507974130afd1c1460b776b7cb17a590ec77ee703b4e285911754832c1dd"
+    }
+  },
+  "trust": {
+    "sourceGitlink": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "artifact": {
+      "path": "/workspace/scratch/6b4c695b9c10/bench-bin/trust-lsp",
+      "bytes": 6257176,
+      "sha256": "d543208f4c2a47539e76cdca5ebf7869a5211332d9811daa2ffd72fe12960509"
+    },
+    "origin": "Reused previously verified pinned build; SHA256 matches docs/evidence/parallel-integration/local-build-provenance.json"
+  },
+  "ui": {
+    "method": "Reused generated assets from prior build; tracked src/ui source unchanged since baseline",
+    "sourceDiff": "",
+    "assets": {
+      "index.html": {
+        "path": "/workspace/scratch/96795b5b182d/ST-graph-rag-mcp/src/ui/dist/index.html",
+        "bytes": 501,
+        "sha256": "edada67e455f2c0d5a78a4f1c301f53f3914e88d607de8c61bed1b168ff919d8"
+      },
+      "assets/index-BisbS-nE.css": {
+        "path": "/workspace/scratch/96795b5b182d/ST-graph-rag-mcp/src/ui/dist/assets/index-BisbS-nE.css",
+        "bytes": 51983,
+        "sha256": "2b8618e40ab07d2866554a35b0e728ccc551299c9c68db6e48f134a6a81bbf2b"
+      },
+      "assets/index-BWC90gOI.js": {
+        "path": "/workspace/scratch/96795b5b182d/ST-graph-rag-mcp/src/ui/dist/assets/index-BWC90gOI.js",
+        "bytes": 468565,
+        "sha256": "b2533d3cc32e6d6530d6428b483b30fceedf30efae018ff6b60c7dab2709ccec"
+      }
+    }
+  },
+  "validation": {
+    "workspace": {
+      "passed": 195,
+      "failed": 0,
+      "ignored": 2
+    },
+    "realTrust": {
+      "passed": 2,
+      "failed": 0
+    },
+    "python": {
+      "passed": 47,
+      "skipped": 4
+    },
+    "clippyAllTargetsAllFeatures": "passed"
+  },
+  "benchmark": {
+    "path": "/workspace/scratch/96795b5b182d/evidence/hotpaths-linux-first-pass.json",
+    "bytes": 868903,
+    "sha256": "5faf140247bef77e07131f4c6340bb9ccaa401f993d654f0d8b406c37af4cc11"
+  },
+  "publishedImplementationRevision": "fc24565b576b865d21e7fdafc7ddd97557ee16e5",
+  "publishedImplementationTree": "d67e10f6788755c7dddb4c7419aeb17bb0684fc1",
+  "treeIdentityCheck": true
+}

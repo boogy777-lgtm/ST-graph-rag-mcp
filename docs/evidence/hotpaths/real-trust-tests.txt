@@ -1,0 +1,9 @@
+    Finished `release` profile [optimized] target(s) in 0.12s
+     Running tests/indexing_real_trust.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/bd7ac6ad0ffd0e0d/out/indexing_real_trust-bd7ac6ad0ffd0e0d)
+
+running 2 tests
+test real_trust_keeps_logical_workspace_aliases_in_definitions_and_call_targets ... ok
+test real_trust_indexes_utf16_incremental_edits_rename_delete_and_relinks ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+

@@ -1,8 +1,10 @@
+use std::collections::{HashMap, hash_map::Entry};
+
 use crate::facts::VariableDirection;
 
 use super::lexical::{
-    identifier_len, is_js_whitespace, keyword_whitespace, mask_non_code, replace_ordered,
-    source_line, starts_keyword, trim_js, whitespace_len,
+    identifier_len, is_js_whitespace, keyword_whitespace, mask_non_code, source_line,
+    starts_keyword, trim_js, whitespace_len,
 };
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -60,7 +62,9 @@ pub fn named_type(declaration: &str) -> Option<String> {
         || !value.split('.').all(|component| {
             identifier_len(component, false) == component.len() && !component.is_empty()
         })
-        || BUILTIN_TYPES.contains(&value.to_ascii_uppercase().as_str())
+        || BUILTIN_TYPES
+            .iter()
+            .any(|builtin| value.eq_ignore_ascii_case(builtin))
     {
         None
     } else {
@@ -124,15 +128,21 @@ pub fn extract_variables_with_directions(content: &str) -> Vec<(String, Vec<Vari
 pub(super) fn variables_from_masked(masked: &str) -> Vec<(String, Vec<VariableGroup>)> {
     let lines: Vec<_> = masked.split('\n').collect();
     let mut result = Vec::new();
+    let mut positions = HashMap::new();
     let mut current = None;
     let mut groups = Vec::new();
     for (index, line) in lines.iter().enumerate() {
         let line = trim_js(line);
         if let Some((_, name, _)) = declaration_header(line, false) {
             if let Some(previous) = current.take() {
-                replace_ordered(&mut result, previous, std::mem::take(&mut groups));
+                replace_ordered(
+                    &mut result,
+                    &mut positions,
+                    previous,
+                    std::mem::take(&mut groups),
+                );
             }
-            current = Some(name.to_owned());
+            current = Some(name);
             continue;
         }
         if let Some(direction) = variable_direction(line)
@@ -160,7 +170,6 @@ pub(super) fn variables_from_masked(masked: &str) -> Vec<(String, Vec<VariableGr
             }
             continue;
         }
-        let upper = line.to_ascii_uppercase();
         if [
             "END_FUNCTION_BLOCK",
             "END_PROGRAM",
@@ -168,14 +177,21 @@ pub(super) fn variables_from_masked(masked: &str) -> Vec<(String, Vec<VariableGr
             "END_METHOD",
         ]
         .iter()
-        .any(|ending| upper.starts_with(ending))
-            && let Some(previous) = current.take()
+        .any(|ending| {
+            line.get(..ending.len())
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(ending))
+        }) && let Some(previous) = current.take()
         {
-            replace_ordered(&mut result, previous, std::mem::take(&mut groups));
+            replace_ordered(
+                &mut result,
+                &mut positions,
+                previous,
+                std::mem::take(&mut groups),
+            );
         }
     }
     if let Some(previous) = current {
-        replace_ordered(&mut result, previous, groups);
+        replace_ordered(&mut result, &mut positions, previous, groups);
     }
     result
 }
@@ -201,7 +217,7 @@ fn parse_variable_line(line: &str) -> Vec<(String, String)> {
     if first_len == 0 {
         return Vec::new();
     }
-    let mut names = vec![line[..first_len].to_owned()];
+    let mut names_end = first_len;
     let mut rest = &line[first_len..];
     loop {
         rest = rest.trim_start_matches(is_js_whitespace);
@@ -211,8 +227,8 @@ fn parse_variable_line(line: &str) -> Vec<(String, String)> {
             if length == 0 {
                 return Vec::new();
             }
-            names.push(after_comma[..length].to_owned());
             rest = &after_comma[length..];
+            names_end = line.len() - rest.len();
         } else {
             break;
         }
@@ -254,9 +270,9 @@ fn parse_variable_line(line: &str) -> Vec<(String, String)> {
     };
     let before_default = captured.split(":=").next().unwrap_or_default();
     let var_type = trim_js(before_default.strip_suffix(';').unwrap_or(before_default));
-    names
-        .into_iter()
-        .map(|name| (name, var_type.to_owned()))
+    line[..names_end]
+        .split(',')
+        .map(|name| (trim_js(name).to_owned(), var_type.to_owned()))
         .collect()
 }
 
@@ -266,6 +282,7 @@ pub fn extract_extends_implements(content: &str) -> Vec<(String, Inheritance)> {
 
 pub(super) fn inheritance_from_masked(masked: &str) -> Vec<(String, Inheritance)> {
     let mut result = Vec::new();
+    let mut positions = HashMap::new();
     let mut consumed = 0;
     let starts = std::iter::once(0).chain(masked.char_indices().filter_map(|(offset, value)| {
         matches!(value, '\n' | '\r' | '\u{2028}' | '\u{2029}').then_some(offset + value.len_utf8())
@@ -318,7 +335,7 @@ pub(super) fn inheritance_from_masked(masked: &str) -> Vec<(String, Inheritance)
         }
         consumed = masked.len() - rest.len();
         if inheritance.extends.is_some() || !inheritance.implements.is_empty() {
-            replace_ordered(&mut result, name.to_owned(), inheritance);
+            replace_ordered(&mut result, &mut positions, name, inheritance);
         }
     }
     result
@@ -330,23 +347,41 @@ pub fn extract_pou_end_lines(content: &str) -> Vec<(String, u32)> {
 
 pub(super) fn end_lines_from_masked(masked: &str) -> Vec<(String, u32)> {
     let mut result = Vec::new();
+    let mut positions = HashMap::new();
     let mut stack = Vec::new();
     for (index, line) in masked.split('\n').enumerate() {
         let line = trim_js(line);
         if let Some((kind, name, _)) = declaration_header(line, true) {
-            stack.push((kind, name.to_owned()));
+            stack.push((kind, name));
         }
         let Some((kind, _)) = stack.last() else {
             continue;
         };
-        let ending = format!("END_{kind}");
-        if starts_keyword(line, &ending)
+        if line
+            .get(..4)
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("END_"))
+            && starts_keyword(&line[4..], kind)
             && let Some((_, name)) = stack.pop()
         {
-            replace_ordered(&mut result, name, source_line(index));
+            replace_ordered(&mut result, &mut positions, name, source_line(index));
         }
     }
     result
+}
+
+fn replace_ordered<'a, V>(
+    values: &mut Vec<(String, V)>,
+    positions: &mut HashMap<&'a str, usize>,
+    name: &'a str,
+    value: V,
+) {
+    match positions.entry(name) {
+        Entry::Occupied(position) => values[*position.get()].1 = value,
+        Entry::Vacant(position) => {
+            position.insert(values.len());
+            values.push((name.to_owned(), value));
+        }
+    }
 }
 
 fn declaration_header(line: &str, include_class: bool) -> Option<(&'static str, &str, &str)> {

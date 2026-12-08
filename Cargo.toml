@@ -20,6 +20,7 @@ include_dir = { version = "=0.7.4", default-features = false }
 jiff = { version = "=1.1.0", default-features = false, features = ["std"] }
 lsp-server = { version = "=0.10.0", default-features = false }
 lsp-types = { version = "=0.97.0", default-features = false }
+memchr = { version = "=2.8.4", default-features = false, features = ["std"] }
 oxabl_sys = { version = "=0.2.0", default-features = false }
 regex = { version = "=1.13.2", default-features = false, features = ["std", "perf", "unicode"] }
 rmcp = { version = "=3.12.1", default-features = false, features = ["server", "transport-io"] }

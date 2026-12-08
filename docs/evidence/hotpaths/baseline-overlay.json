@@ -1,0 +1,36 @@
+{
+  "baselineRef": "3df5bd845e539e686307e9dd06feb7f8a051226e",
+  "candidateRef": "76864c5f6e8382b2eb2f7c41fcc2ddf9648a93ca",
+  "method": "Identical example plus Cargo manifests/lockfile copied from candidate. Historical Rust implementation is unchanged. This compares code with one dependency graph; it is not the historical release artifact.",
+  "sourceBefore": {
+    "files": 91,
+    "sha256": "ffcf2fc1aba443810f1c729f503ca415d974f29b3f2542f85db5f2980abb055d"
+  },
+  "sourceAfter": {
+    "files": 91,
+    "sha256": "ffcf2fc1aba443810f1c729f503ca415d974f29b3f2542f85db5f2980abb055d"
+  },
+  "overlays": {
+    "Cargo.toml": {
+      "sha256": "f77ce4942b2ec4cdd5cb770a51980b68e987bcf33125de487a36c57b05c614a0",
+      "bytes": 2833
+    },
+    "Cargo.lock": {
+      "sha256": "f37212c447f9a52d6f92e4afd0403fcd735a70dde984ca1ada624d47cbd13c7b",
+      "bytes": 52540
+    },
+    "crates/stgraph-core/Cargo.toml": {
+      "sha256": "7e6cff566220899e81a4fa8a8bc6df2a300aa28d59f296c233837b07ce3bc849",
+      "bytes": 250
+    },
+    "crates/stgraph-app/Cargo.toml": {
+      "sha256": "b916786908b7db5d15d862414d1c3a40beae51e464bc8f9d54839da6679b18b7",
+      "bytes": 1098
+    },
+    "crates/stgraph-app/examples/perf_hotpaths.rs": {
+      "sha256": "1896d80da25f4f0a6cbbc83aad0523f9512a001abd2c71cadbbde40e518437a3",
+      "bytes": 12561
+    }
+  },
+  "passed": true
+}

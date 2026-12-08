@@ -1120,3 +1120,63 @@ fn empty_call_depth_checks_cancellation() {
         Err(StoreError::Cancelled)
     ));
 }
+
+#[test]
+fn dense_call_depth_matches_capped_walks_for_all_three_node_graphs() {
+    let control = JobControl {
+        request: CancellationToken::new(),
+        closing: CancellationToken::new(),
+    };
+    let names = ["root", "é", "😀"];
+    for mask in 0..(1 << 9) {
+        let mut edges = Vec::new();
+        for from in 0..3 {
+            for to in 0..3 {
+                if mask & (1 << (from * 3 + to)) != 0 {
+                    edges.push((from, to));
+                }
+            }
+        }
+        let mut depths = [0; 3];
+        for _ in 0..50 {
+            let before = depths;
+            for &(from, to) in &edges {
+                depths[to] = depths[to].max(before[from] + 1);
+            }
+        }
+        let expected = *depths.iter().max().unwrap();
+        for reverse in [false, true] {
+            let mut input: Vec<_> = edges
+                .iter()
+                .map(|&(from, to)| (names[from].to_owned(), names[to].to_owned()))
+                .collect();
+            if reverse {
+                input.reverse();
+                input.extend(input.clone());
+            }
+            assert_eq!(
+                analysis::call_depth(input, &control).unwrap(),
+                expected,
+                "mask={mask}, reverse={reverse}",
+            );
+        }
+    }
+    let long_chain = (0..4096)
+        .map(|index| (format!("n{index}"), format!("n{}", index + 1)))
+        .collect();
+    assert_eq!(analysis::call_depth(long_chain, &control).unwrap(), 50);
+    let wide_dag = (0..4096)
+        .flat_map(|index| {
+            [
+                ("root".to_owned(), format!("leaf-{index}")),
+                (format!("leaf-{index}"), "sink".to_owned()),
+            ]
+        })
+        .collect();
+    assert_eq!(analysis::call_depth(wide_dag, &control).unwrap(), 2);
+    control.request.cancel();
+    assert!(matches!(
+        analysis::call_depth(Vec::new(), &control),
+        Err(StoreError::Cancelled),
+    ));
+}

@@ -1,0 +1,3612 @@
+{
+  "formatVersion": 1,
+  "passed": true,
+  "complete": true,
+  "method": "Identical example source against independent native release revisions. Fixture setup, warmup and output hashing excluded. Each sample includes operation and returned-value drop. LSP encode includes identical input Message clone and reuses codec/destination buffers. Alternating AB/BA process order; no concurrent timing. Allocation profiling is a separate executable/pass; its time is deliberately omitted.",
+  "allocationScope": "DHAT 0.3.3 counts successful Rust global allocator allocation/reallocation requests and requested bytes across all threads only within operation windows. SQLite C malloc, allocator metadata, profiler allocations, RSS and cached/setup allocations are excluded. Bytes are cumulative allocation traffic, not peak memory. Reallocations count the requested new size.",
+  "percentile": "Nearest-rank p95 of per-operation sample averages, only at n>=20. Samples are batches; this is not request tail latency or an SLA.",
+  "thresholds": "Exact input/output digest equivalence is required. Timing is descriptive and has no hard pass/fail threshold on shared runners. An optional allocation gate applies to both median Rust allocation requests and cumulative requested bytes in every case/size; growth from zero fails.",
+  "arguments": {
+    "baseline": "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+    "candidate": "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+    "baseline_allocations": "/workspace/scratch/96795b5b182d/bench-bin/first-pass-allocations",
+    "candidate_allocations": "/workspace/scratch/96795b5b182d/bench-bin/candidate-allocations",
+    "baseline_ref": "a93dfc5e34dded8f0931bc1903b3c05126b8ae66",
+    "candidate_ref": "76864c5f6e8382b2eb2f7c41fcc2ddf9648a93ca",
+    "cases": "variables_ascii",
+    "text_sizes": "1024,4096,102400,1048576",
+    "graph_sizes": "1000,5000",
+    "frame_sizes": "65536",
+    "header_sizes": "4096",
+    "pairs": 4,
+    "samples": 10,
+    "iterations": 4,
+    "allocation_samples": 3,
+    "max_allocation_regression_percent": null,
+    "warmup": 3,
+    "timeout": 180,
+    "evidence": "/workspace/scratch/96795b5b182d/evidence/ordered-declarations-linux.json"
+  },
+  "host": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "cpuCount": 9
+  },
+  "harness": {
+    "path": "/workspace/scratch/96795b5b182d/ST-graph-rag-mcp/scripts/measure-rust-hotpaths.py",
+    "bytes": 13733,
+    "sha256": "aec174d3ffbe68e42d9c8fa47e16d5eb3f6052b5da63a25136483cb1b2cd9f0a"
+  },
+  "example": {
+    "path": "/workspace/scratch/96795b5b182d/ST-graph-rag-mcp/crates/stgraph-app/examples/perf_hotpaths.rs",
+    "bytes": 12561,
+    "sha256": "1896d80da25f4f0a6cbbc83aad0523f9512a001abd2c71cadbbde40e518437a3"
+  },
+  "artifacts": {
+    "baseline": {
+      "path": "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+      "bytes": 5835240,
+      "sha256": "f98309f88a6142ca6c3ae3f69598bc63869d5cec6f8f928dff47c606db2f15b4"
+    },
+    "candidate": {
+      "path": "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+      "bytes": 5838184,
+      "sha256": "e9578c740fde9b7d12ce23059ddc0fd9a0de7d5f38a8734ff0af03ba3e1bbb28"
+    },
+    "baseline_allocations": {
+      "path": "/workspace/scratch/96795b5b182d/bench-bin/first-pass-allocations",
+      "bytes": 6250344,
+      "sha256": "21a8507974130afd1c1460b776b7cb17a590ec77ee703b4e285911754832c1dd"
+    },
+    "candidate_allocations": {
+      "path": "/workspace/scratch/96795b5b182d/bench-bin/candidate-allocations",
+      "bytes": 6253672,
+      "sha256": "8f31922082c7a69f0901616710c21d7d40e7e5a5e7a54dc0bc9af155507f030e"
+    }
+  },
+  "runs": [
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1024,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1024",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.0022581439989153296,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1024,
+        "inputBytes": 1160,
+        "inputSha256": "4839b3479173f1901abe9bcbb47231dc6c3d52eaa888a33952f630ffe8226ae4",
+        "outputSha256": "2ee6281f368540ba8cb70622f9ee4fd0f233bcd075914ff2e7e24c0235e41a87",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 26219,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 23225,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 23044,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22924,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22933,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22953,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22934,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22924,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22964,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22934,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 0,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1024,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1024",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.002317101003427524,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1024,
+        "inputBytes": 1160,
+        "inputSha256": "4839b3479173f1901abe9bcbb47231dc6c3d52eaa888a33952f630ffe8226ae4",
+        "outputSha256": "2ee6281f368540ba8cb70622f9ee4fd0f233bcd075914ff2e7e24c0235e41a87",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 25568,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22733,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22654,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22593,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22734,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22704,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22833,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22634,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22573,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22574,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 0,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1024,
+      "pair": 1,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1024",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.002064117004920263,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1024,
+        "inputBytes": 1160,
+        "inputSha256": "4839b3479173f1901abe9bcbb47231dc6c3d52eaa888a33952f630ffe8226ae4",
+        "outputSha256": "2ee6281f368540ba8cb70622f9ee4fd0f233bcd075914ff2e7e24c0235e41a87",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 25928,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22703,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22503,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 23445,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22624,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22593,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22513,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22514,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22553,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22563,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 0,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1024,
+      "pair": 1,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1024",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.001902527998026926,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1024,
+        "inputBytes": 1160,
+        "inputSha256": "4839b3479173f1901abe9bcbb47231dc6c3d52eaa888a33952f630ffe8226ae4",
+        "outputSha256": "2ee6281f368540ba8cb70622f9ee4fd0f233bcd075914ff2e7e24c0235e41a87",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 25678,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 23305,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22463,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22493,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22423,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22413,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22444,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22413,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22403,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22423,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 0,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1024,
+      "pair": 2,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1024",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.00170432600134518,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1024,
+        "inputBytes": 1160,
+        "inputSha256": "4839b3479173f1901abe9bcbb47231dc6c3d52eaa888a33952f630ffe8226ae4",
+        "outputSha256": "2ee6281f368540ba8cb70622f9ee4fd0f233bcd075914ff2e7e24c0235e41a87",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 26459,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 23725,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 23655,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 23605,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 23605,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 23635,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 23595,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 23585,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 44335,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 23565,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 0,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1024,
+      "pair": 2,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1024",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.002043227003014181,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1024,
+        "inputBytes": 1160,
+        "inputSha256": "4839b3479173f1901abe9bcbb47231dc6c3d52eaa888a33952f630ffe8226ae4",
+        "outputSha256": "2ee6281f368540ba8cb70622f9ee4fd0f233bcd075914ff2e7e24c0235e41a87",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 25748,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22984,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22674,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22593,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22654,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 54981,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22723,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22734,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22964,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22804,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 0,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1024,
+      "pair": 3,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1024",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.0023663540050620213,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1024,
+        "inputBytes": 1160,
+        "inputSha256": "4839b3479173f1901abe9bcbb47231dc6c3d52eaa888a33952f630ffe8226ae4",
+        "outputSha256": "2ee6281f368540ba8cb70622f9ee4fd0f233bcd075914ff2e7e24c0235e41a87",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 26079,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 24566,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22784,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22874,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22764,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22893,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22804,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22874,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22784,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22753,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 0,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1024,
+      "pair": 3,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1024",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.0018593149943626486,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1024,
+        "inputBytes": 1160,
+        "inputSha256": "4839b3479173f1901abe9bcbb47231dc6c3d52eaa888a33952f630ffe8226ae4",
+        "outputSha256": "2ee6281f368540ba8cb70622f9ee4fd0f233bcd075914ff2e7e24c0235e41a87",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 25638,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 23024,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22743,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22783,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22754,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22743,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22743,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22754,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22753,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 22744,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 0,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 4096,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "4096",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.0029642159934155643,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 4096,
+        "inputBytes": 4176,
+        "inputSha256": "58d9df1cd309ad1d2c5546c1ec369378ab4cbb95e42acb52d217a9a91648db18",
+        "outputSha256": "27103097d3bf9ede0e08fd69ed4d8ae00910215937591fbcd3006c56e5136d83",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 96743,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 88250,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86478,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86327,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86308,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86207,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 112576,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 87318,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86327,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86287,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 1,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 4096,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "4096",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.002893282005970832,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 4096,
+        "inputBytes": 4176,
+        "inputSha256": "58d9df1cd309ad1d2c5546c1ec369378ab4cbb95e42acb52d217a9a91648db18",
+        "outputSha256": "27103097d3bf9ede0e08fd69ed4d8ae00910215937591fbcd3006c56e5136d83",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 91686,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 236829,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 84705,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 83182,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 84255,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 83433,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 83403,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 82983,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 83553,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 83013,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 1,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 4096,
+      "pair": 1,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "4096",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.002593509001599159,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 4096,
+        "inputBytes": 4176,
+        "inputSha256": "58d9df1cd309ad1d2c5546c1ec369378ab4cbb95e42acb52d217a9a91648db18",
+        "outputSha256": "27103097d3bf9ede0e08fd69ed4d8ae00910215937591fbcd3006c56e5136d83",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 92897,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 84876,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 83683,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 83804,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 83604,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 83483,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 83734,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 83323,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 83353,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 83113,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 1,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 4096,
+      "pair": 1,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "4096",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.0025162050005747005,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 4096,
+        "inputBytes": 4176,
+        "inputSha256": "58d9df1cd309ad1d2c5546c1ec369378ab4cbb95e42acb52d217a9a91648db18",
+        "outputSha256": "27103097d3bf9ede0e08fd69ed4d8ae00910215937591fbcd3006c56e5136d83",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 96192,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 89111,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86117,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86427,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86007,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 85857,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 89262,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 84725,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 85376,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 105446,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 1,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 4096,
+      "pair": 2,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "4096",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.00251580400072271,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 4096,
+        "inputBytes": 4176,
+        "inputSha256": "58d9df1cd309ad1d2c5546c1ec369378ab4cbb95e42acb52d217a9a91648db18",
+        "outputSha256": "27103097d3bf9ede0e08fd69ed4d8ae00910215937591fbcd3006c56e5136d83",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 97033,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86107,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86418,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 85666,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 85486,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 111975,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 85436,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 85516,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 85507,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 85696,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 1,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 4096,
+      "pair": 2,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "4096",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.0025994870011345483,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 4096,
+        "inputBytes": 4176,
+        "inputSha256": "58d9df1cd309ad1d2c5546c1ec369378ab4cbb95e42acb52d217a9a91648db18",
+        "outputSha256": "27103097d3bf9ede0e08fd69ed4d8ae00910215937591fbcd3006c56e5136d83",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 120378,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 88751,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 85486,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 84585,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 84434,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 84766,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 84805,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 84545,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 84875,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 85246,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 1,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 4096,
+      "pair": 3,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "4096",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.0026754899954539724,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 4096,
+        "inputBytes": 4176,
+        "inputSha256": "58d9df1cd309ad1d2c5546c1ec369378ab4cbb95e42acb52d217a9a91648db18",
+        "outputSha256": "27103097d3bf9ede0e08fd69ed4d8ae00910215937591fbcd3006c56e5136d83",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 92206,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86387,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 84084,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 84986,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 109902,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 83714,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 84124,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 83984,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 84164,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 84866,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 1,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 4096,
+      "pair": 3,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "4096",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.0028304690058575943,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 4096,
+        "inputBytes": 4176,
+        "inputSha256": "58d9df1cd309ad1d2c5546c1ec369378ab4cbb95e42acb52d217a9a91648db18",
+        "outputSha256": "27103097d3bf9ede0e08fd69ed4d8ae00910215937591fbcd3006c56e5136d83",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 96933,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 118004,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 85887,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 85877,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86988,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 124163,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 85937,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86258,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86217,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 86428,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 1,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 102400,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "102400",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.04872756700206082,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 102400,
+        "inputBytes": 102544,
+        "inputSha256": "dced312e8dd83db319eaedad37e4dfd4192386b5a7875b7232865526f40c275b",
+        "outputSha256": "61eb946d677434618d15e05addb2dd3d40c399c068fd9ff5c3cb58269ee3555b",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 4228163,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4019495,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4093173,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4187123,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4154954,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4070960,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4084220,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4055117,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4023812,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4047205,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 47,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 102400,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "102400",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.02638214299804531,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 102400,
+        "inputBytes": 102544,
+        "inputSha256": "dced312e8dd83db319eaedad37e4dfd4192386b5a7875b7232865526f40c275b",
+        "outputSha256": "61eb946d677434618d15e05addb2dd3d40c399c068fd9ff5c3cb58269ee3555b",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 2108504,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2094402,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2042505,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2048745,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2004710,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2072309,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2004018,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2046752,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 1990118,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2223093,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 24,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 102400,
+      "pair": 1,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "102400",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.025910938005836215,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 102400,
+        "inputBytes": 102544,
+        "inputSha256": "dced312e8dd83db319eaedad37e4dfd4192386b5a7875b7232865526f40c275b",
+        "outputSha256": "61eb946d677434618d15e05addb2dd3d40c399c068fd9ff5c3cb58269ee3555b",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 2004880,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2064999,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2008736,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2054463,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2073191,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2083116,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 1995306,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2209953,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2106099,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2129605,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 24,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 102400,
+      "pair": 1,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "102400",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.050552859996969346,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 102400,
+        "inputBytes": 102544,
+        "inputSha256": "dced312e8dd83db319eaedad37e4dfd4192386b5a7875b7232865526f40c275b",
+        "outputSha256": "61eb946d677434618d15e05addb2dd3d40c399c068fd9ff5c3cb58269ee3555b",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 4349551,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4128275,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4416230,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4524180,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4171810,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4170187,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4284276,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4176396,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4158801,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4056049,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 48,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 102400,
+      "pair": 2,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "102400",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.049622387006820645,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 102400,
+        "inputBytes": 102544,
+        "inputSha256": "dced312e8dd83db319eaedad37e4dfd4192386b5a7875b7232865526f40c275b",
+        "outputSha256": "61eb946d677434618d15e05addb2dd3d40c399c068fd9ff5c3cb58269ee3555b",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 4468598,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4146533,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4141766,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4119062,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4139181,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4210948,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4098972,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4164579,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4317945,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4192691,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 47,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 102400,
+      "pair": 2,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "102400",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.026939205003145617,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 102400,
+        "inputBytes": 102544,
+        "inputSha256": "dced312e8dd83db319eaedad37e4dfd4192386b5a7875b7232865526f40c275b",
+        "outputSha256": "61eb946d677434618d15e05addb2dd3d40c399c068fd9ff5c3cb58269ee3555b",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 2073201,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2071288,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2195572,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2377671,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2349479,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2158858,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2309019,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2082455,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2149113,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2085540,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 25,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 102400,
+      "pair": 3,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "102400",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.026666504003515,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 102400,
+        "inputBytes": 102544,
+        "inputSha256": "dced312e8dd83db319eaedad37e4dfd4192386b5a7875b7232865526f40c275b",
+        "outputSha256": "61eb946d677434618d15e05addb2dd3d40c399c068fd9ff5c3cb58269ee3555b",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 2042816,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2141002,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2039171,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2101523,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2052200,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2104057,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2157646,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2177355,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2106210,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 2169743,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 25,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 102400,
+      "pair": 3,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "102400",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.05008161499426933,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 102400,
+        "inputBytes": 102544,
+        "inputSha256": "dced312e8dd83db319eaedad37e4dfd4192386b5a7875b7232865526f40c275b",
+        "outputSha256": "61eb946d677434618d15e05addb2dd3d40c399c068fd9ff5c3cb58269ee3555b",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 4271937,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4453085,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4336513,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4232670,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4075277,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4189766,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4225749,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4057862,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4039594,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 4135256,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 48,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1048576,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1048576",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 2.431401697002002,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1048576,
+        "inputBytes": 1048640,
+        "inputSha256": "458e959e252979e8ea9f00184b117388d5fa280e46e4aae3eb480204753b0d3f",
+        "outputSha256": "ed78c51ce01a37d1139d025db0b095dcf0478a55173be9ab22b30fa3f9fc49a0",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 207892757,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 210484459,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 212133243,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 213354205,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 216752714,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 245441938,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 211075442,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 209791175,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 212625590,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 214159495,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 2426,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1048576,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1048576",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.302930625002773,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1048576,
+        "inputBytes": 1048640,
+        "inputSha256": "458e959e252979e8ea9f00184b117388d5fa280e46e4aae3eb480204753b0d3f",
+        "outputSha256": "ed78c51ce01a37d1139d025db0b095dcf0478a55173be9ab22b30fa3f9fc49a0",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 27013065,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 26557071,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 25916786,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 26756476,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 26105535,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 25407503,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 25366053,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 25956805,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 25619868,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 26491905,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 299,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1048576,
+      "pair": 1,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1048576",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.29907362000085413,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1048576,
+        "inputBytes": 1048640,
+        "inputSha256": "458e959e252979e8ea9f00184b117388d5fa280e46e4aae3eb480204753b0d3f",
+        "outputSha256": "ed78c51ce01a37d1139d025db0b095dcf0478a55173be9ab22b30fa3f9fc49a0",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 26226734,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 26172343,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 25468944,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 25907222,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 25935183,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 26005036,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 25553880,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 26046267,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 26035882,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 26408753,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 297,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1048576,
+      "pair": 1,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1048576",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 2.389267655002186,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1048576,
+        "inputBytes": 1048640,
+        "inputSha256": "458e959e252979e8ea9f00184b117388d5fa280e46e4aae3eb480204753b0d3f",
+        "outputSha256": "ed78c51ce01a37d1139d025db0b095dcf0478a55173be9ab22b30fa3f9fc49a0",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 229857303,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 217977212,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 223939205,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 212124540,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 205413111,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 205195180,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 206282164,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 204933132,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 206616645,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 205939966,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 2384,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1048576,
+      "pair": 2,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1048576",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 2.4636411820029025,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1048576,
+        "inputBytes": 1048640,
+        "inputSha256": "458e959e252979e8ea9f00184b117388d5fa280e46e4aae3eb480204753b0d3f",
+        "outputSha256": "ed78c51ce01a37d1139d025db0b095dcf0478a55173be9ab22b30fa3f9fc49a0",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 208844898,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 223697229,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 231034393,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 204764513,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 204367469,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 206050492,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 207642989,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 205210517,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 227490681,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 228843729,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 2456,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1048576,
+      "pair": 2,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1048576",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.3176520899942261,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1048576,
+        "inputBytes": 1048640,
+        "inputSha256": "458e959e252979e8ea9f00184b117388d5fa280e46e4aae3eb480204753b0d3f",
+        "outputSha256": "ed78c51ce01a37d1139d025db0b095dcf0478a55173be9ab22b30fa3f9fc49a0",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 26281352,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 25816475,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 26162717,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 27186933,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 27733723,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 25547086,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 25431685,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 27194244,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 25786570,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 26032365,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 313,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1048576,
+      "pair": 3,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1048576",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.31098396200104617,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1048576,
+        "inputBytes": 1048640,
+        "inputSha256": "458e959e252979e8ea9f00184b117388d5fa280e46e4aae3eb480204753b0d3f",
+        "outputSha256": "ed78c51ce01a37d1139d025db0b095dcf0478a55173be9ab22b30fa3f9fc49a0",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 28476442,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 27113364,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 26912512,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 26371049,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 28080434,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 25708661,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 27419478,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 27422182,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 26071717,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 26732643,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 308,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "timing",
+      "case": "variables_ascii",
+      "size": 1048576,
+      "pair": 3,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-hotpaths",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1048576",
+        "--samples",
+        "10",
+        "--iterations",
+        "4",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 2.496688325998548,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "timing",
+        "case": "variables_ascii",
+        "size": 1048576,
+        "inputBytes": 1048640,
+        "inputSha256": "458e959e252979e8ea9f00184b117388d5fa280e46e4aae3eb480204753b0d3f",
+        "outputSha256": "ed78c51ce01a37d1139d025db0b095dcf0478a55173be9ab22b30fa3f9fc49a0",
+        "iterations": 4,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": 217360156,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 218953111,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 218171395,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 218492831,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 255688298,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 221850399,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 225318351,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 215956184,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 209373892,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          },
+          {
+            "elapsedNs": 212074992,
+            "rustAllocationCalls": null,
+            "rustAllocatedBytes": null
+          }
+        ],
+        "wholeProcessWorkMs": 2490,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "allocations",
+      "case": "variables_ascii",
+      "size": 1024,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-allocations",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1024",
+        "--samples",
+        "3",
+        "--iterations",
+        "1",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.00363000099605415,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "allocations",
+        "case": "variables_ascii",
+        "size": 1024,
+        "inputBytes": 1160,
+        "inputSha256": "4839b3479173f1901abe9bcbb47231dc6c3d52eaa888a33952f630ffe8226ae4",
+        "outputSha256": "2ee6281f368540ba8cb70622f9ee4fd0f233bcd075914ff2e7e24c0235e41a87",
+        "iterations": 1,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 38,
+            "rustAllocatedBytes": 6535
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 38,
+            "rustAllocatedBytes": 6535
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 38,
+            "rustAllocatedBytes": 6535
+          }
+        ],
+        "wholeProcessWorkMs": 0,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "allocations",
+      "case": "variables_ascii",
+      "size": 1024,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-allocations",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1024",
+        "--samples",
+        "3",
+        "--iterations",
+        "1",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.0038535720013896935,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "allocations",
+        "case": "variables_ascii",
+        "size": 1024,
+        "inputBytes": 1160,
+        "inputSha256": "4839b3479173f1901abe9bcbb47231dc6c3d52eaa888a33952f630ffe8226ae4",
+        "outputSha256": "2ee6281f368540ba8cb70622f9ee4fd0f233bcd075914ff2e7e24c0235e41a87",
+        "iterations": 1,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 40,
+            "rustAllocatedBytes": 6867
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 40,
+            "rustAllocatedBytes": 6867
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 40,
+            "rustAllocatedBytes": 6867
+          }
+        ],
+        "wholeProcessWorkMs": 0,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "allocations",
+      "case": "variables_ascii",
+      "size": 4096,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-allocations",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "4096",
+        "--samples",
+        "3",
+        "--iterations",
+        "1",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.003423846996156499,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "allocations",
+        "case": "variables_ascii",
+        "size": 4096,
+        "inputBytes": 4176,
+        "inputSha256": "58d9df1cd309ad1d2c5546c1ec369378ab4cbb95e42acb52d217a9a91648db18",
+        "outputSha256": "27103097d3bf9ede0e08fd69ed4d8ae00910215937591fbcd3006c56e5136d83",
+        "iterations": 1,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 120,
+            "rustAllocatedBytes": 25318
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 120,
+            "rustAllocatedBytes": 25318
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 120,
+            "rustAllocatedBytes": 25318
+          }
+        ],
+        "wholeProcessWorkMs": 1,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "allocations",
+      "case": "variables_ascii",
+      "size": 4096,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-allocations",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "4096",
+        "--samples",
+        "3",
+        "--iterations",
+        "1",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.004392487004224677,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "allocations",
+        "case": "variables_ascii",
+        "size": 4096,
+        "inputBytes": 4176,
+        "inputSha256": "58d9df1cd309ad1d2c5546c1ec369378ab4cbb95e42acb52d217a9a91648db18",
+        "outputSha256": "27103097d3bf9ede0e08fd69ed4d8ae00910215937591fbcd3006c56e5136d83",
+        "iterations": 1,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 124,
+            "rustAllocatedBytes": 26882
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 124,
+            "rustAllocatedBytes": 26882
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 124,
+            "rustAllocatedBytes": 26882
+          }
+        ],
+        "wholeProcessWorkMs": 1,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "allocations",
+      "case": "variables_ascii",
+      "size": 102400,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-allocations",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "102400",
+        "--samples",
+        "3",
+        "--iterations",
+        "1",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.02398509599879617,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "allocations",
+        "case": "variables_ascii",
+        "size": 102400,
+        "inputBytes": 102544,
+        "inputSha256": "dced312e8dd83db319eaedad37e4dfd4192386b5a7875b7232865526f40c275b",
+        "outputSha256": "61eb946d677434618d15e05addb2dd3d40c399c068fd9ff5c3cb58269ee3555b",
+        "iterations": 1,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 2672,
+            "rustAllocatedBytes": 531358
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 2672,
+            "rustAllocatedBytes": 531358
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 2672,
+            "rustAllocatedBytes": 531358
+          }
+        ],
+        "wholeProcessWorkMs": 21,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "allocations",
+      "case": "variables_ascii",
+      "size": 102400,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-allocations",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "102400",
+        "--samples",
+        "3",
+        "--iterations",
+        "1",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.022067303005314898,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "allocations",
+        "case": "variables_ascii",
+        "size": 102400,
+        "inputBytes": 102544,
+        "inputSha256": "dced312e8dd83db319eaedad37e4dfd4192386b5a7875b7232865526f40c275b",
+        "outputSha256": "61eb946d677434618d15e05addb2dd3d40c399c068fd9ff5c3cb58269ee3555b",
+        "iterations": 1,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 2680,
+            "rustAllocatedBytes": 556986
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 2680,
+            "rustAllocatedBytes": 556986
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 2680,
+            "rustAllocatedBytes": 556986
+          }
+        ],
+        "wholeProcessWorkMs": 20,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "baseline",
+      "mode": "allocations",
+      "case": "variables_ascii",
+      "size": 1048576,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/first-pass-allocations",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1048576",
+        "--samples",
+        "3",
+        "--iterations",
+        "1",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.558168196999759,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "allocations",
+        "case": "variables_ascii",
+        "size": 1048576,
+        "inputBytes": 1048640,
+        "inputSha256": "458e959e252979e8ea9f00184b117388d5fa280e46e4aae3eb480204753b0d3f",
+        "outputSha256": "ed78c51ce01a37d1139d025db0b095dcf0478a55173be9ab22b30fa3f9fc49a0",
+        "iterations": 1,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 27148,
+            "rustAllocatedBytes": 6476728
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 27148,
+            "rustAllocatedBytes": 6476728
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 27148,
+            "rustAllocatedBytes": 6476728
+          }
+        ],
+        "wholeProcessWorkMs": 556,
+        "passed": true
+      }
+    },
+    {
+      "runtime": "candidate",
+      "mode": "allocations",
+      "case": "variables_ascii",
+      "size": 1048576,
+      "pair": 0,
+      "passed": true,
+      "command": [
+        "/workspace/scratch/96795b5b182d/bench-bin/candidate-allocations",
+        "--case",
+        "variables_ascii",
+        "--size",
+        "1048576",
+        "--samples",
+        "3",
+        "--iterations",
+        "1",
+        "--warmup",
+        "3"
+      ],
+      "processElapsedSeconds": 0.22190419899561675,
+      "exitCode": 0,
+      "stderr": "",
+      "observation": {
+        "formatVersion": 1,
+        "mode": "allocations",
+        "case": "variables_ascii",
+        "size": 1048576,
+        "inputBytes": 1048640,
+        "inputSha256": "458e959e252979e8ea9f00184b117388d5fa280e46e4aae3eb480204753b0d3f",
+        "outputSha256": "ed78c51ce01a37d1139d025db0b095dcf0478a55173be9ab22b30fa3f9fc49a0",
+        "iterations": 1,
+        "warmup": 3,
+        "samples": [
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 27160,
+            "rustAllocatedBytes": 6886420
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 27160,
+            "rustAllocatedBytes": 6886420
+          },
+          {
+            "elapsedNs": null,
+            "rustAllocationCalls": 27160,
+            "rustAllocatedBytes": 6886420
+          }
+        ],
+        "wholeProcessWorkMs": 216,
+        "passed": true
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "case": "variables_ascii",
+      "size": 1024,
+      "correctness": {
+        "inputSha256": "4839b3479173f1901abe9bcbb47231dc6c3d52eaa888a33952f630ffe8226ae4",
+        "outputSha256": "2ee6281f368540ba8cb70622f9ee4fd0f233bcd075914ff2e7e24c0235e41a87",
+        "allOutputsEqual": true
+      },
+      "metrics": {
+        "elapsedMs": {
+          "baseline": {
+            "n": 40,
+            "median": 0.0057335,
+            "p95": 0.00655475,
+            "min": 0.00560075,
+            "max": 0.01108375
+          },
+          "candidate": {
+            "n": 40,
+            "median": 0.0056835,
+            "p95": 0.006482,
+            "min": 0.00562575,
+            "max": 0.01374525
+          },
+          "medianChangePercent": -0.8720676724513821,
+          "units": "per operation"
+        },
+        "rustAllocationCalls": {
+          "baseline": {
+            "n": 3,
+            "median": 38.0,
+            "p95": null,
+            "min": 38.0,
+            "max": 38.0
+          },
+          "candidate": {
+            "n": 3,
+            "median": 40.0,
+            "p95": null,
+            "min": 40.0,
+            "max": 40.0
+          },
+          "medianChangePercent": 5.263157894736836,
+          "units": "per operation"
+        },
+        "rustAllocatedBytes": {
+          "baseline": {
+            "n": 3,
+            "median": 6535.0,
+            "p95": null,
+            "min": 6535.0,
+            "max": 6535.0
+          },
+          "candidate": {
+            "n": 3,
+            "median": 6867.0,
+            "p95": null,
+            "min": 6867.0,
+            "max": 6867.0
+          },
+          "medianChangePercent": 5.080336648814088,
+          "units": "per operation"
+        }
+      }
+    },
+    {
+      "case": "variables_ascii",
+      "size": 4096,
+      "correctness": {
+        "inputSha256": "58d9df1cd309ad1d2c5546c1ec369378ab4cbb95e42acb52d217a9a91648db18",
+        "outputSha256": "27103097d3bf9ede0e08fd69ed4d8ae00910215937591fbcd3006c56e5136d83",
+        "allOutputsEqual": true
+      },
+      "metrics": {
+        "elapsedMs": {
+          "baseline": {
+            "n": 40,
+            "median": 0.021579374999999998,
+            "p95": 0.028144,
+            "min": 0.02118125,
+            "max": 0.03104075
+          },
+          "candidate": {
+            "n": 40,
+            "median": 0.021086124999999997,
+            "p95": 0.0274755,
+            "min": 0.02074575,
+            "max": 0.05920725
+          },
+          "medianChangePercent": -2.2857473861036315,
+          "units": "per operation"
+        },
+        "rustAllocationCalls": {
+          "baseline": {
+            "n": 3,
+            "median": 120.0,
+            "p95": null,
+            "min": 120.0,
+            "max": 120.0
+          },
+          "candidate": {
+            "n": 3,
+            "median": 124.0,
+            "p95": null,
+            "min": 124.0,
+            "max": 124.0
+          },
+          "medianChangePercent": 3.3333333333333437,
+          "units": "per operation"
+        },
+        "rustAllocatedBytes": {
+          "baseline": {
+            "n": 3,
+            "median": 25318.0,
+            "p95": null,
+            "min": 25318.0,
+            "max": 25318.0
+          },
+          "candidate": {
+            "n": 3,
+            "median": 26882.0,
+            "p95": null,
+            "min": 26882.0,
+            "max": 26882.0
+          },
+          "medianChangePercent": 6.177423177186192,
+          "units": "per operation"
+        }
+      }
+    },
+    {
+      "case": "variables_ascii",
+      "size": 102400,
+      "correctness": {
+        "inputSha256": "dced312e8dd83db319eaedad37e4dfd4192386b5a7875b7232865526f40c275b",
+        "outputSha256": "61eb946d677434618d15e05addb2dd3d40c399c068fd9ff5c3cb58269ee3555b",
+        "allOutputsEqual": true
+      },
+      "metrics": {
+        "elapsedMs": {
+          "baseline": {
+            "n": 40,
+            "median": 1.0404225,
+            "p95": 1.11327125,
+            "min": 1.00487375,
+            "max": 1.131045
+          },
+          "candidate": {
+            "n": 40,
+            "median": 0.521082,
+            "p95": 0.57725475,
+            "min": 0.4975295,
+            "max": 0.59441775
+          },
+          "medianChangePercent": -49.91630803832096,
+          "units": "per operation"
+        },
+        "rustAllocationCalls": {
+          "baseline": {
+            "n": 3,
+            "median": 2672.0,
+            "p95": null,
+            "min": 2672.0,
+            "max": 2672.0
+          },
+          "candidate": {
+            "n": 3,
+            "median": 2680.0,
+            "p95": null,
+            "min": 2680.0,
+            "max": 2680.0
+          },
+          "medianChangePercent": 0.29940119760478723,
+          "units": "per operation"
+        },
+        "rustAllocatedBytes": {
+          "baseline": {
+            "n": 3,
+            "median": 531358.0,
+            "p95": null,
+            "min": 531358.0,
+            "max": 531358.0
+          },
+          "candidate": {
+            "n": 3,
+            "median": 556986.0,
+            "p95": null,
+            "min": 556986.0,
+            "max": 556986.0
+          },
+          "medianChangePercent": 4.8231136070220115,
+          "units": "per operation"
+        }
+      }
+    },
+    {
+      "case": "variables_ascii",
+      "size": 1048576,
+      "correctness": {
+        "inputSha256": "458e959e252979e8ea9f00184b117388d5fa280e46e4aae3eb480204753b0d3f",
+        "outputSha256": "ed78c51ce01a37d1139d025db0b095dcf0478a55173be9ab22b30fa3f9fc49a0",
+        "allOutputsEqual": true
+      },
+      "metrics": {
+        "elapsedMs": {
+          "baseline": {
+            "n": 40,
+            "median": 53.094854125,
+            "p95": 57.75859825,
+            "min": 51.09186725,
+            "max": 63.9220745
+          },
+          "candidate": {
+            "n": 40,
+            "median": 6.5335315000000005,
+            "p95": 6.93343075,
+            "min": 6.34151325,
+            "max": 7.1191105
+          },
+          "medianChangePercent": -87.69460504662419,
+          "units": "per operation"
+        },
+        "rustAllocationCalls": {
+          "baseline": {
+            "n": 3,
+            "median": 27148.0,
+            "p95": null,
+            "min": 27148.0,
+            "max": 27148.0
+          },
+          "candidate": {
+            "n": 3,
+            "median": 27160.0,
+            "p95": null,
+            "min": 27160.0,
+            "max": 27160.0
+          },
+          "medianChangePercent": 0.04420215117135751,
+          "units": "per operation"
+        },
+        "rustAllocatedBytes": {
+          "baseline": {
+            "n": 3,
+            "median": 6476728.0,
+            "p95": null,
+            "min": 6476728.0,
+            "max": 6476728.0
+          },
+          "candidate": {
+            "n": 3,
+            "median": 6886420.0,
+            "p95": null,
+            "min": 6886420.0,
+            "max": 6886420.0
+          },
+          "medianChangePercent": 6.32560144566825,
+          "units": "per operation"
+        }
+      }
+    }
+  ]
+}

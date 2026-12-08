@@ -6,6 +6,7 @@ use super::*;
 mod analyzer_configuration;
 mod graph_cost;
 mod publication_cost;
+mod search_allocations;
 
 fn publication_for_cancel(hash: &str) -> FilePublication {
     FilePublication {
