@@ -52,6 +52,7 @@ trust-platform-main/
 bin/*.exe
 bin/*.bin
 /bin/st-graph-rag-mcp
+/bin/stgraph-dashboard
 /bin/trust-lsp
 /bin/BUILD.json
 /dist-release/

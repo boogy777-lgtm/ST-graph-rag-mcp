@@ -19,14 +19,18 @@ jobs:
           - os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
             executable: st-graph-rag-mcp
+            dashboard_executable: stgraph-dashboard
             trust_executable: trust-lsp
             benchmark_executable: perf_hotpaths
+            ui_benchmark_executable: perf_dashboard
             browser: true
           - os: windows-2022
             target: x86_64-pc-windows-msvc
             executable: st-graph-rag-mcp.exe
+            dashboard_executable: stgraph-dashboard.exe
             trust_executable: trust-lsp.exe
             benchmark_executable: perf_hotpaths.exe
+            ui_benchmark_executable: perf_dashboard.exe
             browser: true
     defaults:
       run:
@@ -51,7 +55,13 @@ jobs:
         with:
           toolchain: 1.100.1
           components: clippy, rustfmt
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.target }},wasm32-unknown-unknown
+
+      - name: Install Linux desktop graphics build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libxkbcommon-dev libgl1-mesa-dev libegl1-mesa-dev libwayland-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev
 
       - name: Cache application and Trust dependencies
         uses: Swatinem/rust-cache@v2
@@ -62,7 +72,7 @@ jobs:
             trust-platform -> target
           shared-key: native-product-${{ matrix.target }}
 
-      - name: Setup frontend build runtime
+      - name: Setup browser acceptance and historical comparison tooling
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
@@ -85,19 +95,23 @@ jobs:
         working-directory: src/ui
         run: bun install --frozen-lockfile
 
-      - name: Verify dashboard state and build embedded assets
-        working-directory: src/ui
+      - name: Build the shared Rust dashboard for browsers
+        run: python scripts/build-ui.py --release --install-tools --evidence artifacts/ui-build.json
+
+      - name: Verify shared dashboard state
         run: |
-          bun run test:unit 2>&1 | tee ../../artifacts/ui-unit.txt
-          bun run build
+          cargo test -p stgraph-ui --lib --locked --target ${{ matrix.target }} 2>&1 | tee artifacts/ui-unit.txt
 
       - name: Verify dashboard formatting and lint
-        run: bun run lint:ui
+        run: |
+          bun run lint:ui
+          bun run --cwd src/ui typecheck
 
       - name: Verify Cargo formatting and Clippy
         run: |
           cargo fmt --all -- --check
           cargo clippy --workspace --all-targets --locked --target ${{ matrix.target }} -- -D warnings
+          cargo clippy -p stgraph-ui --lib --locked --target wasm32-unknown-unknown -- -D warnings
 
       - name: Verify store, transports, source, export recovery and lifecycle contracts
         run: cargo test --workspace --locked --no-fail-fast --target ${{ matrix.target }} 2>&1 | tee artifacts/rust-tests.txt
@@ -197,10 +211,24 @@ jobs:
       - name: Verify native dependencies and isolated application launch
         run: python scripts/verify-rust-package.py bin/${{ matrix.executable }} --evidence artifacts/native-package.json
 
+      - name: Verify desktop dashboard dependencies and headless CLI
+        run: python scripts/verify-rust-package.py bin/${{ matrix.dashboard_executable }} --role dashboard --evidence artifacts/dashboard-package.json
+
       - name: Record resolved build and dependency evidence
         run: |
           cargo tree --locked -e features --target ${{ matrix.target }} > artifacts/features.txt
           python scripts/record-rust-build.py bin/${{ matrix.executable }} --target ${{ matrix.target }} --output artifacts/build-profile.json
+          python scripts/record-rust-build.py bin/${{ matrix.dashboard_executable }} --package stgraph-ui --target ${{ matrix.target }} --output artifacts/dashboard-build-profile.json
+
+      - name: Build separate shared dashboard timing and allocation probes
+        run: |
+          cargo build --release --locked --target ${{ matrix.target }} -p stgraph-ui --example perf_dashboard
+          cp target/${{ matrix.target }}/release/examples/${{ matrix.ui_benchmark_executable }} artifacts/ui-${{ matrix.ui_benchmark_executable }}
+          cargo build --release --locked --target ${{ matrix.target }} -p stgraph-ui --example perf_dashboard --features allocation-metrics
+          cp target/${{ matrix.target }}/release/examples/${{ matrix.ui_benchmark_executable }} artifacts/ui-allocations-${{ matrix.ui_benchmark_executable }}
+
+      - name: Measure real shared dashboard CPU frames and Rust allocation requests
+        run: python scripts/measure-ui-dashboard.py --binary artifacts/ui-${{ matrix.ui_benchmark_executable }} --allocation-binary artifacts/ui-allocations-${{ matrix.ui_benchmark_executable }} --graph-sizes 1000 --activity-size 1000 --repeats 2 --samples 40 --allocation-samples 8 --evidence artifacts/ui-dashboard-benchmark.json
 
       - name: Install browser and operating-system dependencies
         if: matrix.browser

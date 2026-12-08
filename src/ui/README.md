@@ -1,152 +1,85 @@
 # ST Graph dashboard
 
-The dashboard is a React application built with Vite and Tailwind CSS. It is embedded in the MCP executable and served by the same local process as its HTTP API and telemetry WebSocket.
+The dashboard is a shared Rust `egui/eframe` application in [`crates/stgraph-ui`](../../crates/stgraph-ui). It runs as a native desktop window or as WebAssembly in a browser canvas, using the `glow` OpenGL/WebGL renderer. This is the same architectural approach used by OpenECraft. Both variants use the running ST Graph server's HTTP API and telemetry WebSocket; workspace indexing, SQLite and Trust remain in the server.
 
-## Open the running dashboard
+## Open the dashboard
 
-Start the MCP server through your configured MCP client, then open the URL printed as `Telemetry UI available at:`. By default, the server selects the first available port from **61131–61200** on `127.0.0.1`.
+Start the MCP server through your configured MCP client. For the browser, open the `Telemetry UI available at:` URL. The server selects the first free loopback port from **61131–61200**. Its working directory contains `.code-graph-rag/ui.port` and `ui.url.txt`, unless a custom discovery path is configured.
 
-The selected port is also written to `.code-graph-rag/ui.port` in the server’s working directory, with a companion `ui.url.txt`. A configured `PORT_FILE` or explicit port-file path changes that location. Keep the MCP process running while using the dashboard.
+For desktop, run the sibling executable:
 
-| Screen | Purpose |
+```sh
+stgraph-dashboard --server http://127.0.0.1:61131
+stgraph-dashboard --port-file /path/to/workspace/.code-graph-rag/ui.port
+```
+
+On Windows the executable is `stgraph-dashboard.exe`. With no arguments it uses the local discovery file, then the default port. Keep the MCP server running. Starting the MCP server does not open a window. The desktop client is a client of the existing workspace service, so there is one coordinator and one database owner for mutations from either interface.
+
+| Screen | Functions |
 | --- | --- |
-| **Activity** | Inspect tool calls and raw events; search, filter, pause the raw-event view and export the retained events. |
-| **Code graph** | Search and filter POUs, inspect a selected entity, and explore its recorded relationships. |
-| **Workspace** | Review indexed entities/files, connectivity and incoming relationships; sync changed files, re-index, clear and rebuild, or export to Obsidian. |
-| **Connection** | Check telemetry state and the HTTP server, copy the endpoint, reconnect, and inspect the last reported workspace. |
+| Activity | Correlated tool calls, argument/error search, raw event kinds and payloads, paused snapshots, older pages and newest-first JSON export. |
+| Code graph | Name/ID and POU-type filters, graph/list views, pan, zoom, fit, node dragging, incoming/outgoing relations, selection and ID copy. |
+| Workspace | Statistics, index progress and file errors, incremental sync, full indexing, confirmed clear-and-rebuild, connectivity, incoming-reference ranking and Obsidian export. |
+| Connection | WebSocket state, reconnect, independent HTTP probe, endpoint copy, runtime/build identity and last reported workspace. |
 
-Navigation uses URL hashes (`#radar`, `#graph`, `#analytics`, `#settings`). Activity and graph filters are reflected in URL parameters.
+Actions are disabled while disconnected or indexing. Rebuild confirmation initially focuses **Keep current graph**; Escape cancels. An individual file failure does not unlock actions while the run is still active. Data views distinguish loading, no workspace, empty data, failure and retained stale data. An empty graph has no connectivity percentage.
 
-Workspace actions apply to the server’s active workspace. A clear-and-rebuild action requires confirmation. While indexing or disconnected, the dashboard disables workspace actions. Connectivity describes recorded graph relationships; it is not a code-quality score. An empty graph is shown explicitly.
+Browser routes retain `#radar`, `#graph`, `#analytics` and `#settings`, plus `graphQuery`, `graphType`, `graphView`, `activityView`, `eventQuery` and `eventKinds`. Browser back/forward restores the route and filters. Narrow initial layouts use the entity list; the graph remains selectable. Light/dark preference persists, including the former `st-graph-theme` setting.
 
-## Screenshots
+## Build
 
-All images below are actual Chromium captures from [CI run 47679135363](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47679135363) (PR head `bbd1711`, tested merge `1b72c2b`). They use synthetic PLC test data. PNGs are checked into the repository so the documentation does not depend on expiring artifacts.
+From the repository root:
 
-### Activity
+```sh
+python scripts/build-ui.py --install-tools
+python scripts/build-rust.py
+```
 
-![Activity: searchable MCP calls and live status](../../docs/images/dashboard/activity-1440-dark.png)
+The UI builder installs missing pinned tooling only with `--install-tools`; subsequent builds can use `python scripts/build-ui.py`. It builds the Rust library for `wasm32-unknown-unknown`, runs the exact `wasm-bindgen-cli` version from `Cargo.lock`, and publishes generated files to `src/ui/dist/` after validation. `artifacts/ui-build.json` records source hashes, compiler settings and asset hashes. Assets are embedded in the Rust server; no asset directory, Bun or Node is needed on the installed system.
 
-### Code graph
+The native client can also be run during development:
 
-![Code graph: POU nodes, relationships, filters and inspector](../../docs/images/dashboard/code-graph-1440-dark.png)
+```sh
+cargo run -p stgraph-ui --bin stgraph-dashboard -- --server http://127.0.0.1:61131
+```
 
-### Workspace
+`python scripts/serve-ui.py --port 4173` serves a static preview for browser fixture tests. It does not provide a workspace API. For live data, use the embedded dashboard or the native client connected to the running server. Generated `dist/` files must not be edited manually.
 
-![Workspace: index statistics, actions and connectivity](../../docs/images/dashboard/workspace-1440-dark.png)
+## Verification
 
-### Connection
-
-![Connection: WebSocket status, server probe and workspace context](../../docs/images/dashboard/connection-1440-dark.png)
-
-### Light theme
-
-| Activity | Workspace |
-| --- | --- |
-| [![Activity in light theme](../../docs/images/dashboard/activity-1440-light.png)](../../docs/images/dashboard/activity-1440-light.png) | [![Workspace in light theme](../../docs/images/dashboard/workspace-1440-light.png)](../../docs/images/dashboard/workspace-1440-light.png) |
-
-### Responsive layouts
-
-<table>
-  <tr>
-    <th>320 px — entity list</th>
-    <th>768 px — compact navigation</th>
-    <th>320 px — workspace analytics</th>
-  </tr>
-  <tr>
-    <td><a href="../../docs/images/dashboard/code-graph-320-dark.png"><img src="../../docs/images/dashboard/code-graph-320-dark.png" width="220" alt="Mobile graph entity list"></a></td>
-    <td><a href="../../docs/images/dashboard/code-graph-768-dark.png"><img src="../../docs/images/dashboard/code-graph-768-dark.png" width="400" alt="Tablet graph entity list"></a></td>
-    <td><a href="../../docs/images/dashboard/workspace-details-320-dark.png"><img src="../../docs/images/dashboard/workspace-details-320-dark.png" width="220" alt="Mobile workspace connectivity and referenced entities"></a></td>
-  </tr>
-</table>
-
-## Develop the UI
-
-Use the project's Bun 1.4.5 or later runtime. From the repository root:
-
-```bash
+```sh
+cargo test -p stgraph-ui --lib --locked
+cargo clippy -p stgraph-ui --all-targets --locked -- -D warnings
+cargo clippy -p stgraph-ui --lib --target wasm32-unknown-unknown --locked -- -D warnings
 cd src/ui
 bun install --frozen-lockfile
-bun run dev
-```
-
-Vite normally starts on port 5173. For live data, **dev and preview require a same-origin proxy** to a running MCP server:
-
-| Path | Proxy behavior |
-| --- | --- |
-| `/api/*` | Forward HTTP requests to the MCP server. |
-| `/healthz` | Forward the HTTP health check. |
-| `/ws` | Forward WebSocket upgrades and messages. |
-
-The browser derives these addresses from the page’s origin. **The checked-in Vite configuration does not create this proxy.** Configure one in your local development setup, or use the dashboard served by a rebuilt MCP binary. Starting Vite alone serves the UI but does not provide the backend API or telemetry.
-
-To type-check and build only the frontend, run from `src/ui`:
-
-```bash
 bun run typecheck
-bun run build
-bun run preview
-```
-
-The UI build runs TypeScript validation and writes Vite output to `src/ui/dist/`.
-
-## Build the standalone application
-
-Run the application build from the **repository root**:
-
-```bash
-bun install --frozen-lockfile
-bun run build
-```
-
-The root [native builder](../../scripts/build-rust.py):
-
-1. Installs UI dependencies with the frozen UI lockfile and runs its TypeScript/Vite build.
-2. Builds the Rust application with embedded assets from `src/ui/dist/`.
-3. Builds the exact `trust-platform` submodule revision with its own locked dependencies.
-4. Stages the application and sibling `trust-lsp` in `bin/`, and records build provenance in `artifacts/build-artifacts.json`.
-
-The [native HTTP adapter](../../crates/stgraph-app/src/http.rs) serves embedded asset bytes and content types. It does not read a UI directory from disk at runtime. Binary assets are supported. Rebuild and restart the MCP process to use changed frontend code; `dist/` is generated output.
-
-The shipped server executes MCP, HTTP, WebSocket and export operations in Rust. Bun is used to build and test this dashboard. See the [release pipeline](../../docs/release-pipeline.md) for verified Windows/Linux archives and the pinned analyzer.
-
-## Tests
-
-From `src/ui`:
-
-```bash
-bun run test:unit
-bun run build
 bunx playwright install chromium
 bun run test:e2e
 ```
 
-Unit tests cover telemetry validation/replay, tool-call aggregation, graph state/layout and indexing-run transitions.
+Set `STGRAPH_TEST_BINARY` and `STGRAPH_REAL_TRUST_LSP` to test the actual embedded UI with a temporary workspace indexed by the pinned Trust analyzer. `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` can select an existing Chromium installation. Reports and real screenshots are written to the Playwright output directory.
 
-By default Playwright starts the built preview on `127.0.0.1:4173`; most browser fixtures simulate HTTP and WebSocket responses. Set `STGRAPH_TEST_BINARY` and `STGRAPH_REAL_TRUST_LSP` to run against the embedded dashboard from the native application. The native fixture owns a temporary workspace, indexes actual ST with Trust, and exercises runtime identity, graph, indexing and export. It does not use a real user workspace. Coverage includes navigation, theme persistence, graph interaction, loading/error/empty states, responsive layouts and automated axe accessibility checks. Reports, failure traces and screenshots are produced by the [Playwright configuration](playwright.config.ts).
+Browser tests operate the rendered canvas using pointer and keyboard events. The read-only `window.stgraph.inspect()` interface enables observation of actual egui widget rectangles, focus, painted text and application state. It has no action or state-injection methods. Inspection is disabled during ordinary use and enabled by the first inspection call or `?inspect=1`. Tests cover routing, theme persistence, graph interaction, pause/export, failure states, rebuild confirmation, progress locking, responsive rendering and the real Rust backend. The headless Rust tests additionally drive actual egui input through the same view functions.
 
-`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` can point the tests to an already installed Chromium executable. Browser checks complement the repository’s real LSP integration and Windows binary checks; automated accessibility checks do not replace manual keyboard and screen-reader review.
+The shared-frame benchmark is documented in [UI Rust migration](../../docs/UI-RUST-MIGRATION.md). It measures UI construction, CPU tessellation and allocation work, excluding GPU presentation, network, startup and browser memory. Backend performance checks remain independent.
 
-Run the shared TypeScript and Biome gates from the repository root:
+## Browser and accessibility boundaries
 
-```bash
-bun run typecheck
-bun run lint
-```
+The interface is rendered into a canvas. Browser-native DOM controls, native page text search and the old React/Radix accessibility tree are no longer the UI model. Keyboard focus, activation, escape/cancel behavior and explicit egui widget labels are covered by tests. Native builds enable AccessKit. The Connection screen exposes egui's browser screen-reader announcements; these need manual testing with the intended browser and assistive technology. Automated canvas interaction and screenshots are not WCAG certification, and the former DOM axe result is not claimed for this implementation.
 
-## Theme and UI structure
+Browser JSON export uses a download; desktop export uses a native save dialog. Browser clients do not access arbitrary filesystem paths or launch Trust. Obsidian publication is performed by the server in its active workspace. No cancellation endpoint has been added to the existing HTTP API; run cancellation remains available through the existing MCP batch controls.
 
-The first visit follows the browser’s light/dark preference. The header theme button saves an explicit choice under `st-graph-theme` in local storage.
+## Code map
 
-[CSS tokens](src/index.css) define both themes through `--ui-*` properties and Tailwind’s `@theme inline` aliases. Use semantic tokens such as `bg-panel`, `text-fg-muted` and `text-danger`, plus the shared button, field, notice and dialog classes. Keep visible keyboard focus and reduced-motion behavior.
-
-| File | Responsibility |
+| Rust module | Responsibility |
 | --- | --- |
-| [App.tsx](src/App.tsx) | Shell, routing, theme persistence and WebSocket subscriptions. |
-| [ActivityView.tsx](src/ActivityView.tsx) | Accessible view tabs, event search/filtering and paused snapshots. |
-| [GraphCanvas.tsx](src/GraphCanvas.tsx) | React Flow exploration, entity list and inspector. |
-| [AnalyticsView.tsx](src/AnalyticsView.tsx) | Workspace actions, confirmed destructive operation and analytics polling. |
-| [ConnectionView.tsx](src/ConnectionView.tsx) | Server diagnostics and reconnect controls. |
-| [ws-client.ts](src/ws-client.ts) | Connection lifecycle, replay, deduplication and bounded event buffer. |
+| `app.rs` | Shared shell, navigation, preferences, routing and actions. |
+| `model.rs` | Typed wire validation, bounded telemetry, replay, stream reset, tool and indexing reducers, resource status. |
+| `transport.rs` | HTTP/WebSocket lifecycle, limits, deadlines, reconnect, snapshot refresh and action acknowledgement. |
+| `graph.rs` | Cached graph layout/filtering, canvas interaction, entity list and relationship inspector. |
+| `views.rs` | Activity, workspace and connection panels. |
+| `platform.rs`, `web.rs`, `main.rs` | Platform I/O and native/WASM entrypoints. |
+| `inspect.rs` | Opt-in read-only observation of real rendered widgets and text. |
 
-Radix supplies the tabs and confirmation-dialog behavior; Lucide supplies icons. React Flow handles the graph. Every data view must distinguish loading, empty, failed and stale data, including after reconnection.
+The old React screenshots in `docs/images/dashboard/` describe the historical interface. New validation captures are produced by the Rust UI browser suite and identified by the corresponding CI run.

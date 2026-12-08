@@ -12,6 +12,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
+import subprocess
 import sys
 import tempfile
 import zipfile
@@ -57,7 +58,7 @@ def extract(archive_path: Path, destination: Path) -> tuple[dict, dict[str, Path
         if build.get("formatVersion") != 1 or build.get("target") != TARGETS.get(sys.platform) or build.get("profile") != "release":
             raise ValueError("Archive manifest must describe a release build for this native platform")
         extension = ".exe" if sys.platform == "win32" else ""
-        binary_names = {"application": f"st-graph-rag-mcp{extension}", "trustLsp": f"trust-lsp{extension}"}
+        binary_names = {"application": f"st-graph-rag-mcp{extension}", "dashboard": f"stgraph-dashboard{extension}", "trustLsp": f"trust-lsp{extension}"}
         expected = {*binary_names.values(), "BUILD.json", "README.md", "RUST-CUTOVER.md", "CHANGELOG.md", "LICENSE", "licenses/trust-LICENSE-MIT", "licenses/trust-LICENSE-APACHE"}
         if {entry.filename for entry in entries} != expected:
             raise ValueError("Archive file set differs from the native product contract")
@@ -133,8 +134,9 @@ def main() -> int:
     evidence.parent.mkdir(parents=True, exist_ok=True)
     product_evidence = evidence.with_name(evidence.stem + ".product.json")
     product_log = evidence.with_name(evidence.stem + ".product.log")
+    dashboard_evidence = evidence.with_name(evidence.stem + ".dashboard.json")
     report = {
-        "scope": "Extracted archive execution outside the checkout; complete native MCP/HTTP/CLI acceptance plus automatic sibling Trust discovery",
+        "scope": "Extracted archive execution outside the checkout; complete native MCP/HTTP/CLI acceptance, automatic sibling Trust discovery, and isolated desktop dashboard CLI/native imports",
         "archive": {"name": archive_path.name, "bytes": archive_path.stat().st_size, "sha256": digest(archive_path)},
         "platform": sys.platform,
         "runtimeIsolation": {"nativePath": "missing directory", "nativeWorkspaces": "temporary directories outside the source checkout", "harness": "Python and retained fixtures are acceptance tools; neither is packaged"},
@@ -150,6 +152,15 @@ def main() -> int:
             build, binaries = extract(archive_path, extracted)
             report["build"] = build
             report["extractedHashes"] = {role: digest(path) for role, path in binaries.items()}
+            dashboard_check = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/verify-rust-package.py"), str(binaries["dashboard"]), "--role", "dashboard", "--evidence", str(dashboard_evidence)],
+                cwd=directory, capture_output=True, text=True, encoding="utf-8", timeout=240,
+            )
+            report["dashboardProbe"] = {"exitCode": dashboard_check.returncode, "stdout": dashboard_check.stdout, "stderr": dashboard_check.stderr}
+            if dashboard_evidence.is_file():
+                report["dashboard"] = json.loads(dashboard_evidence.read_text(encoding="utf-8"))
+            if dashboard_check.returncode != 0 or not report.get("dashboard", {}).get("passed"):
+                raise RuntimeError("Extracted desktop dashboard verification failed")
             product = load_product_verifier()
             try:
                 report["siblingTrust"] = verify_sibling_lookup(product, binaries["application"], directory / "sibling-workspace")

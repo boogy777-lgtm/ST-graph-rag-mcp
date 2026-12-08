@@ -130,3 +130,7 @@ D-MCP-SCALAR также фиксирует конечный числовой д�
 ### D-TELEMETRY: завершение соединений
 
 Штатная остановка сервера завершает WebSocket кодом `1001`, reason `server_shutdown`; slow-client/backpressure сохраняет `1013`, reason `telemetry_backpressure`. Lifetime регистрируется до передачи upgrade в Axum; shutdown закрывает admission, сигнализирует сокетам и ожидает все зарегистрированные lifetime, включая ещё не завершённый upgrade. Timeout возвращается как ошибка cleanup.
+
+### D-DASHBOARD-CANVAS: общий native/WASM интерфейс
+
+Dashboard перенесён с React DOM на общий Rust `egui/eframe` canvas для браузера и desktop. MCP/HTTP/телеметрия, активная рабочая область, значения графа, подтверждение очистки и порядок событий сохраняются. Меняется модель представления: вместо DOM/Radix используется focus/modal egui, в native включён AccessKit, в web предусмотрены явные screen-reader announcements. Старые DOM axe-результаты не устанавливают доступность нового canvas. Временные метки отображаются в UTC одинаково на обеих платформах; поиск, JSON export и копирование выполняются средствами интерфейса. Подробная матрица функций и ограничения: [UI Rust migration](UI-RUST-MIGRATION.md).

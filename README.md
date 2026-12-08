@@ -70,23 +70,25 @@ Open your Structured Text workspace in OpenCode, restart the client after config
 
 With the MCP server running, open the URL announced as `Telemetry UI available at:`. The server binds to loopback and selects the first available port from **61131–61200** (normally [http://127.0.0.1:61131](http://127.0.0.1:61131)). The actual URL is also recorded in `.code-graph-rag/ui.url.txt` alongside `ui.port` in the server working directory unless the port-file location is overridden.
 
+The dashboard uses one Rust `egui/eframe` implementation for the browser and desktop, following the OpenECraft approach. The browser runs the embedded WebAssembly build with WebGL; `stgraph-dashboard` runs the same views in a native window. Start the server through your MCP client, then run `stgraph-dashboard --server http://127.0.0.1:61131` (add `.exe` on Windows). Without `--server`, the desktop client reads `.code-graph-rag/ui.port` in its working directory and otherwise tries port 61131. Both clients use the server's existing HTTP and telemetry endpoints. See the [dashboard guide](src/ui/README.md).
+
 ### Build from source
 
-Install the pinned Rust toolchain from `rust-toolchain.toml`, the native C build tools required for bundled SQLite, Python 3.12 and Bun 1.4.5. Bun builds the React dashboard; Rust implements the runtime application.
+Install the pinned Rust toolchain from `rust-toolchain.toml`, native C build tools, and Python 3.12. Browser assets are built with Cargo, the `wasm32-unknown-unknown` target and the exact `wasm-bindgen-cli` version from `Cargo.lock`. Bun 1.4.5 is used only for browser test tooling and the historical comparison baseline. Linux desktop builds also need the X11/Wayland development packages listed in the [release pipeline](docs/release-pipeline.md).
 
 ```sh
 git clone --recurse-submodules https://github.com/boogy777-lgtm/ST-graph-rag-mcp.git
 cd ST-graph-rag-mcp
-bun install --frozen-lockfile
+python scripts/build-ui.py --install-tools
 python scripts/build-rust.py
 python scripts/package-rust.py
 ```
 
-`bun run build` remains an alias for the same native builder. The builder checks the pinned Trust gitlink, compiles both Rust executables with their lockfiles, embeds the UI and records hashes in `artifacts/build-artifacts.json`. The packager verifies native dependencies and creates the ZIP with `BUILD.json`; `bun run smoke` also extracts it into an independent installation directory and runs real indexing, MCP, HTTP/WS and export scenarios with no Bun/Node on the application's PATH. `--skip-ui` reuses previously built assets; normal builds rebuild the dashboard.
+`bun run build` remains an optional alias for the same native builder. The builder checks the pinned Trust gitlink, compiles the MCP server, desktop dashboard and Trust analyzer with their lockfiles, embeds the WASM UI and records hashes in `artifacts/build-artifacts.json`. The packager verifies native dependencies and creates the ZIP with `BUILD.json`; `python scripts/smoke-rust.py` extracts it into an independent installation directory and runs real indexing, MCP, HTTP/WS and export scenarios with no Bun/Node on the application's PATH. `--skip-ui` accepts only assets whose recorded source inputs, tool version and hashes still match; normal builds rebuild the dashboard.
 
 ## Architecture
 
-The root Cargo workspace contains `stgraph-core` for pure extraction/planning and `stgraph-app` for typed application services, SQLite ownership, MCP, HTTP/WebSocket and export. All 21 MCP tools, two static resources, three resource templates and both CLI modes execute in Rust. Trust remains a separately owned analyzer process. The existing React dashboard is embedded as bytes in the application.
+The root Cargo workspace contains `stgraph-core` for pure extraction/planning, `stgraph-app` for typed application services and owned I/O, and `stgraph-ui` for the shared native/WASM dashboard. All 21 MCP tools, two static resources, three resource templates and both server CLI modes execute in Rust. Trust remains a separately owned analyzer process. Browser and desktop clients do not open SQLite or start a second indexer.
 
 See the [current implementation and acceptance evidence](docs/RUST-COMPLETE-IMPLEMENTATION.md), [target contracts](docs/RUST-R1-TARGET-CONTRACT.md), [architecture](docs/RUST-BACKEND-ARCHITECTURE.md) and [parity matrix](docs/RUST-PARITY-MATRIX.md). The [R1 report](docs/RUST-R1-IMPLEMENTATION.md) records the historical four-tool foundation. The former Go proposal remains historical.
 
@@ -101,7 +103,7 @@ flowchart TD
     MCP --> T
     DB --> API["Local HTTP API"]
     T --> WS["WebSocket"]
-    API --> UI["Embedded React dashboard"]
+    API --> UI["Rust egui dashboard: WASM / desktop"]
     WS --> UI
     DB --> EXP["Obsidian exporter"]
     EXP --> VAULT["Linked Markdown vault"]

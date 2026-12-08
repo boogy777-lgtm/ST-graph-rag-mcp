@@ -1,5 +1,10 @@
 import type { Page, WebSocketRoute } from "@playwright/test";
-import type { TelemetryEvent } from "../../src/types.js";
+export interface TelemetryEvent {
+	id: number;
+	ts: number;
+	kind: string;
+	[key: string]: unknown;
+}
 
 const workspace = "D:\\PLC\\PackagingLine";
 const start = Date.UTC(2026, 11, 6, 12, 30);
@@ -9,7 +14,16 @@ export const sampleEvents: TelemetryEvent[] = [
 		ts: start,
 		kind: "server_started",
 		pid: 1280,
-		bunVersion: "1.4.5",
+		schemaVersion: 2,
+		runtime: {
+			kind: "rust",
+			version: "rustc 1.100.1",
+			build: {
+				applicationVersion: "3.0.0-rc.1",
+				revision: "test-fixture",
+				target: "fixture",
+			},
+		},
 		uiPort: 61131,
 	},
 	{ id: 2, ts: start + 100, kind: "index_started", workspace, totalFiles: 8 },

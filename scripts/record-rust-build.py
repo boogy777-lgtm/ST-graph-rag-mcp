@@ -21,15 +21,33 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def dependency_ids(metadata: dict, package_name: str) -> set[str]:
+    roots = [package["id"] for package in metadata["packages"] if package["name"] == package_name and package["id"] in metadata["workspace_members"]]
+    if len(roots) != 1:
+        raise ValueError(f"Expected exactly one workspace package named {package_name}")
+    nodes = {node["id"]: node for node in metadata["resolve"]["nodes"]}
+    selected = set()
+    pending = list(roots)
+    while pending:
+        identifier = pending.pop()
+        if identifier in selected:
+            continue
+        selected.add(identifier)
+        pending.extend(nodes[identifier]["dependencies"])
+    return selected
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Record the native Rust build inputs and artifact identity.")
     parser.add_argument("binary", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--target", required=True)
+    parser.add_argument("--package", default="stgraph-app")
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
     metadata = json.loads(command("cargo", "metadata", "--locked", "--format-version", "1", "--filter-platform", args.target))
     nodes = {node["id"]: node for node in metadata["resolve"]["nodes"]}
+    selected = dependency_ids(metadata, args.package)
     packages = [
         {
             "name": package["name"],
@@ -40,12 +58,13 @@ def main() -> None:
             "links": package["links"],
             "features": nodes.get(package["id"], {}).get("features", []),
         }
-        for package in metadata["packages"] if package["id"] in nodes
+        for package in metadata["packages"] if package["id"] in selected
     ]
     report = {
         "scope": "Native Rust artifact build inputs and dependency inventory; functional acceptance is recorded separately",
         "revision": command("git", "rev-parse", "HEAD"),
         "target": args.target,
+        "package": args.package,
         "workingTree": command("git", "status", "--porcelain"),
         "rustc": command("rustc", "--version", "--verbose"),
         "cargo": command("cargo", "--version"),

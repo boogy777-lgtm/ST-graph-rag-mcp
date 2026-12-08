@@ -4,7 +4,6 @@
 		"module": "ESNext",
 		"moduleResolution": "bundler",
 		"lib": ["ES2022", "DOM", "DOM.Iterable"],
-		"jsx": "react-jsx",
 		"strict": true,
 		"noUnusedLocals": true,
 		"noUnusedParameters": true,
@@ -17,8 +16,8 @@
 		"skipLibCheck": true,
 		"noEmit": true,
 		"useDefineForClassFields": true,
-		"types": ["vite/client"]
+		"types": ["node"]
 	},
-	"include": ["src/**/*.ts", "src/**/*.tsx"],
-	"exclude": ["node_modules", "dist", "vite.config.ts", "tailwind.config.ts", "postcss.config.js"]
+	"include": ["tests/browser/**/*.ts", "playwright.config.ts"],
+	"exclude": ["node_modules", "dist"]
 }

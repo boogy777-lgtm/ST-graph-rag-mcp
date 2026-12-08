@@ -48,7 +48,7 @@ def native_profiles(binaries: dict[str, Path]) -> dict:
     specification.loader.exec_module(verifier)
     profiles = {}
     for role, binary in binaries.items():
-        profile = verifier.native_dependencies(binary)
+        profile = verifier.native_dependencies(binary, role=role)
         if profile["unexpected"] or profile.get("unresolved") or profile.get("searchPaths") or profile.get("outsideSystem"):
             raise RuntimeError(f"{role} has unresolved, non-system, or unexpected native dependencies: {profile}")
         if "resolution" in profile:
@@ -56,6 +56,15 @@ def native_profiles(binaries: dict[str, Path]) -> dict:
             profile["resolution"] = re.sub(r"\s+\(0x[0-9a-fA-F]+\)", "", profile["resolution"])
         profiles[role] = profile
     return profiles
+
+
+def verify_dashboard_assets(build: dict) -> None:
+    specification = importlib.util.spec_from_file_location("stgraph_package_ui", ROOT / "scripts/build-ui.py")
+    if specification is None or specification.loader is None:
+        raise RuntimeError("Dashboard provenance verifier is unavailable")
+    verifier = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(verifier)
+    verifier.verify_report(ROOT, build["ui"], profile="release")
 
 
 def main() -> int:
@@ -69,6 +78,7 @@ def main() -> int:
         raise RuntimeError("Unsupported build manifest or target; run scripts/build-rust.py first")
     if build.get("profile") != "release":
         raise RuntimeError("Product archives require a release build; rerun scripts/build-rust.py --release")
+    verify_dashboard_assets(build)
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?", build.get("version", "")):
         raise RuntimeError("Invalid product version in build manifest")
     if args.require_clean and (build["source"]["dirty"] or git("status", "--porcelain", "--untracked-files=no") or build["source"]["revision"] != git("rev-parse", "HEAD")):
@@ -81,8 +91,8 @@ def main() -> int:
         raise RuntimeError("Trust provenance is not the clean pinned checkout; no reset or source modification was performed")
     binaries: dict[str, Path] = {}
     extension = ".exe" if build["target"].endswith("windows-msvc") else ""
-    names = {"application": f"st-graph-rag-mcp{extension}", "trustLsp": f"trust-lsp{extension}"}
-    for role in ("application", "trustLsp"):
+    names = {"application": f"st-graph-rag-mcp{extension}", "dashboard": f"stgraph-dashboard{extension}", "trustLsp": f"trust-lsp{extension}"}
+    for role in names:
         item = build[role]
         path = Path(item["path"]).resolve(strict=True)
         if path.name != names[role] or item["name"] != names[role] or path.stat().st_size != item["bytes"] or digest(path) != item["sha256"]:
@@ -93,7 +103,7 @@ def main() -> int:
     for role in binaries:
         release[role].pop("path", None)
     release["nativeDependencies"] = profiles
-    release["runtime"] = {"application": "native Rust", "analyzer": "pinned native Trust LSP", "bunRequired": False, "nodeRequired": False, "pythonRequired": False}
+    release["runtime"] = {"application": "native Rust", "dashboard": "native egui/eframe; connects to an existing server; requires a system display and OpenGL", "browserDashboard": "embedded Rust WebAssembly and wasm-bindgen JavaScript glue", "analyzer": "pinned native Trust LSP", "bunRequired": False, "nodeRequired": False, "pythonRequired": False}
     source_epoch = int(os.environ.get("SOURCE_DATE_EPOCH", git("show", "-s", "--format=%ct", build["source"]["revision"])))
     timestamp = time.gmtime(max(315532800, source_epoch))
     platform = PLATFORMS[build["target"]]
@@ -133,7 +143,7 @@ def main() -> int:
     report_path.write_bytes(metadata_bytes)
     checksum = digest(archive_path)
     checksum_path.write_text(f"{checksum}  {archive_path.name}\n", encoding="utf-8")
-    print(json.dumps({"archive": str(archive_path.resolve()), "sha256": checksum, "bytes": archive_path.stat().st_size, "target": build["target"], "applicationSha256": build["application"]["sha256"], "trustSha256": build["trustLsp"]["sha256"], "trustRevision": build["trust"]["revision"]}))
+    print(json.dumps({"archive": str(archive_path.resolve()), "sha256": checksum, "bytes": archive_path.stat().st_size, "target": build["target"], "applicationSha256": build["application"]["sha256"], "dashboardSha256": build["dashboard"]["sha256"], "trustSha256": build["trustLsp"]["sha256"], "trustRevision": build["trust"]["revision"]}))
     return 0
 
 

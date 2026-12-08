@@ -3,6 +3,7 @@
 ## Boundaries
 
 - Backend: Rust (`crates/stgraph-core`, `crates/stgraph-app`). No TypeScript/Bun subprocess, RPC fallback or placeholder success for an unimplemented operation.
+- Dashboard: shared Rust UI in `crates/stgraph-ui`, compiled for browser WebAssembly and the separate native `stgraph-dashboard`. Both connect to the existing server through HTTP/WebSocket; the MCP server does not launch a graphical window.
 - Authority: [Rust plan](docs/RUST-MIGRATION-PLAN.md) → [target contracts](docs/RUST-R1-TARGET-CONTRACT.md) → [architecture](docs/RUST-BACKEND-ARCHITECTURE.md). Go documents are historical alternatives.
 - Acceptance: [parity matrix](docs/RUST-PARITY-MATRIX.md) and [implementation evidence](docs/RUST-COMPLETE-IMPLEMENTATION.md) and its [artifact index](docs/evidence/rust-complete/README.md). Registration, test count and smaller binaries do not establish functional parity.
 - Baseline: immutable historical Git revision and captured fixtures. Compare independent executables/workspace copies; do not restore a runtime TypeScript fallback. Preserve baseline observations.
@@ -18,7 +19,7 @@
 | MCP schemas, descriptions, codecs or result paths | [target contracts](docs/RUST-R1-TARGET-CONTRACT.md), `crates/stgraph-app/src/mcp/`, `test/fixtures/rust-migration/` |
 | SQLite, extraction or indexing | [architecture](docs/RUST-BACKEND-ARCHITECTURE.md), [incremental scope](docs/BACKEND-INCREMENTAL-AUDIT.md) |
 | `.st`, `.pou` | [.opencode/rules/st-pou-types.md](.opencode/rules/st-pou-types.md), [.opencode/rules/st-indexing-strategy.md](.opencode/rules/st-indexing-strategy.md) |
-| Dashboard | `src/ui/README.md`, `biome.json`, `src/ui/tests/` |
+| Dashboard | `crates/stgraph-ui/src/`, `crates/stgraph-ui/web/`, `src/ui/README.md`, `src/ui/tests/` |
 | Distribution | [release pipeline](docs/release-pipeline.md), `scripts/build-rust.py`, `scripts/package-rust.py` |
 
 ## Invariants
@@ -37,18 +38,23 @@
 
 | Purpose | Command |
 |---|---|
-| Native app + embedded UI + pinned Trust | `python scripts/build-rust.py` |
+| Native app + desktop/browser UI + pinned Trust | `python scripts/build-rust.py` |
+| Install pinned UI build tools and build browser assets | `python scripts/build-ui.py --install-tools` |
 | Existing Bun command alias | `bun run build` |
 | Rust formatting | `cargo fmt --all -- --check` |
 | Rust lint | `cargo clippy --workspace --all-targets --locked -- -D warnings` |
 | Rust contracts | `cargo test --workspace --locked` |
 | Real Trust contract | Set `STGRAPH_REAL_TRUST_LSP`; `cargo test --locked -p stgraph-app --test indexing_real_trust -- --ignored` |
-| Dashboard unit/build | In `src/ui`: `bun run test:unit`; `bun run build` |
-| Dashboard lint | `bun run lint:ui` |
+| Dashboard unit/build | `cargo test -p stgraph-ui --lib --locked`; `python scripts/build-ui.py` |
+| Dashboard Wasm lint | `cargo clippy -p stgraph-ui --lib --locked --target wasm32-unknown-unknown -- -D warnings` |
+| Browser test tooling lint | `bun run lint:ui` |
 | Native browser | Set `STGRAPH_TEST_BINARY` and `STGRAPH_REAL_TRUST_LSP`; in `src/ui`: `bun run test:e2e` |
-| Extracted distribution | `python scripts/package-rust.py` |
+| Desktop CLI/native dependencies | `python scripts/verify-rust-package.py bin/stgraph-dashboard --role dashboard --evidence artifacts/dashboard-package.json` (append `.exe` on Windows) |
+| Extracted distribution | `python scripts/package-rust.py`; `python scripts/verify-rust-archive.py ARCHIVE --evidence artifacts/extracted-archive.json` |
 
-- Use pinned toolchain/lockfiles. Bun builds the dashboard; the shipped application requires no Bun/Node runtime or external SQLite library.
+- Use pinned toolchain/lockfiles. `wasm-bindgen-cli` must exactly match `wasm-bindgen` in `Cargo.lock`. Cargo and wasm-bindgen build the dashboard; Bun is browser-test and historical-comparison tooling. The shipped application requires no Bun/Node runtime or external SQLite library.
+- Reusing browser assets with `--skip-ui` requires matching `artifacts/ui-build.json`, current UI/build-input hashes, release/debug profile and asset hashes. Never substitute old React assets or a placeholder Wasm module.
+- Package all three native executables and record their hashes. Keep the server/Trust native-library gates separate from the desktop display/OpenGL gate. Desktop `--version` and `--help` must work without creating a window or requiring a running server.
 - Run relevant contracts for the changed mechanism. Final package gates require Linux and Windows evidence, real Trust, native browser interactions, protocol/failure checks and exact artifact hashes.
 - Do not add code comments unless requested.
 - Rust: rustfmt/Clippy. TypeScript: strict ESM, static imports, public module exports, `biome.json`; no dynamic `require()` or runtime backend imports from the UI.

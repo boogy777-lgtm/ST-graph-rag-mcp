@@ -15,6 +15,59 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  dashboard-browser:
+    name: Verify Rust WASM dashboard interactions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: dashboard-wasm
+          cache-on-failure: true
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install browser test tooling
+        working-directory: src/ui
+        run: bun install --frozen-lockfile
+      - name: Build the locked shared Rust UI
+        run: python scripts/build-ui.py --release --install-tools
+      - name: Check browser test types
+        working-directory: src/ui
+        run: bun run typecheck
+      - name: Install Chromium
+        working-directory: src/ui
+        run: |
+          if bunx playwright install --with-deps chromium; then
+            echo "Playwright Chromium installed"
+          else
+            stgraph_chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)
+            if [ -z "$stgraph_chrome" ]; then exit 1; fi
+            "$stgraph_chrome" --version
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$stgraph_chrome" >> "$GITHUB_ENV"
+          fi
+      - name: Drive the actual WASM canvas
+        working-directory: src/ui
+        run: bun run test:e2e
+      - name: Upload browser traces and rendered screens
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-wasm-browser
+          path: |
+            artifacts/ui-build.json
+            src/ui/test-results/
+            src/ui/playwright-report/
   native-product:
     name: Verify native Windows and Linux product
     uses: ./.github/workflows/rust-ci.yml

@@ -11,6 +11,7 @@ pub fn lookup(path: &str) -> Option<(&'static [u8], &'static str)> {
     let mime = match path.rsplit('.').next() {
         Some("html") => "text/html; charset=utf-8",
         Some("js") => "application/javascript",
+        Some("wasm") => "application/wasm",
         Some("css") => "text/css",
         Some("json") => "application/json",
         Some("svg") => "image/svg+xml",

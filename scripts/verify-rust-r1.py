@@ -436,7 +436,7 @@ def verify_http(port: int, checks: Checks) -> dict[str, Any]:
     status, mime, body = http_read(base + "/")
     checks.equal("http/root-status", status, 200)
     checks.require("http/root-mime", mime.lower().startswith("text/html"), mime)
-    checks.require("http/root-real-ui", b'<div id="root"' in body and b"/assets/" in body)
+    checks.require("http/root-real-ui", (b'<div id="root"' in body or b'<canvas id="stgraph_canvas"' in body) and b"/assets/" in body)
     local_index = ROOT / "src/ui/dist/index.html"
     if local_index.exists():
         checks.equal("http/root-build-bytes", hashlib.sha256(body).hexdigest(), hashlib.sha256(local_index.read_bytes()).hexdigest())
@@ -461,6 +461,9 @@ def verify_http(port: int, checks: Checks) -> dict[str, Any]:
             checks.require(f"http/asset/{route}/mime", asset_mime.split(";")[0] in {"application/javascript", "text/javascript"}, asset_mime)
         if route.endswith(".css"):
             checks.equal(f"http/asset/{route}/mime", asset_mime.split(";")[0], "text/css")
+        if route.endswith(".wasm"):
+            checks.equal(f"http/asset/{route}/mime", asset_mime.split(";")[0], "application/wasm")
+            checks.require(f"http/asset/{route}/module", asset[:8] == b"\x00asm\x01\x00\x00\x00")
         digest = hashlib.sha256(asset).hexdigest()
         local = ROOT / "src/ui/dist" / route.lstrip("/")
         if local.exists():

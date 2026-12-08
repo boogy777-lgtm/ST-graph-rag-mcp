@@ -28,6 +28,13 @@ LINUX_SYSTEM_LIBRARIES = {
     "libc.so.6", "libm.so.6", "libgcc_s.so.1", "libpthread.so.0", "libdl.so.2",
     "librt.so.1", "ld-linux-x86-64.so.2",
 }
+WINDOWS_DASHBOARD_DLLS = {"comctl32.dll", "comdlg32.dll", "dwmapi.dll", "imm32.dll", "opengl32.dll", "uxtheme.dll"}
+LINUX_DASHBOARD_LIBRARIES = {
+    "libEGL.so.1", "libGL.so.1", "libX11.so.6", "libX11-xcb.so.1", "libXcursor.so.1",
+    "libXext.so.6", "libXfixes.so.3", "libXi.so.6", "libXinerama.so.1", "libXrandr.so.2",
+    "libXrender.so.1", "libxcb.so.1", "libxkbcommon.so.0", "libwayland-client.so.0",
+    "libwayland-cursor.so.0", "libwayland-egl.so.1",
+}
 
 
 def command(*args: str) -> str:
@@ -43,7 +50,9 @@ def clean_environment() -> dict[str, str]:
     return environment
 
 
-def native_dependencies(binary: Path) -> dict:
+def native_dependencies(binary: Path, *, role: str = "application") -> dict:
+    if role not in ("application", "trustLsp", "dashboard"):
+        raise ValueError(f"Unknown native executable role: {role}")
     if os.name == "nt":
         dumpbin = shutil.which("dumpbin")
         if dumpbin is None:
@@ -62,11 +71,12 @@ def native_dependencies(binary: Path) -> dict:
         )})
         if not imports:
             raise RuntimeError("dumpbin did not report any PE dependencies")
-        unexpected = [name for name in imports if name not in WINDOWS_SYSTEM_DLLS
+        allowed = WINDOWS_SYSTEM_DLLS | (WINDOWS_DASHBOARD_DLLS if role == "dashboard" else set())
+        unexpected = [name for name in imports if name not in allowed
                       and not name.startswith(("api-ms-win-core-", "ext-ms-win-"))]
         return {"format": "PE", "tool": "dumpbin /DEPENDENTS", "imports": imports,
                 "unexpected": unexpected, "raw": raw,
-                "contract": "Windows system DLLs only; static MSVC CRT"}
+                "contract": "Windows system DLLs only; static MSVC CRT", "role": role}
     if platform.system() == "Linux":
         raw = command("readelf", "--dynamic", str(binary))
         imports = sorted(set(re.findall(r"\(NEEDED\).*\[([^]]+)\]", raw)))
@@ -81,18 +91,20 @@ def native_dependencies(binary: Path) -> dict:
         versions = command("readelf", "--version-info", str(binary))
         glibc = sorted(set(re.findall(r"\bGLIBC_([0-9]+(?:\.[0-9]+)+)\b", versions)),
                        key=lambda version: tuple(int(part) for part in version.split(".")))
+        allowed = LINUX_SYSTEM_LIBRARIES | (LINUX_DASHBOARD_LIBRARIES if role == "dashboard" else set())
         return {"format": "ELF", "tool": "readelf --dynamic; ldd; readelf --version-info",
-                "imports": imports, "unexpected": sorted(set(imports) - LINUX_SYSTEM_LIBRARIES),
+                "imports": imports, "unexpected": sorted(set(imports) - allowed),
                 "unresolved": "not found" in resolution, "raw": raw,
                 "searchPaths": search_paths, "outsideSystem": outside_system,
                 "resolution": resolution, "requiredGlibc": glibc[-1] if glibc else None,
-                "contract": "GNU system libraries only"}
+                "contract": "GNU and system display/OpenGL libraries only" if role == "dashboard" else "GNU system libraries only", "role": role}
     raise RuntimeError(f"Unsupported package evidence platform: {platform.system()}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Verify native imports and isolated native application launch.")
     parser.add_argument("binary", type=Path)
+    parser.add_argument("--role", choices=("application", "dashboard"), default="application")
     parser.add_argument("--evidence", type=Path, required=True)
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
@@ -105,7 +117,7 @@ def main() -> None:
         "platform": platform.platform(),
         "artifact": {"name": binary.name, "bytes": binary.stat().st_size,
                      "sha256": hashlib.sha256(binary.read_bytes()).hexdigest()},
-        "native": native_dependencies(binary),
+        "native": native_dependencies(binary, role=args.role),
     }
     with tempfile.TemporaryDirectory(prefix="stgraph-package-") as temporary:
         directory = Path(temporary)
@@ -122,6 +134,16 @@ def main() -> None:
             "files": sorted(path.name for path in directory.iterdir()),
             "bunNodeOnPath": False, "siblingLibraries": False,
         }
+        if args.role == "dashboard":
+            help_result = subprocess.run(
+                [str(executable), "--help"], cwd=directory, env=environment,
+                capture_output=True, text=True, encoding="utf-8", timeout=15,
+            )
+            report["headlessHelp"] = {
+                "exitCode": help_result.returncode, "stdout": help_result.stdout, "stderr": help_result.stderr,
+                "passed": help_result.returncode == 0 and not help_result.stderr and "--server" in help_result.stdout and "--port-file" in help_result.stdout,
+            }
+            report["isolatedLaunch"]["files"] = sorted(path.name for path in directory.iterdir())
     report["passed"] = (
         not report["native"]["unexpected"] and not report["native"].get("unresolved", False)
         and not report["native"].get("searchPaths") and not report["native"].get("outsideSystem")
@@ -129,6 +151,7 @@ def main() -> None:
         and report["isolatedLaunch"]["stdout"].strip() == expected_version
         and report["isolatedLaunch"]["stderr"] == ""
         and report["isolatedLaunch"]["files"] == [binary.name]
+        and report.get("headlessHelp", {}).get("passed", True)
     )
     args.evidence.parent.mkdir(parents=True, exist_ok=True)
     args.evidence.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
