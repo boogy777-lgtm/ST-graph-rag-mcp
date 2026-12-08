@@ -1,7 +1,10 @@
 import copy
 import importlib.util
 from pathlib import Path
+import sys
+from types import SimpleNamespace
 import unittest
+from unittest.mock import Mock, patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -10,6 +13,60 @@ assert SPEC is not None and SPEC.loader is not None
 UPGRADE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(UPGRADE)
 PAIR = UPGRADE.PAIR
+
+
+class UpgradeClock(unittest.TestCase):
+    def test_filetime_epoch_and_millisecond_boundaries_are_exact(self):
+        for low, high, expected in (
+            (0, 0, -11_644_473_600_000),
+            (0xD53E8000, 0x019DB1DE, 0),
+            (0xD53EA70F, 0x019DB1DE, 0),
+            (0xD53EA710, 0x019DB1DE, 1),
+            (0xD53E7FFF, 0x019DB1DE, -1),
+        ):
+            with self.subTest(low=low, high=high):
+                self.assertEqual(UPGRADE.filetime_to_unix_ms(UPGRADE.FileTime(low, high)), expected)
+        self.assertEqual(UPGRADE.ctypes.sizeof(UPGRADE.FileTime), 8)
+        self.assertEqual(UPGRADE.FileTime.dwHighDateTime.offset, 4)
+
+    def test_non_windows_clock_uses_integer_nanoseconds(self):
+        with patch.object(UPGRADE.sys, "platform", "linux"), patch.object(UPGRADE.time, "time_ns", return_value=1_796_750_823_871_999_999):
+            self.assertEqual(UPGRADE.system_time_ms(), 1_796_750_823_871)
+            self.assertEqual(UPGRADE.clock_method(), "time.time_ns")
+
+    def test_windows_clock_uses_precise_api_and_integer_conversion(self):
+        def write_time(pointer):
+            value = UPGRADE.ctypes.cast(pointer, UPGRADE.ctypes.POINTER(UPGRADE.FileTime)).contents
+            value.dwLowDateTime = 0xD53EA710
+            value.dwHighDateTime = 0x019DB1DE
+
+        clock = Mock(side_effect=write_time)
+        library = SimpleNamespace(GetSystemTimePreciseAsFileTime=clock)
+        with patch.object(UPGRADE.sys, "platform", "win32"), patch.object(UPGRADE.ctypes, "WinDLL", create=True, return_value=library), patch.object(UPGRADE.time, "time_ns") as coarse_clock:
+            self.assertEqual(UPGRADE.system_time_ms(), 1)
+            self.assertEqual(UPGRADE.clock_method(), "GetSystemTimePreciseAsFileTime")
+            coarse_clock.assert_not_called()
+        self.assertEqual(clock.argtypes, [UPGRADE.ctypes.POINTER(UPGRADE.FileTime)])
+        self.assertIsNone(clock.restype)
+
+    def test_missing_precise_api_fails_without_coarse_fallback(self):
+        with patch.object(UPGRADE.sys, "platform", "win32"), patch.object(UPGRADE.ctypes, "WinDLL", create=True, return_value=SimpleNamespace()), patch.object(UPGRADE.time, "time_ns") as coarse_clock:
+            with self.assertRaises(AttributeError):
+                UPGRADE.system_time_ms()
+            coarse_clock.assert_not_called()
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows precise-clock API")
+    def test_real_windows_api_brackets_helper_with_raw_filetime(self):
+        clock = UPGRADE.ctypes.WinDLL("kernel32", use_last_error=True).GetSystemTimePreciseAsFileTime
+        clock.argtypes = [UPGRADE.ctypes.POINTER(UPGRADE.ctypes.c_uint64)]
+        clock.restype = None
+        before, after = UPGRADE.ctypes.c_uint64(), UPGRADE.ctypes.c_uint64()
+        clock(UPGRADE.ctypes.byref(before))
+        actual = UPGRADE.system_time_ms()
+        clock(UPGRADE.ctypes.byref(after))
+        self.assertIs(type(actual), int)
+        self.assertGreaterEqual(actual, (before.value - 116_444_736_000_000_000) // 10_000)
+        self.assertLessEqual(actual, (after.value - 116_444_736_000_000_000) // 10_000)
 
 
 def migration_snapshots():
@@ -105,6 +162,15 @@ class ExtractionFormatUpgrade(unittest.TestCase):
         after["tables"]["st_files"].reverse()
         checks, _ = self.check_reindex(before, after)
         self.assertTrue(all(item["passed"] for item in checks), checks)
+
+    def test_refreshed_timestamp_bounds_remain_exact_without_tolerance(self):
+        for timestamp, passed in ((149, False), (150, True), (250, True), (251, False)):
+            with self.subTest(timestamp=timestamp):
+                before, after = migration_snapshots()
+                after["tables"]["st_files"][0]["last_indexed"] = timestamp
+                checks, _ = self.check_reindex(before, after)
+                observed = next(item for item in checks if item["name"] == "upgrade/st_files-last_indexed-refreshed")
+                self.assertEqual(observed["passed"], passed)
 
     def test_legacy_absent_revision_starts_at_zero_and_must_be_persisted_after_reindex(self):
         before, after = migration_snapshots()

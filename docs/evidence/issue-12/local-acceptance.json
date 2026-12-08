@@ -76,9 +76,9 @@
     "formatting": "passed",
     "clippyAllTargetsWarningsDenied": "passed",
     "pythonAcceptanceTests": {
-      "passed": 74,
+      "passed": 79,
       "failed": 0,
-      "skippedWindowsOnly": 4
+      "skippedWindowsOnly": 5
     },
     "productChecks": {
       "passed": 637,
@@ -107,9 +107,15 @@
         "revisionBefore": 0,
         "revisionAfter": 3,
         "clockWindowMs": [
-          1796750157527,
-          1796750157758
+          1796751151252,
+          1796751151462
         ]
+      },
+      "clock": {
+        "method": "time.time_ns",
+        "unit": "Unix milliseconds",
+        "conversion": "integer floor",
+        "toleranceMs": 0
       }
     }
   },

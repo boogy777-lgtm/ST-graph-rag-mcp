@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import argparse
 from contextlib import closing
+import ctypes
 import hashlib
 import importlib.util
 import json
 from pathlib import Path
 import platform
 import sqlite3
+import sys
 import tempfile
 import time
 
@@ -18,6 +20,30 @@ SPEC = importlib.util.spec_from_file_location("paired_backend", ROOT / "scripts/
 assert SPEC and SPEC.loader
 PAIR = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PAIR)
+
+
+class FileTime(ctypes.Structure):
+    _fields_ = [("dwLowDateTime", ctypes.c_uint32), ("dwHighDateTime", ctypes.c_uint32)]
+
+
+def filetime_to_unix_ms(value):
+    ticks = (value.dwHighDateTime << 32) | value.dwLowDateTime
+    return (ticks - 116_444_736_000_000_000) // 10_000
+
+
+def clock_method():
+    return "GetSystemTimePreciseAsFileTime" if sys.platform == "win32" else "time.time_ns"
+
+
+def system_time_ms():
+    if sys.platform != "win32":
+        return time.time_ns() // 1_000_000
+    value = FileTime()
+    clock = ctypes.WinDLL("kernel32", use_last_error=True).GetSystemTimePreciseAsFileTime
+    clock.argtypes = [ctypes.POINTER(FileTime)]
+    clock.restype = None
+    clock(ctypes.byref(value))
+    return filetime_to_unix_ms(value)
 
 
 def database_snapshot(path: Path) -> dict:
@@ -157,9 +183,9 @@ def verify(rust: Path, baseline: Path, trust: Path, checks,
             checks.equal("upgrade/legacy-queries", queries(server), old_queries)
             prior_upgrade = database_snapshot(database)
             checks.equal("upgrade/read-only-open-preserves-legacy-snapshot", prior_upgrade, before)
-            started_ms = time.time_ns() // 1_000_000
+            started_ms = system_time_ms()
             indexed = PAIR.call(server, "index", {"lspPath": str(trust)})[1]
-            finished_ms = time.time_ns() // 1_000_000
+            finished_ms = system_time_ms()
             expected_reindexed = len(PAIR.SOURCES) if baseline_version != candidate_version else 0
             checks.equal("upgrade/format-reindexed-files", indexed["stats"]["indexedFiles"], expected_reindexed)
             checks.equal("upgrade/format-skipped-files", indexed["stats"]["skippedFiles"], len(PAIR.SOURCES) - expected_reindexed)
@@ -234,6 +260,7 @@ def main() -> None:
                 "trust": args.trust_lsp.resolve(strict=True)}
     checks = PAIR.transport.Checks()
     report = {"platform": platform.platform(), "scope": "Closed SQLite backup; existing Bun v5 queries, one-time same-source extraction-format reindex, exact subsequent no-op, edit/delete/export under Rust; preserved backup restore and original Bun queries/no-op. Source files are restored independently. No live dual writer.",
+              "clock": {"method": clock_method(), "unit": "Unix milliseconds", "conversion": "integer floor", "toleranceMs": 0},
               "extractionVersions": {"baseline": args.baseline_index_version, "candidate": args.candidate_index_version},
               "artifacts": {key: {"bytes": path.stat().st_size, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} for key, path in binaries.items()}}
     try:
