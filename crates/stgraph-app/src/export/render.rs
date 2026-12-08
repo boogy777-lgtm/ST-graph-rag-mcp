@@ -22,6 +22,8 @@ pub(super) struct RenderSnapshot {
     pub graph: GraphSnapshot,
     sources: BTreeMap<String, CapturedSource>,
     indexes: SnapshotIndexes,
+    #[cfg(test)]
+    pub render_count: std::cell::Cell<usize>,
 }
 
 struct CapturedSource {
@@ -216,6 +218,8 @@ impl RenderSnapshot {
             graph,
             sources,
             indexes,
+            #[cfg(test)]
+            render_count: std::cell::Cell::new(0),
         })
     }
 
@@ -226,7 +230,19 @@ impl RenderSnapshot {
         session: &VaultSession,
         token: &CancellationToken,
     ) -> Result<Vec<PagePlan>, ExportError> {
+        self.prepare_with_render_budget(mapping, options, session, token, MAX_BATCH_BYTES)
+    }
+
+    pub(super) fn prepare_with_render_budget(
+        &self,
+        mapping: &PageMapping,
+        options: &ExportOptions,
+        session: &VaultSession,
+        token: &CancellationToken,
+        render_budget: usize,
+    ) -> Result<Vec<PagePlan>, ExportError> {
         let mut plans = Vec::new();
+        let mut rendered_bytes = 0;
         let mut conflicts = Vec::new();
         let timestamp = u64::try_from(
             SystemTime::now()
@@ -297,6 +313,12 @@ impl RenderSnapshot {
                 },
                 expected_before,
                 write,
+                rendered: if write && content.capacity() <= render_budget - rendered_bytes {
+                    rendered_bytes += content.capacity();
+                    Some(content.into_bytes())
+                } else {
+                    None
+                },
             });
         }
         if !conflicts.is_empty() {
@@ -314,6 +336,8 @@ impl RenderSnapshot {
         mapping: &PageMapping,
         include_mermaid: bool,
     ) -> Result<String, ExportError> {
+        #[cfg(test)]
+        self.render_count.set(self.render_count.get() + 1);
         if key == INDEX_KEY {
             return self.render_index(mapping, include_mermaid);
         }

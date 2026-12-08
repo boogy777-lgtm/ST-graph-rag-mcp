@@ -24,6 +24,7 @@ use super::{
 pub(super) struct VaultSession {
     pub vault: PathBuf,
     pub manifest: Manifest,
+    manifest_hash: Option<String>,
     _lock: VaultLock,
     #[cfg(test)]
     pub fail_at: Option<Checkpoint>,
@@ -54,6 +55,11 @@ pub(super) struct PreparedPage {
     pub bytes: Option<Vec<u8>>,
 }
 
+struct ManifestPublication {
+    manifest: Manifest,
+    bytes: Vec<u8>,
+}
+
 impl VaultSession {
     pub(super) fn open(vault: PathBuf) -> Result<Self, ExportError> {
         fs::create_dir_all(&vault).map_err(|source| io_error(&vault, source))?;
@@ -76,7 +82,7 @@ impl VaultSession {
             Err(std::fs::TryLockError::Error(source)) => return Err(io_error(&lock_path, source)),
         }
         let lock = VaultLock(lock);
-        let manifest = read_manifest(&vault)?;
+        let (manifest, manifest_hash) = read_manifest(&vault)?;
         if manifest.revision == 0
             && vault.join(CACHE_FILE).exists()
             && !vault.join(SERVICE_DIR).join(JOURNAL_FILE).exists()
@@ -108,6 +114,7 @@ impl VaultSession {
         Ok(Self {
             vault,
             manifest,
+            manifest_hash,
             _lock: lock,
             #[cfg(test)]
             fail_at: None,
@@ -117,8 +124,7 @@ impl VaultSession {
     }
 
     pub(super) fn current_hash(&self, relative_path: &str) -> Result<Option<String>, ExportError> {
-        self.checked_target(relative_path)?;
-        file_hash(&self.vault.join(relative_path))
+        file_hash(&self.checked_target(relative_path)?)
     }
 
     fn checked_target(&self, relative_path: &str) -> Result<PathBuf, ExportError> {
@@ -134,7 +140,6 @@ impl VaultSession {
         if let Some(parent) = target.parent() {
             check_directory(parent)?;
         }
-        check_regular_or_absent(&target)?;
         Ok(target)
     }
 
@@ -150,7 +155,7 @@ impl VaultSession {
                 vec![path.display().to_string()],
             )
         })?;
-        self.validate_intent(&intent)?;
+        let publication = self.validate_intent(&intent)?;
         if self.manifest.revision == intent.next_manifest_revision {
             if intent
                 .updates
@@ -172,7 +177,7 @@ impl VaultSession {
                 vec![MANIFEST_FILE.to_owned()],
             ));
         }
-        self.finish_intent(&intent, true, token)
+        self.finish_intent(&intent, publication, true, token)
     }
 
     pub(super) fn publish(
@@ -203,22 +208,24 @@ impl VaultSession {
                     page,
                     expected_before: ExpectedBefore::Absent,
                     write: false,
+                    rendered: None,
                 });
             }
         }
         let mut pending = Vec::new();
         let mut pending_bytes = 0;
-        for plan in stale.into_iter().chain(plans) {
+        for mut plan in stale.into_iter().chain(plans) {
             check_cancelled(token)?;
             if !plan.write && self.manifest.pages.get(&plan.key) == Some(&plan.page) {
                 continue;
             }
             let bytes = if plan.write {
-                Some(
-                    rendering
+                Some(match plan.rendered.take() {
+                    Some(bytes) => bytes,
+                    None => rendering
                         .render(&plan.key, mapping, options.include_mermaid)?
                         .into_bytes(),
-                )
+                })
             } else {
                 None
             };
@@ -323,7 +330,7 @@ impl VaultSession {
             entries,
             updates,
         };
-        self.validate_intent(&intent)?;
+        let publication = self.validate_intent(&intent)?;
         self.checkpoint(Checkpoint::BeforeIntent)?;
         let intent_bytes = serde_json::to_vec_pretty(&intent)?;
         if intent_bytes.len() > MAX_BATCH_BYTES {
@@ -337,7 +344,7 @@ impl VaultSession {
             false,
         )?;
         self.checkpoint(Checkpoint::AfterIntent)?;
-        self.finish_intent(&intent, false, token)?;
+        self.finish_intent(&intent, publication, false, token)?;
         for entry in &intent.entries {
             match intent.updates[&entry.key].kind {
                 PageKind::Pou => stats.pous_exported += 1,
@@ -352,6 +359,7 @@ impl VaultSession {
     fn finish_intent(
         &mut self,
         intent: &PublishIntent,
+        publication: ManifestPublication,
         recovering: bool,
         token: &CancellationToken,
     ) -> Result<(), ExportError> {
@@ -397,23 +405,19 @@ impl VaultSession {
             self.checkpoint(Checkpoint::AfterPage(index))?;
         }
         check_cancelled(token)?;
-        let observed_manifest = read_manifest(&self.vault)?;
-        if observed_manifest != self.manifest {
+        if !self.manifest_matches_disk()? {
             return Err(conflict(
                 "Manifest changed during publication",
                 vec![MANIFEST_FILE.to_owned()],
             ));
         }
-        let mut next = self.manifest.clone();
-        next.revision = intent.next_manifest_revision;
-        next.pages.extend(intent.updates.clone());
-        validate_manifest(&next)?;
         atomic_write(
             &self.vault.join(MANIFEST_FILE),
-            &serde_json::to_vec_pretty(&next)?,
+            &publication.bytes,
             self.manifest.revision > 0,
         )?;
-        self.manifest = next;
+        self.manifest_hash = Some(hash_bytes(&publication.bytes));
+        self.manifest = publication.manifest;
         self.checkpoint(Checkpoint::AfterManifest)?;
         self.write_cache()?;
         self.checkpoint(Checkpoint::AfterCache)?;
@@ -430,7 +434,16 @@ impl VaultSession {
         )
     }
 
-    fn validate_intent(&self, intent: &PublishIntent) -> Result<(), ExportError> {
+    fn manifest_matches_disk(&self) -> Result<bool, ExportError> {
+        let bytes = read_optional(&self.vault.join(MANIFEST_FILE), MAX_MANIFEST_BYTES)?;
+        let hash = bytes.as_deref().map(hash_bytes);
+        if hash == self.manifest_hash {
+            return Ok(true);
+        }
+        Ok(decode_manifest(bytes.as_deref())? == self.manifest)
+    }
+
+    fn validate_intent(&self, intent: &PublishIntent) -> Result<ManifestPublication, ExportError> {
         if intent.format_version != 1
             || intent.entries.len() > MAX_BATCH_PAGES
             || intent.updates.len() > MAX_BATCH_PAGES
@@ -514,13 +527,18 @@ impl VaultSession {
             }
         }
         prospective.pages.extend(intent.updates.clone());
+        prospective.revision = intent.next_manifest_revision;
         validate_manifest(&prospective)?;
-        if serde_json::to_vec_pretty(&prospective)?.len() > MAX_MANIFEST_BYTES {
+        let bytes = serde_json::to_vec_pretty(&prospective)?;
+        if bytes.len() > MAX_MANIFEST_BYTES {
             return Err(ExportError::ResourceLimit(format!(
                 "Ownership manifest exceeds {MAX_MANIFEST_BYTES} bytes"
             )));
         }
-        Ok(())
+        Ok(ManifestPublication {
+            manifest: prospective,
+            bytes,
+        })
     }
 
     fn cleanup(&self, intent: &PublishIntent) -> Result<(), ExportError> {
@@ -566,12 +584,18 @@ impl VaultSession {
     }
 }
 
-fn read_manifest(vault: &Path) -> Result<Manifest, ExportError> {
+fn read_manifest(vault: &Path) -> Result<(Manifest, Option<String>), ExportError> {
     let path = vault.join(MANIFEST_FILE);
-    let Some(bytes) = read_optional(&path, MAX_MANIFEST_BYTES)? else {
+    let bytes = read_optional(&path, MAX_MANIFEST_BYTES)?;
+    let hash = bytes.as_deref().map(hash_bytes);
+    Ok((decode_manifest(bytes.as_deref())?, hash))
+}
+
+fn decode_manifest(bytes: Option<&[u8]>) -> Result<Manifest, ExportError> {
+    let Some(bytes) = bytes else {
         return Ok(Manifest::default());
     };
-    let manifest: Manifest = serde_json::from_slice(&bytes)
+    let manifest: Manifest = serde_json::from_slice(bytes)
         .map_err(|_| conflict("Invalid ownership manifest", vec![MANIFEST_FILE.to_owned()]))?;
     if manifest.revision == 0 {
         return Err(conflict(
@@ -730,8 +754,9 @@ fn atomic_write(path: &Path, bytes: &[u8], replace: bool) -> Result<(), ExportEr
     } else {
         temporary.persist_noclobber(path)
     };
-    let file = published.map_err(|error| io_error(path, error.error))?;
-    file.sync_all().map_err(|source| io_error(path, source))?;
+    let _file = published.map_err(|error| io_error(path, error.error))?;
+    #[cfg(not(unix))]
+    _file.sync_all().map_err(|source| io_error(path, source))?;
     sync_directory(parent)
 }
 

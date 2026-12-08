@@ -56,6 +56,7 @@ bin/*.bin
 /bin/BUILD.json
 /dist-release/
 /baseline-bun/
+/baseline-native/
 
 # Workspace untracked dirs (local drafts)
 .opencode/architecture/

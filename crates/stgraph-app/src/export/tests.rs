@@ -167,6 +167,7 @@ fn prepared(
                 .unwrap()
                 .map_or(ExpectedBefore::Absent, ExpectedBefore::Hash),
             write: true,
+            rendered: None,
         },
         bytes: Some(bytes.to_vec()),
     }
@@ -275,6 +276,138 @@ fn full_incremental_missing_pages_and_manual_edits_keep_ownership_and_statistics
     let full_unchanged =
         render_export(graph, root.path(), &options(&vault, ExportMode::Full)).unwrap();
     assert_eq!(full_unchanged.files_written, 4);
+}
+
+#[test]
+fn preflight_render_reuse_is_bounded_and_preserves_bytes_and_manual_edit_detection() {
+    let root = tempfile::tempdir().unwrap();
+    let graph = graph(root.path());
+    let rendering = RenderSnapshot::capture(graph.clone(), root.path(), &token()).unwrap();
+    let mapping = PageMapping::build(&graph, &Manifest::default()).unwrap();
+    let expected: BTreeMap<_, _> = mapping
+        .pages
+        .iter()
+        .map(|(key, page)| {
+            (
+                page.relative_path.clone(),
+                rendering.render(key, &mapping, true).unwrap().into_bytes(),
+            )
+        })
+        .collect();
+    let page_count = expected.len();
+    for (name, budget) in [
+        ("cached", 16 * 1024 * 1024),
+        ("uncached", 0),
+        ("mixed", 1500),
+    ] {
+        let vault = root.path().join(name);
+        let mut session = VaultSession::open(vault.clone()).unwrap();
+        let options = options(&vault, ExportMode::Full);
+        rendering.render_count.set(0);
+        let plans = rendering
+            .prepare_with_render_budget(&mapping, &options, &session, &token(), budget)
+            .unwrap();
+        let cache_bytes: usize = plans
+            .iter()
+            .filter_map(|plan| plan.rendered.as_ref())
+            .map(Vec::capacity)
+            .sum();
+        assert!(cache_bytes <= budget);
+        let cached = plans.iter().filter(|plan| plan.rendered.is_some()).count();
+        if name == "cached" {
+            assert_eq!(cached, page_count);
+        } else if name == "uncached" {
+            assert_eq!(cached, 0);
+        } else {
+            assert!(cached > 0 && cached < page_count);
+        }
+        let stats = session
+            .publish(plans, &rendering, &mapping, &options, &token())
+            .unwrap();
+        assert_eq!(stats.files_written, page_count);
+        assert_eq!(rendering.render_count.get(), page_count * 2 - cached);
+        for (path, bytes) in &expected {
+            assert_eq!(fs::read(vault.join(path)).unwrap(), *bytes);
+        }
+    }
+    let vault = root.path().join("cached");
+    let mut session = VaultSession::open(vault.clone()).unwrap();
+    let options = options(&vault, ExportMode::Full);
+    let plans = rendering
+        .prepare(&mapping, &options, &session, &token())
+        .unwrap();
+    fs::write(vault.join("pous/Main.md"), b"edit after preflight").unwrap();
+    assert!(matches!(
+        session.publish(plans, &rendering, &mapping, &options, &token()),
+        Err(ExportError::Conflict { .. })
+    ));
+    assert_eq!(
+        fs::read(vault.join("pous/Main.md")).unwrap(),
+        b"edit after preflight"
+    );
+}
+
+#[test]
+fn manifest_byte_cutoff_accepts_equivalent_json_and_rejects_changed_or_invalid_state() {
+    for alteration in ["identical", "formatting", "changed", "invalid", "missing"] {
+        let root = tempfile::tempdir().unwrap();
+        let vault = root.path().join("vault");
+        publish_main(&vault, b"before");
+        let mut session = VaultSession::open(vault.clone()).unwrap();
+        let page = prepared(&session, "main", "Main", b"after", PageKind::Pou);
+        match alteration {
+            "identical" => {}
+            "formatting" => fs::write(
+                vault.join(MANIFEST_FILE),
+                serde_json::to_vec(&session.manifest).unwrap(),
+            )
+            .unwrap(),
+            "changed" => {
+                let mut changed = session.manifest.clone();
+                changed
+                    .pages
+                    .get_mut(&PageKind::Pou.key("main"))
+                    .unwrap()
+                    .name = "External change".to_owned();
+                fs::write(
+                    vault.join(MANIFEST_FILE),
+                    serde_json::to_vec(&changed).unwrap(),
+                )
+                .unwrap();
+            }
+            "invalid" => fs::write(vault.join(MANIFEST_FILE), b"{").unwrap(),
+            "missing" => fs::remove_file(vault.join(MANIFEST_FILE)).unwrap(),
+            _ => unreachable!(),
+        }
+        let result = session.publish_batch(
+            vec![page],
+            ExportMode::Full,
+            &token(),
+            &mut ExportStats::default(),
+        );
+        if matches!(alteration, "identical" | "formatting") {
+            result.unwrap();
+            assert_eq!(session.manifest.revision, 2);
+            assert_eq!(read_manifest(&vault), session.manifest);
+            let next = prepared(&session, "main", "Main", b"next", PageKind::Pou);
+            session
+                .publish_batch(
+                    vec![next],
+                    ExportMode::Full,
+                    &token(),
+                    &mut ExportStats::default(),
+                )
+                .unwrap();
+            assert_eq!(read_manifest(&vault).revision, 3);
+        } else {
+            assert!(
+                matches!(result, Err(ExportError::Conflict { .. })),
+                "{alteration}"
+            );
+            assert_eq!(session.manifest.revision, 1);
+            assert!(vault.join(SERVICE_DIR).join(JOURNAL_FILE).exists());
+        }
+    }
 }
 
 #[test]

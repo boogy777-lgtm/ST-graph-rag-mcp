@@ -149,6 +149,7 @@ The exporter generates:
 | [Dashboard UI/UX audit](docs/DASHBOARD-UX-AUDIT.md) | Findings, design decisions and verification |
 | [Architecture](docs/ARCHITECTURE.md) | Indexing, storage and MCP layers |
 | [Backend incremental audit](docs/BACKEND-INCREMENTAL-AUDIT.md) | Legacy cleanup, incremental persistence, correctness checks and scoped benchmarks |
+| [Integrated native performance](docs/PARALLEL-INTEGRATION-PERFORMANCE.md) | Parallel-PR reconciliation, native incremental mechanisms and paired measurements |
 | [Primary Rust migration plan](docs/RUST-MIGRATION-PLAN.md) | Delivery stages, complete feature coverage, acceptance and rollout |
 | [Current Rust implementation](docs/RUST-COMPLETE-IMPLEMENTATION.md) | Full native interface, verified artifacts, measurements and scope |
 | [Rust R1 implementation](docs/RUST-R1-IMPLEMENTATION.md) | Historical foundation and its Windows/Linux evidence |

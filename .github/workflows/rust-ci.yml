@@ -140,6 +140,25 @@ jobs:
       - name: Compare semantic equivalence, paired indexing and startup samples
         run: python scripts/compare-rust-backend.py bin/${{ matrix.executable }} --trust-lsp bin/${{ matrix.trust_executable }} --baseline-binary "$STGRAPH_BASELINE_BINARY" --pairs 3 --startup-samples 20 --evidence artifacts/paired-benchmark.json
 
+      - name: Checkout the integrated native performance baseline
+        uses: actions/checkout@v4
+        with:
+          ref: 50f94c89a457f402f42741fcb023e9ba95e9f656
+          path: baseline-native
+          submodules: false
+          persist-credentials: false
+
+      - name: Build the independent native comparison executable
+        working-directory: baseline-native
+        run: |
+          test "$(git rev-parse HEAD)" = "50f94c89a457f402f42741fcb023e9ba95e9f656"
+          bun install --cwd src/ui --frozen-lockfile
+          bun run --cwd src/ui build
+          CARGO_TARGET_DIR="${GITHUB_WORKSPACE}/target" cargo build --release --locked --target ${{ matrix.target }} -p stgraph-app
+
+      - name: Measure native incremental work with exact-result checks
+        run: python scripts/measure-native-incremental.py --baseline target/${{ matrix.target }}/release/${{ matrix.executable }} --candidate bin/${{ matrix.executable }} --baseline-ref 50f94c89a457f402f42741fcb023e9ba95e9f656 --candidate-ref ${{ github.sha }} --sizes 100,1000 --pairs 3 --samples 7 --evidence artifacts/native-incremental-benchmark.json
+
       - name: Verify malformed frame recovery and bounded transport
         run: python scripts/check-mcp-framing.py --verify bin/${{ matrix.executable }} --evidence artifacts/framing-contract.json
 

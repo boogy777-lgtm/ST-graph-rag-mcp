@@ -78,6 +78,7 @@ pub(super) struct PagePlan {
     pub page: ManifestPage,
     pub expected_before: ExpectedBefore,
     pub write: bool,
+    pub rendered: Option<Vec<u8>>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]

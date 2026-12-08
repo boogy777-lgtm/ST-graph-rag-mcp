@@ -77,6 +77,35 @@ pub(super) fn mark_file_dirty(
     })
 }
 
+pub(super) fn configure_analyzer(
+    state: &mut DbState,
+    path: String,
+    control: &JobControl,
+) -> StoreResult<()> {
+    transaction(state, control, |transaction| {
+        let previous: Option<String> = transaction
+            .query_row("SELECT value FROM st_meta WHERE key='lspPath'", [], |row| {
+                row.get(0)
+            })
+            .optional()?;
+        if previous.as_deref() == Some(&path) {
+            return Ok(());
+        }
+        if transaction.execute(
+            "UPDATE st_files SET index_version=0 WHERE index_version<>0",
+            [],
+        )? != 0
+        {
+            bump_revision(transaction)?;
+        }
+        transaction.execute(
+            "INSERT INTO st_meta(key,value) VALUES ('lspPath',?1) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            [path],
+        )?;
+        Ok(())
+    })
+}
+
 fn validate_rows<'a>(
     path: &str,
     rows: impl IntoIterator<Item = (&'a str, &'a str)>,

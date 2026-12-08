@@ -10,6 +10,8 @@ Askama renders typed POU, TYPE, and index models. POU pages preserve metadata, i
 
 Indexes for identities, variable owners, calls, and type usages are built once from the owned graph. Source line offsets are built once per captured file. Rendering does not issue a database query or scan every relationship for each page.
 
+Preflight retains up to 16 MiB of rendered allocation capacity for pages that need publication. The publisher consumes these exact bytes instead of rendering them again; overflow pages are rendered again from the same immutable snapshot and checked against the preflight hash. Unchanged entity pages do not enter this buffer. This is bounded reuse within one export, not a persistent render cache: every request still validates source bytes and hashes each current target to detect missing or edited pages.
+
 The ordinary-page golden files were captured from the Bun 1.4.5 templates at `f01737183274778a2845e57c3a7043597e8eb6c4`, with the declared changes applied: JSON-quoted YAML/frontmatter v2, links resolved through the shared identity mapping, and TYPE usage projection. Their remaining sections, line ordering, fences, and trailing newlines are compared byte for byte.
 
 ## Names and ordering
@@ -30,7 +32,11 @@ Recovery runs before a new database snapshot or source read. With the base manif
 
 The manifest is published after all batch pages, then the compatible `{entityId: {hash, timestamp}}` cache. The manifest has a 128 MiB budget, validated before a target can be published. Staging and intent cleanup happens after both checkpoints. Removed entities retain their pages and ownership records; their inactive records leave the compatible cache. A new run's statistics count its actual page writes and skips, excluding work completed while recovering the preceding run.
 
+Intent validation prepares and serializes the next manifest once; publication consumes that verified result. A session remembers the hash of the manifest bytes it validated. Before replacing the manifest it still reads the file completely; identical bytes avoid repeated JSON decoding and validation. Different bytes take the complete semantic comparison path, so equivalent formatting remains accepted while changed, invalid, missing, or non-regular manifests retain the previous conflict behavior. Unchanged `ManifestPage` records are omitted from publication batches. The index and compatible cache are still written on every successful export as required by the external contract.
+
 The lock file remains in place between runs. Its guard explicitly unlocks on ordinary drop; process exit also releases the operating-system lock. This coordinates cooperating exporters. The protocol is a process-crash recovery contract, not a whole-vault transaction, a compare-and-swap against an external editor, or a claim of universal power-loss durability. Files are synchronized on both supported platforms; parent-directory synchronization is additionally performed on Unix.
+
+Unix atomic writes synchronize completed temporary-file contents before `persist` and the containing directory afterward. The redundant second file synchronization was removed: pinned `tempfile` 3.27.0 uses rename or link/unlink without further content writes. Windows retains both file synchronizations because its `persist` implementation changes `FILE_ATTRIBUTE_TEMPORARY` to `FILE_ATTRIBUTE_NORMAL` before `MoveFileExW`. The staging/intent/page/manifest/cache ordering and recovery checkpoints are unchanged. Implementation references: [Unix persist](https://docs.rs/tempfile/3.27.0/src/tempfile/file/imp/unix.rs.html), [Windows persist](https://docs.rs/tempfile/3.27.0/src/tempfile/file/imp/windows.rs.html).
 
 ## Verification
 

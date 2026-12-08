@@ -1,0 +1,5725 @@
+{
+  "formatVersion": 1,
+  "passed": true,
+  "complete": true,
+  "method": "Independent native executables; alternating AB/BA runtime order; synthetic SQLite seed created after each executable initializes its real schema. No LSP/extraction throughput is measured. Warm samples follow one cold request/full export. Source edit is applied to source and a stopped database atomically per database transaction, then the server restarts. Filesystem caches are not flushed. Timing is descriptive, not an acceptance threshold.",
+  "normalization": "Persisted facts include all clocks and st_meta; only temporary workspace prefixes differ. Markdown compares all UTF-8 bytes after workspace-prefix normalization, without dropping code or timestamps. Manifest timestamp/revision are excluded from cross-vault equivalence; each publishedHash and cache timestamp is separately checked against actual bytes and manifest. Seed clock is fixed.",
+  "percentile": "Nearest-rank p95 is reported only with at least 20 observations; otherwise null with sample count/min/max. Default warm series has 21 observations per size/runtime; cold/full/edit/analyzer-change have three. These are descriptive synthetic samples, not an industrial tail SLA.",
+  "arguments": {
+    "baseline": "../bench-bin/baseline",
+    "candidate": "../bench-bin/candidate",
+    "baseline_ref": "50f94c89a457f402f42741fcb023e9ba95e9f656",
+    "candidate_ref": "working-tree-on-50f94c89a457f402f42741fcb023e9ba95e9f656",
+    "sizes": "100",
+    "pairs": 8,
+    "samples": 3,
+    "workloads": "export",
+    "timeout": 120,
+    "temp_dir": null,
+    "evidence": "docs/evidence/parallel-integration/native-export-100-followup-linux.json"
+  },
+  "host": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "cpuCount": 9,
+    "pythonSqlite": "3.53.1"
+  },
+  "harness": {
+    "path": "/workspace/scratch/6b4c695b9c10/ST-graph-rag-mcp/scripts/measure-native-incremental.py",
+    "bytes": 27988,
+    "sha256": "45af98f4b8151a357d38719e89db394016ae42c5ae9d16f4301d0979aa05dfc1"
+  },
+  "seedReferences": [
+    "crates/stgraph-app/src/store/sql/base.sql",
+    "crates/stgraph-app/src/store/sql/v5.sql",
+    "crates/stgraph-core/src/source.rs",
+    "crates/stgraph-app/src/export/tests.rs"
+  ],
+  "artifacts": {
+    "baseline": {
+      "path": "/workspace/scratch/6b4c695b9c10/bench-bin/baseline",
+      "bytes": 11932648,
+      "sha256": "049270e729348272857c138bf0c64a5ca055877569125b27c280d8dba42012ba",
+      "callerDeclaredGitRef": "50f94c89a457f402f42741fcb023e9ba95e9f656"
+    },
+    "candidate": {
+      "path": "/workspace/scratch/6b4c695b9c10/bench-bin/candidate",
+      "bytes": 11932008,
+      "sha256": "4edcb46beeefcf3410d8f839266bce8da265bf8b6cc2867f1f11a5b41751a2cd",
+      "callerDeclaredGitRef": "working-tree-on-50f94c89a457f402f42741fcb023e9ba95e9f656"
+    }
+  },
+  "cases": [
+    {
+      "runtime": "baseline",
+      "size": 100,
+      "workload": "export",
+      "pair": 0,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 17.1717630000785,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 15,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 4.034573998069391,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.068524001922924,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 3.925873003026936,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 7.593914997414686,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 6,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-baseline-hwul5q79",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.16597257999819703
+    },
+    {
+      "runtime": "candidate",
+      "size": 100,
+      "workload": "export",
+      "pair": 0,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 9.432462997210678,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 8,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 4.106690998014528,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 3.7102239948580973,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 3.406335999898147,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 2,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 7.47122400207445,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 5,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-candidate-n9k054od",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.13921267299883766
+    },
+    {
+      "runtime": "candidate",
+      "size": 100,
+      "workload": "export",
+      "pair": 1,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 18.334972999582533,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 16,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 4.1821019985945895,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 3.9403650007443503,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.17997899785405,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 6.517123998492025,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 5,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-candidate-5fm7vw31",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.17125277499872027
+    },
+    {
+      "runtime": "baseline",
+      "size": 100,
+      "workload": "export",
+      "pair": 1,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 11.881884005561005,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 10,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 4.183955003099982,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.196713001874741,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.3499099992914125,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 5.3025879969936796,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 4,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-baseline-mew8seg2",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.16015366800274933
+    },
+    {
+      "runtime": "baseline",
+      "size": 100,
+      "workload": "export",
+      "pair": 2,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 9.679738999693654,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 8,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 4.016066006442998,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 3.9769290015101433,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.010718999779783,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 5.847995002113748,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 4,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-baseline-tuac3bhs",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.1579766290014959
+    },
+    {
+      "runtime": "candidate",
+      "size": 100,
+      "workload": "export",
+      "pair": 2,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 8.930541000154335,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 7,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 3.754600002139341,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 3.7094729996169917,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 3.9076469984138384,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 5.786472996987868,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 4,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-candidate-w623qfm2",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.15464785899530398
+    },
+    {
+      "runtime": "candidate",
+      "size": 100,
+      "workload": "export",
+      "pair": 3,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 8.990239999548066,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 7,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 4.112299000553321,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.02748299529776,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 3.6886629968648776,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 5.165795999346301,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-candidate-adlxmrsq",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.1574222400013241
+    },
+    {
+      "runtime": "baseline",
+      "size": 100,
+      "workload": "export",
+      "pair": 3,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 13.776874999166466,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 12,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 4.404119994433131,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 3.8786730001447722,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.2058870021719486,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 9.835700002440717,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 7,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-baseline-jop0oezw",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.176829247000569
+    },
+    {
+      "runtime": "baseline",
+      "size": 100,
+      "workload": "export",
+      "pair": 4,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 24.45245499984594,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 19,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 4.613509998307563,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.274708997400012,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.428455999004655,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 10.789228996145539,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 8,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-baseline-ehj4vip8",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.30219145299633965
+    },
+    {
+      "runtime": "candidate",
+      "size": 100,
+      "workload": "export",
+      "pair": 4,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 12.958060004166327,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 11,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 3.9464530054829083,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 3.721480999956839,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.946701999870129,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 4,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 8.806967998680193,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 7,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-candidate-hfazu9v2",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.2008282339957077
+    },
+    {
+      "runtime": "candidate",
+      "size": 100,
+      "workload": "export",
+      "pair": 5,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 10.35769499867456,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 9,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 4.415347000758629,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 3.731955999683123,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.161030003160704,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 7.639282004674897,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 5,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-candidate-yl1g4yb2",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.17329214699566364
+    },
+    {
+      "runtime": "baseline",
+      "size": 100,
+      "workload": "export",
+      "pair": 5,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 9.856140000920277,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 8,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 4.173278000962455,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.229432001011446,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.039070998260286,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 8.209275001718197,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 6,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-baseline-2vlkt334",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.17941962300392333
+    },
+    {
+      "runtime": "baseline",
+      "size": 100,
+      "workload": "export",
+      "pair": 6,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 11.106988000392448,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 9,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 4.383500003314111,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.03974099754123,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.2554210012895055,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 7.429080993460957,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 6,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-baseline-jirup_03",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.1842592989996774
+    },
+    {
+      "runtime": "candidate",
+      "size": 100,
+      "workload": "export",
+      "pair": 6,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 9.003138002299238,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 7,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 3.978581000410486,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 3.800738006248139,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.274958999303635,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 7.527287001721561,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 6,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-candidate-m10an7_l",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.18129440600023372
+    },
+    {
+      "runtime": "candidate",
+      "size": 100,
+      "workload": "export",
+      "pair": 7,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 12.922180998430122,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 11,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 4.181450996838976,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 3.9220180042320862,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.508984995482024,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 7.150981000449974,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 4,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-candidate-52lw05yf",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.20056798499717843
+    },
+    {
+      "runtime": "baseline",
+      "size": 100,
+      "workload": "export",
+      "pair": 7,
+      "passed": true,
+      "phase": "complete",
+      "samples": {
+        "firstExport": [
+          {
+            "elapsedMs": 10.498389005078934,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "full",
+              "pousExported": 100,
+              "typesExported": 0,
+              "filesWritten": 101,
+              "filesSkipped": 0,
+              "durationMs": 9,
+              "indexWritten": true
+            }
+          }
+        ],
+        "incrementalExport": [
+          {
+            "elapsedMs": 4.041223000967875,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.0540219997637905,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          },
+          {
+            "elapsedMs": 4.2126869957428426,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 0,
+              "typesExported": 0,
+              "filesWritten": 1,
+              "filesSkipped": 100,
+              "durationMs": 3,
+              "indexWritten": true
+            }
+          }
+        ],
+        "oneSourceEditExport": [
+          {
+            "elapsedMs": 5.865090002771467,
+            "response": {
+              "success": true,
+              "vaultPath": "vault",
+              "mode": "incremental",
+              "pousExported": 1,
+              "typesExported": 0,
+              "filesWritten": 2,
+              "filesSkipped": 99,
+              "durationMs": 4,
+              "indexWritten": true
+            }
+          }
+        ]
+      },
+      "checks": {
+        "firstExportAllPages": true,
+        "exportPreservesDatabase": true,
+        "editPublishesOneEntityAndIndex": true,
+        "incrementalEqualsFreshFullExport": true,
+        "editedExportPreservesDatabase": true
+      },
+      "filesystem": {
+        "path": "/tmp/stgraph-export-baseline-uee9mf25",
+        "mountPoint": "/tmp",
+        "filesystem": "tmpfs",
+        "source": "tmpfs",
+        "options": "rw,nosuid,nodev,relatime"
+      },
+      "version": {
+        "version": "3.0.0-rc.1",
+        "stTools": true,
+        "features": [
+          "index",
+          "search",
+          "references",
+          "call_hierarchy",
+          "batch_index",
+          "health",
+          "variable_flow",
+          "fb_instances",
+          "call_chain",
+          "global_vars",
+          "impact_analysis",
+          "metrics",
+          "state_machine",
+          "data_flow_graph",
+          "get_version",
+          "reset_graph",
+          "list_file_entities",
+          "get_graph",
+          "get_entity_source",
+          "detect_code_clones",
+          "obsidian_export"
+        ],
+        "contractVersion": "rust-v1"
+      },
+      "schemaShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "seed": {
+        "schemaSha256": "3bd0f8c82f247c8d5fa21bf3ec561393d3a1798e746ecdeeb6dc46818d014ecb",
+        "schemaCreatedByExecutable": true,
+        "sourceFiles": 1,
+        "sourceBytes": 10982,
+        "sourceManifestSha256": "1c76a31e34017cef93953a5bc4479ed7965ab68b594293c60a07561643f14bc7",
+        "pous": 100,
+        "variables": 100,
+        "relationships": 99,
+        "indexVersion": 1,
+        "fixedClock": 1735689600000
+      },
+      "seedFacts": {
+        "sha256": "0d62d7f5df43a67d0a06f6f3dd54fb66b5aeb0b3bfcf8d999448d09bb97f9486",
+        "rows": {
+          "st_files": 1,
+          "st_pous": 100,
+          "st_types": 0,
+          "st_variables": 100,
+          "st_variable_lists": 0,
+          "st_fields": 0,
+          "st_relationships": 99,
+          "st_symbolic_references": 99,
+          "st_diagnostics": 0,
+          "st_meta": 2
+        }
+      },
+      "initialShutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "edit": {
+        "entity": "Fn00050",
+        "source": "Combined.st",
+        "assignment": "Fn00050 := Fn00049(Value := Value) + 1;"
+      },
+      "changedPages": [
+        "pous/Fn00050.md"
+      ],
+      "result": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "stderrTail": "Rust backend: 21 tools; dashboard http://127.0.0.1:61131\n",
+      "shutdown": {
+        "exitCode": 0,
+        "forcedKill": false,
+        "readerThreadsStopped": true,
+        "readerError": null,
+        "unexpectedMessages": []
+      },
+      "wallSeconds": 0.1875800660054665
+    }
+  ],
+  "comparisons": [
+    {
+      "size": 100,
+      "workload": "export",
+      "pair": 0,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "passed": true,
+      "baseline": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "candidate": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      }
+    },
+    {
+      "size": 100,
+      "workload": "export",
+      "pair": 1,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "passed": true,
+      "baseline": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "candidate": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      }
+    },
+    {
+      "size": 100,
+      "workload": "export",
+      "pair": 2,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "passed": true,
+      "baseline": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "candidate": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      }
+    },
+    {
+      "size": 100,
+      "workload": "export",
+      "pair": 3,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "passed": true,
+      "baseline": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "candidate": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      }
+    },
+    {
+      "size": 100,
+      "workload": "export",
+      "pair": 4,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "passed": true,
+      "baseline": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "candidate": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      }
+    },
+    {
+      "size": 100,
+      "workload": "export",
+      "pair": 5,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "passed": true,
+      "baseline": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "candidate": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      }
+    },
+    {
+      "size": 100,
+      "workload": "export",
+      "pair": 6,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "passed": true,
+      "baseline": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "candidate": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      }
+    },
+    {
+      "size": 100,
+      "workload": "export",
+      "pair": 7,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "passed": true,
+      "baseline": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      },
+      "candidate": {
+        "initialVault": "505f51542ef0d95f63897ec5eff395f843594ebc82a4f99c3f4259f88367a472",
+        "editedVault": "110eed200a077b7176dd6d0fe3ba6b8719e56eeda41c8280768564c3e3296fe6",
+        "editedFacts": {
+          "sha256": "4df3c396ceb5e5af8717f0bc67647d3c94659321a4a8d12b0f156493be40ba7e",
+          "rows": {
+            "st_files": 1,
+            "st_pous": 100,
+            "st_types": 0,
+            "st_variables": 100,
+            "st_variable_lists": 0,
+            "st_fields": 0,
+            "st_relationships": 99,
+            "st_symbolic_references": 99,
+            "st_diagnostics": 0,
+            "st_meta": 2
+          }
+        },
+        "firstStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        },
+        "incrementalStats": [
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          },
+          {
+            "success": true,
+            "mode": "incremental",
+            "pousExported": 0,
+            "typesExported": 0,
+            "filesWritten": 1,
+            "filesSkipped": 100,
+            "indexWritten": true
+          }
+        ],
+        "editStats": {
+          "success": true,
+          "mode": "incremental",
+          "pousExported": 1,
+          "typesExported": 0,
+          "filesWritten": 2,
+          "filesSkipped": 99,
+          "indexWritten": true
+        },
+        "freshStats": {
+          "success": true,
+          "mode": "full",
+          "pousExported": 100,
+          "typesExported": 0,
+          "filesWritten": 101,
+          "filesSkipped": 0,
+          "indexWritten": true
+        }
+      }
+    }
+  ],
+  "analyzerChangeMethod": "Restart with a new explicitly missing TRUST_LSP_PATH, start batch_index(excludePatterns=['*']), then poll at 1 ms until completed. Timer excludes startup and includes batch admission/polling, analyzer invalidation, zero-source scan and existence checks of known files. All index_version values become 0; hashes/clocks/facts remain identical. Only graph_revision is normalized to 'advanced' for artifact comparison, after separately proving strict monotonic increase and preserving both raw values. No analyzer child is permitted.",
+  "seedReferenceArtifacts": [
+    {
+      "path": "/workspace/scratch/6b4c695b9c10/ST-graph-rag-mcp/crates/stgraph-app/src/store/sql/base.sql",
+      "bytes": 3184,
+      "sha256": "80052c4d3b265b7b425fe629886543dec454bc8d65e45823d4c200a8e1d4f165"
+    },
+    {
+      "path": "/workspace/scratch/6b4c695b9c10/ST-graph-rag-mcp/crates/stgraph-app/src/store/sql/v5.sql",
+      "bytes": 1727,
+      "sha256": "99faf07ad40ec2602ef87e2c6b053f244675a3cb0c1b5b7768631218b7147cad"
+    },
+    {
+      "path": "/workspace/scratch/6b4c695b9c10/ST-graph-rag-mcp/crates/stgraph-core/src/source.rs",
+      "bytes": 6778,
+      "sha256": "be93ddfbb84701acfb5ecf03f96542a5dd4ba19e8faffbbb3f80f78f00c53849"
+    },
+    {
+      "path": "/workspace/scratch/6b4c695b9c10/ST-graph-rag-mcp/crates/stgraph-app/src/export/tests.rs",
+      "bytes": 43377,
+      "sha256": "45466913e8ae7059b12ccb6a36db5a948e8fc2c59f6d840ca24f14b9654f3b55"
+    }
+  ],
+  "harnessHelperArtifacts": [
+    {
+      "path": "/workspace/scratch/6b4c695b9c10/ST-graph-rag-mcp/scripts/compare-rust-backend.py",
+      "bytes": 18350,
+      "sha256": "79dcf8886ed6429c556022d03de5ac8fbc63ce6c310e666d5ba521d5407f1335"
+    },
+    {
+      "path": "/workspace/scratch/6b4c695b9c10/ST-graph-rag-mcp/scripts/verify-rust-r1.py",
+      "bytes": 29589,
+      "sha256": "08cfe2e24b652fafe02000ab95618aea6040755ef8a1bac0ec007a2179e414cc"
+    },
+    {
+      "path": "/workspace/scratch/6b4c695b9c10/ST-graph-rag-mcp/scripts/measure-rust-r1.py",
+      "bytes": 14124,
+      "sha256": "e44232f1aa8874600fe234e8e4735b4d07ba2af66b96666c6ed4057f10921b75"
+    },
+    {
+      "path": "/workspace/scratch/6b4c695b9c10/ST-graph-rag-mcp/scripts/process-observation.py",
+      "bytes": 14350,
+      "sha256": "449bb5378a5fb33d71609ddbb1fb6d8b2883ab44afa9d5b204a451c31e5cb0cd"
+    }
+  ],
+  "summary": [
+    {
+      "workload": "export",
+      "size": 100,
+      "phase": "firstExport",
+      "runtimes": {
+        "baseline": {
+          "samplesMs": [
+            17.1717630000785,
+            11.881884005561005,
+            9.679738999693654,
+            13.776874999166466,
+            24.45245499984594,
+            9.856140000920277,
+            11.106988000392448,
+            10.498389005078934
+          ],
+          "medianMs": 11.494436002976727,
+          "p95Ms": null,
+          "sampleCount": 8,
+          "minMs": 9.679738999693654,
+          "maxMs": 24.45245499984594,
+          "p95UnavailableReason": "Fewer than 20 observations"
+        },
+        "candidate": {
+          "samplesMs": [
+            9.432462997210678,
+            18.334972999582533,
+            8.930541000154335,
+            8.990239999548066,
+            12.958060004166327,
+            10.35769499867456,
+            9.003138002299238,
+            12.922180998430122
+          ],
+          "medianMs": 9.895078997942619,
+          "p95Ms": null,
+          "sampleCount": 8,
+          "minMs": 8.930541000154335,
+          "maxMs": 18.334972999582533,
+          "p95UnavailableReason": "Fewer than 20 observations"
+        }
+      },
+      "candidateMedianChangePercent": -13.91418425940969,
+      "medianSpeedup": 1.1616315549746137
+    },
+    {
+      "workload": "export",
+      "size": 100,
+      "phase": "incrementalExport",
+      "runtimes": {
+        "baseline": {
+          "samplesMs": [
+            4.034573998069391,
+            4.068524001922924,
+            3.925873003026936,
+            4.183955003099982,
+            4.196713001874741,
+            4.3499099992914125,
+            4.016066006442998,
+            3.9769290015101433,
+            4.010718999779783,
+            4.404119994433131,
+            3.8786730001447722,
+            4.2058870021719486,
+            4.613509998307563,
+            4.274708997400012,
+            4.428455999004655,
+            4.173278000962455,
+            4.229432001011446,
+            4.039070998260286,
+            4.383500003314111,
+            4.03974099754123,
+            4.2554210012895055,
+            4.041223000967875,
+            4.0540219997637905,
+            4.2126869957428426
+          ],
+          "medianMs": 4.178616502031218,
+          "p95Ms": 4.428455999004655,
+          "sampleCount": 24,
+          "minMs": 3.8786730001447722,
+          "maxMs": 4.613509998307563
+        },
+        "candidate": {
+          "samplesMs": [
+            4.106690998014528,
+            3.7102239948580973,
+            3.406335999898147,
+            4.1821019985945895,
+            3.9403650007443503,
+            4.17997899785405,
+            3.754600002139341,
+            3.7094729996169917,
+            3.9076469984138384,
+            4.112299000553321,
+            4.02748299529776,
+            3.6886629968648776,
+            3.9464530054829083,
+            3.721480999956839,
+            4.946701999870129,
+            4.415347000758629,
+            3.731955999683123,
+            4.161030003160704,
+            3.978581000410486,
+            3.800738006248139,
+            4.274958999303635,
+            4.181450996838976,
+            3.9220180042320862,
+            4.508984995482024
+          ],
+          "medianMs": 3.962517002946697,
+          "p95Ms": 4.508984995482024,
+          "sampleCount": 24,
+          "minMs": 3.406335999898147,
+          "maxMs": 4.946701999870129
+        }
+      },
+      "candidateMedianChangePercent": -5.171556159304769,
+      "medianSpeedup": 1.05453591717684
+    },
+    {
+      "workload": "export",
+      "size": 100,
+      "phase": "oneSourceEditExport",
+      "runtimes": {
+        "baseline": {
+          "samplesMs": [
+            7.593914997414686,
+            5.3025879969936796,
+            5.847995002113748,
+            9.835700002440717,
+            10.789228996145539,
+            8.209275001718197,
+            7.429080993460957,
+            5.865090002771467
+          ],
+          "medianMs": 7.511497995437821,
+          "p95Ms": null,
+          "sampleCount": 8,
+          "minMs": 5.3025879969936796,
+          "maxMs": 10.789228996145539,
+          "p95UnavailableReason": "Fewer than 20 observations"
+        },
+        "candidate": {
+          "samplesMs": [
+            7.47122400207445,
+            6.517123998492025,
+            5.786472996987868,
+            5.165795999346301,
+            8.806967998680193,
+            7.639282004674897,
+            7.527287001721561,
+            7.150981000449974
+          ],
+          "medianMs": 7.311102501262212,
+          "p95Ms": null,
+          "sampleCount": 8,
+          "minMs": 5.165795999346301,
+          "maxMs": 8.806967998680193,
+          "p95UnavailableReason": "Fewer than 20 observations"
+        }
+      },
+      "candidateMedianChangePercent": -2.6678499321616145,
+      "medianSpeedup": 1.027409750327124
+    }
+  ]
+}
