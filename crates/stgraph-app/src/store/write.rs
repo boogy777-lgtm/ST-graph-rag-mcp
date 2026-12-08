@@ -8,7 +8,7 @@ use stgraph_core::resolution::{
 use super::read::{REF_COLUMNS, collect, count, reference_row};
 use super::{
     DbState, FilePublication, JobControl, PublishCounts, RelationshipRow, RemovalCounts,
-    StoreError, StoreResult, SymbolicReferenceRow,
+    StoreError, StoreResult,
 };
 
 fn transaction<T>(
@@ -538,32 +538,37 @@ fn resolve_references(
     changed_names: &BTreeSet<String>,
     control: &JobControl,
 ) -> StoreResult<()> {
-    let mut affected: BTreeMap<String, SymbolicReferenceRow> = collect(
+    let mut affected = collect(
         connection,
-        &format!("SELECT {REF_COLUMNS} FROM st_symbolic_references WHERE file_path=?1"),
+        &format!(
+            "SELECT {REF_COLUMNS} FROM st_symbolic_references WHERE file_path=?1 ORDER BY rowid"
+        ),
         [file_path],
         control,
         reference_row,
-    )?
-    .into_iter()
-    .map(|row| (row.id.clone(), row))
-    .collect();
+    )?;
+    let mut seen: HashSet<_> = affected
+        .iter()
+        .map(|reference| reference.id.clone())
+        .collect();
     for name in changed_names {
         control.check()?;
         for reference in collect(
             connection,
             &format!(
-                "SELECT {REF_COLUMNS} FROM st_symbolic_references WHERE target_name=?1 COLLATE NOCASE"
+                "SELECT {REF_COLUMNS} FROM st_symbolic_references WHERE target_name=?1 COLLATE NOCASE ORDER BY rowid"
             ),
             [name],
             control,
             reference_row,
         )? {
-            affected.insert(reference.id.clone(), reference);
+            if seen.insert(reference.id.clone()) {
+                affected.push(reference);
+            }
         }
     }
     let mut candidates = BTreeMap::<String, Vec<DefinitionCandidate>>::new();
-    for reference in affected.values() {
+    for reference in &affected {
         control.check()?;
         if !entity_exists(connection, &reference.from_id)? {
             connection.execute("DELETE FROM st_relationships WHERE id=?1", [&reference.id])?;

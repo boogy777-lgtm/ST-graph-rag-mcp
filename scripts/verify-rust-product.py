@@ -31,6 +31,10 @@ SPEC = importlib.util.spec_from_file_location("stgraph_r1_verifier", ROOT / "scr
 assert SPEC is not None and SPEC.loader is not None
 BASE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BASE)
+PAIR_SPEC = importlib.util.spec_from_file_location("stgraph_paired_contracts", ROOT / "scripts/compare-rust-backend.py")
+assert PAIR_SPEC is not None and PAIR_SPEC.loader is not None
+PAIR = importlib.util.module_from_spec(PAIR_SPEC)
+PAIR_SPEC.loader.exec_module(PAIR)
 CATALOG = json.loads((ROOT / "crates/stgraph-app/src/mcp/catalog.json").read_text(encoding="utf-8"))
 TARGET = BASE.load("target-contracts.json")
 SEED = BASE.load("seed.json")
@@ -38,7 +42,7 @@ CORRECTIONS = [
     "D-METADATA", "D-PUBLIC-ID", "D-INPUT", "D-SEARCH-FLAGS", "D-PAGINATION",
     "D-FSM-DTO", "D-FSM-VIEWS", "D-WORKSPACE", "D-CANCEL", "D-RUNTIME", "D-TELEMETRY",
     "D-EXPORT-REPAIR", "D-EXPORT-ATOMIC", "D-EXPORT-NAMES", "D-EXPORT-SNAPSHOT",
-    "D-SOURCE-LIMIT", "D-EXPORT-ORDER", "D-EXPORT-COMPLETE",
+    "D-SOURCE-LIMIT", "D-EXPORT-ORDER", "D-EXPORT-COMPLETE", "D-SCOPED-IDENTITY",
 ]
 
 
@@ -546,6 +550,65 @@ def facts(workspace: Path, omit_clocks: bool = True) -> dict[str, Any]:
     return output
 
 
+def paired_comparable_facts(snapshot: dict[str, Any], runtime: str, stage: str) -> dict[str, Any]:
+    versions = {"bun": PAIR.BASELINE_INDEX_VERSION, "rust": PAIR.CANDIDATE_INDEX_VERSION}
+    if runtime not in versions or stage not in {"full", "edit", "delete"}:
+        raise ValueError(f"Unknown paired corpus runtime/stage: {runtime}/{stage}")
+    result = PAIR.comparable_facts(snapshot, versions[runtime])
+    prefix = f"paired/{runtime}/{stage}/D-SCOPED-IDENTITY"
+
+    def require_equal(label: str, actual: Any, expected: Any) -> None:
+        if actual != expected:
+            raise RuntimeError(f"{prefix}/{label}: expected {expected!r}, got {actual!r}")
+
+    paths = {name: "$WORKSPACE" + os.sep + name for name in SOURCES}
+    require_equal(
+        "source-files", sorted(row["path"] for row in result["st_files"]),
+        sorted(path for name, path in paths.items() if stage != "delete" or name != "types.st"),
+    )
+    enum_file = paths["types.st"]
+    if stage == "delete":
+        for table in FACT_TABLES:
+            field = "path" if table == "st_files" else "file_path"
+            require_equal("deleted-owner/" + table, [row for row in result[table] if row.get(field) == enum_file], [])
+        return result
+
+    owner = "T_Mode"
+    owner_id = f"st:type:{enum_file}:{owner}"
+    members = ("Idle", "Running")
+    legacy_ids = {name: f"st:{enum_file}:{name}" for name in members}
+    expected_ids = {
+        name: f"st:{enum_file}:{owner}.{name}" if runtime == "rust" else legacy_ids[name]
+        for name in members
+    }
+    definitions = [row for row in result["st_pous"] if row["file_path"] == enum_file]
+    require_equal(
+        "member-identities",
+        sorted((row["name"], row["pou_type"], row["id"], row["namespace"]) for row in definitions),
+        [(name, "ENUM_MEMBER", expected_ids[name], owner) for name in members],
+    )
+    require_equal(
+        "owner-identity",
+        [(row["name"], row["id"]) for row in result["st_types"] if row["file_path"] == enum_file],
+        [(owner, owner_id)],
+    )
+    contains = [row for row in result["st_relationships"] if row["file_path"] == enum_file and row["type"] == "CONTAINS"]
+    require_equal(
+        "contains-identities",
+        sorted((row["id"], row["from_id"], row["to_id"]) for row in contains),
+        [(f"st:rel:{enum_file}:{owner}->{enum_file}:{owner}.{name}", owner_id, expected_ids[name]) for name in members],
+    )
+    if runtime == "rust":
+        for row in definitions:
+            row["id"] = legacy_ids[row["name"]]
+        remap = {expected_ids[name]: legacy_ids[name] for name in members}
+        for row in contains:
+            row["to_id"] = remap[row["to_id"]]
+        for table in ("st_pous", "st_relationships"):
+            result[table].sort(key=lambda row: json.dumps(row, ensure_ascii=False, sort_keys=True))
+    return result
+
+
 def persisted_lsp_path(workspace: Path) -> list[tuple[str]]:
     with closing(sqlite3.connect(workspace / ".code-graph-rag/st-graph.db")) as connection:
         return connection.execute("SELECT value FROM st_meta WHERE key='lspPath'").fetchall()
@@ -762,9 +825,18 @@ def verify_paired(binary: Path, baseline: Path, trust: Path, timeout: float, che
                 checks.equal("paired/" + name + "/removed-file/captured-absolute-path", deleted["stats"]["removedFiles"], [str(workspace / "types.st")])
                 snapshots[name]["delete"] = facts(workspace)
     for stage in ("full", "edit", "delete"):
+        expected = paired_comparable_facts(snapshots["bun"][stage], "bun", stage)
+        actual = paired_comparable_facts(snapshots["rust"][stage], "rust", stage)
+        checks.require("paired/" + stage + "/D-SCOPED-IDENTITY-contract", True)
         for table in FACT_TABLES:
-            checks.equal("paired/" + stage + "/" + table, snapshots["rust"][stage][table], snapshots["bun"][stage][table])
-    return {"baselineArtifact": artifact(baseline), "comparedTables": list(FACT_TABLES), "stages": ["full", "edit", "delete"], "normalization": "Temporary workspace prefix and database clock columns created_at/updated_at/last_indexed; metadata JSON decoded; all IDs, facts, hashes, nulls and arrays preserved"}
+            checks.equal("paired/" + stage + "/" + table, actual[table], expected[table])
+    return {
+        "baselineArtifact": artifact(baseline), "comparedTables": list(FACT_TABLES),
+        "stages": ["full", "edit", "delete"],
+        "extractionVersions": {"bun": PAIR.BASELINE_INDEX_VERSION, "rust": PAIR.CANDIDATE_INDEX_VERSION},
+        "intentionalDeltas": {"D-SCOPED-IDENTITY": {"file": "types.st", "owner": "T_Mode", "members": ["Idle", "Running"], "validatedFields": ["member id/name/kind/namespace", "owner id/name", "CONTAINS id/from_id/to_id"], "comparisonRemap": ["two member IDs", "their two CONTAINS.to_id endpoints"]}},
+        "normalization": "Temporary workspace prefix and database clocks; metadata JSON decoded. Each runtime must persist its exact extraction version before the shared version marker is applied. The known enum IDs and containment endpoints are validated against each runtime's exact D-SCOPED-IDENTITY contract before comparison; only those two candidate IDs and their two endpoints map to legacy values. All remaining IDs, facts, hashes, nulls and arrays are preserved.",
+    }
 
 
 def verify_source_limits(binary: Path, trust: Path, timeout: float, checks: Any) -> None:
