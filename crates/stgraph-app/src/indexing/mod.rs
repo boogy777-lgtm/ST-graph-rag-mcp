@@ -2,6 +2,7 @@ mod publication;
 mod scan;
 
 use std::{
+    collections::HashMap,
     path::{Path, PathBuf},
     sync::Arc,
     time::{Instant, SystemTime, UNIX_EPOCH},
@@ -24,7 +25,7 @@ use crate::{
         AnalyzerGeneration, DocumentTicket, LspSession, SessionError, SessionPolicy, source_range,
     },
     source::{SourceReadError, read_source_snapshot},
-    store::{DbHandle, PublishCounts, ResetCounts, StoreError},
+    store::{DbHandle, FileRow, PublishCounts, ResetCounts, StoreError},
 };
 
 use publication::ReadySnapshot;
@@ -369,12 +370,13 @@ impl IndexEngine {
             },
         );
         emit_progress(progress, stats, 0, String::new());
-        if options.reset {
+        let known = if options.reset {
             self.reset(cancel.clone()).await?;
+            Vec::new()
         } else {
-            let known = self.db.files(cancel.clone()).await?;
+            let mut known = self.db.files(cancel.clone()).await?;
             let removed = missing_files(
-                known.into_iter().map(|file| file.path).collect(),
+                known.iter().map(|file| file.path.clone()).collect(),
                 cancel.clone(),
             )
             .await?;
@@ -382,16 +384,26 @@ impl IndexEngine {
                 self.stop_lsp().await?;
                 let result = self.db.remove_files(removed, cancel.clone()).await?;
                 stats.removed_files = result.removed_files;
+                known = self.db.files(cancel.clone()).await?;
             }
-        }
+            known
+        };
         let rebuild = options.reset || options.force_reindex || !options.incremental;
+        let known = if rebuild {
+            HashMap::new()
+        } else {
+            known
+                .into_iter()
+                .map(|file| (file.path.clone(), file))
+                .collect()
+        };
         for (index, path) in files.into_iter().enumerate() {
             check_cancel(cancel)?;
             let relative = relative_path(&self.root, &path);
             let file_started = Instant::now();
             emit_progress(progress, stats, index, relative.clone());
             let result = self
-                .index_file(&path, rebuild, cancel, progress, index, stats.total_files)
+                .index_file(&path, &known, cancel, progress, index, stats.total_files)
                 .await;
             match result {
                 Ok(None) => stats.skipped_files += 1,
@@ -489,11 +501,8 @@ impl IndexEngine {
         let selected = resolve_lsp_path(self.config.lsp_path.as_deref(), stored.as_deref());
         let selected_text = path_string(&selected)?;
         if stored.as_deref() != Some(&selected_text) {
-            for file in self.db.files(cancel.clone()).await? {
-                self.db.mark_file_dirty(file.path, cancel.clone()).await?;
-            }
             self.db
-                .set_meta("lspPath".into(), selected_text, cancel.clone())
+                .configure_analyzer(selected_text, cancel.clone())
                 .await?;
         }
         self.selected_lsp_path = Some(selected);
@@ -530,7 +539,7 @@ impl IndexEngine {
     async fn index_file(
         &mut self,
         path: &Path,
-        rebuild: bool,
+        known: &HashMap<String, FileRow>,
         cancel: &CancellationToken,
         progress: Option<&ProgressSink>,
         index: usize,
@@ -544,16 +553,10 @@ impl IndexEngine {
                 .await
                 .map_err(|error| IndexError::Worker(error.to_string()))??;
         check_cancel(cancel)?;
-        if !rebuild
-            && self
-                .db
-                .file(file_path.clone(), cancel.clone())
-                .await?
-                .is_some_and(|file| {
-                    file.hash == source.revision().to_string()
-                        && file.index_version == i64::from(INDEX_FORMAT_VERSION)
-                })
-        {
+        if known.get(&file_path).is_some_and(|file| {
+            file.hash == source.revision().to_string()
+                && file.index_version == i64::from(INDEX_FORMAT_VERSION)
+        }) {
             return Ok(None);
         }
         let progress = FileProgress {

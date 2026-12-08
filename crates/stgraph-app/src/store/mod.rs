@@ -139,6 +139,7 @@ enum Command {
     PublishFile(FilePublication, Job<PublishCounts>),
     RemoveFiles(Vec<String>, Job<RemovalCounts>),
     MarkFileDirty(String, Job<()>),
+    ConfigureAnalyzer(String, Job<()>),
     GetMeta(String, Job<Option<String>>),
     SetMeta(String, String, Job<()>),
     Reset(Job<ResetCounts>),
@@ -173,6 +174,9 @@ impl Command {
             Self::MarkFileDirty(path, job) => job.run(state, closing, |state, control| {
                 write::mark_file_dirty(state, path, control)
             }),
+            Self::ConfigureAnalyzer(path, job) => job.run(state, closing, |state, control| {
+                write::configure_analyzer(state, path, control)
+            }),
             Self::GetMeta(key, job) => {
                 job.run(state, closing, |state, _| read::get_meta(state, key))
             }
@@ -203,6 +207,7 @@ impl Command {
             Self::PublishFile(_, job) => job.reject(),
             Self::RemoveFiles(_, job) => job.reject(),
             Self::MarkFileDirty(_, job) => job.reject(),
+            Self::ConfigureAnalyzer(_, job) => job.reject(),
             Self::GetMeta(_, job) => job.reject(),
             Self::SetMeta(_, _, job) => job.reject(),
             Self::Reset(job) => job.reject(),
@@ -298,6 +303,15 @@ impl DbHandle {
 
     pub async fn mark_file_dirty(&self, path: String, token: CancellationToken) -> StoreResult<()> {
         self.submit(token, |job| Command::MarkFileDirty(path, job))
+            .await
+    }
+
+    pub async fn configure_analyzer(
+        &self,
+        path: String,
+        token: CancellationToken,
+    ) -> StoreResult<()> {
+        self.submit(token, |job| Command::ConfigureAnalyzer(path, job))
             .await
     }
 

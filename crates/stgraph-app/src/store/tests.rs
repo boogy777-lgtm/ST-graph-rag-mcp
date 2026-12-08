@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use super::*;
 
+mod analyzer_configuration;
 mod graph_cost;
 mod publication_cost;
 

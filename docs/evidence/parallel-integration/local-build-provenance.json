@@ -1,0 +1,472 @@
+{
+  "baselineRevision": "50f94c89a457f402f42741fcb023e9ba95e9f656",
+  "candidateRevision": "working tree on 50f94c89a457f402f42741fcb023e9ba95e9f656",
+  "profile": "release",
+  "target": "x86_64-unknown-linux-gnu",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "notes": "Local candidate was built before committing; the embedded revision is the base revision, not a claim that the base contains these changes. File hashes identify the measured production/test sources. CI builds the later committed source separately. The pinned Trust executable was reused from verified CI 47861612426, with identical d543... SHA256; the local extracted copy needed its executable bit restored.",
+  "binaries": {
+    "baseline": {
+      "bytes": 11932648,
+      "sha256": "049270e729348272857c138bf0c64a5ca055877569125b27c280d8dba42012ba"
+    },
+    "candidate": {
+      "bytes": 11932008,
+      "sha256": "4edcb46beeefcf3410d8f839266bce8da265bf8b6cc2867f1f11a5b41751a2cd"
+    },
+    "trust-lsp": {
+      "bytes": 6257176,
+      "sha256": "d543208f4c2a47539e76cdca5ebf7869a5211332d9811daa2ffd72fe12960509"
+    }
+  },
+  "inputs": [
+    {
+      "path": ".cargo/config.toml",
+      "sha256": "53329a3ce3b81a3bcb1c083a46a8d47a09a459b457c8f2f5441fd13d9445d8b3"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "b27a0503fee1cad6c99794136c380365bc75d05bde024cbef0467cfe65cb14ac"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256": "3c0037bde0b3bd27c787c2f02f0f4ca967a655f38d792821ddcf940dff390cd5"
+    },
+    {
+      "path": "crates/stgraph-app/Cargo.toml",
+      "sha256": "f2e83cec3ac9ac09f141f6620d5a46626a27aeaaa583df822e8d24b35a0299c3"
+    },
+    {
+      "path": "crates/stgraph-app/build.rs",
+      "sha256": "efca4733b407106f1ebe53106f8a96b6100df45433614d2270bc59e37835abff"
+    },
+    {
+      "path": "crates/stgraph-app/src/application/batch.rs",
+      "sha256": "f4f32cf09356ae707d5758ee93b8a503a4846c1db78e604cc9b29ccb6ac6c247"
+    },
+    {
+      "path": "crates/stgraph-app/src/application/dashboard.rs",
+      "sha256": "45ee6af29e1b969965780a897b49992174700d48ad18b2016be5c2888b789fe3"
+    },
+    {
+      "path": "crates/stgraph-app/src/application/requests.rs",
+      "sha256": "45e336731928ccf89e3ffbbba72f574aea9705caa5dc0c3cc43a9956864b3eec"
+    },
+    {
+      "path": "crates/stgraph-app/src/application/resources.rs",
+      "sha256": "09f0adf5c317339e5234316732c3175122d674d58d484f3f2858297da4c534a1"
+    },
+    {
+      "path": "crates/stgraph-app/src/application/response.rs",
+      "sha256": "00c6fe9f067131d5d786b11ebe27468bf73d810c8f97f01b075b211fb3a2c003"
+    },
+    {
+      "path": "crates/stgraph-app/src/application.rs",
+      "sha256": "a4735c8375465fa20060adbf2a2cf5178c625ec9dbc57722d2cfa56927b8a4cf"
+    },
+    {
+      "path": "crates/stgraph-app/src/assets.rs",
+      "sha256": "5372e4340b18817fc3f623c1015fff7c26278fc79cc5379bd4ffcefb750653f2"
+    },
+    {
+      "path": "crates/stgraph-app/src/buildinfo.rs",
+      "sha256": "944c667c52e02a8635334dec69c7f193ae57791fcaeb07ac355cf002c1b25347"
+    },
+    {
+      "path": "crates/stgraph-app/src/cli.rs",
+      "sha256": "5ddfc2b484b0e5a1a6d602161e4bc5609ab2a440ba55698ef2d2eb473181d51f"
+    },
+    {
+      "path": "crates/stgraph-app/src/export/README.md",
+      "sha256": "5d0bfd050ef4b8b0d4e2513cbd7f25436f573f522d22eb4412b128de316bb629"
+    },
+    {
+      "path": "crates/stgraph-app/src/export/filesystem.rs",
+      "sha256": "ced9fe46c88f52ffb0bb6f712186fc61495d382dc9c012cfb96b8c993e594a47"
+    },
+    {
+      "path": "crates/stgraph-app/src/export/fixtures/index-v2.md",
+      "sha256": "ecf6ac450c9c00369624ec34c717a49d27d8c3d0aad15cdfa365bc33147dd8a0"
+    },
+    {
+      "path": "crates/stgraph-app/src/export/fixtures/main-v2.md",
+      "sha256": "f50110c56d5dca3ae62affa0caae2a3d5f841fc37c75f92d0475ae4bf375e2a3"
+    },
+    {
+      "path": "crates/stgraph-app/src/export/fixtures/mode-v2.md",
+      "sha256": "e5b5116c649fc475dfd437fb489c352b3b76a7c8b6c61438dfa8e56fd9566901"
+    },
+    {
+      "path": "crates/stgraph-app/src/export/mod.rs",
+      "sha256": "547033c87dd721a1a68de7917c604c42e5fd707de512cd6741aec7fead25c404"
+    },
+    {
+      "path": "crates/stgraph-app/src/export/model.rs",
+      "sha256": "ee7b1df591983802802aa3297d5df05c2fe9cfd201d494c63fc186c71f702b8d"
+    },
+    {
+      "path": "crates/stgraph-app/src/export/names.rs",
+      "sha256": "336cc00b474e697e2a6cef4b44c570ab5642a931262e244d7e6ca29872390e74"
+    },
+    {
+      "path": "crates/stgraph-app/src/export/render.rs",
+      "sha256": "0c2d76c904d6ac555688bcf0e3ba50a2483d5e1770af7e44580d703430b43399"
+    },
+    {
+      "path": "crates/stgraph-app/src/export/tests.rs",
+      "sha256": "45466913e8ae7059b12ccb6a36db5a948e8fc2c59f6d840ca24f14b9654f3b55"
+    },
+    {
+      "path": "crates/stgraph-app/src/http.rs",
+      "sha256": "cac0df84e5ef34e917681adca13772674f69913fa5fc86bbd9cca228478fb6d9"
+    },
+    {
+      "path": "crates/stgraph-app/src/indexing/mod.rs",
+      "sha256": "a694e4093372b1bc5a7096f1ec1f118e47b21cfa98cf64db50ece8c38424134b"
+    },
+    {
+      "path": "crates/stgraph-app/src/indexing/publication.rs",
+      "sha256": "ad7076ee8f3a629204b44c52ccf800ae81d8e64f65c49ef906de91e6097798d7"
+    },
+    {
+      "path": "crates/stgraph-app/src/indexing/scan.rs",
+      "sha256": "16525720e632611840e8b33a349e5143f91dfcff53091b8ed2928c00295ce99b"
+    },
+    {
+      "path": "crates/stgraph-app/src/lib.rs",
+      "sha256": "73142d98d9810c46c432e88cf077cce876f101f3924f330688aaff538337e612"
+    },
+    {
+      "path": "crates/stgraph-app/src/lsp/codec.rs",
+      "sha256": "f195af93e159f4f3695d4f0fa56933d89fe189d36556cac2da479b5d4aafb657"
+    },
+    {
+      "path": "crates/stgraph-app/src/lsp/mod.rs",
+      "sha256": "a24c94cb25c8b1186896b4a2cbdbb807e9e2cb47fe85d81132d45459947f163f"
+    },
+    {
+      "path": "crates/stgraph-app/src/lsp/positions.rs",
+      "sha256": "c00d94f406bc42a843a1d9d5bda565fbb50d871985d67a536a1341c7febaf06f"
+    },
+    {
+      "path": "crates/stgraph-app/src/lsp/process.rs",
+      "sha256": "7b76808f32137281d0387f59045c0b63400a209ab81e830a9496d7a22e75bd6c"
+    },
+    {
+      "path": "crates/stgraph-app/src/lsp/requests.rs",
+      "sha256": "247b5c1a1f52c9ba3a6faf89aa1a27beae1b5f1bb5a2ae01b3efe1224631e277"
+    },
+    {
+      "path": "crates/stgraph-app/src/lsp/session.rs",
+      "sha256": "6456de2383370f4c2218059d32f8bb12fe5cd8195797525f20303725c3446dd2"
+    },
+    {
+      "path": "crates/stgraph-app/src/main.rs",
+      "sha256": "b0c7c6730f6fb3777ecfae1596026e62ce1f70aedc4f45c532e40084bf778509"
+    },
+    {
+      "path": "crates/stgraph-app/src/mcp/catalog.json",
+      "sha256": "81e2ed4426ab94931a0640324415682a2db5149d0b9670ec92d0bff7f3a0cff8"
+    },
+    {
+      "path": "crates/stgraph-app/src/mcp/codec.rs",
+      "sha256": "290a3cae4959080c88a1e4c2313ae9e8f2b7d0a837b09ee427a412c124ba5dc1"
+    },
+    {
+      "path": "crates/stgraph-app/src/mcp/compat.rs",
+      "sha256": "38fddc307d6d300b160d51e9807150e6dbc6d47c7780239d0452b9d9607963bf"
+    },
+    {
+      "path": "crates/stgraph-app/src/mcp/mod.rs",
+      "sha256": "b295d4accb7605cecc569e7ceb0d30cef03553adb3acf790736de6ff7372cd2d"
+    },
+    {
+      "path": "crates/stgraph-app/src/mcp/presentation.rs",
+      "sha256": "5b85d34c98635ebf1447ce71bf3065fd45e85ad1d2ba1e6c15d8a7c52bf66319"
+    },
+    {
+      "path": "crates/stgraph-app/src/mcp/registry.rs",
+      "sha256": "ec13bfaf9bb649deeeadf28050f73f15e66fb548d3cb4fe7c7c468272479ba1b"
+    },
+    {
+      "path": "crates/stgraph-app/src/mcp/resources.rs",
+      "sha256": "bf09f2c801fea33507aab368aa5ef125e0f8c294fb88ed49f7124da7844d66b3"
+    },
+    {
+      "path": "crates/stgraph-app/src/mcp/results.rs",
+      "sha256": "794faf1e97b962f9d337be0817c2732c23c83d47003353f4e3f978b1a6a19c78"
+    },
+    {
+      "path": "crates/stgraph-app/src/mcp/wire.rs",
+      "sha256": "37b52e55c65d05c35035377a9d2d4925e0b5b6f3e57795ef3f27f350ffab30e5"
+    },
+    {
+      "path": "crates/stgraph-app/src/source.rs",
+      "sha256": "def513a62c15d230fdf42fbe1c5508df01d64e1202ddb3d85cadb0539a9676f3"
+    },
+    {
+      "path": "crates/stgraph-app/src/stdio.rs",
+      "sha256": "f781ad47613af2cdc2e9afd88723c147c3a5f017edc5f2101711164042bd6ce2"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/analysis.rs",
+      "sha256": "55d9b101b2d2b55f26ea29e18d817e7c0e2016bada8e5fe1b529f0f7b5866ba2"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/analysis_types.rs",
+      "sha256": "6a4263c74aaafb00ce5e59a0a2762c5f8641ca0be80c5c50df3009f48f029f4c"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/api.rs",
+      "sha256": "67cdbde83f8a3637d6649d85924316b8c3eaa239bc7e5b48a63910c00ee47b79"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/catalog.rs",
+      "sha256": "79d34016dc2df2d9cfa2cfb40cfcc2b3c9c0b7895bc70fdc854a69a76048d417"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/mod.rs",
+      "sha256": "317ac838c69288ab8a727bf5b88ca5441eceb30054d0f57aa45ffff5b719855f"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/projections.rs",
+      "sha256": "e572e275663aa4eae2a689535138cdda220bd11bbe422c0c2fc2b1edd26de343"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/query.rs",
+      "sha256": "14bcf8d282758e3daec61331309dc18107f95bae6e3c2bff452026f26209accb"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/query_types.rs",
+      "sha256": "bdca6c057741761fe2001e84af4be417ee5a46471c008a9a0a80c42474c92eff"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/read.rs",
+      "sha256": "fd8e40566c610394ff57b0cc53b1835635f886cb7e371e001ce7cacd442b91ba"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/rows.rs",
+      "sha256": "4cf15275d9c0720f50448428f5ef7bf60fc5bbc16cc8cd5a6008aae0402bfbe0"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/schema.rs",
+      "sha256": "9f8bb4ce1b16111feda12aa3fe0e80559535305e5b692aabc51ef55059859475"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/search.rs",
+      "sha256": "a5aa3e41d388eb62f5fabcab14eb1716eefcbd23835acf84410fbb5bc5d62393"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/sql/base.sql",
+      "sha256": "80052c4d3b265b7b425fe629886543dec454bc8d65e45823d4c200a8e1d4f165"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/sql/v5.sql",
+      "sha256": "99faf07ad40ec2602ef87e2c6b053f244675a3cb0c1b5b7768631218b7147cad"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/tests/analyzer_configuration.rs",
+      "sha256": "8933e7d19ac05557d70dd3d6cf9f92782179afa0c3c8b9d5b905fc3a145d6fa7"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/tests/graph_cost.rs",
+      "sha256": "57f140f95704ebba3a36342a00f459e6a15bbfb7f1ff9c3692e08af69cd63d19"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/tests/publication_cost.rs",
+      "sha256": "3a6f6263b1f244f98da8bb9e61e639c85d71de0fb6e1d902a0a5f337cd7e6b90"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/tests.rs",
+      "sha256": "ff047cfb2beea7fa84abd9ede2b474c6afcd7ed122d3ac3670d5e912e0781dd5"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/types.rs",
+      "sha256": "4ceff0c1571afaaf60831f6fe7724122fa542e63be7504f80cf50541c8e79ac4"
+    },
+    {
+      "path": "crates/stgraph-app/src/store/write.rs",
+      "sha256": "9af4b8e4944df8e5c6612f262a0394c9e22c447c05e69ae395eff26e54c79be4"
+    },
+    {
+      "path": "crates/stgraph-app/src/telemetry/events.rs",
+      "sha256": "eb7807b51e6c0245866fe7c96ecc2242fcb02af1afdf83691dfa9f5d1de22cdf"
+    },
+    {
+      "path": "crates/stgraph-app/src/telemetry/mod.rs",
+      "sha256": "a680acfd63c51d316c28e35efdaad75adc7255c4fc0ecb35a88c087f6a97df31"
+    },
+    {
+      "path": "crates/stgraph-app/src/telemetry/tests.rs",
+      "sha256": "d1e6076d77a03344b54feec0efdf82ead98d0b316729408f3ad654f1d3df46c0"
+    },
+    {
+      "path": "crates/stgraph-app/src/workspace.rs",
+      "sha256": "ef645949b235c95a7d6416deb6737810791e6ad777bb5f52b01fc449243d63d2"
+    },
+    {
+      "path": "crates/stgraph-app/tests/adapter_contract.rs",
+      "sha256": "f255c0361c3686869bd74f0c26a17039fb350122fe26eb2a0e601083426e6b9d"
+    },
+    {
+      "path": "crates/stgraph-app/tests/adapter_payloads.rs",
+      "sha256": "55cbee599a75253d1ff84aa8deae0b03b1a985160a939d512405558b450b5af4"
+    },
+    {
+      "path": "crates/stgraph-app/tests/dependency_mechanisms.rs",
+      "sha256": "eeb22c986b314b18f1eb1499868ea12b62480878b47765c072dae234b9e5d4aa"
+    },
+    {
+      "path": "crates/stgraph-app/tests/fixtures/indexing_child.rs",
+      "sha256": "a43961d8024b51dca230362a9c8ecb39ecb45b05a27b8c588c88b941d2ec52d4"
+    },
+    {
+      "path": "crates/stgraph-app/tests/fixtures/lsp_child.rs",
+      "sha256": "caf0ecbb798c602c2fb1f2cbda4af563aa4de16aef50d9995722036de839b699"
+    },
+    {
+      "path": "crates/stgraph-app/tests/http_lifecycle.rs",
+      "sha256": "2f3da8340fddca137a00b3c089c95ebec2881e3165346c689f37fe2f98e724e5"
+    },
+    {
+      "path": "crates/stgraph-app/tests/http_rust_backend.rs",
+      "sha256": "50fd3994a22b4ad7e330130260fcafba5cfef3db4a236fdb6ab23d983cbcb88d"
+    },
+    {
+      "path": "crates/stgraph-app/tests/indexing_contract.rs",
+      "sha256": "7456a4d0d7ab9ac3e042c07e749171f1741f1c8f08c89a803feae7baa9e19621"
+    },
+    {
+      "path": "crates/stgraph-app/tests/indexing_real_trust.rs",
+      "sha256": "571f3f99954d1f7e14403d0a444d6e55ddc7dbcb71ac86eea3092ca0a0fca3dc"
+    },
+    {
+      "path": "crates/stgraph-app/tests/lsp_process.rs",
+      "sha256": "dea742ed693a77bf6ab3e64f4e40ee8ea7db5a383e0f8f68597311e6ea679245"
+    },
+    {
+      "path": "crates/stgraph-app/tests/lsp_protocol.rs",
+      "sha256": "c1eeea50557ac0017616b50be7c711ee1abe928e02d76241920b743a9d813e27"
+    },
+    {
+      "path": "crates/stgraph-app/tests/mcp_contract.rs",
+      "sha256": "77bf7fc4000e71aa7339e70d14116e3357d76b43d89479622d31a0fb00aa8bc8"
+    },
+    {
+      "path": "crates/stgraph-app/tests/source_contract.rs",
+      "sha256": "b50b983ced89b56b51dc918d84929a7ce0145ea0d32adcd6060409a05e21b02f"
+    },
+    {
+      "path": "crates/stgraph-app/tests/store_contract.rs",
+      "sha256": "5276d6c7de735a980d484b0ce115a5b70ca1a16106c4602f4364824955e6f5c3"
+    },
+    {
+      "path": "crates/stgraph-app/tests/store_migration.rs",
+      "sha256": "d34bb833e18a69b32edd689dcec7b49dec45e1f2380a35a070786df82eca9619"
+    },
+    {
+      "path": "crates/stgraph-app/tests/target_contracts.rs",
+      "sha256": "e4b2852f929a5759db6a4cf8a8229997425aac39862c01cc7cbd4c55e66a7af5"
+    },
+    {
+      "path": "crates/stgraph-app/tests/workspace_contract.rs",
+      "sha256": "1ba851c0f4f9501d692a42fcb93b9dcc6dbefcf63273ee1e8bd90beb6f34179a"
+    },
+    {
+      "path": "crates/stgraph-core/Cargo.toml",
+      "sha256": "0c8a4f2bd0267eb14059040dd40b23d301b17dcd7c4d90f4d10848036b25338c"
+    },
+    {
+      "path": "crates/stgraph-core/src/extraction/calls.rs",
+      "sha256": "268ed55aeb0bb35fbd28364b27d03fa61e06f2c8cd27343f5cff859471355801"
+    },
+    {
+      "path": "crates/stgraph-core/src/extraction/declarations.rs",
+      "sha256": "dde209c535099a1fb8a9559b4f1706f856521061db625c3f48f69bb1428387c3"
+    },
+    {
+      "path": "crates/stgraph-core/src/extraction/entities.rs",
+      "sha256": "1f2216ca588e9f9cb95ca0ba5064ecd27a94158f10364a3e9d7aca7e42fe46ce"
+    },
+    {
+      "path": "crates/stgraph-core/src/extraction/lexical.rs",
+      "sha256": "053b973c9a23ab1612b9f71b400365e4e979e51998a4b77179955589712cc3aa"
+    },
+    {
+      "path": "crates/stgraph-core/src/extraction/mod.rs",
+      "sha256": "2e99d427d52a290bff663a0b41fd9cef2f3c7caae88b4dbbae450abb2920544a"
+    },
+    {
+      "path": "crates/stgraph-core/src/extraction/standard_functions.rs",
+      "sha256": "8b9991f994de3c67e8431f8cb8ab23ffe0a1cbed3d30470d3dbf6f37a5b8d291"
+    },
+    {
+      "path": "crates/stgraph-core/src/facts.rs",
+      "sha256": "f1b3a71f07de48a592346fb2be65277aaf2cf9ee963e3ccd00cf87adf40f4f0a"
+    },
+    {
+      "path": "crates/stgraph-core/src/lib.rs",
+      "sha256": "33283fd86e3eb3c50243c450e04dc6077d6e3d2736c0e58d5822aedfd9bf8a92"
+    },
+    {
+      "path": "crates/stgraph-core/src/planning.rs",
+      "sha256": "4d6ae8e68e4538e600409c52ebc89bdac7e63845e914494e91b6fa0f3699791c"
+    },
+    {
+      "path": "crates/stgraph-core/src/resolution.rs",
+      "sha256": "70bf05e180fc37735aa2166958f91279218731391e118a905b518aeaa9dbe395"
+    },
+    {
+      "path": "crates/stgraph-core/src/source.rs",
+      "sha256": "be93ddfbb84701acfb5ecf03f96542a5dd4ba19e8faffbbb3f80f78f00c53849"
+    },
+    {
+      "path": "crates/stgraph-core/tests/extraction_contract.rs",
+      "sha256": "9c3f2dd7ccc8b9128a2bf1fa510c50bf8d0ef207f55cc00faf0d4935acd84f9e"
+    },
+    {
+      "path": "crates/stgraph-core/tests/fixtures/baseline_extraction.rs",
+      "sha256": "88830fd68696ee915e58b4f6c6d189580771ae7303216db0dfe19c8b252a97e2"
+    },
+    {
+      "path": "crates/stgraph-core/tests/planning_contract.rs",
+      "sha256": "167aa4cb342846ba2b6ba463377e5b291b0533ee746646bbcae26fd88ae7e5fd"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "sha256": "a28f5dcc5cbeb3fe45425efaf10a4bb1a46cd22b50af04328f394b39a3fd1636"
+    },
+    {
+      "path": "src/ui/dist/assets/index-BWC90gOI.js",
+      "sha256": "b2533d3cc32e6d6530d6428b483b30fceedf30efae018ff6b60c7dab2709ccec"
+    },
+    {
+      "path": "src/ui/dist/assets/index-BisbS-nE.css",
+      "sha256": "2b8618e40ab07d2866554a35b0e728ccc551299c9c68db6e48f134a6a81bbf2b"
+    },
+    {
+      "path": "src/ui/dist/index.html",
+      "sha256": "edada67e455f2c0d5a78a4f1c301f53f3914e88d607de8c61bed1b168ff919d8"
+    }
+  ],
+  "validation": {
+    "cargoRelease": {
+      "passed": 185,
+      "failed": 0,
+      "ignoredRealTrust": 2
+    },
+    "realTrustRelease": {
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0
+    },
+    "python": {
+      "passed": 34,
+      "failed": 0,
+      "windowsOnlySkipped": 4
+    },
+    "clippy": "release workspace all targets -D warnings passed",
+    "format": "cargo fmt --all -- --check passed"
+  }
+}

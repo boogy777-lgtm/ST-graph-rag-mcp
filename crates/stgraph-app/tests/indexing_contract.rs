@@ -145,6 +145,82 @@ async fn symbols_calls_diagnostics_and_hash_publish_once_then_skip_without_analy
 }
 
 #[tokio::test]
+async fn run_catalog_checks_content_and_dirty_versions_across_repeated_passes() {
+    let (temporary, owner, mut engine) = setup().await;
+    for index in 0..40 {
+        std::fs::write(
+            temporary.path().join(format!("file{index:02}.st")),
+            format!("{SOURCE}(* MARKER_A EMPTY_DIAGNOSTICS *)\n"),
+        )
+        .unwrap();
+    }
+    let first = engine
+        .index(IndexOptions::default(), CancellationToken::new(), None)
+        .await
+        .unwrap();
+    assert_eq!(first.indexed_files, 40, "{first:?}");
+    assert_eq!(first.errors, 0, "{first:?}");
+    engine.shutdown().await.unwrap();
+    let db = owner.handle();
+    let before = db.snapshot(CancellationToken::new()).await.unwrap();
+    let mut engine = IndexEngine::new(
+        temporary.path().to_path_buf(),
+        db.clone(),
+        config(temporary.path()),
+    );
+    let unchanged = engine
+        .index(IndexOptions::default(), CancellationToken::new(), None)
+        .await
+        .unwrap();
+    assert_eq!(unchanged.skipped_files, 40);
+    assert_eq!(unchanged.indexed_files, 0);
+    assert!(engine.lsp_process_id().is_none());
+    assert_eq!(db.snapshot(CancellationToken::new()).await.unwrap(), before);
+
+    let edited = temporary.path().join("file17.st");
+    let metadata = std::fs::metadata(&edited).unwrap();
+    std::fs::write(
+        &edited,
+        format!("{SOURCE}(* MARKER_B EMPTY_DIAGNOSTICS *)\n"),
+    )
+    .unwrap();
+    std::fs::File::options()
+        .write(true)
+        .open(&edited)
+        .unwrap()
+        .set_times(std::fs::FileTimes::new().set_modified(metadata.modified().unwrap()))
+        .unwrap();
+    assert_eq!(std::fs::metadata(&edited).unwrap().len(), metadata.len());
+    let dirty = temporary.path().join("file18.st");
+    db.mark_file_dirty(dirty.to_str().unwrap().to_owned(), CancellationToken::new())
+        .await
+        .unwrap();
+    let changed = engine
+        .index(IndexOptions::default(), CancellationToken::new(), None)
+        .await
+        .unwrap();
+    assert_eq!(changed.indexed_files, 2, "{changed:?}");
+    assert_eq!(changed.skipped_files, 38, "{changed:?}");
+    assert_eq!(changed.errors, 0, "{changed:?}");
+    let after = db.snapshot(CancellationToken::new()).await.unwrap();
+    assert!(after.files.iter().all(|file| file.index_version == 1));
+    for previous in &before.files {
+        let current = after
+            .files
+            .iter()
+            .find(|file| file.path == previous.path)
+            .unwrap();
+        if previous.path == edited.to_str().unwrap() {
+            assert_ne!(current.hash, previous.hash);
+        } else if previous.path != dirty.to_str().unwrap() {
+            assert_eq!(current, previous);
+        }
+    }
+    engine.shutdown().await.unwrap();
+    owner.shutdown().await.unwrap();
+}
+
+#[tokio::test]
 async fn missing_or_stale_diagnostics_preserve_previous_snapshot_and_empty_clears_it() {
     let (temporary, owner, mut engine) = setup().await;
     source(temporary.path(), "");

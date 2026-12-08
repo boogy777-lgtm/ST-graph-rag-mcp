@@ -9,7 +9,7 @@ use crate::store::{
     DbOwner, FilePublication, FileRow, GraphSnapshot, PouRow, RelationshipRow, TypeRow, VariableRow,
 };
 
-use super::filesystem::{Checkpoint, PreparedPage, VaultSession};
+use super::filesystem::{Checkpoint, PreparedPage, VaultSession, write_stage};
 use super::model::{
     CACHE_FILE, ExpectedBefore, INDEX_KEY, JOURNAL_FILE, MANIFEST_FILE, Manifest, ManifestPage,
     PageKind, PagePlan, PublishIntent, SERVICE_DIR,
@@ -167,6 +167,7 @@ fn prepared(
                 .unwrap()
                 .map_or(ExpectedBefore::Absent, ExpectedBefore::Hash),
             write: true,
+            rendered: None,
         },
         bytes: Some(bytes.to_vec()),
     }
@@ -275,6 +276,138 @@ fn full_incremental_missing_pages_and_manual_edits_keep_ownership_and_statistics
     let full_unchanged =
         render_export(graph, root.path(), &options(&vault, ExportMode::Full)).unwrap();
     assert_eq!(full_unchanged.files_written, 4);
+}
+
+#[test]
+fn preflight_render_reuse_is_bounded_and_preserves_bytes_and_manual_edit_detection() {
+    let root = tempfile::tempdir().unwrap();
+    let graph = graph(root.path());
+    let rendering = RenderSnapshot::capture(graph.clone(), root.path(), &token()).unwrap();
+    let mapping = PageMapping::build(&graph, &Manifest::default()).unwrap();
+    let expected: BTreeMap<_, _> = mapping
+        .pages
+        .iter()
+        .map(|(key, page)| {
+            (
+                page.relative_path.clone(),
+                rendering.render(key, &mapping, true).unwrap().into_bytes(),
+            )
+        })
+        .collect();
+    let page_count = expected.len();
+    for (name, budget) in [
+        ("cached", 16 * 1024 * 1024),
+        ("uncached", 0),
+        ("mixed", 1500),
+    ] {
+        let vault = root.path().join(name);
+        let mut session = VaultSession::open(vault.clone()).unwrap();
+        let options = options(&vault, ExportMode::Full);
+        rendering.render_count.set(0);
+        let plans = rendering
+            .prepare_with_render_budget(&mapping, &options, &session, &token(), budget)
+            .unwrap();
+        let cache_bytes: usize = plans
+            .iter()
+            .filter_map(|plan| plan.rendered.as_ref())
+            .map(Vec::capacity)
+            .sum();
+        assert!(cache_bytes <= budget);
+        let cached = plans.iter().filter(|plan| plan.rendered.is_some()).count();
+        if name == "cached" {
+            assert_eq!(cached, page_count);
+        } else if name == "uncached" {
+            assert_eq!(cached, 0);
+        } else {
+            assert!(cached > 0 && cached < page_count);
+        }
+        let stats = session
+            .publish(plans, &rendering, &mapping, &options, &token())
+            .unwrap();
+        assert_eq!(stats.files_written, page_count);
+        assert_eq!(rendering.render_count.get(), page_count * 2 - cached);
+        for (path, bytes) in &expected {
+            assert_eq!(fs::read(vault.join(path)).unwrap(), *bytes);
+        }
+    }
+    let vault = root.path().join("cached");
+    let mut session = VaultSession::open(vault.clone()).unwrap();
+    let options = options(&vault, ExportMode::Full);
+    let plans = rendering
+        .prepare(&mapping, &options, &session, &token())
+        .unwrap();
+    fs::write(vault.join("pous/Main.md"), b"edit after preflight").unwrap();
+    assert!(matches!(
+        session.publish(plans, &rendering, &mapping, &options, &token()),
+        Err(ExportError::Conflict { .. })
+    ));
+    assert_eq!(
+        fs::read(vault.join("pous/Main.md")).unwrap(),
+        b"edit after preflight"
+    );
+}
+
+#[test]
+fn manifest_byte_cutoff_accepts_equivalent_json_and_rejects_changed_or_invalid_state() {
+    for alteration in ["identical", "formatting", "changed", "invalid", "missing"] {
+        let root = tempfile::tempdir().unwrap();
+        let vault = root.path().join("vault");
+        publish_main(&vault, b"before");
+        let mut session = VaultSession::open(vault.clone()).unwrap();
+        let page = prepared(&session, "main", "Main", b"after", PageKind::Pou);
+        match alteration {
+            "identical" => {}
+            "formatting" => fs::write(
+                vault.join(MANIFEST_FILE),
+                serde_json::to_vec(&session.manifest).unwrap(),
+            )
+            .unwrap(),
+            "changed" => {
+                let mut changed = session.manifest.clone();
+                changed
+                    .pages
+                    .get_mut(&PageKind::Pou.key("main"))
+                    .unwrap()
+                    .name = "External change".to_owned();
+                fs::write(
+                    vault.join(MANIFEST_FILE),
+                    serde_json::to_vec(&changed).unwrap(),
+                )
+                .unwrap();
+            }
+            "invalid" => fs::write(vault.join(MANIFEST_FILE), b"{").unwrap(),
+            "missing" => fs::remove_file(vault.join(MANIFEST_FILE)).unwrap(),
+            _ => unreachable!(),
+        }
+        let result = session.publish_batch(
+            vec![page],
+            ExportMode::Full,
+            &token(),
+            &mut ExportStats::default(),
+        );
+        if matches!(alteration, "identical" | "formatting") {
+            result.unwrap();
+            assert_eq!(session.manifest.revision, 2);
+            assert_eq!(read_manifest(&vault), session.manifest);
+            let next = prepared(&session, "main", "Main", b"next", PageKind::Pou);
+            session
+                .publish_batch(
+                    vec![next],
+                    ExportMode::Full,
+                    &token(),
+                    &mut ExportStats::default(),
+                )
+                .unwrap();
+            assert_eq!(read_manifest(&vault).revision, 3);
+        } else {
+            assert!(
+                matches!(result, Err(ExportError::Conflict { .. })),
+                "{alteration}"
+            );
+            assert_eq!(session.manifest.revision, 1);
+            assert!(vault.join(SERVICE_DIR).join(JOURNAL_FILE).exists());
+        }
+    }
 }
 
 #[test]
@@ -720,6 +853,42 @@ fn recovery_resumes_staged_bytes_at_every_publication_checkpoint() {
 }
 
 #[test]
+fn fresh_staging_refuses_existing_targets_and_preserves_private_permissions() {
+    let root = tempfile::tempdir().unwrap();
+    let stage = root.path().join("0.stage");
+    write_stage(&stage, b"complete staged bytes").unwrap();
+    assert_eq!(fs::read(&stage).unwrap(), b"complete staged bytes");
+    assert!(matches!(
+        write_stage(&stage, b"replacement"),
+        Err(ExportError::Io { source, .. })
+            if source.kind() == std::io::ErrorKind::AlreadyExists
+    ));
+    assert_eq!(fs::read(&stage).unwrap(), b"complete staged bytes");
+    let directory = root.path().join("directory.stage");
+    fs::create_dir(&directory).unwrap();
+    assert!(write_stage(&directory, b"replacement").is_err());
+    assert!(directory.is_dir());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+        assert_eq!(
+            fs::metadata(&stage).unwrap().permissions().mode() & 0o077,
+            0
+        );
+        let alias = root.path().join("alias.stage");
+        symlink(&stage, &alias).unwrap();
+        assert!(write_stage(&alias, b"replacement").is_err());
+        assert!(
+            fs::symlink_metadata(&alias)
+                .unwrap()
+                .file_type()
+                .is_symlink()
+        );
+        assert_eq!(fs::read(&stage).unwrap(), b"complete staged bytes");
+    }
+}
+
+#[test]
 fn interruption_before_intent_publishes_no_target_and_cannot_claim_ownership() {
     let root = tempfile::tempdir().unwrap();
     let vault = root.path().join("vault");
@@ -740,9 +909,37 @@ fn interruption_before_intent_publishes_no_target_and_cannot_claim_ownership() {
     assert!(!vault.join("pous/Main.md").exists());
     assert!(!vault.join(MANIFEST_FILE).exists());
     assert!(!vault.join(SERVICE_DIR).join(JOURNAL_FILE).exists());
-    let mut retry = VaultSession::open(vault).unwrap();
+    let abandoned_run = fs::read_dir(vault.join(SERVICE_DIR).join("staging"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    fs::write(abandoned_run.join("0.stage"), b"partial unpublished bytes").unwrap();
+    let mut retry = VaultSession::open(vault.clone()).unwrap();
     retry.recover(&token()).unwrap();
     assert_eq!(retry.manifest.revision, 0);
+    assert!(!vault.join("pous/Main.md").exists());
+    let page = prepared(
+        &retry,
+        "main",
+        "Main",
+        b"fresh complete bytes",
+        PageKind::Pou,
+    );
+    retry
+        .publish_batch(
+            vec![page],
+            ExportMode::Full,
+            &token(),
+            &mut ExportStats::default(),
+        )
+        .unwrap();
+    assert_eq!(
+        fs::read(vault.join("pous/Main.md")).unwrap(),
+        b"fresh complete bytes"
+    );
+    assert_eq!(retry.manifest.revision, 1);
 }
 
 #[test]
