@@ -158,3 +158,91 @@ fn masked_unicode_keeps_utf16_columns_and_crlf_across_st_escapes() {
         }
     }
 }
+
+#[test]
+fn duplicate_scopes_keep_first_order_and_last_values_at_small_and_large_sizes() {
+    use std::fmt::Write;
+
+    for size in [2, 2_048] {
+        let mut names: Vec<_> = (0..size).map(|index| format!("Scope{index:05}")).collect();
+        names.extend(["Case".to_owned(), "case".to_owned()]);
+        let mut source = String::new();
+        let mut line = 0;
+        let mut append = |name: &str, inherited: &str, variable: Option<&str>| {
+            writeln!(&mut source, "FUNCTION_BLOCK {name}{inherited}").unwrap();
+            line += 1;
+            if let Some(variable) = variable {
+                writeln!(&mut source, "VAR_INPUT\n {variable} : BOOL;\nEND_VAR").unwrap();
+                line += 3;
+            }
+            writeln!(&mut source, "END_FUNCTION_BLOCK").unwrap();
+            line += 1;
+            line
+        };
+        let mut expected_variables = Vec::new();
+        let mut expected_extends = Vec::new();
+        let mut expected_interfaces = Vec::new();
+        let mut expected_ends = Vec::new();
+        for (index, name) in names.iter().enumerate() {
+            let variable = format!("Before{index}");
+            let base = format!("BeforeBase{index}");
+            expected_ends.push(append(
+                name,
+                &format!(" EXTENDS {base} IMPLEMENTS IBefore"),
+                Some(&variable),
+            ));
+            expected_variables.push(Some(variable));
+            expected_extends.push(base);
+            expected_interfaces.push("IBefore");
+        }
+        for index in (0..size).rev() {
+            expected_variables[index] = (index % 3 != 0).then(|| format!("After{index}"));
+            let inherited = if index % 2 == 0 {
+                expected_extends[index] = format!("AfterBase{index}");
+                expected_interfaces[index] = "IAfter";
+                format!(" EXTENDS {} IMPLEMENTS IAfter", expected_extends[index])
+            } else {
+                String::new()
+            };
+            expected_ends[index] = append(
+                &names[index],
+                &inherited,
+                expected_variables[index].as_deref(),
+            );
+        }
+        expected_variables[size] = Some("UpperCaseReplacement".to_owned());
+        expected_ends[size] = append("Case", "", expected_variables[size].as_deref());
+
+        let variables = extract_variables_with_directions(&source);
+        let inheritance = extract_extends_implements(&source);
+        let ends = extract_pou_end_lines(&source);
+        assert_eq!(variables.len(), names.len());
+        assert_eq!(inheritance.len(), names.len());
+        assert_eq!(ends.len(), names.len());
+        for (index, expected_name) in names.iter().enumerate() {
+            assert_eq!(&variables[index].0, expected_name);
+            assert_eq!(&inheritance[index].0, expected_name);
+            assert_eq!(&ends[index].0, expected_name);
+            assert_eq!(ends[index].1, expected_ends[index]);
+            assert_eq!(
+                inheritance[index].1.extends.as_deref(),
+                Some(expected_extends[index].as_str()),
+            );
+            assert_eq!(
+                inheritance[index].1.implements,
+                [expected_interfaces[index]]
+            );
+            if let Some(expected_variable) = &expected_variables[index] {
+                assert_eq!(variables[index].1.len(), 1);
+                let group = &variables[index].1[0];
+                assert_eq!(group.direction, crate::facts::VariableDirection::Input);
+                assert_eq!(group.variables.len(), 1);
+                assert_eq!(&group.variables[0].name, expected_variable);
+                assert_eq!(group.variables[0].var_type, "BOOL");
+                assert_eq!(group.variables[0].line, expected_ends[index] - 2);
+            } else {
+                assert!(variables[index].1.is_empty());
+            }
+        }
+    }
+}

@@ -196,14 +196,6 @@ pub(super) fn keyword_whitespace<'a>(value: &'a str, keyword: &str) -> Option<&'
     (count > 0).then(|| &rest[count..])
 }
 
-pub(super) fn replace_ordered<K: PartialEq, V>(values: &mut Vec<(K, V)>, key: K, value: V) {
-    if let Some((_, current)) = values.iter_mut().find(|(candidate, _)| *candidate == key) {
-        *current = value;
-    } else {
-        values.push((key, value));
-    }
-}
-
 pub(super) fn source_line(index: usize) -> u32 {
     u32::try_from(index).unwrap_or(u32::MAX).saturating_add(1)
 }
