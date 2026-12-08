@@ -28,7 +28,10 @@ LINUX_SYSTEM_LIBRARIES = {
     "libc.so.6", "libm.so.6", "libgcc_s.so.1", "libpthread.so.0", "libdl.so.2",
     "librt.so.1", "ld-linux-x86-64.so.2",
 }
-WINDOWS_DASHBOARD_DLLS = {"comctl32.dll", "comdlg32.dll", "dwmapi.dll", "imm32.dll", "opengl32.dll", "uxtheme.dll"}
+WINDOWS_DASHBOARD_DLLS = {
+    "combase.dll", "comctl32.dll", "comdlg32.dll", "dwmapi.dll", "imm32.dll",
+    "opengl32.dll", "uiautomationcore.dll", "uxtheme.dll",
+}
 LINUX_DASHBOARD_LIBRARIES = {
     "libEGL.so.1", "libGL.so.1", "libX11.so.6", "libX11-xcb.so.1", "libXcursor.so.1",
     "libXext.so.6", "libXfixes.so.3", "libXi.so.6", "libXinerama.so.1", "libXrandr.so.2",

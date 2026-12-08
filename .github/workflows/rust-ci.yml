@@ -121,10 +121,39 @@ jobs:
         run: python scripts/measure-rust-store.py --profile debug --target ${{ matrix.target }} --output artifacts/store-cost.json
 
       - name: Build native application and the exact pinned Trust LSP
-        run: python scripts/build-rust.py --release --skip-ui --target ${{ matrix.target }} --require-clean --evidence artifacts/build-artifacts.json
+        run: |
+          cargo clean --release --target ${{ matrix.target }} -p stgraph-app -p stgraph-core
+          python scripts/build-rust.py --release --skip-ui --target ${{ matrix.target }} --require-clean --evidence artifacts/build-artifacts.json
+
+      - name: Verify native dependencies and isolated application launch
+        run: python scripts/verify-rust-package.py bin/${{ matrix.executable }} --evidence artifacts/native-package.json
+
+      - name: Verify desktop dashboard dependencies and headless CLI
+        run: python scripts/verify-rust-package.py bin/${{ matrix.dashboard_executable }} --role dashboard --evidence artifacts/dashboard-package.json
 
       - name: Run real Trust indexing and incremental equivalence tests
         run: cargo test -p stgraph-app --locked --target ${{ matrix.target }} --test indexing_real_trust -- --ignored --nocapture 2>&1 | tee artifacts/real-trust-tests.txt
+
+      - name: Install browser and operating-system dependencies
+        if: matrix.browser
+        working-directory: src/ui
+        run: |
+          if bunx playwright install --with-deps chromium; then
+            echo "Playwright Chromium installed"
+          else
+            stgraph_chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)
+            if [ -z "$stgraph_chrome" ]; then
+              echo "Chromium installation failed and no installed Chrome is available" >&2
+              exit 1
+            fi
+            "$stgraph_chrome" --version
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$stgraph_chrome" >> "$GITHUB_ENV"
+          fi
+
+      - name: Verify browser interactions and accessibility against the embedded Rust dashboard
+        if: matrix.browser
+        working-directory: src/ui
+        run: bun run test:e2e
 
       - name: Checkout immutable Bun comparison source separately
         uses: actions/checkout@v4
@@ -213,12 +242,6 @@ jobs:
       - name: Verify signal shutdown with open input and blocked output
         run: python scripts/verify-rust-shutdown.py bin/${{ matrix.executable }} --evidence artifacts/shutdown-contract.json
 
-      - name: Verify native dependencies and isolated application launch
-        run: python scripts/verify-rust-package.py bin/${{ matrix.executable }} --evidence artifacts/native-package.json
-
-      - name: Verify desktop dashboard dependencies and headless CLI
-        run: python scripts/verify-rust-package.py bin/${{ matrix.dashboard_executable }} --role dashboard --evidence artifacts/dashboard-package.json
-
       - name: Record resolved build and dependency evidence
         run: |
           cargo tree --locked -e features --target ${{ matrix.target }} > artifacts/features.txt
@@ -234,27 +257,6 @@ jobs:
 
       - name: Measure real shared dashboard CPU frames and Rust allocation requests
         run: python scripts/measure-ui-dashboard.py --binary artifacts/ui-${{ matrix.ui_benchmark_executable }} --allocation-binary artifacts/ui-allocations-${{ matrix.ui_benchmark_executable }} --graph-sizes 1000 --activity-size 1000 --repeats 2 --samples 40 --allocation-samples 8 --evidence artifacts/ui-dashboard-benchmark.json
-
-      - name: Install browser and operating-system dependencies
-        if: matrix.browser
-        working-directory: src/ui
-        run: |
-          if bunx playwright install --with-deps chromium; then
-            echo "Playwright Chromium installed"
-          else
-            stgraph_chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)
-            if [ -z "$stgraph_chrome" ]; then
-              echo "Chromium installation failed and no installed Chrome is available" >&2
-              exit 1
-            fi
-            "$stgraph_chrome" --version
-            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$stgraph_chrome" >> "$GITHUB_ENV"
-          fi
-
-      - name: Verify browser interactions and accessibility against the embedded Rust dashboard
-        if: matrix.browser
-        working-directory: src/ui
-        run: bun run test:e2e
 
       - name: Package native application and pinned Trust with provenance
         run: python scripts/package-rust.py --build-manifest artifacts/build-artifacts.json --output dist-release --require-clean

@@ -228,6 +228,16 @@ class DashboardPackagingTests(unittest.TestCase):
             self.assertEqual(PACKAGE.native_dependencies(Path("ui"), role="dashboard")["unexpected"], [])
             self.assertEqual(PACKAGE.native_dependencies(Path("trust"), role="trustLsp")["unexpected"], ["libX11.so.6"])
 
+        for unrelated in (False, True):
+            raw = "Image has the following dependencies:\n    KERNEL32.dll\n    ComBase.dll\n    UIAutomationCore.dll\n"
+            extra = ["sqlite3.dll"] if unrelated else []
+            if unrelated:
+                raw += "    sqlite3.dll\n"
+            with self.subTest(unrelated=unrelated), mock.patch.object(PACKAGE, "os", SimpleNamespace(name="nt")), mock.patch.object(PACKAGE.shutil, "which", return_value="dumpbin"), mock.patch.object(PACKAGE, "command", return_value=raw):
+                self.assertEqual(PACKAGE.native_dependencies(Path("ui.exe"), role="dashboard")["unexpected"], extra)
+                for role in ("application", "trustLsp"):
+                    self.assertEqual(PACKAGE.native_dependencies(Path("server.exe"), role=role)["unexpected"], sorted(["combase.dll", "uiautomationcore.dll", *extra]))
+
     def test_package_provenance_excludes_unrelated_workspace_crate(self):
         metadata = {
             "workspace_members": ["server", "ui"],
