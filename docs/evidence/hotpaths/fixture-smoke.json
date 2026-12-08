@@ -1,0 +1,48 @@
+{
+  "purpose": "Functional fixture and instrumentation validation under concurrent build load; timings deliberately discarded",
+  "checks": [
+    {
+      "case": "health_dag",
+      "size": 64,
+      "fourBuildsAgree": true,
+      "inputSha256": "efd58b04c394d6c7ae37540bff6011548ca4625d03a9e81dd7df5f7811d5afc4",
+      "outputSha256": "0f4a94582760b138e50edf4cd0ad62505cc1a0e948e5a17f9fddefe3cddb3ca2"
+    },
+    {
+      "case": "health_cycle",
+      "size": 64,
+      "fourBuildsAgree": true,
+      "inputSha256": "969c9985f2fdefe521f248723146b519158ed19de6a2efecc0ce89cde71c57f2",
+      "outputSha256": "44f24e1de9bac51ad185c819c1ec81f0e65ef859010976f97676790943608154"
+    },
+    {
+      "case": "search_advanced",
+      "size": 64,
+      "fourBuildsAgree": true,
+      "inputSha256": "854876488acb9d662a8e28aea70fd90302a3dfc86343ac3800299e0e3376175f",
+      "outputSha256": "74d04578a17dac2a41cc3180f0349d530bb35aebcf9d479bc4e0391ec9f05d7f"
+    },
+    {
+      "case": "search_wildcard",
+      "size": 1000,
+      "fourBuildsAgree": true,
+      "inputSha256": "5313cc123e91838c0718141c96850b44ad05f3594a14c8df93d25de45374df8b",
+      "outputSha256": "695eb1d6b621e79dd8be0775bd783916e1866506892bb4a70fad0c817dbdbb4a"
+    },
+    {
+      "case": "lsp_encode",
+      "size": 65536,
+      "fourBuildsAgree": true,
+      "inputSha256": "c8e36ac4ceffee648a9f7abb7c834a5c3797dbe1b89033394eb4fbf5b860c7fb",
+      "outputSha256": "d63c98b0963518ffabceaf036a7f5ac202b9a8d18d2a61ba6d1d0a3dd34d3c9f"
+    },
+    {
+      "case": "lsp_fragmented_header",
+      "size": 4096,
+      "fourBuildsAgree": true,
+      "inputSha256": "bc69297c6366a41f44566379873416c2ad357ed494b57f8104382bdc0f10aa8a",
+      "outputSha256": "3b027c17ebdc0cd730839203afd57ad04aa0290b849494a10d2fe2f41221b785"
+    }
+  ],
+  "passed": true
+}

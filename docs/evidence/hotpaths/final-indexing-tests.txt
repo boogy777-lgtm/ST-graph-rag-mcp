@@ -1,0 +1,39 @@
+   Compiling stgraph-app v3.0.0-rc.1 (/workspace/scratch/96795b5b182d/ST-graph-rag-mcp/crates/stgraph-app)
+    Finished `release` profile [optimized] target(s) in 34.21s
+     Running tests/indexing_contract.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/8970e68b0beaed76/out/indexing_contract-8970e68b0beaed76)
+
+running 12 tests
+test completed_batch_sessions_are_joined_before_bounded_retirement_and_id_reuse ... ok
+test cancellation_before_commit_publishes_no_file_and_cleanup_finishes ... ok
+test scans_exclusions_selects_paths_and_cleans_only_missing_files ... ok
+test negotiated_pull_diagnostics_proves_current_semantics_without_accepting_unknown_cache ... ok
+test method_not_found_is_the_only_successful_semantic_fallback ... ok
+test symbols_calls_diagnostics_and_hash_publish_once_then_skip_without_analyzer ... ok
+test cancellation_removes_pending_closes_document_and_late_reply_is_ignored ... ok
+test batch_shutdown_is_shared_and_waits_after_the_first_waiter_is_cancelled ... ok
+test batch_abort_waits_for_cleanup_and_survives_a_cancelled_abort_waiter ... ok
+test missing_or_stale_diagnostics_preserve_previous_snapshot_and_empty_clears_it ... ok
+test unconfirmed_empty_symbols_are_not_a_successful_empty_file ... ok
+test run_catalog_checks_content_and_dirty_versions_across_repeated_passes ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running tests/indexing_real_trust.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/bd7ac6ad0ffd0e0d/out/indexing_real_trust-bd7ac6ad0ffd0e0d)
+
+running 2 tests
+test real_trust_keeps_logical_workspace_aliases_in_definitions_and_call_targets ... ok
+test real_trust_indexes_utf16_incremental_edits_rename_delete_and_relinks ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+     Running tests/source_contract.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/f082baf456cce96d/out/source_contract-f082baf456cce96d)
+
+running 5 tests
+test a_source_revision_stays_attached_to_the_read_bytes_after_path_changes ... ok
+test file_reader_limits_raw_bytes_before_decoding_and_rejects_missing_sources ... ok
+test revision_identifies_decoded_source_and_never_switches_to_raw_byte_hashing ... ok
+test source_decoding_does_not_depend_on_file_read_chunk_boundaries ... ok
+test immutable_source_and_file_reader_match_actual_bun_decoding_hash_and_positions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

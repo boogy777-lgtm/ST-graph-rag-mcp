@@ -1,0 +1,332 @@
+   Compiling stgraph-core v3.0.0-rc.1 (/workspace/scratch/96795b5b182d/ST-graph-rag-mcp/crates/stgraph-core)
+   Compiling stgraph-app v3.0.0-rc.1 (/workspace/scratch/96795b5b182d/ST-graph-rag-mcp/crates/stgraph-app)
+    Finished `release` profile [optimized] target(s) in 3m 42s
+     Running unittests src/lib.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/2de9cff78e282fbe/out/stgraph_app-2de9cff78e282fbe)
+
+running 71 tests
+test cli::stdio::tests::cancellation_wakes_writer_blocked_by_client_backpressure ... ok
+test cli::stdio::tests::broken_output_cancels_service_and_retains_failure ... ok
+test export::tests::crash_child ... ok
+test cli::tests::worker_failure_is_not_reported_as_normal_service_shutdown ... ok
+test export::tests::committed_manifest_repairs_cache_without_staging_and_keeps_user_pages ... ok
+test export::tests::all_rendered_fields_sections_type_usages_and_mapping_links_are_present ... ok
+test export::tests::deleted_entities_keep_their_pages_but_leave_the_compatible_cache ... ok
+test export::tests::forged_metadata_only_claims_and_unexpected_manifest_revisions_are_rejected ... ok
+test export::tests::full_intent_records_manual_prior_and_recovery_does_not_repeat_completed_writes ... ok
+test export::tests::lost_or_changed_staging_and_unexpected_target_state_preserve_recovery_materials ... ok
+test export::tests::fresh_staging_refuses_existing_targets_and_preserves_private_permissions ... ok
+test export::tests::ordinary_pages_match_bun_templates_with_only_the_declared_v2_corrections ... ok
+test export::tests::naming_is_collision_safe_order_independent_and_pinned_after_publication ... ok
+test export::tests::definition_shapes_empty_sections_source_fences_and_mermaid_limit_are_preserved ... ok
+test export::tests::full_incremental_missing_pages_and_manual_edits_keep_ownership_and_statistics ... ok
+test export::tests::interruption_before_intent_publishes_no_target_and_cannot_claim_ownership ... ok
+test export::tests::preflight_render_reuse_is_bounded_and_preserves_bytes_and_manual_edit_detection ... ok
+test export::tests::manifest_byte_cutoff_accepts_equivalent_json_and_rejects_changed_or_invalid_state ... ok
+test export::tests::vault_lock_excludes_another_exporter_and_cancelled_work_has_no_publication ... ok
+test export::tests::yaml_values_are_json_quoted_and_index_order_is_deterministic_utf16 ... ok
+test export::tests::unowned_targets_and_legacy_cache_never_acquire_ownership_by_name_or_hash ... ok
+test indexing::tests::configured_analyzer_precedence_does_not_fall_back_when_missing ... ok
+test lsp::requests::tests::rejects_before_the_library_counter_can_overflow ... ok
+test indexing::tests::packaged_analyzer_is_selected_without_cwd_or_path_lookup ... ok
+test http::tests::startup_failure_restores_previous_discovery_file ... ok
+test mcp::wire::tests::eof_drops_unterminated_frame_and_any_oversized_tail ... ok
+test mcp::wire::tests::exact_limit_is_accepted_and_one_extra_byte_is_dropped_before_next_request ... ok
+test export::tests::recovery_resumes_staged_bytes_at_every_publication_checkpoint ... ok
+test mcp::wire::tests::captured_small_frames_keep_legacy_behavior_and_explicit_scalar_correction ... ok
+test source::tests::byte_limit_is_enforced_by_reads_without_trusting_file_metadata ... ok
+test source::tests::failed_partial_read_never_yields_a_source_revision ... ok
+test store::search::tests::borrowed_columns_preserve_text_null_and_conversion_errors ... ok
+test store::search::tests::sensitive_contains_dispatch_preserves_like_patterns ... ok
+test export::tests::recovery_precedes_new_snapshot_render_and_source_validation ... ok
+test mcp::wire::tests::oversized_fragment_stream_is_drained_with_bounded_buffer_and_recovers ... ok
+test export::tests::public_export_uses_one_owned_store_snapshot_and_the_same_rendering ... ok
+test export::tests::source_mismatch_missing_oversized_and_post_capture_edits_are_explicit ... ok
+test mcp::wire::tests::cancelling_partial_receive_preserves_frame_and_following_request ... ok
+test store::search::tests::sensitive_like_preserves_unicode_scalar_wildcards_and_backtracking ... ok
+test export::tests::process_crashes_release_the_lock_and_resume_each_durable_checkpoint ... ok
+test store::tests::analyzer_configuration::analyzer_change_invalidates_all_files_once_and_equal_path_performs_no_writes ... ok
+test store::tests::active_sql_cancellation_rolls_back_and_cannot_poison_next_job ... ok
+test store::tests::dropped_receiver_does_not_cancel_accepted_transaction ... ok
+test store::tests::calls_overview_keeps_edges_and_chain_count_in_one_wal_revision ... ok
+test store::tests::entity_overview_keeps_one_wal_revision_across_resolution_and_child_rows ... ok
+test store::tests::dashboard_aggregates_do_not_read_unrelated_graph_tables_and_keep_wire_shapes ... ok
+test store::tests::cancellation_inside_file_publication_rolls_back_with_a_clean_connection ... ok
+test store::tests::cancellation_after_commit_preserves_success ... ok
+test store::tests::dropped_file_publication_reply_finishes_the_admitted_transaction ... ok
+test store::tests::graph_cost::empty_call_depth_checks_cancellation ... ok
+test store::tests::analyzer_configuration::failed_analyzer_change_rolls_back_path_dirty_flags_and_revision_together ... ok
+test store::tests::foreign_keys_reject_invalid_ownership_without_poisoning_connection ... ok
+test store::tests::graph_cost::dense_call_depth_matches_capped_walks_for_all_three_node_graphs ... ok
+test mcp::wire::tests::output_close_deadline_covers_lock_acquisition_and_blocked_flush ... ok
+test store::tests::queued_and_pre_admission_cancellation_do_not_execute_work ... ok
+test telemetry::tests::eviction_during_chunked_replay_reports_the_new_loss_before_later_events ... ok
+test store::tests::search_allocations::advanced_search_deduplicates_ordered_groups_after_filtering_and_before_limit ... ok
+test telemetry::tests::replay_uses_stream_identity_and_never_filters_against_a_foreign_cursor ... ok
+test telemetry::tests::runtime_is_versioned_and_streams_are_os_random ... ok
+test telemetry::tests::slow_clients_close_without_backpressuring_publishers_and_clients_are_bounded ... ok
+test store::tests::shutdown_cancels_active_sql_rejects_queue_and_joins_with_live_handles ... ok
+test telemetry::tests::replay_is_bounded_by_count_and_chunks_under_message_and_client_budgets ... ok
+test store::tests::graph_cost::graph_cost_structural_directions_interfaces_and_depth_boundaries ... ok
+test telemetry::tests::byte_limits_apply_before_large_event_allocation_and_report_gaps ... ok
+test http::tests::shutdown_waits_for_an_admitted_upgrade_before_discovery_cleanup ... ok
+test workspace::tests::mutation_admission_is_bounded_and_cancelled_queued_commands_have_no_effect ... ok
+test workspace::tests::dropping_an_admitted_receiver_does_not_drop_the_mutation ... ok
+test workspace::tests::shutdown_failure_is_shared_and_database_is_still_closed ... ok
+test workspace::tests::shutdown_waits_for_startup_and_survives_cancelled_waiter ... ok
+test store::tests::publication_cost::publication_cost_is_confined_to_changed_file_and_dependency_frontier ... ok
+test store::tests::graph_cost::graph_cost_bounded_traversals_and_active_cancellation ... ok
+
+test result: ok. 71 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.64s
+
+     Running unittests src/main.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/5f5c9957d6cf0048/out/st_graph_rag_mcp-5f5c9957d6cf0048)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adapter_contract.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/922a93eb7f493e81/out/adapter_contract-922a93eb7f493e81)
+
+running 7 tests
+test uri_decoding_preserves_legacy_separators_and_rejects_malformed_utf8 ... ok
+test index_removed_file_strings_keep_baseline_absolute_array_semantics ... ok
+test multiple_invalid_fields_keep_baseline_schema_issue_order ... ok
+test published_catalog_decodes_each_default_and_integer_boundaries ... ok
+test accepted_codec_errors_and_existing_numeric_checks_match_the_captured_zod_issues ... ok
+test batch_status_and_abort_keep_workspace_scope_and_present_session_file_paths ... ok
+test graph_ids_join_and_relative_paths_round_trip_in_an_explicit_workspace ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/adapter_payloads.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/0480b85ffda8a044/out/adapter_payloads-0480b85ffda8a044)
+
+running 4 tests
+test invalid_graph_cursors_keep_the_exact_target_error ... ok
+test cold_health_preserves_null_last_stats_and_omits_unknown_last_indexed ... ok
+test populated_payloads_keep_grouping_nulls_zero_limits_and_exact_public_fields ... ok
+test resource_slices_count_visible_rows_and_keep_unsliced_call_chain_length ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/dependency_mechanisms.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/5eb6507e91f0f99e/out/dependency_mechanisms-5eb6507e91f0f99e)
+
+running 8 tests
+test file_urls_round_trip_unicode_spaces_and_fragment_characters ... ok
+test no_clobber_preserves_existing_bytes_and_returns_staged_file ... ok
+test file_walk_returns_real_files_and_does_not_follow_symlink_targets ... ok
+test same_directory_replacement_preserves_siblings_and_failed_targets ... ok
+test typed_markdown_template_keeps_literal_source_characters ... ok
+test tower_body_limit_rejects_oversized_content_with_or_without_length_header ... ok
+test selected_clap_features_parse_optional_serve_and_typed_export_options ... ok
+test regex_case_unicode_syntax_and_compilation_budgets_are_explicit ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/http_lifecycle.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/4b8a370bd614ed47/out/http_lifecycle-4b8a370bd614ed47)
+
+running 8 tests
+test cancelled_application_requests_have_no_workspace_creation_effects ... ok
+test http_serves_health_and_stops_cleanly_after_a_real_connection ... ok
+test cancelled_shutdown_waiter_does_not_abandon_discovery_cleanup ... ok
+test discovery_parent_file_failure_preserves_existing_bytes ... ok
+test http_shutdown_restores_previous_port_files_and_releases_listener ... ok
+test partial_discovery_publication_restores_previous_port_and_retains_foreign_directory ... ok
+test partial_publication_removes_new_owned_port_file_and_successful_stop_removes_both ... ok
+test shutdown_preserves_foreign_replacements_of_discovery_files ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/http_rust_backend.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/318c3169ac1ce2b5/out/http_rust_backend-318c3169ac1ce2b5)
+
+running 5 tests
+test shutdown_closes_every_open_websocket_before_returning ... ok
+test http_analytics_preserve_aggregate_fields_top_ten_and_tied_target_order ... ok
+test http_analytics_capture_explicit_workspace_and_actions_use_application_errors ... ok
+test real_websocket_announces_rust_runtime_and_resets_foreign_replay_cursor ... ok
+test real_slow_websocket_closes_1013_without_blocking_producer_and_replays_with_gap ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+     Running tests/indexing_contract.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/8970e68b0beaed76/out/indexing_contract-8970e68b0beaed76)
+
+running 12 tests
+test completed_batch_sessions_are_joined_before_bounded_retirement_and_id_reuse ... ok
+test cancellation_before_commit_publishes_no_file_and_cleanup_finishes ... ok
+test cancellation_removes_pending_closes_document_and_late_reply_is_ignored ... ok
+test negotiated_pull_diagnostics_proves_current_semantics_without_accepting_unknown_cache ... ok
+test scans_exclusions_selects_paths_and_cleans_only_missing_files ... ok
+test batch_abort_waits_for_cleanup_and_survives_a_cancelled_abort_waiter ... ok
+test method_not_found_is_the_only_successful_semantic_fallback ... ok
+test batch_shutdown_is_shared_and_waits_after_the_first_waiter_is_cancelled ... ok
+test symbols_calls_diagnostics_and_hash_publish_once_then_skip_without_analyzer ... ok
+test missing_or_stale_diagnostics_preserve_previous_snapshot_and_empty_clears_it ... ok
+test unconfirmed_empty_symbols_are_not_a_successful_empty_file ... ok
+test run_catalog_checks_content_and_dirty_versions_across_repeated_passes ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+
+     Running tests/indexing_real_trust.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/bd7ac6ad0ffd0e0d/out/indexing_real_trust-bd7ac6ad0ffd0e0d)
+
+running 2 tests
+test real_trust_indexes_utf16_incremental_edits_rename_delete_and_relinks ... ignored, requires the separately built pinned Trust LSP executable
+test real_trust_keeps_logical_workspace_aliases_in_definitions_and_call_targets ... ignored, requires the separately built pinned Trust LSP executable
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lsp_process.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/7dd7e74b9419d746/out/lsp_process-7dd7e74b9419d746)
+
+running 4 tests
+test already_exited_child_is_reaped_without_waiting_for_protocol_deadline ... ok
+test shutdown_handles_server_requests_and_joins_bounded_stderr ... ok
+test protocol_error_and_rejected_shutdown_still_reap_owned_child ... ok
+test unresponsive_child_is_killed_and_reaped_before_success ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+     Running tests/lsp_protocol.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/6c2839b8e54db3db/out/lsp_protocol-6c2839b8e54db3db)
+
+running 15 tests
+test deadlines_cancellation_late_replies_and_next_request_remain_isolated ... ok
+test encoder_leaves_destination_unchanged_when_body_exceeds_budget ... ok
+test all_frame_split_points_and_coalesced_messages_decode ... ok
+test encoder_uses_utf8_bytes_and_required_jsonrpc_version ... ok
+test incoming_and_outgoing_with_numeric_zero_or_string_zero_never_collide ... ok
+test eof_distinguishes_clean_close_from_partial_header_and_body ... ok
+test header_search_respects_exact_limit_and_ignores_body_delimiters ... ok
+test lsp_positions_cross_the_core_boundary_without_byte_or_scalar_narrowing ... ok
+test bounded_admission_duplicates_and_close_are_explicit ... ok
+test previous_generation_cannot_finish_or_cancel_new_numeric_zero ... ok
+test rejects_oversized_length_before_reserving_body_memory ... ok
+test malformed_envelopes_do_not_become_notifications ... ok
+test response_at_deadline_is_timeout_even_before_expiry_poll ... ok
+test reused_encoder_preserves_frames_after_growth_and_rejected_messages ... ok
+test invalid_headers_are_rejected_without_panics_or_length_truncation ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mcp_contract.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/8b27f47ff755483a/out/mcp_contract-8b27f47ff755483a)
+
+running 4 tests
+test sdk_keeps_nonempty_legacy_resource_templates_in_the_same_list_result ... ok
+test sdk_preserves_progress_zero_and_string_and_omits_progress_without_token ... ok
+test real_handler_keeps_legacy_result_envelope_on_old_and_current_protocols ... ok
+test legacy_transport_distinguishes_omitted_and_malformed_arguments_and_recovers ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/source_contract.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/f082baf456cce96d/out/source_contract-f082baf456cce96d)
+
+running 5 tests
+test file_reader_limits_raw_bytes_before_decoding_and_rejects_missing_sources ... ok
+test a_source_revision_stays_attached_to_the_read_bytes_after_path_changes ... ok
+test source_decoding_does_not_depend_on_file_read_chunk_boundaries ... ok
+test revision_identifies_decoded_source_and_never_switches_to_raw_byte_hashing ... ok
+test immutable_source_and_file_reader_match_actual_bun_decoding_hash_and_positions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/store_contract.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/0d7828c2ede5a019/out/store_contract-0d7828c2ede5a019)
+
+running 7 tests
+test failed_startup_returns_error_and_zero_capacity_is_rejected ... ok
+test failed_migration_does_not_publish_partial_schema_or_legacy_cleanup ... ok
+test unavailable_legacy_vec0_is_reported_without_losing_current_schema ... ok
+test legacy_migration_preserves_rows_metadata_and_is_idempotent ... ok
+test actual_sqlite_profile_and_backup_include_wal_data_and_do_not_clobber ... ok
+test queries_preserve_exact_lookup_directions_nulls_and_self_reference_duplicates ... ok
+test reset_is_atomic_preserves_metadata_and_releases_windows_handles ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/store_migration.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/840f6e7acfe56c47/out/store_migration-840f6e7acfe56c47)
+
+running 7 tests
+test graph_pages_share_one_order_total_cursor_and_outgoing_edge_projection ... ok
+test search_filters_before_limits_and_validates_regex_before_exact_resolution ... ok
+test foreign_ids_and_reference_collisions_cannot_steal_another_files_rows ... ok
+test rejected_file_snapshot_rolls_back_facts_hash_diagnostics_and_revision ... ok
+test analytics_keep_legacy_graph_meaning_and_candidate_metadata ... ok
+test search_executes_the_selected_matcher_contract_corpus ... ok
+test publication_relinks_durable_references_and_preserves_surviving_incoming_edges ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/target_contracts.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/50dd5a26919e86a9/out/target_contracts-50dd5a26919e86a9)
+
+running 6 tests
+test reference_probe_graph_cursor_grammar_keeps_safe_offsets_and_rejects_junk ... ok
+test reference_probe_native_like_limit_counts_prepared_pattern_bytes ... ok
+test reference_probe_filters_precede_limit_and_binary_exact_resolve_precedes_regex ... ok
+test reference_probe_sqlite_union_binary_order_and_shared_pagination_match_fixtures ... ok
+test reference_probe_selected_sqlite_and_regex_engines_match_four_mode_fixtures ... ok
+test reference_probe_regex_syntax_and_budgets_are_errors_without_like_fallback ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/workspace_contract.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-app/cc6a2aaa6e0ccdf1/out/workspace_contract-cc6a2aaa6e0ccdf1)
+
+running 7 tests
+test logical_paths_survive_canonical_keys_and_missing_workspace_is_rejected ... ok
+test captured_workspace_is_not_redirected_by_a_later_active_workspace_change ... ok
+test symlink_aliases_share_owner_but_keep_distinct_logical_prefixes ... ok
+test concurrent_open_returns_one_owner_and_shutdown_closes_all_live_handles ... ok
+test first_logical_alias_remains_the_owner_root_when_physical_key_is_shared ... ok
+test failed_startups_can_retry_and_do_not_consume_workspace_capacity ... ok
+test workspace_capacity_is_bounded_and_closed_manager_has_no_new_filesystem_effects ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-core/fbb0c76d81eaa0c6/out/stgraph_core-fbb0c76d81eaa0c6)
+
+running 5 tests
+test source::tests::every_representable_boundary_round_trips ... ok
+test source::tests::invalid_positions_do_not_silently_clamp_or_panic ... ok
+test extraction::lexical::tests::masked_unicode_keeps_utf16_columns_and_crlf_across_st_escapes ... ok
+test source::tests::utf16_bom_cyrillic_non_bmp_and_crlf_have_exact_coordinates ... ok
+test extraction::lexical::tests::mixed_corpus_matches_native_3df5bd845e539e686307e9dd06feb7f8a051226e ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/extraction_contract.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-core/49c8d37e3cde550b/out/extraction_contract-49c8d37e3cde550b)
+
+running 15 tests
+test call_dedup_fallback_and_caller_bounds_match_the_persisted_contract ... ok
+test attributes_and_escaped_or_unterminated_literals_follow_source_scanner_rules ... ok
+test declarations_cover_directions_multiple_names_direct_addresses_and_masked_initializers ... ok
+test call_candidates_use_ascii_tokens_exact_standard_set_and_utf16_columns ... ok
+test extraction_keeps_the_existing_multiline_and_scope_limits ... ok
+test duplicate_bare_method_ids_and_case_sensitive_metadata_remain_explicit_format_limits ... ok
+test file_facts_preserve_storage_ids_type_dedup_structural_edges_and_absent_scope_facts ... ok
+test masking_preserves_utf16_coordinates_nested_comments_and_line_endings ... ok
+test multiline_inheritance_comments_and_nested_end_lines_keep_exact_names_and_order ... ok
+test named_types_strip_nested_wrappers_without_inventing_unavailable_semantics ... ok
+test no_lsp_symbols_means_no_invented_source_definitions ... ok
+test semantic_ranges_override_overlapping_tokens_without_dropping_unresolved_calls ... ok
+test symbol_kind_mapping_position_precedence_and_one_child_level_are_preserved ... ok
+test unusable_semantic_targets_suppress_only_their_ranges_and_standard_names_do_not ... ok
+test pure_source_extraction_matches_the_captured_bun_corpus ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/planning_contract.rs (/workspace/scratch/96795b5b182d/cargo-target/release/build/stgraph-core/378f7ce043c11629/out/planning_contract-378f7ce043c11629)
+
+running 5 tests
+test ambiguous_or_non_ascii_casefolded_names_remain_unresolved ... ok
+test definition_delta_keeps_survivors_and_all_affected_names_for_relinking ... ok
+test skip_requires_matching_decoded_source_hash_and_extraction_version ... ok
+test target_file_identity_is_supplied_explicitly_by_the_platform_boundary ... ok
+test target_resolution_applies_kind_then_explicit_or_local_file_then_pou_preference ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests stgraph_app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests stgraph_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
