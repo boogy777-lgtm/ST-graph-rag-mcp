@@ -5,79 +5,93 @@ pub struct MaskedSource {
 }
 
 pub fn strip_comments(code: &str) -> String {
-    transform_source(code, false, true).text
+    transform::<true, false>(code, false, true).text
 }
 
 pub fn mask_non_code(code: &str) -> String {
-    transform_source(code, true, false).text
+    transform::<true, false>(code, true, false).text
 }
 
 pub fn extract_comments(code: &str) -> Vec<String> {
-    transform_source(code, false, true).comments
+    transform::<false, true>(code, false, true).comments
 }
 
 pub fn transform_source(code: &str, mask_strings: bool, keep_attributes: bool) -> MaskedSource {
-    let units: Vec<u16> = code.encode_utf16().collect();
-    let mut output = units.clone();
+    transform::<true, true>(code, mask_strings, keep_attributes)
+}
+
+fn transform<const TEXT: bool, const COMMENTS: bool>(
+    code: &str,
+    mask_strings: bool,
+    keep_attributes: bool,
+) -> MaskedSource {
+    let bytes = code.as_bytes();
+    let mut output = if TEXT {
+        String::with_capacity(code.len())
+    } else {
+        String::new()
+    };
     let mut comments = Vec::new();
     let mut cursor = 0;
-    while cursor < units.len() {
+    let mut copied_until = 0;
+    while cursor < bytes.len() {
         let start = cursor;
-        let unit = units[cursor];
-        let next = units.get(cursor + 1).copied();
-        if unit == u16::from(b'\'') || unit == u16::from(b'"') {
-            let quote = unit;
+        let byte = bytes[cursor];
+        if byte == b'\'' || byte == b'"' {
             cursor += 1;
-            while cursor < units.len() {
-                if units[cursor] == u16::from(b'$') {
-                    cursor = (cursor + 2).min(units.len());
-                } else if units[cursor] == quote {
-                    if units.get(cursor + 1) == Some(&quote) {
-                        cursor += 2;
-                    } else {
-                        cursor += 1;
-                        break;
-                    }
+            loop {
+                let Some(offset) = memchr::memchr2(byte, b'$', &bytes[cursor..]) else {
+                    cursor = bytes.len();
+                    break;
+                };
+                cursor += offset;
+                if bytes[cursor] == b'$' {
+                    cursor = (cursor + 2).min(bytes.len());
+                } else if bytes.get(cursor + 1) == Some(&byte) {
+                    cursor += 2;
                 } else {
                     cursor += 1;
+                    break;
                 }
             }
-            if mask_strings {
-                mask(&mut output[start..cursor]);
+            if !mask_strings {
+                continue;
             }
-            continue;
-        }
-        if unit == u16::from(b'/') && next == Some(u16::from(b'/')) {
-            cursor = units[cursor..]
-                .iter()
-                .position(|value| *value == u16::from(b'\n'))
-                .map_or(units.len(), |offset| cursor + offset);
-            comments.push(trim_js(&String::from_utf16_lossy(&units[start + 2..cursor])).to_owned());
-        } else if unit == u16::from(b'(') && next == Some(u16::from(b'*')) {
+        } else if byte == b'/' && bytes.get(cursor + 1) == Some(&b'/') {
+            cursor = memchr::memchr(b'\n', &bytes[cursor..])
+                .map_or(bytes.len(), |offset| cursor + offset);
+            if COMMENTS {
+                comments.push(trim_js(&code[start + 2..cursor]).to_owned());
+            }
+        } else if byte == b'(' && bytes.get(cursor + 1) == Some(&b'*') {
             let mut depth = 1_usize;
             cursor += 2;
-            while cursor < units.len() && depth > 0 {
-                let pair = units.get(cursor..cursor + 2);
-                if pair == Some(&[u16::from(b'('), u16::from(b'*')]) {
+            while depth > 0 {
+                let Some(offset) = memchr::memchr2(b'(', b'*', &bytes[cursor..]) else {
+                    cursor = bytes.len();
+                    break;
+                };
+                cursor += offset;
+                let pair = bytes.get(cursor..cursor + 2);
+                if pair == Some(b"(*") {
                     depth += 1;
                     cursor += 2;
-                } else if pair == Some(&[u16::from(b'*'), u16::from(b')')]) {
+                } else if pair == Some(b"*)") {
                     depth -= 1;
                     cursor += 2;
                 } else {
                     cursor += 1;
                 }
             }
-            let end = if depth == 0 { cursor - 2 } else { cursor };
-            comments.push(trim_js(&String::from_utf16_lossy(&units[start + 2..end])).to_owned());
-        } else if unit == u16::from(b'{') {
-            cursor = units[cursor + 1..]
-                .iter()
-                .position(|value| *value == u16::from(b'}'))
-                .map_or(units.len(), |offset| cursor + offset + 2);
+            if COMMENTS {
+                let end = if depth == 0 { cursor - 2 } else { cursor };
+                comments.push(trim_js(&code[start + 2..end]).to_owned());
+            }
+        } else if byte == b'{' {
+            cursor = memchr::memchr(b'}', &bytes[cursor + 1..])
+                .map_or(bytes.len(), |offset| cursor + offset + 2);
             if keep_attributes {
-                let attribute = String::from_utf16_lossy(&units[start + 1..cursor]);
-                let attribute = attribute.trim_start_matches(is_js_whitespace);
+                let attribute = code[start + 1..cursor].trim_start_matches(is_js_whitespace);
                 if starts_keyword(attribute, "attribute") {
                     continue;
                 }
@@ -86,19 +100,36 @@ pub fn transform_source(code: &str, mask_strings: bool, keep_attributes: bool) -
             cursor += 1;
             continue;
         }
-        mask(&mut output[start..cursor]);
+        if TEXT {
+            output.push_str(&code[copied_until..start]);
+            append_mask(&mut output, &code[start..cursor]);
+            copied_until = cursor;
+        }
+    }
+    if TEXT {
+        output.push_str(&code[copied_until..]);
     }
     MaskedSource {
-        text: String::from_utf16_lossy(&output),
+        text: output,
         comments,
     }
 }
 
-fn mask(units: &mut [u16]) {
-    for unit in units {
-        if *unit != u16::from(b'\r') && *unit != u16::from(b'\n') {
-            *unit = u16::from(b' ');
-        }
+fn append_mask(output: &mut String, text: &str) {
+    let mut start = 0;
+    for ending in memchr::memchr2_iter(b'\r', b'\n', text.as_bytes()) {
+        output.extend(std::iter::repeat_n(' ', utf16_len(&text[start..ending])));
+        output.push(char::from(text.as_bytes()[ending]));
+        start = ending + 1;
+    }
+    output.extend(std::iter::repeat_n(' ', utf16_len(&text[start..])));
+}
+
+pub(super) fn utf16_len(text: &str) -> usize {
+    if text.is_ascii() {
+        text.len()
+    } else {
+        text.encode_utf16().count()
     }
 }
 
@@ -176,3 +207,7 @@ pub(super) fn replace_ordered<K: PartialEq, V>(values: &mut Vec<(K, V)>, key: K,
 pub(super) fn source_line(index: usize) -> u32 {
     u32::try_from(index).unwrap_or(u32::MAX).saturating_add(1)
 }
+
+#[cfg(test)]
+#[path = "scanner_regressions.rs"]
+mod tests;

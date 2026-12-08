@@ -60,7 +60,9 @@ pub fn named_type(declaration: &str) -> Option<String> {
         || !value.split('.').all(|component| {
             identifier_len(component, false) == component.len() && !component.is_empty()
         })
-        || BUILTIN_TYPES.contains(&value.to_ascii_uppercase().as_str())
+        || BUILTIN_TYPES
+            .iter()
+            .any(|builtin| value.eq_ignore_ascii_case(builtin))
     {
         None
     } else {
@@ -160,7 +162,6 @@ pub(super) fn variables_from_masked(masked: &str) -> Vec<(String, Vec<VariableGr
             }
             continue;
         }
-        let upper = line.to_ascii_uppercase();
         if [
             "END_FUNCTION_BLOCK",
             "END_PROGRAM",
@@ -168,8 +169,10 @@ pub(super) fn variables_from_masked(masked: &str) -> Vec<(String, Vec<VariableGr
             "END_METHOD",
         ]
         .iter()
-        .any(|ending| upper.starts_with(ending))
-            && let Some(previous) = current.take()
+        .any(|ending| {
+            line.get(..ending.len())
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(ending))
+        }) && let Some(previous) = current.take()
         {
             replace_ordered(&mut result, previous, std::mem::take(&mut groups));
         }
@@ -201,7 +204,7 @@ fn parse_variable_line(line: &str) -> Vec<(String, String)> {
     if first_len == 0 {
         return Vec::new();
     }
-    let mut names = vec![line[..first_len].to_owned()];
+    let mut names_end = first_len;
     let mut rest = &line[first_len..];
     loop {
         rest = rest.trim_start_matches(is_js_whitespace);
@@ -211,8 +214,8 @@ fn parse_variable_line(line: &str) -> Vec<(String, String)> {
             if length == 0 {
                 return Vec::new();
             }
-            names.push(after_comma[..length].to_owned());
             rest = &after_comma[length..];
+            names_end = line.len() - rest.len();
         } else {
             break;
         }
@@ -254,9 +257,9 @@ fn parse_variable_line(line: &str) -> Vec<(String, String)> {
     };
     let before_default = captured.split(":=").next().unwrap_or_default();
     let var_type = trim_js(before_default.strip_suffix(';').unwrap_or(before_default));
-    names
-        .into_iter()
-        .map(|name| (name, var_type.to_owned()))
+    line[..names_end]
+        .split(',')
+        .map(|name| (trim_js(name).to_owned(), var_type.to_owned()))
         .collect()
 }
 
@@ -339,8 +342,10 @@ pub(super) fn end_lines_from_masked(masked: &str) -> Vec<(String, u32)> {
         let Some((kind, _)) = stack.last() else {
             continue;
         };
-        let ending = format!("END_{kind}");
-        if starts_keyword(line, &ending)
+        if line
+            .get(..4)
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("END_"))
+            && starts_keyword(&line[4..], kind)
             && let Some((_, name)) = stack.pop()
         {
             replace_ordered(&mut result, name, source_line(index));

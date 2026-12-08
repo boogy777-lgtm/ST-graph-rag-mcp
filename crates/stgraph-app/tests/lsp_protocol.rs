@@ -181,6 +181,63 @@ fn encoder_leaves_destination_unchanged_when_body_exceeds_budget() {
     assert_eq!(&output[..], b"sentinel");
 }
 
+#[test]
+fn reused_encoder_preserves_frames_after_growth_and_rejected_messages() {
+    let mut encoder = LspCodec::new(FrameLimits::new(64, 8192).unwrap());
+    let mut decoder = LspCodec::default();
+    let mut output = BytesMut::new();
+    for (id, repeats) in [0, 128, 4096, 1, 160, 8192, 0].into_iter().enumerate() {
+        output.clear();
+        output.extend_from_slice(b"sentinel");
+        let params = json!({"text": "\tДвигатель😀\\\"\n".repeat(repeats)});
+        let request = Request {
+            id: (id as i32).into(),
+            method: "textDocument/test".into(),
+            params: params.clone(),
+        };
+        let result = encoder.encode(request.into(), &mut output);
+        if repeats >= 4096 {
+            assert!(matches!(
+                result,
+                Err(ProtocolError::BodyTooLarge { limit: 8192 })
+            ));
+            assert_eq!(&output[..], b"sentinel");
+        } else {
+            result.unwrap();
+            assert_eq!(&output.split_to(8)[..], b"sentinel");
+            let Some(Message::Request(decoded)) = decoder.decode(&mut output).unwrap() else {
+                panic!("expected a complete request");
+            };
+            assert_eq!(decoded.id, RequestId::from(id as i32));
+            assert_eq!(decoded.params, params);
+            assert!(output.is_empty());
+        }
+    }
+}
+
+#[test]
+fn header_search_respects_exact_limit_and_ignores_body_delimiters() {
+    let encoded = frame(json!({"jsonrpc":"2.0","id":1,"result":"\r\n\r\n"}));
+    let boundary = encoded
+        .windows(4)
+        .position(|bytes| bytes == b"\r\n\r\n")
+        .unwrap()
+        + 4;
+    let mut exact = LspCodec::new(FrameLimits::new(boundary, 1024).unwrap());
+    assert!(matches!(
+        exact.decode(&mut encoded.clone()),
+        Ok(Some(Message::Response(_)))
+    ));
+    let mut too_small = LspCodec::new(FrameLimits::new(boundary - 1, 1024).unwrap());
+    let mut partial = BytesMut::from(&encoded[..boundary - 1]);
+    assert!(too_small.decode(&mut partial).unwrap().is_none());
+    partial.extend_from_slice(&encoded[boundary - 1..]);
+    assert!(matches!(
+        too_small.decode(&mut partial),
+        Err(ProtocolError::HeaderTooLarge { .. })
+    ));
+}
+
 fn book<T>(generation: u64, limit: usize) -> RequestBook<T> {
     RequestBook::new(
         AnalyzerGeneration(generation),

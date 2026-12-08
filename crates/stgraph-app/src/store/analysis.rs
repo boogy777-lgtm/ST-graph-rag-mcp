@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use rusqlite::{Connection, OptionalExtension, Row, params, params_from_iter};
 use serde::Deserialize;
@@ -568,41 +568,70 @@ pub(super) fn call_depth(edges: Vec<(String, String)>, control: &JobControl) -> 
     #[derive(Default)]
     struct Node {
         incoming: usize,
-        outgoing: Vec<String>,
+        outgoing_start: usize,
+        outgoing_end: usize,
         depth: u64,
     }
-    let mut nodes = HashMap::<String, Node>::new();
+
+    fn intern(id: String, indices: &mut HashMap<String, usize>, nodes: &mut Vec<Node>) -> usize {
+        *indices.entry(id).or_insert_with(|| {
+            let index = nodes.len();
+            nodes.push(Node::default());
+            index
+        })
+    }
+
+    let mut indices = HashMap::new();
+    let mut nodes = Vec::new();
+    let mut indexed_edges = Vec::with_capacity(edges.len());
     for (index, (from, to)) in edges.into_iter().enumerate() {
         if index % 128 == 0 {
             control.check()?;
         }
-        nodes.entry(from).or_default().outgoing.push(to.clone());
-        nodes.entry(to).or_default().incoming += 1;
+        let from = intern(from, &mut indices, &mut nodes);
+        let to = intern(to, &mut indices, &mut nodes);
+        nodes[from].outgoing_end += 1;
+        nodes[to].incoming += 1;
+        indexed_edges.push((from, to));
     }
-    let mut queue = VecDeque::new();
-    for (index, (id, node)) in nodes.iter().enumerate() {
+    drop(indices);
+    let mut outgoing = vec![0; indexed_edges.len()];
+    let mut queue = Vec::with_capacity(nodes.len());
+    let mut offset = 0;
+    for (index, node) in nodes.iter_mut().enumerate() {
         if index % 128 == 0 {
             control.check()?;
         }
+        let count = node.outgoing_end;
+        node.outgoing_start = offset;
+        node.outgoing_end = offset;
+        offset += count;
         if node.incoming == 0 {
-            queue.push_back(id.clone());
+            queue.push(index);
         }
+    }
+    for (index, (from, to)) in indexed_edges.into_iter().enumerate() {
+        if index % 128 == 0 {
+            control.check()?;
+        }
+        outgoing[nodes[from].outgoing_end] = to;
+        nodes[from].outgoing_end += 1;
     }
     let mut processed = 0;
     let mut maximum = 0;
-    while let Some(id) = queue.pop_front() {
+    while processed < queue.len() {
         if processed % 128 == 0 {
             control.check()?;
         }
-        processed += 1;
-        let node = nodes.get_mut(&id).expect("queue IDs originate in node map");
+        let node = &nodes[queue[processed]];
         let depth = node.depth;
-        let outgoing = std::mem::take(&mut node.outgoing);
-        for (index, target) in outgoing.into_iter().enumerate() {
+        let targets = &outgoing[node.outgoing_start..node.outgoing_end];
+        processed += 1;
+        for (index, &target) in targets.iter().enumerate() {
             if index % 128 == 0 {
                 control.check()?;
             }
-            let next = nodes.get_mut(&target).expect("edge targets are inserted");
+            let next = &mut nodes[target];
             next.depth = next.depth.max(depth + 1);
             maximum = maximum.max(next.depth);
             if maximum >= 50 {
@@ -610,7 +639,7 @@ pub(super) fn call_depth(edges: Vec<(String, String)>, control: &JobControl) -> 
             }
             next.incoming -= 1;
             if next.incoming == 0 {
-                queue.push_back(target);
+                queue.push(target);
             }
         }
     }

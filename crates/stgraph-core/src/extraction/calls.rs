@@ -8,7 +8,8 @@ use crate::facts::{
 use super::declarations::named_type;
 use super::entities::clean_symbol_name;
 use super::lexical::{
-    is_identifier_part, is_identifier_start, is_js_whitespace, mask_non_code, source_line,
+    identifier_len, is_identifier_part, is_identifier_start, mask_non_code, source_line, utf16_len,
+    whitespace_len,
 };
 use super::standard_functions::IEC_STANDARD_FUNCTIONS;
 
@@ -20,6 +21,15 @@ pub struct CallCandidate {
 }
 
 pub fn is_standard_call_name(name: &str) -> bool {
+    if name.is_ascii() {
+        return IEC_STANDARD_FUNCTIONS
+            .binary_search_by(|candidate| {
+                candidate
+                    .bytes()
+                    .cmp(name.bytes().map(|byte| byte.to_ascii_uppercase()))
+            })
+            .is_ok();
+    }
     IEC_STANDARD_FUNCTIONS
         .binary_search(&name.to_uppercase().as_str())
         .is_ok()
@@ -29,65 +39,46 @@ pub fn extract_call_candidates(content: &str) -> Vec<CallCandidate> {
     let masked = mask_non_code(content);
     let mut calls = Vec::new();
     for (line_index, line) in masked.split('\n').enumerate() {
-        let units: Vec<u16> = line.encode_utf16().collect();
+        let bytes = line.as_bytes();
         let mut cursor = 0;
-        while cursor < units.len() {
+        let mut column_offset = 0;
+        let mut column = 0;
+        while cursor < bytes.len() {
             let start = cursor;
-            if !identifier_start(units[start])
-                || start > 0
-                    && (identifier_part(units[start - 1]) || units[start - 1] == u16::from(b'.'))
+            if !is_identifier_start(bytes[start])
+                || start > 0 && (is_identifier_part(bytes[start - 1]) || bytes[start - 1] == b'.')
             {
                 cursor += 1;
                 continue;
             }
-            let mut end = identifier_end(&units, start);
-            while units.get(end) == Some(&u16::from(b'.'))
-                && units
+            let mut end = start + identifier_len(&line[start..], false);
+            while bytes.get(end) == Some(&b'.')
+                && bytes
                     .get(end + 1)
-                    .is_some_and(|unit| identifier_start(*unit))
+                    .is_some_and(|byte| is_identifier_start(*byte))
             {
-                end = identifier_end(&units, end + 1);
+                end += 1 + identifier_len(&line[end + 1..], false);
             }
-            let mut after_name = end;
-            while units.get(after_name).is_some_and(|value| {
-                char::from_u32(u32::from(*value)).is_some_and(is_js_whitespace)
-            }) {
-                after_name += 1;
-            }
-            if units.get(after_name) != Some(&u16::from(b'(')) {
-                cursor += 1;
+            let after_name = end + whitespace_len(&line[end..]);
+            if bytes.get(after_name) != Some(&b'(') {
+                cursor = end;
                 continue;
             }
             cursor = after_name + 1;
-            let name = String::from_utf16_lossy(&units[start..end]);
-            if name.starts_with('_') || is_standard_call_name(&name) {
+            let name = &line[start..end];
+            if name.starts_with('_') || is_standard_call_name(name) {
                 continue;
             }
+            column += utf16_len(&line[column_offset..start]);
+            column_offset = start;
             calls.push(CallCandidate {
-                callee_name: name,
+                callee_name: name.to_owned(),
                 line: source_line(line_index),
-                character: u32::try_from(start).unwrap_or(u32::MAX),
+                character: u32::try_from(column).unwrap_or(u32::MAX),
             });
         }
     }
     calls
-}
-
-fn identifier_start(unit: u16) -> bool {
-    u8::try_from(unit).is_ok_and(is_identifier_start)
-}
-
-fn identifier_part(unit: u16) -> bool {
-    u8::try_from(unit).is_ok_and(is_identifier_part)
-}
-
-fn identifier_end(units: &[u16], start: usize) -> usize {
-    start
-        + 1
-        + units[start + 1..]
-            .iter()
-            .take_while(|unit| identifier_part(**unit))
-            .count()
 }
 
 pub fn collect_call_references(

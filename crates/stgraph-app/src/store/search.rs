@@ -1,7 +1,5 @@
-use std::collections::HashSet;
-
 use regex::{Regex, RegexBuilder};
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, Row, params, types::ValueRef};
 
 use super::{
     AdvancedSearchRow, DbState, EntityCategory, JobControl, ResolvedEntity, SearchHit, SearchMode,
@@ -10,7 +8,8 @@ use super::{
 
 enum Matcher {
     SqlLike(String),
-    SensitiveLike(Vec<char>),
+    SensitiveLike(String),
+    SensitiveContains(String),
     Regex(Regex),
 }
 
@@ -41,7 +40,14 @@ impl Matcher {
             ));
         }
         Ok(if request.case_sensitive {
-            Self::SensitiveLike(pattern.chars().collect())
+            match pattern
+                .strip_prefix('%')
+                .and_then(|pattern| pattern.strip_suffix('%'))
+                .filter(|pattern| !pattern.contains(['%', '_']))
+            {
+                Some(literal) => Self::SensitiveContains(literal.to_owned()),
+                None => Self::SensitiveLike(pattern),
+            }
         } else {
             Self::SqlLike(pattern)
         })
@@ -59,37 +65,63 @@ impl Matcher {
             Self::SqlLike(_) => true,
             Self::Regex(regex) => regex.is_match(name),
             Self::SensitiveLike(pattern) => sensitive_like(pattern, name),
+            Self::SensitiveContains(literal) => name.contains(literal),
         }
     }
 }
 
-fn sensitive_like(pattern: &[char], subject: &str) -> bool {
-    let subject: Vec<char> = subject.chars().collect();
-    let (mut pattern_offset, mut subject_offset) = (0, 0);
-    let (mut wildcard, mut retry) = (None, 0);
-    while subject_offset < subject.len() {
-        if pattern_offset < pattern.len() && pattern[pattern_offset] == '%' {
-            wildcard = Some(pattern_offset);
-            pattern_offset += 1;
-            retry = subject_offset;
-        } else if pattern_offset < pattern.len()
-            && (pattern[pattern_offset] == '_'
-                || pattern[pattern_offset] == subject[subject_offset])
-        {
-            pattern_offset += 1;
-            subject_offset += 1;
-        } else if let Some(position) = wildcard {
-            retry += 1;
-            subject_offset = retry;
-            pattern_offset = position + 1;
-        } else {
-            return false;
+fn sensitive_like(mut pattern: &str, mut subject: &str) -> bool {
+    let (mut wildcard, mut retry) = (None, subject);
+    while let Some(subject_character) = subject.chars().next() {
+        match pattern.chars().next() {
+            Some('%') => {
+                pattern = &pattern[1..];
+                wildcard = Some(pattern);
+                retry = subject;
+            }
+            Some(character) if character == '_' || character == subject_character => {
+                pattern = &pattern[character.len_utf8()..];
+                subject = &subject[subject_character.len_utf8()..];
+            }
+            _ => match wildcard {
+                Some(resume) => {
+                    let character = retry
+                        .chars()
+                        .next()
+                        .expect("wildcard has an unread character");
+                    retry = &retry[character.len_utf8()..];
+                    subject = retry;
+                    pattern = resume;
+                }
+                None => return false,
+            },
         }
     }
-    while pattern_offset < pattern.len() && pattern[pattern_offset] == '%' {
-        pattern_offset += 1;
+    pattern.bytes().all(|byte| byte == b'%')
+}
+
+fn text_column<'row>(row: &'row Row<'_>, index: usize) -> rusqlite::Result<&'row str> {
+    match row.get_ref(index)? {
+        ValueRef::Text(bytes) => {
+            std::str::from_utf8(bytes).map_err(|error| rusqlite::Error::Utf8Error(index, error))
+        }
+        value => Err(rusqlite::Error::InvalidColumnType(
+            index,
+            row.as_ref().column_name(index)?.to_owned(),
+            value.data_type(),
+        )),
     }
-    pattern_offset == pattern.len()
+}
+
+fn optional_text_column<'row>(
+    row: &'row Row<'_>,
+    index: usize,
+) -> rusqlite::Result<Option<&'row str>> {
+    if row.get_ref(index)? == ValueRef::Null {
+        Ok(None)
+    } else {
+        text_column(row, index).map(Some)
+    }
 }
 
 pub(super) fn search(
@@ -178,14 +210,14 @@ fn basic_search(
                 control.check()?;
             }
             scanned += 1;
-            let name: String = row.get(1)?;
-            if !matcher.matches(&name) {
+            let name = text_column(row, 1)?;
+            if !matcher.matches(name) {
                 continue;
             }
             result.push(SearchHit {
                 id: row.get(0)?,
                 category,
-                name,
+                name: name.to_owned(),
                 entity_type: row.get(2)?,
                 file: row.get(3)?,
                 line: row.get(4)?,
@@ -250,46 +282,48 @@ fn advanced_search(
         request.entity_type
     ])?;
     let mut result = Vec::new();
-    let mut seen = HashSet::new();
+    let mut previous_id = None::<String>;
+    let mut total = 0;
     let mut scanned = 0;
     while let Some(row) = rows.next()? {
         if scanned % 128 == 0 {
             control.check()?;
         }
         scanned += 1;
-        let id: String = row.get(0)?;
-        if seen.contains(&id) {
+        let id = text_column(row, 0)?;
+        if previous_id.as_deref() == Some(id) {
             continue;
         }
-        let name: String = row.get(1)?;
-        let var_name: Option<String> = row.get(8)?;
+        let name = text_column(row, 1)?;
+        let var_name = optional_text_column(row, 8)?;
         if !request.query.is_empty()
-            && !matcher.matches(&name)
-            && !var_name
-                .as_deref()
-                .is_some_and(|name| matcher.matches(name))
+            && !matcher.matches(name)
+            && !var_name.is_some_and(|name| matcher.matches(name))
         {
             continue;
         }
-        seen.insert(id.clone());
+        let previous = previous_id.get_or_insert_default();
+        previous.clear();
+        previous.push_str(id);
+        total += 1;
         if request.limit == 0 || (result.len() as u64) < request.limit {
             result.push(AdvancedSearchRow {
-                id,
-                name,
+                id: id.to_owned(),
+                name: name.to_owned(),
                 pou_type: row.get(2)?,
                 file_path: row.get(3)?,
                 start_line: row.get(4)?,
                 end_line: row.get(5)?,
                 namespace: row.get(6)?,
                 var_id: row.get(7)?,
-                var_name,
+                var_name: var_name.map(str::to_owned),
                 direction: row.get(9)?,
                 var_type: row.get(10)?,
                 default_value: row.get(11)?,
             });
         }
     }
-    Ok((result, seen.len()))
+    Ok((result, total))
 }
 
 fn resolve(
@@ -352,9 +386,8 @@ fn resolve(
                 control.check()?;
             }
             scanned += 1;
-            let resolved = resolved_row(row)?;
-            if matcher.matches(&resolved.name) {
-                result.push(resolved);
+            if matcher.matches(text_column(row, 1)?) {
+                result.push(resolved_row(row)?);
             }
             if result.len() as u64 >= limit {
                 return Ok(result);
@@ -373,4 +406,121 @@ fn resolved_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<ResolvedEntity> {
         line: row.get(4)?,
         description: row.get(5)?,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn words(alphabet: &[char], length: usize) -> Vec<String> {
+        let mut words = vec![String::new()];
+        let mut start = 0;
+        for _ in 0..length {
+            let end = words.len();
+            for index in start..end {
+                for character in alphabet {
+                    let mut word = words[index].clone();
+                    word.push(*character);
+                    words.push(word);
+                }
+            }
+            start = end;
+        }
+        words
+    }
+
+    fn reference_like(pattern: &str, subject: &str) -> bool {
+        let subject: Vec<_> = subject.chars().collect();
+        let mut reachable = vec![false; subject.len() + 1];
+        reachable[0] = true;
+        for character in pattern.chars() {
+            if character == '%' {
+                for index in 1..reachable.len() {
+                    reachable[index] |= reachable[index - 1];
+                }
+            } else {
+                for index in (1..reachable.len()).rev() {
+                    reachable[index] = reachable[index - 1]
+                        && (character == '_' || character == subject[index - 1]);
+                }
+                reachable[0] = false;
+            }
+        }
+        reachable[subject.len()]
+    }
+
+    #[test]
+    fn sensitive_like_preserves_unicode_scalar_wildcards_and_backtracking() {
+        let subjects = words(&['a', 'b', 'é', '😀'], 3);
+        for pattern in words(&['a', 'b', 'é', '😀', '%', '_'], 4) {
+            for subject in &subjects {
+                assert_eq!(
+                    sensitive_like(&pattern, subject),
+                    reference_like(&pattern, subject),
+                    "{pattern:?} / {subject:?}",
+                );
+            }
+        }
+        for (pattern, subject) in [
+            ("%a_a%b%", "ababa😀ab"),
+            ("%é_é", "é😀é"),
+            ("__", "😀\n"),
+            ("a%b", "a\0\r\nb"),
+            ("%\\%", "a\\b"),
+        ] {
+            assert_eq!(
+                sensitive_like(pattern, subject),
+                reference_like(pattern, subject),
+                "{pattern:?} / {subject:?}",
+            );
+        }
+    }
+
+    #[test]
+    fn sensitive_contains_dispatch_preserves_like_patterns() {
+        for query in ["", "%", "%%", "%😀%", "é", "A_B", "%A_%", "A%B", "\\"] {
+            for basic in [false, true] {
+                let matcher = Matcher::new(
+                    &SearchRequest {
+                        query: query.to_owned(),
+                        case_sensitive: true,
+                        ..SearchRequest::default()
+                    },
+                    basic,
+                )
+                .unwrap();
+                let pattern = if basic && query.contains(['%', '_']) {
+                    query.to_owned()
+                } else {
+                    format!("%{query}%")
+                };
+                for subject in ["", "😀", "é", "xxéxx", "AAAB", "A😀B", "x\\y"] {
+                    assert_eq!(
+                        matcher.matches(subject),
+                        reference_like(&pattern, subject),
+                        "{query:?} / {subject:?} / {basic}",
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn borrowed_columns_preserve_text_null_and_conversion_errors() {
+        let connection = Connection::open_in_memory().unwrap();
+        connection
+            .query_row("SELECT '😀', NULL, 42, CAST(X'80' AS TEXT)", [], |row| {
+                assert_eq!(text_column(row, 0)?, "😀");
+                assert_eq!(optional_text_column(row, 0)?, Some("😀"));
+                assert_eq!(optional_text_column(row, 1)?, None);
+                for index in [1, 2, 3] {
+                    assert_eq!(
+                        text_column(row, index).unwrap_err().to_string(),
+                        row.get::<_, String>(index).unwrap_err().to_string(),
+                    );
+                }
+                Ok(())
+            })
+            .unwrap();
+    }
 }

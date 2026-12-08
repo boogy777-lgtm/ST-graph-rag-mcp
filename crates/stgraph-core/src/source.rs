@@ -77,20 +77,24 @@ pub struct Utf16LineIndex<'a> {
 
 impl<'a> Utf16LineIndex<'a> {
     pub fn new(text: &'a str) -> Self {
-        let starts = std::iter::once(0)
-            .chain(
-                text.bytes()
-                    .enumerate()
-                    .filter(|(_, byte)| *byte == b'\n')
-                    .map(|(offset, _)| offset + 1),
-            )
-            .collect();
+        let mut starts =
+            Vec::with_capacity(memchr::memchr_iter(b'\n', text.as_bytes()).count() + 1);
+        starts.push(0);
+        starts.extend(memchr::memchr_iter(b'\n', text.as_bytes()).map(|offset| offset + 1));
         Self { text, starts }
     }
 
     pub fn byte_offset(&self, position: Utf16Position) -> Result<usize, PositionError> {
         let line = usize::try_from(position.line).map_err(|_| PositionError::OutOfBounds)?;
         let (start, end) = self.line_bounds(line)?;
+        let offset =
+            usize::try_from(position.character).map_err(|_| PositionError::CoordinateOverflow)?;
+        if self.text.as_bytes()[start..end]
+            .get(..offset)
+            .is_some_and(<[u8]>::is_ascii)
+        {
+            return Ok(start + offset);
+        }
         let mut units = 0_u32;
         for (offset, character) in self.text[start..end].char_indices() {
             if units == position.character {
@@ -122,7 +126,12 @@ impl<'a> Utf16LineIndex<'a> {
         if offset > end {
             return Err(PositionError::InsideLineEnding);
         }
-        let units = self.text[start..offset].encode_utf16().count();
+        let prefix = &self.text[start..offset];
+        let units = if prefix.is_ascii() {
+            prefix.len()
+        } else {
+            prefix.encode_utf16().count()
+        };
         Ok(Utf16Position {
             line: u32::try_from(line).map_err(|_| PositionError::CoordinateOverflow)?,
             character: u32::try_from(units).map_err(|_| PositionError::CoordinateOverflow)?,
