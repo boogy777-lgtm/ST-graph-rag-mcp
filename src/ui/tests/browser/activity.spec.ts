@@ -108,6 +108,12 @@ test("canvas controls retain real keyboard focus and activate with Enter", async
 		.toBe(true);
 	await page.keyboard.press("Enter");
 	await expect.poll(async () => (await snapshot(page)).paused).toBe(true);
+	await expect
+		.poll(async () => (await control(page, /^Resume live/)).focused)
+		.toBe(true);
 	await page.keyboard.press("Enter");
 	await expect.poll(async () => (await snapshot(page)).paused).toBe(false);
+	await expect
+		.poll(async () => (await control(page, "Pause updates")).focused)
+		.toBe(true);
 });

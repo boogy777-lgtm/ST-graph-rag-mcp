@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::sync::Arc;
 
 use egui::{Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, Vec2};
 use serde::{Deserialize, Serialize};
@@ -8,6 +9,11 @@ use crate::model::{GraphSnapshot, Resource};
 
 const PAGE_SIZE: usize = 25;
 const NODE_SIZE: Vec2 = egui::vec2(220.0, 76.0);
+
+struct NodeDisplay {
+    type_name: String,
+    tooltip: Option<Arc<egui::RichText>>,
+}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum GraphDisplay {
@@ -29,6 +35,8 @@ pub struct GraphViewState {
     positions: HashMap<String, Pos2>,
     #[serde(skip)]
     node_indices: HashMap<String, usize>,
+    #[serde(skip)]
+    node_display: Vec<NodeDisplay>,
     #[serde(skip)]
     incoming: Vec<Vec<usize>>,
     #[serde(skip)]
@@ -69,6 +77,7 @@ impl Default for GraphViewState {
             page: 0,
             positions: HashMap::new(),
             node_indices: HashMap::new(),
+            node_display: Vec::new(),
             incoming: Vec::new(),
             outgoing: Vec::new(),
             type_counts: BTreeMap::new(),
@@ -92,6 +101,7 @@ impl GraphViewState {
         self.selected_id = None;
         self.positions.clear();
         self.node_indices.clear();
+        self.node_display.clear();
         self.incoming.clear();
         self.outgoing.clear();
         self.type_counts.clear();
@@ -107,11 +117,17 @@ impl GraphViewState {
         if self.revision != Some(revision) {
             let first_snapshot = self.revision.is_none();
             self.node_indices.clear();
+            self.node_display.clear();
+            self.node_display.reserve(snapshot.nodes.len());
             self.type_counts.clear();
             self.incoming = vec![Vec::new(); snapshot.nodes.len()];
             self.outgoing = vec![Vec::new(); snapshot.nodes.len()];
             for (index, node) in snapshot.nodes.iter().enumerate() {
                 self.node_indices.insert(node.id.clone(), index);
+                self.node_display.push(NodeDisplay {
+                    type_name: type_name(&node.node_type),
+                    tooltip: None,
+                });
                 *self.type_counts.entry(node.node_type.clone()).or_default() += 1;
             }
             for (index, edge) in snapshot.edges.iter().enumerate() {
@@ -533,6 +549,8 @@ fn canvas(ui: &mut Ui, state: &mut GraphViewState, snapshot: &GraphSnapshot) {
             }
         }
     }
+    let edge_clip = painter.clip_rect();
+    let edge_margin = 2.0 + ui.ctx().pixels_per_point().recip();
     for &edge_index in &state.visible_edges {
         let edge = &snapshot.edges[edge_index];
         let (Some(source), Some(target)) = (
@@ -568,8 +586,14 @@ fn canvas(ui: &mut Ui, state: &mut GraphViewState, snapshot: &GraphSnapshot) {
                 target - egui::vec2(control, 0.0),
             )
         };
+        let points = [source, source_control, target_control, target];
+        if !(highlighted && state.zoom >= 0.45)
+            && !edge_intersects_clip(points, edge_clip, edge_margin)
+        {
+            continue;
+        }
         let curve = egui::epaint::CubicBezierShape::from_points_stroke(
-            [source, source_control, target_control, target],
+            points,
             false,
             Color32::TRANSPARENT,
             Stroke::new(if highlighted { 2.0 } else { 1.0 }, color),
@@ -646,7 +670,7 @@ fn canvas(ui: &mut Ui, state: &mut GraphViewState, snapshot: &GraphSnapshot) {
             text_painter.text(
                 node_rect.min + egui::vec2(12.0, 12.0) * state.zoom,
                 Align2::LEFT_TOP,
-                type_name(&node.node_type),
+                &state.node_display[index].type_name,
                 FontId::proportional((12.0 * state.zoom).max(8.0)),
                 ui.visuals().weak_text_color(),
             );
@@ -658,16 +682,25 @@ fn canvas(ui: &mut Ui, state: &mut GraphViewState, snapshot: &GraphSnapshot) {
                 ui.visuals().text_color(),
             );
         }
-        interaction.on_hover_text(format!(
-            "{}\n{}\n{}",
-            node.label,
-            type_name(&node.node_type),
-            node.id
-        ));
+        let display = &mut state.node_display[index];
+        let tooltip = display.tooltip.get_or_insert_with(|| {
+            Arc::new(egui::RichText::new(format!(
+                "{}\n{}\n{}",
+                node.label, display.type_name, node.id
+            )))
+        });
+        interaction.on_hover_text(tooltip.clone());
     }
     if let Some(selected) = selected {
         state.select(Some(&selected), false);
     }
+}
+
+fn edge_intersects_clip(points: [Pos2; 4], clip: Rect, margin: f32) -> bool {
+    let bounds = Rect::from_points(&points)
+        .union(Rect::from_center_size(points[3], Vec2::splat(20.0)))
+        .expand(margin);
+    bounds.intersects(clip)
 }
 
 fn entity_list(ui: &mut Ui, state: &mut GraphViewState, snapshot: &GraphSnapshot) {
@@ -1056,5 +1089,189 @@ mod tests {
         state.clear_snapshot();
         assert_eq!(state.visible_node_count(), 0);
         assert_eq!(state.selected_id, None);
+    }
+
+    #[test]
+    fn edge_clip_keeps_bowing_curves_self_loops_and_arrow_only_intersections() {
+        let clip = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(100.0, 100.0));
+        for points in [
+            [
+                egui::pos2(-30.0, 20.0),
+                egui::pos2(180.0, 20.0),
+                egui::pos2(180.0, 80.0),
+                egui::pos2(-30.0, 80.0),
+            ],
+            [
+                egui::pos2(100.0, 140.0),
+                egui::pos2(180.0, -30.0),
+                egui::pos2(-80.0, -30.0),
+                egui::pos2(0.0, 140.0),
+            ],
+            [
+                egui::pos2(120.0, 50.0),
+                egui::pos2(118.0, 50.0),
+                egui::pos2(104.0, 50.0),
+                egui::pos2(105.0, 50.0),
+            ],
+            [
+                egui::pos2(-1.0, 20.0),
+                egui::pos2(-1.0, 30.0),
+                egui::pos2(-1.0, 40.0),
+                egui::pos2(-1.0, 50.0),
+            ],
+        ] {
+            assert!(edge_intersects_clip(points, clip, 3.0));
+        }
+        assert!(!edge_intersects_clip(
+            [
+                egui::pos2(-150.0, -50.0),
+                egui::pos2(-120.0, -40.0),
+                egui::pos2(-80.0, -20.0),
+                egui::pos2(-60.0, -20.0),
+            ],
+            clip,
+            3.0,
+        ));
+    }
+
+    fn mesh_data(primitives: Vec<egui::ClippedPrimitive>) -> Vec<(Rect, egui::Mesh)> {
+        primitives
+            .into_iter()
+            .map(|primitive| match primitive.primitive {
+                egui::epaint::Primitive::Mesh(mesh) => (primitive.clip_rect, mesh),
+                egui::epaint::Primitive::Callback(_) => panic!("unexpected paint callback"),
+            })
+            .collect()
+    }
+
+    fn edge_shapes(points: [Pos2; 4]) -> Vec<egui::Shape> {
+        let target = points[3];
+        let arrow = (target - points[2]).normalized() * 10.0;
+        let origin = target - arrow;
+        let tip = origin + arrow;
+        let rotation = egui::emath::Rot2::from_angle(std::f32::consts::TAU / 10.0);
+        let tip_length = arrow.length() * 0.25;
+        let direction = arrow.normalized();
+        let stroke = Stroke::new(1.5, Color32::WHITE);
+        vec![
+            egui::epaint::CubicBezierShape::from_points_stroke(
+                points,
+                false,
+                Color32::TRANSPARENT,
+                Stroke::new(2.0, Color32::WHITE),
+            )
+            .into(),
+            egui::Shape::line_segment([origin, tip], stroke),
+            egui::Shape::line_segment([tip, tip - tip_length * (rotation * direction)], stroke),
+            egui::Shape::line_segment(
+                [tip, tip - tip_length * (rotation.inverse() * direction)],
+                stroke,
+            ),
+        ]
+    }
+
+    #[test]
+    fn conservative_edge_culling_preserves_unculled_tessellated_meshes() {
+        let clip = Rect::from_min_max(egui::pos2(10.0, 20.0), egui::pos2(310.0, 220.0));
+        let mut corpus = Vec::new();
+        for zoom in [0.05, 0.2, 0.45, 1.0, 2.0] {
+            for x in [-700.0, -120.0, -25.0, 0.0, 90.0, 305.0, 325.0, 700.0] {
+                for y in [-700.0, -110.0, 10.0, 100.0, 225.0, 700.0] {
+                    let origin = egui::pos2(x, y);
+                    corpus.push([
+                        origin,
+                        origin + egui::vec2(210.0, -90.0) * zoom,
+                        origin + egui::vec2(-110.0, 90.0) * zoom,
+                        origin + egui::vec2(150.0, 120.0) * zoom,
+                    ]);
+                    corpus.push([
+                        origin + egui::vec2(220.0, 38.0) * zoom,
+                        origin + egui::vec2(300.0, -72.0) * zoom,
+                        origin + egui::vec2(-80.0, -72.0) * zoom,
+                        origin + egui::vec2(0.0, 38.0) * zoom,
+                    ]);
+                }
+            }
+        }
+        for pixels_per_point in [0.75_f32, 1.0, 1.5, 2.0, 3.0] {
+            let mut original = Vec::new();
+            let mut culled = Vec::new();
+            let background = egui::epaint::ClippedShape::new(
+                clip,
+                egui::Shape::rect_filled(clip, 0, Color32::BLACK),
+            );
+            original.push(background.clone());
+            culled.push(background);
+            let mut omitted = 0;
+            for &points in &corpus {
+                let keep = edge_intersects_clip(points, clip, 2.0 + pixels_per_point.recip());
+                for shape in edge_shapes(points) {
+                    let shape = egui::epaint::ClippedShape::new(clip, shape);
+                    original.push(shape.clone());
+                    if keep {
+                        culled.push(shape);
+                    }
+                }
+                omitted += usize::from(!keep);
+            }
+            assert!(omitted > corpus.len() / 2);
+            let tessellate = |shapes| {
+                mesh_data(
+                    egui::epaint::Tessellator::new(
+                        pixels_per_point,
+                        Default::default(),
+                        [1, 1],
+                        Vec::new(),
+                    )
+                    .tessellate_shapes(shapes),
+                )
+            };
+            assert_eq!(tessellate(original), tessellate(culled));
+        }
+    }
+
+    #[test]
+    fn cached_tooltip_preserves_text_mesh_and_updates_on_snapshot_revision() {
+        let mut snapshot = snapshot();
+        let mut state = GraphViewState::default();
+        state.synchronize(&snapshot, 1);
+        let index = state.node_indices["pump"];
+        let text = format!(
+            "{}\n{}\n{}",
+            snapshot.nodes[index].label,
+            type_name(&snapshot.nodes[index].node_type),
+            snapshot.nodes[index].id
+        );
+        let tooltip = Arc::new(egui::RichText::new(text.clone()));
+        state.node_display[index].tooltip = Some(tooltip.clone());
+        state.synchronize(&snapshot, 1);
+        assert!(Arc::ptr_eq(
+            state.node_display[index].tooltip.as_ref().unwrap(),
+            &tooltip
+        ));
+        let render = |text: egui::WidgetText| {
+            let context = egui::Context::default();
+            let mut output = context.run_ui(
+                egui::RawInput {
+                    screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(500.0, 300.0))),
+                    ..Default::default()
+                },
+                |ui| {
+                    ui.set_max_width(ui.spacing().tooltip_width);
+                    ui.add(egui::Label::new(text.clone()));
+                },
+            );
+            let shapes = std::mem::take(&mut output.shapes);
+            let result = mesh_data(context.tessellate(shapes, output.pixels_per_point));
+            output.drop_without_applying_deltas();
+            result
+        };
+        assert_eq!(render(text.clone().into()), render(tooltip.clone().into()));
+        assert_eq!(tooltip.text(), text);
+        snapshot.nodes[index].label = "Насос обновлён 🚀".to_owned();
+        snapshot.nodes[index].node_type = "PROGRAM".to_owned();
+        state.synchronize(&snapshot, 2);
+        assert!(state.node_display[index].tooltip.is_none());
+        assert_eq!(state.node_display[index].type_name, "Program");
     }
 }

@@ -946,6 +946,8 @@ impl ureq::unversioned::resolver::Resolver for OwnedResolver {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn native_agent(request: &ehttp::Request, cancelled: Arc<AtomicBool>) -> ureq::Agent {
+    use ureq::unversioned::transport::{ConnectProxyConnector, Connector, RustlsConnector};
+
     #[expect(
         deprecated,
         reason = "The pinned ehttp transport uses the same ring provider."
@@ -972,9 +974,271 @@ fn native_agent(request: &ehttp::Request, cancelled: Arc<AtomicBool>) -> ureq::A
     }
     ureq::Agent::with_parts(
         config.build(),
-        ureq::unversioned::transport::DefaultConnector::default(),
+        ().chain(ConnectProxyConnector::default())
+            .chain(native_io::TcpConnector(cancelled.clone()))
+            .chain(RustlsConnector::default()),
         OwnedResolver(cancelled),
     )
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+mod native_io {
+    use std::{
+        io::{self, Read, Write},
+        net::TcpStream,
+        sync::{
+            Arc,
+            atomic::{AtomicBool, Ordering},
+        },
+        time::{Duration, Instant},
+    };
+
+    use ureq::unversioned::transport::{
+        Buffers, ConnectionDetails, Connector, LazyBuffers, NextTimeout, ShutdownHandle, Transport,
+    };
+
+    const WAIT_INTERVAL: Duration = Duration::from_millis(10);
+
+    fn check_cancel(cancelled: &AtomicBool) -> Result<(), ureq::Error> {
+        if cancelled.load(Ordering::Acquire) {
+            return Err(
+                io::Error::new(io::ErrorKind::ConnectionAborted, "Request superseded.").into(),
+            );
+        }
+        Ok(())
+    }
+
+    fn remaining(timeout: NextTimeout, started: Instant) -> Result<Option<Duration>, ureq::Error> {
+        if timeout.after.is_not_happening() {
+            return Ok(None);
+        }
+        let left = timeout.after.saturating_sub(started.elapsed());
+        if left.is_zero() {
+            return Err(ureq::Error::Timeout(timeout.reason));
+        }
+        Ok(Some(left))
+    }
+
+    fn wait(timeout: NextTimeout, started: Instant) -> Result<(), ureq::Error> {
+        let delay =
+            remaining(timeout, started)?.map_or(WAIT_INTERVAL, |left| left.min(WAIT_INTERVAL));
+        std::thread::park_timeout(delay);
+        Ok(())
+    }
+
+    fn write_output(
+        writer: &mut impl Write,
+        output: &[u8],
+        cancelled: &AtomicBool,
+        timeout: NextTimeout,
+    ) -> Result<(), ureq::Error> {
+        let timeout = timeout.for_write();
+        let started = Instant::now();
+        let mut offset = 0;
+        while offset < output.len() {
+            check_cancel(cancelled)?;
+            remaining(timeout, started)?;
+            match writer.write(&output[offset..]) {
+                Ok(0) => return Err(io::Error::from(io::ErrorKind::WriteZero).into()),
+                Ok(written) => offset += written,
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => wait(timeout, started)?,
+                Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                Err(error) => return Err(error.into()),
+            }
+        }
+        check_cancel(cancelled)
+    }
+
+    #[derive(Debug)]
+    pub(super) struct TcpConnector(pub(super) Arc<AtomicBool>);
+
+    impl<In: Transport> Connector<In> for TcpConnector {
+        type Out = Box<dyn Transport>;
+
+        fn connect(
+            &self,
+            details: &ConnectionDetails,
+            chained: Option<In>,
+        ) -> Result<Option<Self::Out>, ureq::Error> {
+            check_cancel(&self.0)?;
+            if let Some(transport) = chained {
+                return Ok(Some(Box::new(transport)));
+            }
+            let started = match details.now {
+                ureq::unversioned::transport::time::Instant::Exact(started) => started,
+                _ => Instant::now(),
+            };
+            let mut last_error = ureq::Error::HostNotFound;
+            for (index, address) in details.addrs.iter().enumerate() {
+                check_cancel(&self.0)?;
+                let addresses_left = (details.addrs.len() - index) as u32;
+                let budget = remaining(details.timeout, started)?.map(|left| {
+                    (left / addresses_left)
+                        .max(Duration::from_millis(10))
+                        .min(left)
+                });
+                let stream = match budget {
+                    Some(budget) => TcpStream::connect_timeout(address, budget),
+                    None => TcpStream::connect(address),
+                };
+                check_cancel(&self.0)?;
+                remaining(details.timeout, started)?;
+                let stream = match stream {
+                    Ok(stream) => stream,
+                    Err(error) => {
+                        last_error = if matches!(
+                            error.kind(),
+                            io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock
+                        ) {
+                            ureq::Error::Timeout(ureq::Timeout::Connect)
+                        } else {
+                            error.into()
+                        };
+                        continue;
+                    }
+                };
+                stream.set_nonblocking(true)?;
+                if details.config.no_delay() {
+                    stream.set_nodelay(true)?;
+                }
+                let stream = Arc::new(stream);
+                (details.register_shutdown)(
+                    Arc::downgrade(&stream) as std::sync::Weak<dyn ShutdownHandle>
+                )?;
+                return Ok(Some(Box::new(TcpTransport {
+                    stream,
+                    buffers: LazyBuffers::new(
+                        details.config.input_buffer_size(),
+                        details.config.output_buffer_size(),
+                    ),
+                    cancelled: self.0.clone(),
+                })));
+            }
+            Err(last_error)
+        }
+    }
+
+    #[derive(Debug)]
+    struct TcpTransport {
+        stream: Arc<TcpStream>,
+        buffers: LazyBuffers,
+        cancelled: Arc<AtomicBool>,
+    }
+
+    impl Transport for TcpTransport {
+        fn buffers(&mut self) -> &mut dyn Buffers {
+            &mut self.buffers
+        }
+
+        fn transmit_output(
+            &mut self,
+            amount: usize,
+            timeout: NextTimeout,
+        ) -> Result<(), ureq::Error> {
+            write_output(
+                &mut &*self.stream,
+                &self.buffers.output()[..amount],
+                &self.cancelled,
+                timeout,
+            )
+        }
+
+        fn await_input(&mut self, timeout: NextTimeout) -> Result<bool, ureq::Error> {
+            let timeout = timeout.for_read();
+            let started = Instant::now();
+            loop {
+                check_cancel(&self.cancelled)?;
+                remaining(timeout, started)?;
+                match (&*self.stream).read(self.buffers.input_append_buf()) {
+                    Ok(amount) => {
+                        check_cancel(&self.cancelled)?;
+                        self.buffers.input_appended(amount);
+                        return Ok(amount > 0);
+                    }
+                    Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                        wait(timeout, started)?
+                    }
+                    Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                    Err(error) => return Err(error.into()),
+                }
+            }
+        }
+
+        fn is_open(&mut self) -> bool {
+            !self.cancelled.load(Ordering::Acquire)
+                && matches!(
+                    self.stream.peek(&mut [0]),
+                    Err(error) if error.kind() == io::ErrorKind::WouldBlock
+                )
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        struct PartialWriter<'a> {
+            bytes: Vec<u8>,
+            calls: usize,
+            cancel_after_first_write: Option<&'a AtomicBool>,
+        }
+
+        impl Write for PartialWriter<'_> {
+            fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+                self.calls += 1;
+                let amount = match self.calls {
+                    1 => {
+                        if let Some(cancelled) = self.cancel_after_first_write {
+                            cancelled.store(true, Ordering::Release);
+                        }
+                        bytes.len().min(2)
+                    }
+                    2 => return Err(io::ErrorKind::WouldBlock.into()),
+                    3 => return Err(io::ErrorKind::Interrupted.into()),
+                    _ => bytes.len(),
+                };
+                self.bytes.extend_from_slice(&bytes[..amount]);
+                Ok(amount)
+            }
+
+            fn flush(&mut self) -> io::Result<()> {
+                Ok(())
+            }
+        }
+
+        #[test]
+        fn partial_write_retries_only_unsent_bytes_and_honors_cancellation() {
+            for cancel_during_write in [false, true] {
+                let cancelled = AtomicBool::new(false);
+                let mut writer = PartialWriter {
+                    bytes: Vec::new(),
+                    calls: 0,
+                    cancel_after_first_write: cancel_during_write.then_some(&cancelled),
+                };
+                let result = write_output(
+                    &mut writer,
+                    b"POST payload",
+                    &cancelled,
+                    NextTimeout {
+                        after: Duration::from_secs(1).into(),
+                        reason: ureq::Timeout::Global,
+                        ..Default::default()
+                    },
+                );
+                if cancel_during_write {
+                    assert!(
+                        matches!(result, Err(ureq::Error::Io(error)) if error.kind() == io::ErrorKind::ConnectionAborted)
+                    );
+                    assert_eq!(writer.bytes, b"PO");
+                    assert_eq!(writer.calls, 1);
+                } else {
+                    result.unwrap();
+                    assert_eq!(writer.bytes, b"POST payload");
+                    assert_eq!(writer.calls, 4);
+                }
+            }
+        }
+    }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -1007,6 +1271,9 @@ fn native_http(
             return Err("Request superseded.".to_owned());
         }
         let size = reader.read(&mut chunk).map_err(|error| error.to_string())?;
+        if cancelled.load(Ordering::Acquire) {
+            return Err("Request superseded.".to_owned());
+        }
         if size == 0 {
             break;
         }
@@ -1458,13 +1725,20 @@ mod tests {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    fn silent_server() -> (
+    fn response_server(
+        chunks: Vec<(Duration, &'static [u8])>,
+    ) -> (
         String,
         std::sync::mpsc::Receiver<()>,
         std::sync::mpsc::Sender<()>,
         std::thread::JoinHandle<()>,
     ) {
-        use std::{io::Read, net::TcpListener, sync::mpsc, time::Instant};
+        use std::{
+            io::{Read, Write},
+            net::TcpListener,
+            sync::mpsc,
+            time::Instant,
+        };
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         listener.set_nonblocking(true).unwrap();
         let url = format!("http://{}/healthz", listener.local_addr().unwrap());
@@ -1489,6 +1763,11 @@ mod tests {
                 .unwrap();
             let mut request = [0; 1024];
             let _ = socket.read(&mut request);
+            for (delay, bytes) in chunks {
+                if stop_rx.recv_timeout(delay).is_ok() || socket.write_all(bytes).is_err() {
+                    return;
+                }
+            }
             let _ = connected_tx.send(());
             let _ = stop_rx.recv_timeout(Duration::from_secs(3));
         });
@@ -1498,7 +1777,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn native_http_deadline_includes_waiting_for_response_headers() {
-        let (url, _connected, stop, server) = silent_server();
+        let (url, _connected, stop, server) = response_server(Vec::new());
         let request = ehttp::Request::get(url).with_timeout(Some(Duration::from_secs(1)));
         let cancelled = Arc::new(AtomicBool::new(false));
         let agent = native_agent(&request, cancelled.clone());
@@ -1514,7 +1793,58 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn cancelling_native_http_interrupts_a_pending_header_read() {
-        let (url, connected, stop, server) = silent_server();
+        assert_native_cancellation(Vec::new());
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn cancelling_native_http_interrupts_a_partial_response_body() {
+        use std::io::Read;
+
+        let (url, _connected, stop, server) = response_server(vec![(
+            Duration::ZERO,
+            b"HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\nhello",
+        )]);
+        let request = ehttp::Request::get(url).with_timeout(Some(Duration::from_secs(30)));
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let agent = native_agent(&request, cancelled.clone());
+        let control = HttpControl {
+            cancelled,
+            agent: Some(agent.clone()),
+        };
+        let (reading_tx, reading_rx) = std::sync::mpsc::channel();
+        let (done_tx, done_rx) = std::sync::mpsc::channel();
+        let worker = std::thread::spawn(move || {
+            let result = (|| -> Result<(), String> {
+                let mut response = agent
+                    .get(request.url)
+                    .call()
+                    .map_err(|error| error.to_string())?;
+                let mut reader = response.body_mut().as_reader();
+                let mut prefix = [0; 5];
+                reader
+                    .read_exact(&mut prefix)
+                    .map_err(|error| error.to_string())?;
+                let _ = reading_tx.send(prefix);
+                reader
+                    .read_exact(&mut [0; 5])
+                    .map_err(|error| error.to_string())
+            })();
+            let _ = done_tx.send(result);
+        });
+        let prefix = reading_rx.recv_timeout(Duration::from_secs(1)).unwrap();
+        control.cancel();
+        let result = done_rx.recv_timeout(Duration::from_secs(1));
+        let _ = stop.send(());
+        server.join().unwrap();
+        worker.join().unwrap();
+        assert_eq!(&prefix, b"hello");
+        assert!(result.unwrap().is_err());
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn assert_native_cancellation(chunks: Vec<(Duration, &'static [u8])>) {
+        let (url, connected, stop, server) = response_server(chunks);
         let request = ehttp::Request::get(url).with_timeout(Some(Duration::from_secs(30)));
         let cancelled = Arc::new(AtomicBool::new(false));
         let agent = native_agent(&request, cancelled.clone());
@@ -1533,5 +1863,68 @@ mod tests {
         server.join().unwrap();
         worker.join().unwrap();
         assert!(result.unwrap().is_err());
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn native_http_waits_for_delayed_headers_and_body_without_restarting_the_request() {
+        let (url, _connected, stop, server) = response_server(vec![
+            (
+                Duration::from_millis(150),
+                b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\n",
+            ),
+            (Duration::from_millis(150), b"hello"),
+        ]);
+        let request = ehttp::Request::get(url).with_timeout(Some(Duration::from_secs(2)));
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let agent = native_agent(&request, cancelled.clone());
+        let result = native_http(request, 5, &cancelled, &agent);
+        let _ = stop.send(());
+        server.join().unwrap();
+        let response = result.unwrap();
+        assert_eq!(response.status, 200);
+        assert_eq!(response.body, b"hello");
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn partial_response_headers_do_not_extend_the_global_deadline() {
+        let (url, _connected, stop, server) = response_server(vec![
+            (Duration::ZERO, b"HTTP/1.1 200 OK\r\nX-Slow: "),
+            (Duration::from_millis(300), b"a"),
+            (Duration::from_millis(300), b"b"),
+            (Duration::from_millis(300), b"c"),
+            (Duration::from_millis(300), b"\r\nContent-Length: 0\r\n\r\n"),
+        ]);
+        let request = ehttp::Request::get(url).with_timeout(Some(Duration::from_secs(1)));
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let agent = native_agent(&request, cancelled.clone());
+        let started = std::time::Instant::now();
+        let result = native_http(request, 1024, &cancelled, &agent);
+        let elapsed = started.elapsed();
+        let _ = stop.send(());
+        server.join().unwrap();
+        assert!(result.unwrap_err().contains("timeout: global"));
+        assert!(elapsed < Duration::from_secs(2));
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn native_http_still_enforces_the_response_byte_limit() {
+        for compressed in [false, true] {
+            let (response, limit): (&[u8], usize) = if compressed {
+                (b"HTTP/1.1 200 OK\r\nContent-Length: 29\r\nContent-Encoding: gzip\r\n\r\n\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\x03\x73\x74\x1c\x05\xa3\x60\x14\x0c\x77\x00\x00\x01\x2e\xa0\x51\xe8\x03\x00\x00", 64)
+            } else {
+                (b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello", 4)
+            };
+            let (url, _connected, stop, server) = response_server(vec![(Duration::ZERO, response)]);
+            let request = ehttp::Request::get(url).with_timeout(Some(Duration::from_secs(1)));
+            let cancelled = Arc::new(AtomicBool::new(false));
+            let agent = native_agent(&request, cancelled.clone());
+            let result = native_http(request, limit, &cancelled, &agent);
+            let _ = stop.send(());
+            server.join().unwrap();
+            assert!(result.unwrap_err().contains("memory limit"));
+        }
     }
 }

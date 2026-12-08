@@ -36,6 +36,8 @@ struct FrameOutput {
     indices: usize,
     visible_nodes: usize,
     visible_edges: usize,
+    visible_triangles: usize,
+    visible_output_sha256: String,
     output_sha256: String,
 }
 
@@ -216,6 +218,8 @@ fn paint(
 
 fn frame_output(primitives: &[egui::ClippedPrimitive], app: &DashboardApp) -> FrameOutput {
     let mut hasher = Sha256::new();
+    let mut visible_hasher = Sha256::new();
+    let mut visible_triangles = 0;
     let mut meshes = 0;
     let mut vertices = 0;
     let mut indices = 0;
@@ -251,6 +255,50 @@ fn frame_output(primitives: &[egui::ClippedPrimitive], app: &DashboardApp) -> Fr
         for index in &mesh.indices {
             hasher.update(index.to_le_bytes());
         }
+        assert!(mesh.indices.len().is_multiple_of(3));
+        for indices in mesh.indices.as_chunks::<3>().0 {
+            let vertices = [0, 1, 2].map(|index| mesh.vertices[indices[index] as usize]);
+            let minimum = egui::pos2(
+                vertices
+                    .iter()
+                    .map(|vertex| vertex.pos.x)
+                    .fold(f32::INFINITY, f32::min),
+                vertices
+                    .iter()
+                    .map(|vertex| vertex.pos.y)
+                    .fold(f32::INFINITY, f32::min),
+            );
+            let maximum = egui::pos2(
+                vertices
+                    .iter()
+                    .map(|vertex| vertex.pos.x)
+                    .fold(f32::NEG_INFINITY, f32::max),
+                vertices
+                    .iter()
+                    .map(|vertex| vertex.pos.y)
+                    .fold(f32::NEG_INFINITY, f32::max),
+            );
+            if !Rect::from_min_max(minimum, maximum).intersects(primitive.clip_rect) {
+                continue;
+            }
+            visible_triangles += 1;
+            for value in [
+                primitive.clip_rect.min.x,
+                primitive.clip_rect.min.y,
+                primitive.clip_rect.max.x,
+                primitive.clip_rect.max.y,
+            ] {
+                visible_hasher.update(value.to_le_bytes());
+            }
+            visible_hasher.update([kind]);
+            visible_hasher.update(identifier.to_le_bytes());
+            for vertex in vertices {
+                for value in [vertex.pos.x, vertex.pos.y, vertex.uv.x, vertex.uv.y] {
+                    visible_hasher.update(value.to_le_bytes());
+                }
+                visible_hasher.update(vertex.color.to_array());
+            }
+        }
     }
     assert!(
         meshes > 0 && vertices > 0 && indices > 0,
@@ -262,6 +310,8 @@ fn frame_output(primitives: &[egui::ClippedPrimitive], app: &DashboardApp) -> Fr
         indices,
         visible_nodes: app.state.graph.visible_node_count(),
         visible_edges: app.state.graph.visible_edge_count(),
+        visible_triangles,
+        visible_output_sha256: hex(&visible_hasher.finalize()),
         output_sha256: hex(&hasher.finalize()),
     }
 }
@@ -425,4 +475,63 @@ fn main() {
             "semanticChecks":semantic_checks,"phaseOutputs":expected,"samples":samples,
         })
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn geometry(triangles: &[[egui::Pos2; 3]]) -> egui::ClippedPrimitive {
+        let mut mesh = egui::epaint::Mesh::default();
+        for triangle in triangles {
+            for position in triangle {
+                mesh.indices.push(mesh.vertices.len() as u32);
+                mesh.vertices.push(egui::epaint::Vertex {
+                    pos: *position,
+                    uv: egui::Pos2::ZERO,
+                    color: egui::Color32::WHITE,
+                });
+            }
+        }
+        egui::ClippedPrimitive {
+            clip_rect: Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(20.0, 20.0)),
+            primitive: Primitive::Mesh(mesh),
+        }
+    }
+
+    #[test]
+    fn canonical_digest_ignores_offscreen_triangles_and_keeps_crossing_triangles() {
+        let args = Arguments {
+            case: "graph_steady".to_owned(),
+            size: 1,
+            samples: 1,
+            warmup: 8,
+        };
+        let app = fixture(&args, &Context::default());
+        let inside = [
+            egui::pos2(2.0, 2.0),
+            egui::pos2(4.0, 2.0),
+            egui::pos2(2.0, 4.0),
+        ];
+        let outside = [
+            egui::pos2(100.0, 100.0),
+            egui::pos2(110.0, 100.0),
+            egui::pos2(100.0, 110.0),
+        ];
+        let crossing = [
+            egui::pos2(-2.0, 10.0),
+            egui::pos2(25.0, 10.0),
+            egui::pos2(12.0, -4.0),
+        ];
+        let original = frame_output(&[geometry(&[outside, inside, crossing])], &app);
+        let culled = frame_output(&[geometry(&[inside, crossing])], &app);
+        assert_eq!(original.visible_triangles, 2);
+        assert_ne!(original.output_sha256, culled.output_sha256);
+        assert_eq!(original.visible_output_sha256, culled.visible_output_sha256);
+        let lost_crossing = frame_output(&[geometry(&[inside])], &app);
+        assert_ne!(
+            culled.visible_output_sha256,
+            lost_crossing.visible_output_sha256
+        );
+    }
 }

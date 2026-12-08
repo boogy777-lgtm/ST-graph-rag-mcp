@@ -101,6 +101,7 @@ jobs:
       - name: Verify shared dashboard state
         run: |
           cargo test -p stgraph-ui --lib --locked --target ${{ matrix.target }} 2>&1 | tee artifacts/ui-unit.txt
+          cargo test -p stgraph-ui --example perf_dashboard --locked --target ${{ matrix.target }} 2>&1 | tee artifacts/ui-benchmark-unit.txt
 
       - name: Verify dashboard formatting and lint
         run: |
@@ -170,10 +171,12 @@ jobs:
           test "$(git rev-parse HEAD)" = "50f94c89a457f402f42741fcb023e9ba95e9f656"
           bun install --cwd src/ui --frozen-lockfile
           bun run --cwd src/ui build
+          CARGO_TARGET_DIR="${GITHUB_WORKSPACE}/target" cargo clean --release --target ${{ matrix.target }} -p stgraph-app -p stgraph-core
           CARGO_TARGET_DIR="${GITHUB_WORKSPACE}/target" cargo build --release --locked --target ${{ matrix.target }} -p stgraph-app
+          cp "${GITHUB_WORKSPACE}/target/${{ matrix.target }}/release/${{ matrix.executable }}" "${GITHUB_WORKSPACE}/artifacts/native-baseline-${{ matrix.executable }}"
 
       - name: Measure native incremental work with exact-result checks
-        run: python scripts/measure-native-incremental.py --baseline target/${{ matrix.target }}/release/${{ matrix.executable }} --candidate bin/${{ matrix.executable }} --baseline-ref 50f94c89a457f402f42741fcb023e9ba95e9f656 --candidate-ref ${{ github.sha }} --sizes 100,1000 --pairs 3 --samples 7 --evidence artifacts/native-incremental-benchmark.json
+        run: python scripts/measure-native-incremental.py --baseline artifacts/native-baseline-${{ matrix.executable }} --candidate bin/${{ matrix.executable }} --baseline-ref 50f94c89a457f402f42741fcb023e9ba95e9f656 --candidate-ref ${{ github.sha }} --sizes 100,1000 --pairs 3 --samples 7 --evidence artifacts/native-incremental-benchmark.json
 
       - name: Checkout immutable hotpath implementation baseline
         uses: actions/checkout@v4
@@ -190,10 +193,12 @@ jobs:
 
       - name: Build separate timing and allocation executables
         run: |
+          cargo clean --release --target ${{ matrix.target }} -p stgraph-app -p stgraph-core
           cargo build --release --locked --target ${{ matrix.target }} -p stgraph-app --example perf_hotpaths
           cp target/${{ matrix.target }}/release/examples/${{ matrix.benchmark_executable }} artifacts/candidate-${{ matrix.benchmark_executable }}
           cargo build --release --locked --target ${{ matrix.target }} -p stgraph-app --example perf_hotpaths --features allocation-metrics
           cp target/${{ matrix.target }}/release/examples/${{ matrix.benchmark_executable }} artifacts/candidate-allocations-${{ matrix.benchmark_executable }}
+          CARGO_TARGET_DIR="${GITHUB_WORKSPACE}/target" cargo clean --manifest-path baseline-hotpaths/Cargo.toml --release --target ${{ matrix.target }} -p stgraph-app -p stgraph-core
           CARGO_TARGET_DIR="${GITHUB_WORKSPACE}/target" cargo build --manifest-path baseline-hotpaths/Cargo.toml --release --locked --target ${{ matrix.target }} -p stgraph-app --example perf_hotpaths
           cp target/${{ matrix.target }}/release/examples/${{ matrix.benchmark_executable }} artifacts/baseline-${{ matrix.benchmark_executable }}
           CARGO_TARGET_DIR="${GITHUB_WORKSPACE}/target" cargo build --manifest-path baseline-hotpaths/Cargo.toml --release --locked --target ${{ matrix.target }} -p stgraph-app --example perf_hotpaths --features allocation-metrics

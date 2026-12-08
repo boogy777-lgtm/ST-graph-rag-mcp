@@ -28,6 +28,12 @@ def artifact(path):
     return {"path": str(path), "bytes": path.stat().st_size, "sha256": sha256(path)}
 
 
+def source_manifest(directory):
+    paths = [directory / name for name in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo/config.toml", "crates/stgraph-ui/Cargo.toml", "crates/stgraph-ui/examples/perf_dashboard.rs")]
+    paths.extend(path for path in (directory / "crates/stgraph-ui/src").rglob("*.rs") if path.name not in ("main.rs", "web.rs"))
+    return {path.relative_to(directory).as_posix(): sha256(path) for path in sorted(paths)}
+
+
 def summary(values):
     if not values or any(isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0 for value in values):
         raise ValueError("Samples must be finite nonnegative numbers")
@@ -90,11 +96,14 @@ def validate_observation(observation, case, size, mode, samples, warmup):
         if sample.get("query") != expected_query:
             raise ValueError("Dashboard benchmark applied a different query")
         output = sample["output"]
-        if not isinstance(output.get("outputSha256"), str) or re.fullmatch(r"[0-9a-f]{64}", output["outputSha256"]) is None:
-            raise ValueError("Invalid dashboard geometry digest")
-        for key in ("meshes", "vertices", "indices"):
+        for key in ("outputSha256", "visibleOutputSha256"):
+            if not isinstance(output.get(key), str) or re.fullmatch(r"[0-9a-f]{64}", output[key]) is None:
+                raise ValueError("Invalid dashboard geometry digest")
+        for key in ("meshes", "vertices", "indices", "visibleTriangles"):
             if not isinstance(output.get(key), int) or isinstance(output[key], bool) or output[key] <= 0:
                 raise ValueError("Dashboard benchmark did not paint real geometry")
+        if output["visibleTriangles"] > output["indices"] // 3:
+            raise ValueError("Visible dashboard triangles exceed the complete mesh")
         active = TIMING_METRICS if mode == "timing" else ALLOCATION_METRICS
         excluded = ALLOCATION_METRICS if mode == "timing" else TIMING_METRICS
         for key in active:
@@ -116,19 +125,61 @@ def equivalence(observations):
             raise ValueError("Repeated or separately instrumented dashboard outputs differ")
 
 
+def visible_equivalence(observations):
+    keys = ("case", "size", "inputSha256", "finalModelSha256", "screen", "fixture", "semanticChecks")
+    def fingerprint(observation):
+        return {
+            **{key: observation[key] for key in keys},
+            "visibleOutputs": {phase: {key: output[key] for key in ("visibleNodes", "visibleEdges", "visibleTriangles", "visibleOutputSha256")} for phase, output in observation["phaseOutputs"].items()},
+        }
+    reference = fingerprint(observations[0])
+    if any(fingerprint(observation) != reference for observation in observations[1:]):
+        raise ValueError("Baseline/candidate visible dashboard geometry or fixture semantics differ")
+
+
+def mode_summaries(observations):
+    modes = {}
+    for mode, metrics in (("timing", TIMING_METRICS), ("allocations", ALLOCATION_METRICS)):
+        frames = [sample for observation in observations if observation["mode"] == mode for sample in observation["samples"]]
+        if frames:
+            modes[mode] = {
+                "metrics": {key: summary([frame[key] for frame in frames]) for key in metrics},
+                "phases": {str(phase): {key: summary([frame[key] for frame in frames if frame["phase"] == phase]) for key in metrics} for phase in sorted({frame["phase"] for frame in frames})},
+            }
+    return modes
+
+
+def median_change(baseline, candidate):
+    return {"baselineMedian": baseline, "candidateMedian": candidate, "changePercent": (candidate / baseline - 1) * 100 if baseline else None, "absoluteChange": candidate - baseline}
+
+
 def summarize_runs(runs, configurations):
     results = []
     for case, size in configurations:
-        observations = [run["observation"] for run in runs if run["case"] == case and run["size"] == size]
-        equivalence(observations)
-        item = {"case": case, "size": size, "inputSha256": observations[0]["inputSha256"], "outputsVerifiedEqual": True, "semanticChecks": observations[0]["semanticChecks"], "modes": {}}
-        for mode, metrics in (("timing", TIMING_METRICS), ("allocations", ALLOCATION_METRICS)):
-            frames = [sample for observation in observations if observation["mode"] == mode for sample in observation["samples"]]
-            if frames:
-                item["modes"][mode] = {
-                    "metrics": {key: summary([frame[key] for frame in frames]) for key in metrics},
-                    "phases": {str(phase): {key: summary([frame[key] for frame in frames if frame["phase"] == phase]) for key in metrics} for phase in sorted({frame["phase"] for frame in frames})},
+        matching = [run for run in runs if run["case"] == case and run["size"] == size]
+        runtimes = {}
+        representatives = []
+        for runtime in sorted({run.get("runtime", "candidate") for run in matching}):
+            observations = [run["observation"] for run in matching if run.get("runtime", "candidate") == runtime]
+            equivalence(observations)
+            representatives.append(observations[0])
+            runtimes[runtime] = mode_summaries(observations)
+        visible_equivalence(representatives)
+        first = representatives[0]
+        item = {"case": case, "size": size, "inputSha256": first["inputSha256"], "outputsVerifiedEqual": True, "visibleOutputsVerifiedEqual": True, "outputEqualityScope": "Full geometry within each implementation; visible-triangle geometry across implementations", "semanticChecks": first["semanticChecks"], "modes": runtimes["candidate"], "runtimes": runtimes}
+        if "baseline" in runtimes:
+            item["comparison"] = {}
+            for mode in runtimes["candidate"]:
+                baseline, candidate = runtimes["baseline"][mode], runtimes["candidate"][mode]
+                item["comparison"][mode] = {
+                    "metrics": {key: median_change(baseline["metrics"][key]["median"], candidate["metrics"][key]["median"]) for key in candidate["metrics"]},
+                    "phases": {phase: {key: median_change(baseline["phases"][phase][key]["median"], values[key]["median"]) for key in values} for phase, values in candidate["phases"].items()},
                 }
+            item["timingPairs"] = []
+            for repeat in sorted({run["repeat"] for run in matching}):
+                paired = [run for run in matching if run["repeat"] == repeat and run["mode"] == "timing"]
+                medians = {run["runtime"]: statistics.median(sample["frameNs"] for sample in run["observation"]["samples"]) for run in paired}
+                item["timingPairs"].append({"repeat": repeat, "order": [run["runtime"] for run in paired], **median_change(medians["baseline"], medians["candidate"])})
         results.append(item)
     return results
 
@@ -146,6 +197,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Measure forced frames of the shared Rust dashboard without a GPU, network, startup, or a React comparison.")
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--allocation-binary", type=Path)
+    parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--baseline-allocation-binary", type=Path)
+    parser.add_argument("--baseline-ref")
+    parser.add_argument("--candidate-ref")
+    parser.add_argument("--candidate-dir", type=Path, default=ROOT)
+    parser.add_argument("--baseline-dir", type=Path)
     parser.add_argument("--graph-sizes", default="1000,10000")
     parser.add_argument("--activity-size", type=int, default=1000)
     parser.add_argument("--repeats", type=int, default=2)
@@ -166,40 +223,57 @@ def main(argv=None):
     binaries = {"timing": args.binary.resolve(strict=True)}
     if args.allocation_binary:
         binaries["allocations"] = args.allocation_binary.resolve(strict=True)
+    runtimes = {"candidate": binaries}
+    if args.baseline:
+        if not args.baseline_ref or not args.candidate_ref or bool(args.baseline_allocation_binary) != bool(args.allocation_binary):
+            parser.error("Paired comparisons require explicit source labels and matching timing/allocation modes for both implementations")
+        runtimes["baseline"] = {"timing": args.baseline.resolve(strict=True)}
+        if args.baseline_allocation_binary:
+            runtimes["baseline"]["allocations"] = args.baseline_allocation_binary.resolve(strict=True)
+    elif args.baseline_allocation_binary or args.baseline_ref or args.baseline_dir:
+        parser.error("Baseline allocation/source options require --baseline")
     configurations = [(case, size) for size in sizes for case in ("graph_steady", "graph_filters")]
     configurations.extend((case, args.activity_size) for case in ("activity_steady", "activity_filters"))
-    source_files = [ROOT / "Cargo.toml", ROOT / "Cargo.lock", ROOT / "rust-toolchain.toml", Path(__file__).resolve()]
-    source_files.extend(path for path in (ROOT / "crates/stgraph-ui").rglob("*") if path.is_file())
     report = {
         "formatVersion": 1, "passed": False, "complete": False,
         "scope": "Native CPU microbenchmark of the real shared Rust dashboard UI and tessellation at 1440x900. Forced warm frames, no GPU/browser compositor/network/startup. No React comparison or end-to-end FPS claim.",
-        "method": "Independent processes repeat each deterministic fixture; all model/geometry digests and painted semantic counts must agree. Timing and allocation builds are distinct. Allocation figures are Rust allocation/reallocation requests and cumulative requested bytes; they are not RSS or live/peak memory. Setup, output hashing/destruction and semantic inspection are excluded. p95 requires at least 20 observed frames in its aggregation.",
+        "method": "Independent processes repeat each deterministic fixture. Full model/geometry and painted semantic counts must agree within each implementation. Optional baseline/candidate runs alternate AB/BA by repetition and require matching model/fixture/semantic counts and conservative visible-triangle digests; offscreen full-mesh differences are retained. Timing and allocation builds are distinct. Allocation figures are Rust allocation/reallocation requests and cumulative requested bytes; they are not RSS or live/peak memory. Setup, output hashing/destruction and semantic inspection are excluded. p95 requires at least 20 observed frames in its aggregation.",
         "platform": {"system": platform.system(), "release": platform.release(), "machine": platform.machine(), "python": platform.python_version()},
         "artifacts": {mode: artifact(path) for mode, path in binaries.items()},
-        "sourceInputs": {path.relative_to(ROOT).as_posix(): sha256(path) for path in sorted(source_files)},
+        "baselineArtifacts": {mode: artifact(path) for mode, path in runtimes.get("baseline", {}).items()},
+        "sourceLabels": {"baseline": args.baseline_ref, "candidate": args.candidate_ref},
+        "sourceInputs": source_manifest(args.candidate_dir.resolve()),
+        "baselineSourceInputs": source_manifest(args.baseline_dir.resolve()) if args.baseline_dir else None,
+        "sourceScope": "Native benchmark example, native library source modules and Cargo/toolchain inputs. Uncompiled desktop main and Wasm entry point are excluded; executable provenance must link these snapshots to its build.",
+        "runner": artifact(Path(__file__).resolve()),
         "settings": {"repeats": args.repeats, "samples": args.samples, "allocationSamples": args.allocation_samples, "warmup": args.warmup},
         "runs": [],
     }
     write_report(args.evidence, report)
     try:
         for repeat in range(args.repeats):
+            runtime_order = ["baseline", "candidate"] if "baseline" in runtimes else ["candidate"]
+            if repeat % 2:
+                runtime_order.reverse()
             for case, size in configurations if repeat % 2 == 0 else reversed(configurations):
-                for mode, binary in binaries.items():
-                    count = args.samples if mode == "timing" else args.allocation_samples
-                    command = [str(binary), "--case", case, "--size", str(size), "--samples", str(count), "--warmup", str(args.warmup)]
-                    run = {"repeat": repeat + 1, "case": case, "size": size, "mode": mode, "command": command}
-                    report["runs"].append(run)
-                    print(f"{mode} {case} size={size} repeat={repeat + 1}/{args.repeats}", file=sys.stderr, flush=True)
-                    try:
-                        completed = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=args.timeout)
-                    except subprocess.TimeoutExpired as error:
-                        run.update(exitCode=None, stdout=decoded(error.stdout), stderr=decoded(error.stderr), error="timeout")
-                        raise
-                    run.update(exitCode=completed.returncode, stdout=completed.stdout, stderr=completed.stderr)
-                    if completed.returncode != 0:
-                        raise RuntimeError(f"Dashboard benchmark exited {completed.returncode}: {completed.stderr}")
-                    run["observation"] = validate_observation(json.loads(completed.stdout), case, size, mode, count, args.warmup)
-                    write_report(args.evidence, report)
+                for mode in binaries:
+                    for runtime in runtime_order:
+                        binary = runtimes[runtime][mode]
+                        count = args.samples if mode == "timing" else args.allocation_samples
+                        command = [str(binary), "--case", case, "--size", str(size), "--samples", str(count), "--warmup", str(args.warmup)]
+                        run = {"repeat": repeat + 1, "case": case, "size": size, "mode": mode, "runtime": runtime, "command": command}
+                        report["runs"].append(run)
+                        print(f"{runtime} {mode} {case} size={size} repeat={repeat + 1}/{args.repeats}", file=sys.stderr, flush=True)
+                        try:
+                            completed = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=args.timeout)
+                        except subprocess.TimeoutExpired as error:
+                            run.update(exitCode=None, stdout=decoded(error.stdout), stderr=decoded(error.stderr), error="timeout")
+                            raise
+                        run.update(exitCode=completed.returncode, stdout=completed.stdout, stderr=completed.stderr)
+                        if completed.returncode != 0:
+                            raise RuntimeError(f"Dashboard benchmark exited {completed.returncode}: {completed.stderr}")
+                        run["observation"] = validate_observation(json.loads(completed.stdout), case, size, mode, count, args.warmup)
+                        write_report(args.evidence, report)
         report["complete"] = True
         report["results"] = summarize_runs(report["runs"], configurations)
         report["passed"] = True

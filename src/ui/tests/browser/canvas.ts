@@ -4,6 +4,7 @@ import type { TelemetryEvent } from "./fixtures.js";
 export interface Control {
 	label: string;
 	rect: [number, number, number, number];
+	hit_rect: [number, number, number, number];
 	enabled: boolean;
 	focused: boolean;
 }
@@ -89,11 +90,12 @@ export async function control(
 				(typeof label === "string"
 					? item.label === label
 					: label.test(item.label)) &&
-				item.rect[2] > 0 &&
-				item.rect[3] > 0 &&
-				item.rect[0] >= 0 &&
-				item.rect[1] >= 0 &&
-				(!size || (item.rect[0] < size.width && item.rect[1] < size.height)),
+				item.hit_rect[2] > 0 &&
+				item.hit_rect[3] > 0 &&
+				item.hit_rect[0] >= 0 &&
+				item.hit_rect[1] >= 0 &&
+				(!size ||
+					(item.hit_rect[0] < size.width && item.hit_rect[1] < size.height)),
 		)
 		.at(-1);
 	if (!found)
@@ -101,6 +103,42 @@ export async function control(
 			`Visible canvas control not found: ${label}. Available: ${state.controls.map((item) => item.label).join(", ")}`,
 		);
 	return found;
+}
+
+export async function reveal(page: Page, label: string | RegExp) {
+	const size = page.viewportSize();
+	if (!size) throw new Error("A viewport is required to scroll the canvas");
+	await expect
+		.poll(async () => {
+			try {
+				await control(page, label);
+				return true;
+			} catch {
+				const state = await snapshot(page);
+				const item = state.controls
+					.filter((item) =>
+						typeof label === "string"
+							? item.label === label
+							: label.test(item.label),
+					)
+					.at(-1);
+				if (!item) return false;
+				const scale = await page.evaluate(() => window.devicePixelRatio || 1);
+				const factor = state.pixelsPerPoint / scale;
+				const centerX = (item.rect[0] + item.rect[2] / 2) * factor;
+				const centerY = (item.rect[1] + item.rect[3] / 2) * factor;
+				await page.mouse.move(
+					Math.max(24, Math.min(size.width - 24, centerX)),
+					size.height / 2,
+				);
+				await page.mouse.wheel(
+					0,
+					Math.sign(centerY - size.height / 2) * size.height * 0.4,
+				);
+				return false;
+			}
+		})
+		.toBe(true);
 }
 
 export async function click(page: Page, label: string | RegExp) {
@@ -118,8 +156,8 @@ export async function click(page: Page, label: string | RegExp) {
 	const state = await snapshot(page);
 	const factor = state.pixelsPerPoint / scale;
 	await page.mouse.click(
-		(item.rect[0] + item.rect[2] / 2) * factor,
-		(item.rect[1] + item.rect[3] / 2) * factor,
+		(item.hit_rect[0] + item.hit_rect[2] / 2) * factor,
+		(item.hit_rect[1] + item.hit_rect[3] / 2) * factor,
 	);
 }
 

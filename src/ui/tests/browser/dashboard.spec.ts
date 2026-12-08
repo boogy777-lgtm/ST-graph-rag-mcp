@@ -4,6 +4,7 @@ import {
 	control,
 	fill,
 	openDashboard,
+	reveal,
 	snapshot,
 	text,
 } from "./canvas.js";
@@ -12,20 +13,26 @@ import { mockDashboard } from "./fixtures.js";
 test("shared Rust navigation, persisted theme and server diagnostics", async ({
 	page,
 }) => {
-	await mockDashboard(page);
+	const fixture = await mockDashboard(page);
 	await openDashboard(page, "/#settings");
 	await text(page, "Connection");
 	await expect
 		.poll(async () => (await snapshot(page)).model.telemetry.events.length)
 		.toBe(16);
+	await reveal(page, "Reconnect telemetry");
+	const connections = fixture.state.connections;
 	await click(page, "Reconnect telemetry");
+	await expect.poll(() => fixture.state.connections).toBe(connections + 1);
 	await expect
 		.poll(async () => (await snapshot(page)).model.telemetry.connection.status)
 		.toBe("open");
 	await expect
 		.poll(async () => (await snapshot(page)).model.telemetry.events.length)
 		.toBe(16);
+	await reveal(page, "Check server");
+	const probes = fixture.state.probes;
 	await click(page, "Check server");
+	await expect.poll(() => fixture.state.probes).toBe(probes + 1);
 	await expect
 		.poll(async () => (await snapshot(page)).model.probe.data?.ok)
 		.toBe(true);
@@ -63,7 +70,7 @@ test("graph search, type filtering and inspector preserve selection on refresh",
 		.poll(async () => (await snapshot(page)).graph.query)
 		.toBe("Conveyor");
 	await click(page, "Entity type");
-	await click(page, /^PROGRAM/);
+	await click(page, /^Program \(/);
 	await text(page, "No matching entities");
 	await click(page, "Clear filters");
 	await expect.poll(async () => (await snapshot(page)).visibleNodes).toBe(12);
@@ -181,6 +188,17 @@ for (const { width, theme } of [
 			).toBeLessThanOrEqual(960);
 			if (hash === "graph" && width < 880)
 				expect((await snapshot(page)).graph.display).toBe("List");
+			if (hash === "analytics") {
+				for (const statistic of [
+					"Indexed entities",
+					"Relationships",
+					"Indexed files",
+				]) {
+					const card = await control(page, statistic);
+					expect(card.rect[2]).toBeGreaterThanOrEqual(180);
+					expect(card.rect[0] + card.rect[2]).toBeLessThanOrEqual(width - 12);
+				}
+			}
 			const shot = testInfo.outputPath(`${hash}-${width}-${theme}.png`);
 			await page.screenshot({ path: shot });
 			await testInfo.attach(`${label} ${width}px ${theme}`, {

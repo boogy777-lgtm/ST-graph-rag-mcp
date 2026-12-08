@@ -5,7 +5,7 @@
 Connect OpenCode or another MCP client to your PLC project. Index `.st` and `.pou` files through the Rust-based Trust LSP, explore semantic relationships in SQLite, and inspect what the AI is doing in the embedded web dashboard.
 
 [![CI](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml)
-![Rust](https://img.shields.io/badge/Rust-native%20backend-dea584)
+![Rust](https://img.shields.io/badge/Rust-backend%20%2B%20desktop%20%2B%20WASM-dea584)
 ![MCP](https://img.shields.io/badge/Protocol-MCP-blue)
 ![IEC](https://img.shields.io/badge/IEC%2061131--3-ST-337759)
 [![MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
@@ -14,7 +14,7 @@ Connect OpenCode or another MCP client to your PLC project. Index `.st` and `.po
 
 ![Workspace overview in the ST Graph dashboard: indexed entities, workspace actions, indexing progress and graph connectivity](docs/images/dashboard/workspace-1440-dark.png)
 
-*Actual dashboard screenshot from the Chromium regression suite, using a synthetic PLC workspace.*
+*Historical React dashboard screenshot from the Chromium regression suite, using a synthetic PLC workspace. The current shared Rust dashboard is described in the [UI migration report](docs/UI-RUST-MIGRATION.md); its rendered screenshots are retained with each CI run.*
 
 ## What it does
 
@@ -25,6 +25,8 @@ Connect OpenCode or another MCP client to your PLC project. Index `.st` and `.po
 - **Native Windows/Linux packages:** the web UI is embedded in the MCP executable; no separate web server or frontend installation is required.
 
 ## Web dashboard
+
+The gallery below preserves the former React interface. The shared Rust interface implements the same four functional areas with an egui canvas, as described in the [dashboard guide](src/ui/README.md).
 
 | Activity — MCP calls and events | Code graph — POU relationships |
 | --- | --- |
@@ -42,7 +44,7 @@ Both light and dark themes are available. On narrow screens the graph defaults t
 
 ### 1. Get a verified native package
 
-Open [Native product CI](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml), select a successful run for the revision you need, and download the Windows or Linux artifact. Use the `st-graph-rag-mcp-<version>-linux-x64.zip` or `st-graph-rag-mcp-<version>-win-x64.zip` inside it. The package contains the native application, the exact pinned Trust LSP, `BUILD.json`, licenses and the cutover guide. Verification reports are retained as separate CI evidence artifacts.
+Open [Native product CI](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml), select a successful run for the revision you need, and download the Windows or Linux artifact. Use the `st-graph-rag-mcp-<version>-linux-x64.zip` or `st-graph-rag-mcp-<version>-win-x64.zip` inside it. The package contains the MCP server with its embedded browser UI, the native `stgraph-dashboard` client, the exact pinned Trust LSP, `BUILD.json`, licenses and the cutover guide. Verification reports are retained as separate CI evidence artifacts.
 
 Extract the package into one directory, for example `D:\ST-graph-rag-mcp\bin`. Keep `st-graph-rag-mcp.exe` and `trust-lsp.exe` together on Windows; Linux uses the same names without `.exe`. The application discovers its sibling Trust executable automatically. Running the package requires no Bun, Node, Python or source checkout.
 
@@ -148,6 +150,8 @@ The exporter generates:
 | Document | Scope |
 | --- | --- |
 | [Dashboard guide & screenshots](src/ui/README.md) | Usage, screenshots, development and UI tests |
+| [Shared Rust dashboard](docs/UI-RUST-MIGRATION.md) | Native/WASM architecture, feature mapping, resource limits and canvas behavior |
+| [Dashboard frame performance](docs/PERFORMANCE-DASHBOARD.md) | Shared egui layout/tessellation, allocation measurements and reproducible evidence |
 | [Dashboard UI/UX audit](docs/DASHBOARD-UX-AUDIT.md) | Findings, design decisions and verification |
 | [Architecture](docs/ARCHITECTURE.md) | Indexing, storage and MCP layers |
 | [Backend incremental audit](docs/BACKEND-INCREMENTAL-AUDIT.md) | Legacy cleanup, incremental persistence, correctness checks and scoped benchmarks |

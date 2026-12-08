@@ -4,6 +4,8 @@
 
 Продолжение с дополнительными snapshot, shutdown и cutover проверками: [implementation report](RUST-MIGRATION-IMPLEMENTATION.md).
 
+Переход dashboard с React на общий `egui/eframe` desktop/WASM клиент описан отдельно в [UI migration report](UI-RUST-MIGRATION.md) и контракте `D-DASHBOARD-CANVAS`. Исторические frontend-наблюдения этой матрицы относятся к зафиксированному baseline; проверка нового canvas выполняется его Rust и browser suites.
+
 Основные документы: [архитектура Rust](RUST-BACKEND-ARCHITECTURE.md) и [план миграции Rust](RUST-MIGRATION-PLAN.md). [Архитектура Go](GO-BACKEND-ARCHITECTURE.md) и [план Go](GO-MIGRATION-PLAN.md) остаются историей проработки. Они не задают альтернативную реализацию или fallback нового продукта.
 
 ## 1. Как читать и принимать матрицу

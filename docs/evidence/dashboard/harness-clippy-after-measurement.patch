@@ -1,0 +1,11 @@
+--- measured/perf_dashboard.rs
++++ current/perf_dashboard.rs
+@@ -256,7 +256,7 @@
+             hasher.update(index.to_le_bytes());
+         }
+         assert!(mesh.indices.len().is_multiple_of(3));
+-        for indices in mesh.indices.chunks_exact(3) {
++        for indices in mesh.indices.as_chunks::<3>().0 {
+             let vertices = [0, 1, 2].map(|index| mesh.vertices[indices[index] as usize]);
+             let minimum = egui::pos2(
+                 vertices

@@ -467,21 +467,23 @@ pub fn show_workspace(
         if !online {
             warning(ui, "Live updates are paused. Saved values may be out of date; workspace actions become available after reconnection.");
         }
-        ui.horizontal_wrapped(|ui| {
-            let stats = model.telemetry.sqlite.as_ref();
-            for (label, value, hint) in [
-                ("Indexed entities", stats.map(|stats| stats.pous), "Program units and data types"),
-                ("Relationships", stats.map(|stats| stats.relationships), "Calls, types and inheritance"),
-                ("Indexed files", stats.map(|stats| stats.files), "Source files in the saved graph"),
-            ] {
-                egui::Frame::group(ui.style()).show(ui, |ui| {
-                    ui.set_min_width(180.0_f32.min(ui.available_width()));
-                    ui.label(label);
-                    ui.label(RichText::new(value.map_or_else(|| "—".to_owned(), |value| value.to_string())).size(28.0).strong());
-                    ui.weak(hint);
-                });
+        let stats = model.telemetry.sqlite.as_ref();
+        let cards = [
+            ("Indexed entities", stats.map(|stats| stats.pous), "Program units and data types"),
+            ("Relationships", stats.map(|stats| stats.relationships), "Calls, types and inheritance"),
+            ("Indexed files", stats.map(|stats| stats.files), "Source files in the saved graph"),
+        ];
+        if ui.available_width() >= 680.0 {
+            ui.columns(3, |columns| {
+                for (column, (label, value, hint)) in columns.iter_mut().zip(cards) {
+                    statistic(column, label, value, hint);
+                }
+            });
+        } else {
+            for (label, value, hint) in cards {
+                statistic(ui, label, value, hint);
             }
-        });
+        }
         ui.weak(if model.telemetry.sqlite.is_some() { "Latest snapshot of the saved graph." } else { "Statistics appear when the server reports an indexed workspace." });
         ui.add_space(16.0);
         egui::Frame::group(ui.style()).show(ui, |ui| {
@@ -881,6 +883,22 @@ fn resource_status<T>(ui: &mut Ui, resource: &Resource<T>, online: bool, label: 
     if let Some(updated) = resource.updated_at {
         ui.weak(format!("Updated {}", format_timestamp(updated)));
     }
+}
+
+fn statistic(ui: &mut Ui, label: &str, value: Option<u64>, hint: &str) {
+    let response = egui::Frame::group(ui.style()).show(ui, |ui| {
+        ui.set_min_width(ui.available_width());
+        ui.vertical(|ui| {
+            ui.label(label);
+            ui.label(
+                RichText::new(value.map_or_else(|| "—".to_owned(), |value| value.to_string()))
+                    .size(28.0)
+                    .strong(),
+            );
+            ui.weak(hint);
+        });
+    });
+    inspect::record(ui.ctx(), label, &response.response);
 }
 
 fn enabled_button(ui: &mut Ui, enabled: bool, label: &str) -> egui::Response {

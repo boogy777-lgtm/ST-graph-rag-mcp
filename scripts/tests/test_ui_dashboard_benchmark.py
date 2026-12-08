@@ -23,7 +23,7 @@ def observation(case="graph_steady", size=8, mode="timing", count=20):
         selected = [phase == 0 or phase == 1 and index % 7 == 0 or phase == 3 and index < 1000 for index in range(size)]
         nodes = sum(selected) if graph else 0
         edges = sum(selected[source] and selected[source + distance] for source in range(size) for distance in (1, 17) if source + distance < size) if graph else 0
-        outputs[str(phase)] = {"meshes": 2, "vertices": 4, "indices": 6, "visibleNodes": nodes, "visibleEdges": edges, "outputSha256": str(phase + 1) * 64}
+        outputs[str(phase)] = {"meshes": 2, "vertices": 4, "indices": 6, "visibleNodes": nodes, "visibleEdges": edges, "visibleTriangles": 2, "visibleOutputSha256": str(phase + 1) * 64, "outputSha256": str(phase + 1) * 64}
         checks.append({"phase": phase, "visibleNodes": nodes, "visibleEdges": edges} if graph else {"phase": phase, "matchingEvents": [size, (size + 6) // 7, 0, (size + 2) // 3][phase], "retainedEvents": size})
     frames = []
     for index in range(count):
@@ -95,6 +95,14 @@ class DashboardBenchmarkTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outputs differ"):
             BENCH.equivalence([first, second])
 
+    def test_comparison_allows_only_offscreen_geometry_changes(self):
+        first, second = observation(), observation()
+        second["phaseOutputs"]["0"]["outputSha256"] = "b" * 64
+        BENCH.visible_equivalence([first, second])
+        second["phaseOutputs"]["0"]["visibleOutputSha256"] = "c" * 64
+        with self.assertRaisesRegex(ValueError, "visible dashboard geometry"):
+            BENCH.visible_equivalence([first, second])
+
     def execute(self, completed, extra=()):
         with tempfile.TemporaryDirectory() as temporary:
             evidence = Path(temporary) / "ui.json"
@@ -113,6 +121,23 @@ class DashboardBenchmarkTests(unittest.TestCase):
         self.assertEqual(filtered["metrics"]["frameNs"]["sampleCount"], 40)
         self.assertEqual(filtered["phases"]["0"]["frameNs"]["sampleCount"], 10)
         self.assertIsNone(filtered["phases"]["0"]["frameNs"]["p95"])
+
+    def test_paired_runner_keeps_ab_ba_order_and_separate_implementation_metrics(self):
+        cases = ["graph_steady", "graph_filters", "activity_steady", "activity_filters"]
+        completed = []
+        for repeat in range(2):
+            for case in cases if repeat == 0 else reversed(cases):
+                for runtime in ("baseline", "candidate") if repeat == 0 else ("candidate", "baseline"):
+                    current = observation(case)
+                    for frame in current["samples"]:
+                        frame["frameNs"] = 100 if runtime == "baseline" else 90
+                    completed.append(subprocess.CompletedProcess([], 0, json.dumps(current), ""))
+        code, report = self.execute(completed, ["--repeats", "2", "--baseline", str(PATH), "--baseline-ref", "old", "--candidate-ref", "new"])
+        self.assertEqual(code, 0)
+        self.assertEqual(len(report["runs"]), 16)
+        result = report["results"][0]
+        self.assertEqual([pair["order"] for pair in result["timingPairs"]], [["baseline", "candidate"], ["candidate", "baseline"]])
+        self.assertAlmostEqual(result["comparison"]["timing"]["metrics"]["frameNs"]["changePercent"], -10)
 
     def test_failure_retains_completed_frames_and_raw_stderr(self):
         good = subprocess.CompletedProcess([], 0, json.dumps(observation()), "")

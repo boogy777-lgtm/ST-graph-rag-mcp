@@ -62,7 +62,7 @@ Set `STGRAPH_TEST_BINARY` and `STGRAPH_REAL_TRUST_LSP` to test the actual embedd
 
 Browser tests operate the rendered canvas using pointer and keyboard events. The read-only `window.stgraph.inspect()` interface enables observation of actual egui widget rectangles, focus, painted text and application state. It has no action or state-injection methods. Inspection is disabled during ordinary use and enabled by the first inspection call or `?inspect=1`. Tests cover routing, theme persistence, graph interaction, pause/export, failure states, rebuild confirmation, progress locking, responsive rendering and the real Rust backend. The headless Rust tests additionally drive actual egui input through the same view functions.
 
-The shared-frame benchmark is documented in [UI Rust migration](../../docs/UI-RUST-MIGRATION.md). It measures UI construction, CPU tessellation and allocation work, excluding GPU presentation, network, startup and browser memory. Backend performance checks remain independent.
+The [shared-frame benchmark](../../docs/PERFORMANCE-DASHBOARD.md) records UI construction, CPU tessellation and allocation work, excluding GPU presentation, network, startup and browser memory. The [UI migration report](../../docs/UI-RUST-MIGRATION.md) describes the functional contracts. Backend performance checks remain independent.
 
 ## Browser and accessibility boundaries
 
@@ -82,4 +82,6 @@ Browser JSON export uses a download; desktop export uses a native save dialog. B
 | `platform.rs`, `web.rs`, `main.rs` | Platform I/O and native/WASM entrypoints. |
 | `inspect.rs` | Opt-in read-only observation of real rendered widgets and text. |
 
-The old React screenshots in `docs/images/dashboard/` describe the historical interface. New validation captures are produced by the Rust UI browser suite and identified by the corresponding CI run.
+## Screenshots
+
+The old React screenshots in `docs/images/dashboard/` describe the historical interface. New validation captures are produced by the Rust UI browser suite and identified by the corresponding [CI run](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml). The `dashboard-wasm-browser` artifact contains all four screens in dark/light themes and at 320, 768 and 1440 pixel widths, together with failure traces when a check fails.

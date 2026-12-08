@@ -231,9 +231,12 @@ export async function mockDashboard(
 				],
 		indexRequests: [] as string[],
 		exports: 0,
+		connections: 0,
+		probes: 0,
 	};
 	const sockets = new Set<WebSocketRoute>();
 	await page.routeWebSocket("**/ws", (socket) => {
+		state.connections++;
 		sockets.add(socket);
 		socket.send(JSON.stringify({ type: "events", events: state.events }));
 		socket.onMessage((message) => {
@@ -242,9 +245,10 @@ export async function mockDashboard(
 		});
 		socket.onClose(() => sockets.delete(socket));
 	});
-	await page.route("**/healthz", (route) =>
-		route.fulfill({ json: { ok: true, clients: 1 } }),
-	);
+	await page.route("**/healthz", (route) => {
+		state.probes++;
+		return route.fulfill({ json: { ok: true, clients: 1 } });
+	});
 	await page.route("**/api/**", async (route) => {
 		const path = new URL(route.request().url()).pathname;
 		if (path === "/api/graph/snapshot")
