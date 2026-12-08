@@ -1,6 +1,9 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use stgraph_core::resolution::{
+    DefinitionCandidate, DefinitionKind, qualified_definition_name, reference_leaf_name,
+};
 
 use super::read::{REF_COLUMNS, collect, count, reference_row};
 use super::{
@@ -204,7 +207,7 @@ fn identities(
         &format!("SELECT id,name FROM {table} WHERE file_path=?1"),
         [path],
         control,
-        |row| Ok((row.get(0)?, row.get::<_, String>(1)?.to_lowercase())),
+        |row| Ok((row.get(0)?, row.get::<_, String>(1)?.to_ascii_lowercase())),
     )?
     .into_iter()
     .collect())
@@ -213,20 +216,35 @@ fn identities(
 fn changed_names<'a>(
     old: &BTreeMap<String, String>,
     next: impl Iterator<Item = (&'a str, &'a str)>,
+    file_path: &str,
+    kind: DefinitionKind,
     changed: &mut BTreeSet<String>,
 ) {
     let mut previous = old.clone();
     for (id, name) in next {
-        let name = name.to_lowercase();
+        let name = name.to_ascii_lowercase();
         let old_name = previous.remove(id);
         if old_name.as_ref() != Some(&name) {
-            changed.insert(name);
+            add_lookup_names(changed, id, &name, file_path, kind);
             if let Some(old_name) = old_name {
-                changed.insert(old_name);
+                add_lookup_names(changed, id, &old_name, file_path, kind);
             }
         }
     }
-    changed.extend(previous.into_values());
+    for (id, name) in previous {
+        add_lookup_names(changed, &id, &name, file_path, kind);
+    }
+}
+
+fn add_lookup_names(
+    names: &mut BTreeSet<String>,
+    id: &str,
+    name: &str,
+    file_path: &str,
+    kind: DefinitionKind,
+) {
+    names.insert(name.to_ascii_lowercase());
+    names.insert(qualified_definition_name(id, name, file_path, kind).to_ascii_lowercase());
 }
 
 fn exists(connection: &Connection, table: &str, id: &str) -> StoreResult<bool> {
@@ -265,6 +283,8 @@ pub(super) fn publish_file(
                 .pous
                 .iter()
                 .map(|row| (row.id.as_str(), row.name.as_str())),
+            path,
+            DefinitionKind::Pou,
             &mut changed,
         );
         changed_names(
@@ -273,6 +293,8 @@ pub(super) fn publish_file(
                 .types
                 .iter()
                 .map(|row| (row.id.as_str(), row.name.as_str())),
+            path,
+            DefinitionKind::Type,
             &mut changed,
         );
         clear_file_dependents(transaction, path, control)?;
@@ -463,11 +485,15 @@ pub(super) fn remove_files(
             }
             let old_pous = identities(transaction, "st_pous", path, control)?;
             let old_types = identities(transaction, "st_types", path, control)?;
-            let changed = old_pous
-                .values()
-                .chain(old_types.values())
-                .cloned()
-                .collect();
+            let mut changed = BTreeSet::new();
+            for (definitions, kind) in [
+                (&old_pous, DefinitionKind::Pou),
+                (&old_types, DefinitionKind::Type),
+            ] {
+                for (id, name) in definitions {
+                    add_lookup_names(&mut changed, id, name, path, kind);
+                }
+            }
             let deleted_key = reference_file_key(path);
             transaction.execute(
                 "UPDATE st_files SET index_version=0 WHERE path IN (SELECT file_path FROM st_symbolic_references WHERE target_file=?1 AND file_path<>?2)",
@@ -536,7 +562,7 @@ fn resolve_references(
             affected.insert(reference.id.clone(), reference);
         }
     }
-    let mut candidates = BTreeMap::<String, Vec<(String, String, bool)>>::new();
+    let mut candidates = BTreeMap::<String, Vec<DefinitionCandidate>>::new();
     for reference in affected.values() {
         control.check()?;
         if !entity_exists(connection, &reference.from_id)? {
@@ -547,39 +573,56 @@ fn resolve_references(
             )?;
             continue;
         }
-        let key = reference.target_name.to_lowercase();
+        let leaf_name = reference_leaf_name(&reference.target_name);
+        let key = reference.target_name.to_ascii_lowercase();
         if !candidates.contains_key(&key) {
             let definitions = collect(
                 connection,
-                "SELECT id,file_path,1 FROM st_pous WHERE name=?1 COLLATE NOCASE UNION ALL SELECT id,file_path,0 FROM st_types WHERE name=?1 COLLATE NOCASE",
-                [&reference.target_name],
+                "SELECT id,name,file_path,1 FROM st_pous WHERE name COLLATE NOCASE IN (?1,?2) UNION ALL SELECT id,name,file_path,0 FROM st_types WHERE name COLLATE NOCASE IN (?1,?2)",
+                [leaf_name, reference.target_name.as_str()],
                 control,
-                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                |row| {
+                    Ok(DefinitionCandidate {
+                        id: row.get::<_, String>(0)?.into(),
+                        name: row.get(1)?,
+                        file_path: row.get(2)?,
+                        kind: if row.get::<_, bool>(3)? {
+                            DefinitionKind::Pou
+                        } else {
+                            DefinitionKind::Type
+                        },
+                    })
+                },
             )?;
             candidates.insert(key.clone(), definitions);
         }
         let definitions = &candidates[&key];
         let mut eligible: Vec<_> = definitions
             .iter()
-            .filter(|(_, _, pou)| match reference.target_kind.as_str() {
-                "pou" => *pou,
-                "type" => !*pou,
+            .filter(|candidate| candidate.matches_name(&reference.target_name))
+            .filter(|candidate| match reference.target_kind.as_str() {
+                "pou" => candidate.kind == DefinitionKind::Pou,
+                "type" => candidate.kind == DefinitionKind::Type,
                 _ => true,
             })
             .collect();
         if let Some(target_file) = &reference.target_file {
-            eligible.retain(|(_, file, _)| reference_file_key(file) == *target_file);
+            eligible.retain(|candidate| reference_file_key(&candidate.file_path) == *target_file);
         } else {
             let source_key = reference_file_key(&reference.file_path);
             if eligible
                 .iter()
-                .any(|(_, file, _)| reference_file_key(file) == source_key)
+                .any(|candidate| reference_file_key(&candidate.file_path) == source_key)
             {
-                eligible.retain(|(_, file, _)| reference_file_key(file) == source_key);
+                eligible.retain(|candidate| reference_file_key(&candidate.file_path) == source_key);
             }
         }
-        if reference.target_kind == "any" && eligible.iter().any(|(_, _, pou)| *pou) {
-            eligible.retain(|(_, _, pou)| *pou);
+        if reference.target_kind == "any"
+            && eligible
+                .iter()
+                .any(|candidate| candidate.kind == DefinitionKind::Pou)
+        {
+            eligible.retain(|candidate| candidate.kind == DefinitionKind::Pou);
         }
         if eligible.len() != 1 {
             connection.execute("DELETE FROM st_relationships WHERE id=?1", [&reference.id])?;
@@ -588,7 +631,7 @@ fn resolve_references(
         let relationship = RelationshipRow {
             id: reference.id.clone(),
             from_id: reference.from_id.clone(),
-            to_id: eligible[0].0.clone(),
+            to_id: eligible[0].id.0.clone(),
             relationship_type: reference.relationship_type.clone(),
             file_path: reference.file_path.clone(),
             line: reference.line,

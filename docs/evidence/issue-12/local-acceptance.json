@@ -1,0 +1,80 @@
+{
+  "formatVersion": 1,
+  "issue": 12,
+  "scope": "Six reporter-provided ST files plus the separate minimal reproduction, combined in an isolated Linux workspace. Not the full 102-file private workspace.",
+  "sourcePolicy": "Source contents and raw diagnostic messages excluded from this public report.",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "profile": "dev (unoptimized + debuginfo)",
+  "trust": {
+    "revision": "6666e94ca8231ba45d951137b086dabe9f1ab66b",
+    "sha256": "d543208f4c2a47539e76cdca5ebf7869a5211332d9811daa2ffd72fe12960509"
+  },
+  "baselineBinarySha256": "6e231fcc212116c809843f4d0b555d9816e9df35771339be5da158eb6c9a34d0",
+  "candidateBinarySha256": "644dbc2eff146c86ca7afba99311d1c042ca448b1ca4ba7578b8396dbc9c5f59",
+  "baseline": {
+    "indexedFiles": 0,
+    "failedFiles": 7,
+    "failureClasses": [
+      "duplicate entity ID",
+      "duplicate variable ID",
+      "LSP diagnostic timeout"
+    ]
+  },
+  "candidate": {
+    "firstPass": {
+      "totalFiles": 7,
+      "indexedFiles": 7,
+      "skippedFiles": 0,
+      "totalEntities": 173,
+      "totalEdges": 59,
+      "totalTimeMs": 5591,
+      "errors": 0,
+      "removedFiles": [],
+      "aborted": false
+    },
+    "secondPass": {
+      "totalFiles": 7,
+      "indexedFiles": 0,
+      "skippedFiles": 7,
+      "totalEntities": 0,
+      "totalEdges": 0,
+      "totalTimeMs": 5,
+      "errors": 0,
+      "removedFiles": [],
+      "aborted": false
+    },
+    "storedRows": {
+      "st_files": 7,
+      "st_pous": 60,
+      "st_variables": 41,
+      "st_types": 72,
+      "st_relationships": 59,
+      "st_diagnostics": 9607
+    },
+    "danglingEdges": 0,
+    "fileExtractionVersions": [
+      2
+    ],
+    "shutdown": {
+      "exitCode": 0,
+      "forcedKill": false,
+      "readerThreadsStopped": true,
+      "readerError": null,
+      "unexpectedMessages": []
+    }
+  },
+  "verification": {
+    "workspaceTests": {
+      "passed": 218,
+      "failed": 0,
+      "realTrustTestsExcluded": 5
+    },
+    "realTrustTests": {
+      "passed": 5,
+      "failed": 0
+    },
+    "formatting": "passed",
+    "clippyAllTargetsWarningsDenied": "passed"
+  },
+  "timingScope": "Single functional observation; not a benchmark or baseline/candidate speed comparison."
+}

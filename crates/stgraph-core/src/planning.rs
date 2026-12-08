@@ -4,7 +4,7 @@ use crate::facts::EntityId;
 use crate::resolution::DefinitionCandidate;
 use crate::source::SourceRevision;
 
-pub const INDEX_FORMAT_VERSION: u32 = 1;
+pub const INDEX_FORMAT_VERSION: u32 = 2;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum IndexPolicy {
@@ -64,8 +64,9 @@ pub fn definition_delta(
     let affected_names = previous
         .iter()
         .chain(next)
-        .filter(|value| seen_names.insert(value.name.to_ascii_lowercase()))
-        .map(|value| value.name.clone())
+        .flat_map(|value| [value.name.as_str(), value.qualified_name()])
+        .filter(|name| seen_names.insert(name.to_ascii_lowercase()))
+        .map(str::to_owned)
         .collect();
     DefinitionDelta {
         removed,

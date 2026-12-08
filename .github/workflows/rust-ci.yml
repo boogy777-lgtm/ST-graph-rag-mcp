@@ -109,7 +109,7 @@ jobs:
         run: python scripts/build-rust.py --release --skip-ui --target ${{ matrix.target }} --require-clean --evidence artifacts/build-artifacts.json
 
       - name: Run real Trust indexing and incremental equivalence tests
-        run: cargo test -p stgraph-app --locked --target ${{ matrix.target }} --test indexing_real_trust -- --ignored --nocapture 2>&1 | tee artifacts/real-trust-tests.txt
+        run: cargo test -p stgraph-app --locked --target ${{ matrix.target }} --test indexing_real_trust --test indexing_scoped_identity -- --ignored --nocapture 2>&1 | tee artifacts/real-trust-tests.txt
 
       - name: Checkout immutable Bun comparison source separately
         uses: actions/checkout@v4

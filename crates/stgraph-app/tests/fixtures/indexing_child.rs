@@ -178,6 +178,13 @@ fn main() {
             "\"textDocument/diagnostic\"" => {
                 assert!(pull && !uri.is_empty());
                 assert_eq!(field(&message, "uri"), uri);
+                if text.contains("HANG_PULL_DIAGNOSTICS") {
+                    hanging = Some(field(&message, "id").to_owned());
+                    continue;
+                }
+                if text.contains("SLOW_PULL_DIAGNOSTICS") {
+                    std::thread::sleep(std::time::Duration::from_millis(250));
+                }
                 if text.contains("PULL_UNCHANGED") {
                     respond(
                         &mut output,

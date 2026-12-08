@@ -66,6 +66,8 @@ Merge this MCP entry into your existing `opencode.json`, adjusting the absolute 
 
 Open your Structured Text workspace in OpenCode, restart the client after configuration changes, and use the indexing MCP tool to populate the graph. Other MCP clients use their own stdio server configuration schema.
 
+After upgrading to extraction format 2, run a normal workspace `index`: existing format-1 files are reprocessed even when their source has not changed. No database reset is required. Nested enum/type/method IDs now include their owner; refresh graph results after indexing. See [issue #12 migration and regression coverage](docs/ISSUE-12-SCOPED-IDENTITY.md).
+
 ### 3. Open the dashboard
 
 With the MCP server running, open the URL announced as `Telemetry UI available at:`. The server binds to loopback and selects the first available port from **61131–61200** (normally [http://127.0.0.1:61131](http://127.0.0.1:61131)). The actual URL is also recorded in `.code-graph-rag/ui.url.txt` alongside `ui.port` in the server working directory unless the port-file location is overridden.

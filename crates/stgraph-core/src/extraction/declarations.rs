@@ -20,6 +20,20 @@ pub struct VariableGroup {
     pub variables: Vec<ParsedVariable>,
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(super) struct VariableScope {
+    pub name: String,
+    pub declaration_line: u32,
+    pub groups: Vec<VariableGroup>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(super) struct DefinitionEnd {
+    pub name: String,
+    pub declaration_line: u32,
+    pub end_line: u32,
+}
+
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct Inheritance {
     pub extends: Option<String>,
@@ -126,27 +140,38 @@ pub fn extract_variables_with_directions(content: &str) -> Vec<(String, Vec<Vari
 }
 
 pub(super) fn variables_from_masked(masked: &str) -> Vec<(String, Vec<VariableGroup>)> {
-    let lines: Vec<_> = masked.split('\n').collect();
+    let mut scopes = variable_scopes_from_masked(masked);
     let mut result = Vec::new();
     let mut positions = HashMap::new();
+    for scope in &mut scopes {
+        replace_ordered(
+            &mut result,
+            &mut positions,
+            &scope.name,
+            std::mem::take(&mut scope.groups),
+        );
+    }
+    result
+}
+
+pub(super) fn variable_scopes_from_masked(masked: &str) -> Vec<VariableScope> {
+    let lines: Vec<_> = masked.split('\n').collect();
+    let mut result = Vec::new();
     let mut current = None;
-    let mut groups = Vec::new();
     for (index, line) in lines.iter().enumerate() {
         let line = trim_js(line);
         if let Some((_, name, _)) = declaration_header(line, false) {
-            if let Some(previous) = current.take() {
-                replace_ordered(
-                    &mut result,
-                    &mut positions,
-                    previous,
-                    std::mem::take(&mut groups),
-                );
+            if let Some(previous) = current.replace(VariableScope {
+                name: name.to_owned(),
+                declaration_line: source_line(index),
+                groups: Vec::new(),
+            }) {
+                result.push(previous);
             }
-            current = Some(name);
             continue;
         }
         if let Some(direction) = variable_direction(line)
-            && current.is_some()
+            && let Some(scope) = current.as_mut()
         {
             let end = lines[index + 1..]
                 .iter()
@@ -163,7 +188,7 @@ pub(super) fn variables_from_masked(masked: &str) -> Vec<(String, Vec<VariableGr
                 }
             }
             if !variables.is_empty() {
-                groups.push(VariableGroup {
+                scope.groups.push(VariableGroup {
                     direction,
                     variables,
                 });
@@ -182,16 +207,11 @@ pub(super) fn variables_from_masked(masked: &str) -> Vec<(String, Vec<VariableGr
                 .is_some_and(|prefix| prefix.eq_ignore_ascii_case(ending))
         }) && let Some(previous) = current.take()
         {
-            replace_ordered(
-                &mut result,
-                &mut positions,
-                previous,
-                std::mem::take(&mut groups),
-            );
+            result.push(previous);
         }
     }
     if let Some(previous) = current {
-        replace_ordered(&mut result, &mut positions, previous, groups);
+        result.push(previous);
     }
     result
 }
@@ -260,7 +280,7 @@ fn parse_variable_line(line: &str) -> Vec<(String, String)> {
         return Vec::new();
     };
     let body = body.trim_start_matches(is_js_whitespace);
-    if body.is_empty() || body.contains(['\r', '\u{2028}', '\u{2029}']) {
+    if body.is_empty() || body.starts_with('=') || body.contains(['\r', '\u{2028}', '\u{2029}']) {
         return Vec::new();
     }
     let captured = if body.len() > 1 {
@@ -346,24 +366,37 @@ pub fn extract_pou_end_lines(content: &str) -> Vec<(String, u32)> {
 }
 
 pub(super) fn end_lines_from_masked(masked: &str) -> Vec<(String, u32)> {
+    let scopes = end_lines_by_declaration_from_masked(masked);
     let mut result = Vec::new();
     let mut positions = HashMap::new();
+    for scope in &scopes {
+        replace_ordered(&mut result, &mut positions, &scope.name, scope.end_line);
+    }
+    result
+}
+
+pub(super) fn end_lines_by_declaration_from_masked(masked: &str) -> Vec<DefinitionEnd> {
+    let mut result = Vec::new();
     let mut stack = Vec::new();
     for (index, line) in masked.split('\n').enumerate() {
         let line = trim_js(line);
         if let Some((kind, name, _)) = declaration_header(line, true) {
-            stack.push((kind, name));
+            stack.push((kind, name, source_line(index)));
         }
-        let Some((kind, _)) = stack.last() else {
+        let Some((kind, _, _)) = stack.last() else {
             continue;
         };
         if line
             .get(..4)
             .is_some_and(|prefix| prefix.eq_ignore_ascii_case("END_"))
             && starts_keyword(&line[4..], kind)
-            && let Some((_, name)) = stack.pop()
+            && let Some((_, name, declaration_line)) = stack.pop()
         {
-            replace_ordered(&mut result, &mut positions, name, source_line(index));
+            result.push(DefinitionEnd {
+                name: name.to_owned(),
+                declaration_line,
+                end_line: source_line(index),
+            });
         }
     }
     result
