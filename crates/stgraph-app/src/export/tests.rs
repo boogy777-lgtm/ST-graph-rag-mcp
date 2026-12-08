@@ -9,7 +9,7 @@ use crate::store::{
     DbOwner, FilePublication, FileRow, GraphSnapshot, PouRow, RelationshipRow, TypeRow, VariableRow,
 };
 
-use super::filesystem::{Checkpoint, PreparedPage, VaultSession};
+use super::filesystem::{Checkpoint, PreparedPage, VaultSession, write_stage};
 use super::model::{
     CACHE_FILE, ExpectedBefore, INDEX_KEY, JOURNAL_FILE, MANIFEST_FILE, Manifest, ManifestPage,
     PageKind, PagePlan, PublishIntent, SERVICE_DIR,
@@ -853,6 +853,42 @@ fn recovery_resumes_staged_bytes_at_every_publication_checkpoint() {
 }
 
 #[test]
+fn fresh_staging_refuses_existing_targets_and_preserves_private_permissions() {
+    let root = tempfile::tempdir().unwrap();
+    let stage = root.path().join("0.stage");
+    write_stage(&stage, b"complete staged bytes").unwrap();
+    assert_eq!(fs::read(&stage).unwrap(), b"complete staged bytes");
+    assert!(matches!(
+        write_stage(&stage, b"replacement"),
+        Err(ExportError::Io { source, .. })
+            if source.kind() == std::io::ErrorKind::AlreadyExists
+    ));
+    assert_eq!(fs::read(&stage).unwrap(), b"complete staged bytes");
+    let directory = root.path().join("directory.stage");
+    fs::create_dir(&directory).unwrap();
+    assert!(write_stage(&directory, b"replacement").is_err());
+    assert!(directory.is_dir());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+        assert_eq!(
+            fs::metadata(&stage).unwrap().permissions().mode() & 0o077,
+            0
+        );
+        let alias = root.path().join("alias.stage");
+        symlink(&stage, &alias).unwrap();
+        assert!(write_stage(&alias, b"replacement").is_err());
+        assert!(
+            fs::symlink_metadata(&alias)
+                .unwrap()
+                .file_type()
+                .is_symlink()
+        );
+        assert_eq!(fs::read(&stage).unwrap(), b"complete staged bytes");
+    }
+}
+
+#[test]
 fn interruption_before_intent_publishes_no_target_and_cannot_claim_ownership() {
     let root = tempfile::tempdir().unwrap();
     let vault = root.path().join("vault");
@@ -873,9 +909,37 @@ fn interruption_before_intent_publishes_no_target_and_cannot_claim_ownership() {
     assert!(!vault.join("pous/Main.md").exists());
     assert!(!vault.join(MANIFEST_FILE).exists());
     assert!(!vault.join(SERVICE_DIR).join(JOURNAL_FILE).exists());
-    let mut retry = VaultSession::open(vault).unwrap();
+    let abandoned_run = fs::read_dir(vault.join(SERVICE_DIR).join("staging"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    fs::write(abandoned_run.join("0.stage"), b"partial unpublished bytes").unwrap();
+    let mut retry = VaultSession::open(vault.clone()).unwrap();
     retry.recover(&token()).unwrap();
     assert_eq!(retry.manifest.revision, 0);
+    assert!(!vault.join("pous/Main.md").exists());
+    let page = prepared(
+        &retry,
+        "main",
+        "Main",
+        b"fresh complete bytes",
+        PageKind::Pou,
+    );
+    retry
+        .publish_batch(
+            vec![page],
+            ExportMode::Full,
+            &token(),
+            &mut ExportStats::default(),
+        )
+        .unwrap();
+    assert_eq!(
+        fs::read(vault.join("pous/Main.md")).unwrap(),
+        b"fresh complete bytes"
+    );
+    assert_eq!(retry.manifest.revision, 1);
 }
 
 #[test]

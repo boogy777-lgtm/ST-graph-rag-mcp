@@ -36,16 +36,21 @@
 | Manifest batch | Полный prospective manifest повторно клонируется, проверяется и сериализуется | Проверенные manifest и bytes передаются из validation в publication | Проверка intent, identity, size и next revision остаётся до target writes |
 | Повторный manifest read | Повторный JSON parse/validation при тех же bytes | Сначала SHA-256 фактически прочитанных bytes; равенство завершает повторную проверку | Другие bytes проходят полный semantic comparison; повреждение, удаление и чужое изменение конфликтуют |
 | Unix atomic write | Два file sync без записи содержимого между ними | File sync до persist и parent-directory sync после него | На всех `not(unix)` платформах второй file sync сохранён |
+| Новый private stage | Общий atomic replace через temporary file, rename и повторный Windows sync | Создание нового обычного файла с `create_new`, запись bytes и один file sync до публикации intent | Существующий stage не перезаписывается; intent появляется только после успешной записи всех stages; target atomic replace не меняется |
 
 Удаление второго Unix sync проверено по pinned tempfile 3.27.0: Unix persist выполняет rename/link/unlink без записи новых bytes; Windows persist меняет temporary attribute. Windows-вариант этой операции не ослаблен.
 
 Ранее существовавший пропуск одинаковых `ManifestPage` в `publish` сохранён и не приписывается этому изменению.
 
-## Парный локальный замер
+Дополнительное упрощение создания private stage выполнено после первого полного Windows CI. До durable intent такой файл ещё не является опубликованным состоянием: сбой оставляет orphan внутри private staging directory. После intent recovery получает уже записанные и синхронизированные bytes. Поэтому новому stage не нужна атомарная замена прежнего файла. Unix directory sync сохраняется; атомарная замена целевых страниц, journal, manifest и cache сохраняет прежний протокол, в том числе второй Windows sync.
+
+## Парный локальный замер первого прохода
 
 [Сырые данные](evidence/parallel-integration/native-incremental-linux.json) · [Происхождение бинарников и хеши исходников](evidence/parallel-integration/local-build-provenance.json).
 
-Два независимых native release executable: исходный общий `main` и рабочее дерево с этими изменениями. Candidate собран до commit; embedded revision указывает на baseline, а конкретное измеренное содержимое определяется SHA-256 executable и списком хешей исходников. CI отдельно собирает опубликованный commit. Исторические результаты Bun не переписаны.
+Два независимых native release executable: исходный общий `main` и рабочее дерево первого прохода, опубликованное затем как `56176ecd3f0468dc20a75857465e94aa5527a7b5` (tree `2a4ecca1124173f88dc6de5510ccdcab2b82c118`). Candidate собран до commit; embedded revision указывает на baseline, а конкретное измеренное содержимое определяется SHA-256 executable и списком хешей исходников. Эти замеры предшествуют дополнительной оптимизации private stages и не переименовываются в результаты последующего кода. CI отдельно собирает опубликованный commit. Исторические результаты Bun не переписаны.
+
+Все локальные временные рабочие каталоги этой серии находятся на `tmpfs`. Эти числа не измеряют latency durable публикации на дисковой файловой системе. Ниже отдельно приведён первый CI на Linux/ext4 и Windows; итоговые CI-результаты последующей версии и готовые архивы доступны в [PR №9](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/pull/9).
 
 На каждом размере выполнены три пары AB/BA/AB. Тёплые серии содержат 21 sample на executable, холодный index, first export, edit export и analyzer change — по три. p95 при n<20 не вычисляется. Каждый executable создаёт настоящую SQLite schema, затем при остановленном сервере harness заполняет детерминированные facts, источники и hashes. Это измерение повторной работы native backend на синтетической базе; запуск LSP и стоимость extraction в эти числа не входят.
 
@@ -80,7 +85,26 @@ Export сверяет реальные Markdown bytes, manifest hashes и точ
 
 Эти две серии следует читать совместно; они показывают вариативность небольших операций на данном host, а не разрешают выбирать лучший sample или переносить проценты на Windows.
 
-## Проверки корректности
+## Первый CI на Linux и Windows
+
+[CI №71](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/runs/47950619631) полностью прошёл на обеих платформах. Он проверяет первый проход `56176ec`, до упрощения создания private stages. Checkout CI — synthetic merge `82c8a93dd88d06e4e7ee1cd7084e6fd882f9e707`; его tree совпадает с опубликованным `56176ec`. В каждой платформе завершены 24 native/native cases и 12 парных сравнений. Linux использует ext4; Windows report фиксирует пути, но не определяет тип файловой системы.
+
+| Операция, 1000 файлов / POU | Linux baseline → candidate, ms | Изменение | Windows baseline → candidate, ms | Изменение |
+|---|---:|---:|---:|---:|
+| Тёплый no-op index | 53.164 → 29.442 | −44.62% | 96.133 → 64.317 | −33.10% |
+| Холодный no-op index | 50.406 → 32.764 | −35.00% | 98.734 → 69.963 | −29.14% |
+| Смена анализатора | 46.487 → 5.032 | −89.18% | 313.253 → 28.900 | −90.77% |
+| Первый полный export | 530.747 → 515.049 | −2.96% | 18794.919 → 17933.993 | −4.58% |
+| Повторный incremental export | 22.807 → 20.876 | −8.47% | 114.875 → 102.181 | −11.05% |
+| Export после правки одной POU | 26.972 → 24.632 | −8.68% | 134.251 → 123.188 | −8.24% |
+
+Число наблюдений такое же, как в основном локальном benchmark: 21 для тёплого no-op и повторного export, три для остальных фаз. Первый полный export на Linux быстрее в двух из трёх пар, поэтому −2.96% не является доказательством устойчивого выигрыша. На Windows/100 POU first export вырос на 0.77%, edit export — на 0.67%, repeated export сократился на 1.05%; направления изменений отдельных пар расходятся.
+
+Отдельное сравнение с реальным историческим Bun подтверждает корректность, но не полную производительную эквивалентность. На трёхфайловом Windows corpus первый export занимает Rust 106.057 ms / Bun 3.873 ms, повторный — 48.189 / 0.955 ms. Первый export 1000 POU на Windows остаётся около 18 секунд. Эти результаты послужили основанием для дополнительного устранения избыточной атомарной замены private stages; они не скрываются и не выдаются за результат её проверки.
+
+В CI №71 Rust workspace: Linux 185 passed и два отдельно прошедших real-Trust теста; Windows 188 passed и один отдельно прошедший real-Trust тест. На каждой платформе: UI unit 35 passed, browser 18 passed без flaky, product verifier 634 passed, извлечённый архив 595 passed, upgrade/rollback 28 checks. Ожидаемые отрицательные cleanup scenarios подтверждают корректное отклонение ошибки, а не неуспех основной приёмки.
+
+## Проверки корректности первого прохода
 
 Локально выполнены:
 

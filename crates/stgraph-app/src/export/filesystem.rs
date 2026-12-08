@@ -292,7 +292,7 @@ impl VaultSession {
                 }
                 let staging_path =
                     format!("{SERVICE_DIR}/staging/{run_id}/{}.stage", entries.len());
-                atomic_write(&self.vault.join(&staging_path), &bytes, false)?;
+                write_stage(&self.vault.join(&staging_path), &bytes)?;
                 entries.push(IntentEntry {
                     key: page.plan.key.clone(),
                     relative_path: page.plan.page.relative_path.clone(),
@@ -727,6 +727,33 @@ fn file_hash(path: &Path) -> Result<Option<String>, ExportError> {
         let _ = write!(result, "{byte:02x}");
     }
     Ok(Some(result))
+}
+
+pub(super) fn write_stage(path: &Path, bytes: &[u8]) -> Result<(), ExportError> {
+    let parent = path.parent().ok_or_else(|| {
+        conflict(
+            "Export staging path has no parent",
+            vec![path.display().to_string()],
+        )
+    })?;
+    check_directory(parent)?;
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = options
+        .open(path)
+        .map_err(|source| io_error(path, source))?;
+    let result = file.write_all(bytes).and_then(|()| file.sync_all());
+    drop(file);
+    if let Err(source) = result {
+        let _ = fs::remove_file(path);
+        return Err(io_error(path, source));
+    }
+    sync_directory(parent)
 }
 
 fn atomic_write(path: &Path, bytes: &[u8], replace: bool) -> Result<(), ExportError> {
