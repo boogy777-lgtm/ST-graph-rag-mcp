@@ -95,7 +95,7 @@ Export получает один согласованный owned DB snapshot д
 
 ## 7. D-IDENTITY, D-SEMANTIC и границы transport
 
-В миграции сохраняются baseline IDs, extraction version и доступные scope facts; qualified-identity redesign не вводится под видом переноса. Сохраняются обязательный restart Trust после удаления, durable references и адресный relink. Не обещается semantic invalidation всех callers после изменения signature/type/LSP build. Более сильная гарантия требует отдельной версии и real-Trust fixtures.
+При переносе языка сохранялись baseline IDs, extraction version и доступные scope facts. Последующее исправление #12 вводит явный [D-SCOPED-IDENTITY](ISSUE-12-SCOPED-IDENTITY.md): nested IDs с владельцем, extraction format 2, same-hash reindex и адресный relink; top-level IDs и SQLite schema v5 сохраняются. Сохраняются обязательный restart Trust после удаления, durable references и адресный relink. Не обещается semantic invalidation всех callers после изменения signature/type/LSP build. Более сильная гарантия требует отдельной версии и real-Trust fixtures.
 
 `D-MCP-FRAME-LIMIT`: входная строка MCP ограничена 16 MiB raw bytes без LF, с учётом CR. Дополнительно сохраняется recursion budget закреплённого serde_json — 128 уровней parser (включая внешний envelope); предел вложенности проверяется corpus. Oversized frame отбрасывается до следующего LF, после чего принимаются следующие сообщения; rejected frame не вызывает JSON-RPC reply. Это намеренная дельта к неограниченному Bun transport. Malformed JSON/envelope, BOM и UTF-8 поведение фиксируются отдельным [framing corpus](../test/fixtures/rust-migration/mcp-framing.json).
 

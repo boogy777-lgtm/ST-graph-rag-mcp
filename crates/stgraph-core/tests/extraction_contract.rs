@@ -206,7 +206,7 @@ fn attributes_and_escaped_or_unterminated_literals_follow_source_scanner_rules()
 }
 
 #[test]
-fn symbol_kind_mapping_position_precedence_and_one_child_level_are_preserved() {
+fn symbol_kind_mapping_position_precedence_and_recursive_ownership_are_preserved() {
     let mut parent = symbol("FB_Motor (FUNCTION_BLOCK)", 5, 1);
     parent.selection_range = Some(range(2, 4, 12));
     parent.location_range = Some(range(3, 5, 13));
@@ -236,13 +236,27 @@ fn symbol_kind_mapping_position_precedence_and_one_child_level_are_preserved() {
             .iter()
             .map(|entity| entity.name.as_str())
             .collect::<Vec<_>>(),
-        ["FB_Motor", "Run", "field", "Outside", "E_Mode"]
+        [
+            "FB_Motor",
+            "Run",
+            "InvisibleGrandchild",
+            "field",
+            "Outside",
+            "E_Mode"
+        ]
     );
     assert_eq!((entities[0].line, entities[0].column), (4, 6));
-    assert_eq!((entities[4].line, entities[4].column), (1, 1));
+    assert_eq!((entities[5].line, entities[5].column), (1, 1));
     assert_eq!(entities[1].parent.as_deref(), Some("FB_Motor"));
     assert!(entities[1].id.ends_with(":FB_Motor.Run"));
-    assert_eq!(entities[4].kind, EntityKind::Enum);
+    assert_eq!(entities[5].kind, EntityKind::Enum);
+    assert_eq!(entities[2].parent.as_deref(), Some("FB_Motor.Run"));
+    assert!(
+        entities[2]
+            .id
+            .ends_with(":FB_Motor.Run.InvisibleGrandchild")
+    );
+    assert!(entities[4].id.ends_with(":FB_Motor.Outside"));
     assert_eq!(
         entities[0].signature.as_deref(),
         Some("FUNCTION_BLOCK FB_Motor")
@@ -405,7 +419,7 @@ fn file_facts_preserve_storage_ids_type_dedup_structural_edges_and_absent_scope_
     assert_eq!(facts.entity_count(), 7);
     assert_eq!(facts.pous.len(), 2);
     assert_eq!(facts.pous[0].end_line, Some(15));
-    assert_eq!(facts.pous[1].id.as_str(), "st:/source.st:Run");
+    assert_eq!(facts.pous[1].id.as_str(), "st:/source.st:Real.Run");
     assert_eq!(facts.pous[1].namespace.as_deref(), Some("Real"));
     assert_eq!(facts.types[0].id.as_str(), "st:type:/source.st:Used");
     assert_eq!(
@@ -577,14 +591,16 @@ fn call_dedup_fallback_and_caller_bounds_match_the_persisted_contract() {
 }
 
 #[test]
-fn duplicate_bare_method_ids_and_case_sensitive_metadata_remain_explicit_format_limits() {
+fn qualified_method_ids_preserve_case_sensitive_metadata_behavior() {
     let source = "FUNCTION_BLOCK real EXTENDS Base\nMETHOD Run\nEND_METHOD\nEND_FUNCTION_BLOCK\nFUNCTION_BLOCK Second\nMETHOD Run\nEND_METHOD\nEND_FUNCTION_BLOCK\n";
     let mut first = symbol("Real", 5, 0);
     first.children = vec![symbol("Run", 6, 1)];
     let mut second = symbol("Second", 5, 4);
     second.children = vec![symbol("Run", 6, 5)];
     let facts = extract_file("/scope.st".to_owned(), snapshot(source), &[first, second]);
-    assert_eq!(facts.pous[1].id, facts.pous[3].id);
+    assert_ne!(facts.pous[1].id, facts.pous[3].id);
+    assert_eq!(facts.pous[1].id.as_str(), "st:/scope.st:Real.Run");
+    assert_eq!(facts.pous[3].id.as_str(), "st:/scope.st:Second.Run");
     assert_eq!(facts.pous[0].extends, None);
     assert_eq!(facts.pous[0].end_line, None);
     assert_eq!(facts.references[0].target_name, "Base");

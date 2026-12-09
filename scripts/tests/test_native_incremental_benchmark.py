@@ -25,6 +25,92 @@ def create_database(workspace):
 
 
 class NativeIncrementalBenchmark(unittest.TestCase):
+    def test_seed_uses_declared_runtime_format_and_preserves_raw_evidence(self):
+        observed = {}
+        with tempfile.TemporaryDirectory() as temporary:
+            for version in (1, 2):
+                workspace = Path(temporary).resolve() / str(version)
+                workspace.mkdir()
+                create_database(workspace)
+                _, metadata = BENCHMARK.seed(workspace, 3, "index", version)
+                observed[version] = BENCHMARK.persisted(workspace)
+                self.assertEqual(metadata["indexVersion"], version)
+                self.assertTrue(all(row["index_version"] == version for row in observed[version]["st_files"]))
+        self.assertNotEqual(BENCHMARK.snapshot_evidence(observed[1]), BENCHMARK.snapshot_evidence(observed[2]))
+        self.assertEqual(BENCHMARK.BASE.comparable_facts(observed[1], 1), BENCHMARK.BASE.comparable_facts(observed[2], 2))
+
+    def test_seed_rejects_invalid_format_before_creating_sources(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            workspace = Path(temporary)
+            for version in (0, -1, True, 2.0, "2"):
+                with self.subTest(version=version), self.assertRaises(ValueError):
+                    BENCHMARK.seed(workspace, 3, "index", version)
+            self.assertEqual(list(workspace.iterdir()), [])
+
+    def test_current_format_noop_keeps_all_persisted_facts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            workspace = Path(temporary).resolve()
+            create_database(workspace)
+            BENCHMARK.seed(workspace, 3, "index", 2)
+            payload = {"success": True, "stats": {"totalFiles": 3, "indexedFiles": 0, "skippedFiles": 3}}
+            with patch.object(BENCHMARK.BASE, "call", return_value=(1, payload)):
+                observation = BENCHMARK.unchanged_index(object(), workspace, 3, 2)
+            self.assertTrue(all(observation["checks"].values()), observation)
+            self.assertEqual(observation["extractionFormat"], {"expected": 2, "observed": [2], "files": 3})
+
+    def test_noop_rejects_stale_seed_before_request(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            workspace = Path(temporary).resolve()
+            create_database(workspace)
+            BENCHMARK.seed(workspace, 3, "index", 1)
+            with patch.object(BENCHMARK.BASE, "call") as call:
+                with self.assertRaisesRegex(RuntimeError, "Extraction version mismatch"):
+                    BENCHMARK.unchanged_index(object(), workspace, 3, 2)
+                call.assert_not_called()
+
+    def test_noop_rejects_reindex_statistics_even_with_equal_facts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            workspace = Path(temporary).resolve()
+            create_database(workspace)
+            BENCHMARK.seed(workspace, 3, "index", 2)
+            payload = {"success": True, "stats": {"totalFiles": 3, "indexedFiles": 1, "skippedFiles": 2}}
+            with patch.object(BENCHMARK.BASE, "call", return_value=(1, payload)):
+                observation = BENCHMARK.unchanged_index(object(), workspace, 3, 2)
+            self.assertTrue(observation["checks"]["factsIncludingClocksAndMetaEqual"])
+            self.assertFalse(observation["checks"]["noneIndexed"])
+            self.assertFalse(observation["checks"]["allSkipped"])
+
+    def test_noop_rejects_database_writes_even_with_noop_statistics(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            workspace = Path(temporary).resolve()
+            create_database(workspace)
+            BENCHMARK.seed(workspace, 3, "index", 2)
+
+            def mutate(*_):
+                with closing(sqlite3.connect(BENCHMARK.database_path(workspace))) as connection, connection:
+                    connection.execute("UPDATE st_files SET last_indexed=last_indexed+1")
+                return 1, {"success": True, "stats": {"totalFiles": 3, "indexedFiles": 0, "skippedFiles": 3}}
+
+            with patch.object(BENCHMARK.BASE, "call", side_effect=mutate):
+                observation = BENCHMARK.unchanged_index(object(), workspace, 3, 2)
+            self.assertFalse(observation["checks"]["factsIncludingClocksAndMetaEqual"])
+            self.assertFalse(observation["checks"]["dataVersionEqual"])
+
+    def test_noop_rejects_format_changed_by_runtime(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            workspace = Path(temporary).resolve()
+            create_database(workspace)
+            BENCHMARK.seed(workspace, 3, "index", 2)
+
+            def mutate(*_):
+                with closing(sqlite3.connect(BENCHMARK.database_path(workspace))) as connection, connection:
+                    connection.execute("UPDATE st_files SET index_version=1")
+                return 1, {"success": True, "stats": {"totalFiles": 3, "indexedFiles": 0, "skippedFiles": 3}}
+
+            with patch.object(BENCHMARK.BASE, "call", side_effect=mutate):
+                with self.assertRaisesRegex(RuntimeError, "Extraction version mismatch"):
+                    BENCHMARK.unchanged_index(object(), workspace, 3, 2)
+
     def test_seed_source_ranges_and_scoped_edit_match_database(self):
         with tempfile.TemporaryDirectory() as temporary:
             workspace = Path(temporary).resolve()

@@ -1,0 +1,67 @@
+{
+  "profile": "rustc debug, cached dependencies, DHAT0.3.3, same source()/digest and operation window as perf_hotpaths",
+  "measurements": {
+    "main": {
+      "inputBytes": 102544,
+      "inputSha256": "dced312e8dd83db319eaedad37e4dfd4192386b5a7875b7232865526f40c275b",
+      "outputSha256": "61eb946d677434618d15e05addb2dd3d40c399c068fd9ff5c3cb58269ee3555b",
+      "samples": [
+        {
+          "calls": 2680,
+          "bytes": 556986
+        },
+        {
+          "calls": 2680,
+          "bytes": 556986
+        },
+        {
+          "calls": 2680,
+          "bytes": 556986
+        }
+      ]
+    },
+    "prior_pr": {
+      "inputBytes": 102544,
+      "inputSha256": "dced312e8dd83db319eaedad37e4dfd4192386b5a7875b7232865526f40c275b",
+      "outputSha256": "61eb946d677434618d15e05addb2dd3d40c399c068fd9ff5c3cb58269ee3555b",
+      "samples": [
+        {
+          "calls": 3130,
+          "bytes": 618526
+        },
+        {
+          "calls": 3130,
+          "bytes": 618526
+        },
+        {
+          "calls": 3130,
+          "bytes": 618526
+        }
+      ]
+    },
+    "current": {
+      "inputBytes": 102544,
+      "inputSha256": "dced312e8dd83db319eaedad37e4dfd4192386b5a7875b7232865526f40c275b",
+      "outputSha256": "61eb946d677434618d15e05addb2dd3d40c399c068fd9ff5c3cb58269ee3555b",
+      "samples": [
+        {
+          "calls": 2680,
+          "bytes": 556986
+        },
+        {
+          "calls": 2680,
+          "bytes": 556986
+        },
+        {
+          "calls": 2680,
+          "bytes": 556986
+        }
+      ]
+    }
+  },
+  "scope": "Focused variables_ascii scanner allocation probe; three measurements per implementation. Not a CPU timing benchmark or the full CI allocation suite.",
+  "baselineRevision": "6f6f2fe314df81d82469d13019f10022840223a9",
+  "initialFixRevision": "eb9ec8ad31b3d69e552654df7593c93ee9786aa5",
+  "candidateDeclarationsSha256": "f02cd4d94078c82efec130de616f102a51a818f0675b63ec94357a25e57d776b",
+  "workloadSource": "crates/stgraph-app/examples/perf_hotpaths.rs: source(102400, false, false), extract_variables_with_directions, digest of Debug output"
+}

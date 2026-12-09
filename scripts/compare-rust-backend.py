@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import closing
+import copy
 import hashlib
 import importlib.util
 import json
@@ -30,6 +31,8 @@ process_observation = importlib.util.module_from_spec(observation_spec)
 observation_spec.loader.exec_module(process_observation)
 TABLES = ["st_files", "st_pous", "st_types", "st_variables", "st_variable_lists", "st_fields", "st_relationships", "st_symbolic_references", "st_diagnostics"]
 CLOCK_COLUMNS = {"created_at", "updated_at", "last_indexed"}
+BASELINE_INDEX_VERSION = 1
+CANDIDATE_INDEX_VERSION = 2
 SOURCES = {
     "Motor.st": "FUNCTION_BLOCK FB_Motor\nVAR_INPUT\n  Enable : BOOL;\nEND_VAR\nVAR_OUTPUT\n  Running : BOOL;\nEND_VAR\nRunning := Enable;\nEND_FUNCTION_BLOCK\n",
     "Main.st": "PROGRAM Main\nVAR\n  motor : FB_Motor;\nEND_VAR\nmotor(Enable := TRUE);\nEND_PROGRAM\n",
@@ -75,6 +78,25 @@ def facts(workspace, omit_clocks=True):
                 rows.append(item)
             result[table] = sorted(rows, key=lambda row: json.dumps(row, sort_keys=True, ensure_ascii=False))
         return result
+
+
+def assert_index_version(rows, expected):
+    if type(expected) is not int or expected < 1:
+        raise ValueError(f"Expected a positive extraction version, got {expected!r}")
+    files = rows["st_files"]
+    for row in files:
+        actual = row.get("index_version")
+        if type(actual) is not int or actual != expected:
+            raise RuntimeError(f"Extraction version mismatch for {row.get('path')}: expected {expected}, got {actual!r}")
+    return {"expected": expected, "observed": [expected] if files else [], "files": len(files)}
+
+
+def comparable_facts(rows, expected_index_version):
+    assert_index_version(rows, expected_index_version)
+    result = copy.deepcopy(rows)
+    for row in result["st_files"]:
+        row["index_version"] = "$CURRENT_INDEX_VERSION"
+    return result
 
 
 def close(server):
@@ -273,12 +295,19 @@ def main():
     parser.add_argument("rust", type=Path)
     parser.add_argument("--baseline-binary", type=Path, required=True)
     parser.add_argument("--trust-lsp", type=Path, required=True)
+    parser.add_argument("--baseline-index-version", type=int, default=BASELINE_INDEX_VERSION)
+    parser.add_argument("--candidate-index-version", type=int, default=CANDIDATE_INDEX_VERSION)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--pairs", type=int, default=3)
     parser.add_argument("--startup-samples", type=int, default=20)
     args = parser.parse_args()
+    if args.baseline_index_version < 1 or args.candidate_index_version < 1:
+        parser.error("Extraction versions must be positive integers")
     binaries = {"rust": args.rust.resolve(), "bun": args.baseline_binary.resolve()}
-    report = {"platform": platform.platform(), "clock": "time.perf_counter", "scope": "Same machine, same exact Trust binary, alternating artifact order; three-file semantic corpus, full/edit/delete/warm and cold no-op; graph facts normalized only for temporary workspace and database timestamps", "artifacts": {key: {"bytes": path.stat().st_size, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} for key,path in binaries.items()}, "trust": {"path": str(args.trust_lsp.resolve()), "sha256": hashlib.sha256(args.trust_lsp.read_bytes()).hexdigest()}, "samples": [], "comparisons": [], "startup": {}}
+    index_versions = {"bun": args.baseline_index_version, "rust": args.candidate_index_version}
+    report = {"platform": platform.platform(), "clock": "time.perf_counter", "scope": "Same machine, same exact Trust binary, alternating artifact order; three-file semantic corpus, full/edit/delete/warm and cold no-op; graph facts normalized for temporary workspace, database timestamps and independently validated per-runtime extraction versions", "artifacts": {key: {"bytes": path.stat().st_size, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} for key,path in binaries.items()}, "trust": {"path": str(args.trust_lsp.resolve()), "sha256": hashlib.sha256(args.trust_lsp.read_bytes()).hexdigest()}, "samples": [], "comparisons": [], "startup": {}}
+    report["extractionVersions"] = index_versions
+    report["normalization"] = "Each runtime must persist its exact declared extraction version before comparison. Only then st_files.index_version uses a shared current-format marker for cross-runtime semantic comparison. Raw snapshots and all within-runtime no-op/WAL checks retain the actual version. Existing workspace/clock normalization remains unchanged."
     report.update(passed=False, incomplete=True, phase="paired-samples")
     persist_report(report, args.evidence)
     try:
@@ -287,14 +316,21 @@ def main():
             facts_by_runtime = {}
             for label in (["bun", "rust"] if number % 2 == 0 else ["rust", "bun"]):
                 result, snapshots = sample(binaries[label], args.trust_lsp.resolve(), number, label)
+                result["extractionFormats"] = {
+                    stage: assert_index_version(rows, index_versions[label])
+                    for stage, rows in snapshots.items()
+                }
                 report["samples"].append(result)
                 persist_report(report, args.evidence)
                 facts_by_runtime[label] = snapshots
             for stage in ["full", "edit", "delete"]:
                 before, after = facts_by_runtime["bun"][stage], facts_by_runtime["rust"][stage]
-                comparison = {"pair": number, "stage": stage, "passed": before == after}
-                if before != after:
-                    comparison["differences"] = {table: {"bun": before[table], "rust": after[table]} for table in TABLES if before[table] != after[table]}
+                baseline_facts = comparable_facts(before, index_versions["bun"])
+                candidate_facts = comparable_facts(after, index_versions["rust"])
+                comparison = {"pair": number, "stage": stage, "passed": baseline_facts == candidate_facts,
+                              "extractionFormats": {"bun": assert_index_version(before, index_versions["bun"]), "rust": assert_index_version(after, index_versions["rust"])}}
+                if baseline_facts != candidate_facts:
+                    comparison["differences"] = {table: {"bun": before[table], "rust": after[table]} for table in TABLES if baseline_facts[table] != candidate_facts[table]}
                 report["comparisons"].append(comparison)
                 passed &= comparison["passed"]
         for label, binary in binaries.items():

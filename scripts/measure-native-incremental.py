@@ -87,7 +87,9 @@ def make_corpus(workspace, size, workload):
     return sources, records
 
 
-def seed(workspace, size, workload):
+def seed(workspace, size, workload, index_version=INDEX_VERSION):
+    if type(index_version) is not int or index_version < 1:
+        raise ValueError(f"Expected a positive extraction version, got {index_version!r}")
     sources, records = make_corpus(workspace, size, workload)
     counts = {}
     with closing(sqlite3.connect(database_path(workspace))) as connection, connection:
@@ -109,13 +111,14 @@ def seed(workspace, size, workload):
                 connection.execute("INSERT INTO st_symbolic_references(id,from_id,target_name,target_kind,target_file,type,file_path,line) VALUES(?,?,?,'pou',?,'CALLS',?,?)", (edge_id, current["id"], previous["name"], previous["path"], current["path"], current["line"] + 4))
         for relative, source in sources.items():
             path = str(workspace / relative)
-            connection.execute("INSERT INTO st_files(path,hash,last_indexed,pou_count,var_count,index_version) VALUES(?,?,?,?,?,?)", (path, hashlib.sha256(source.encode()).hexdigest(), FIXED_CLOCK, counts[path], counts[path], INDEX_VERSION))
+            connection.execute("INSERT INTO st_files(path,hash,last_indexed,pou_count,var_count,index_version) VALUES(?,?,?,?,?,?)", (path, hashlib.sha256(source.encode()).hexdigest(), FIXED_CLOCK, counts[path], counts[path], index_version))
         connection.execute("INSERT INTO st_meta(key,value) VALUES('lspPath',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (str(workspace / "missing-trust-lsp"),))
         connection.execute("INSERT INTO st_meta(key,value) VALUES('graph_revision','1') ON CONFLICT(key) DO UPDATE SET value=excluded.value")
         if connection.execute("PRAGMA foreign_key_check").fetchall():
             raise RuntimeError("Invalid seeded foreign keys")
         schema = [list(row) for row in connection.execute("SELECT type,name,sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY type,name")]
-    return records, {"schemaSha256": digest(schema), "schemaCreatedByExecutable": True, "sourceFiles": len(sources), "sourceBytes": sum(len(source.encode()) for source in sources.values()), "sourceManifestSha256": digest({name: hashlib.sha256(source.encode()).hexdigest() for name, source in sources.items()}), "pous": size, "variables": size, "relationships": size - 1 if workload == "export" else 0, "indexVersion": INDEX_VERSION, "fixedClock": FIXED_CLOCK}
+    BASE.assert_index_version(persisted(workspace), index_version)
+    return records, {"schemaSha256": digest(schema), "schemaCreatedByExecutable": True, "sourceFiles": len(sources), "sourceBytes": sum(len(source.encode()) for source in sources.values()), "sourceManifestSha256": digest({name: hashlib.sha256(source.encode()).hexdigest() for name, source in sources.items()}), "pous": size, "variables": size, "relationships": size - 1 if workload == "export" else 0, "indexVersion": index_version, "fixedClock": FIXED_CLOCK}
 
 
 def edit_source(workspace, records, size):
@@ -165,8 +168,9 @@ def normalized_export_stats(payload):
     return {key: value for key, value in payload.items() if key not in {"durationMs", "vaultPath"}}
 
 
-def unchanged_index(server, workspace, size):
+def unchanged_index(server, workspace, size, index_version=INDEX_VERSION):
     before = persisted(workspace)
+    BASE.assert_index_version(before, index_version)
     wal = database_path(workspace).with_name("st-graph.db-wal")
     with closing(sqlite3.connect(database_path(workspace))) as observer:
         data_before = observer.execute("PRAGMA data_version").fetchone()[0]
@@ -175,9 +179,10 @@ def unchanged_index(server, workspace, size):
         data_after = observer.execute("PRAGMA data_version").fetchone()[0]
         wal_after = hashlib.sha256(wal.read_bytes()).hexdigest() if wal.exists() else None
     after = persisted(workspace)
+    observed_format = BASE.assert_index_version(after, index_version)
     stats = payload.get("stats", {})
     checks = {"success": payload.get("success") is True, "allSkipped": stats.get("skippedFiles") == size, "noneIndexed": stats.get("indexedFiles") == 0, "totalFiles": stats.get("totalFiles") == size, "factsIncludingClocksAndMetaEqual": before == after, "dataVersionEqual": data_before == data_after, "walEqual": wal_before == wal_after}
-    result = {"elapsedMs": elapsed, "response": payload, "checks": checks, "dataVersion": [data_before, data_after], "walSha256": [wal_before, wal_after], "facts": snapshot_evidence(after)}
+    result = {"elapsedMs": elapsed, "response": payload, "checks": checks, "dataVersion": [data_before, data_after], "walSha256": [wal_before, wal_after], "facts": snapshot_evidence(after), "extractionFormat": observed_format}
     return result
 
 
@@ -217,6 +222,8 @@ def change_analyzer(server, workspace, observation):
 
 def run_case(binary, label, size, workload, pair, args, report, save):
     case = {"runtime": label, "size": size, "workload": workload, "pair": pair, "passed": False, "phase": "setup", "samples": {}, "checks": {}}
+    index_version = getattr(args, label + "_index_version")
+    case["expectedIndexVersion"] = index_version
     report["cases"].append(case)
     save()
     server = None
@@ -232,8 +239,10 @@ def run_case(binary, label, size, workload, pair, args, report, save):
         BASE.call(server, "get_graph", {})
         case["schemaShutdown"] = BASE.close(server)
         server = None
-        records, case["seed"] = seed(workspace, size, workload)
-        case["seedFacts"] = snapshot_evidence(persisted(workspace))
+        records, case["seed"] = seed(workspace, size, workload, index_version)
+        seeded_facts = persisted(workspace)
+        case["seedFacts"] = snapshot_evidence(seeded_facts)
+        case["comparableSeedFacts"] = snapshot_evidence(BASE.comparable_facts(seeded_facts, index_version))
         save()
         server = BASE.transport.Server(binary, workspace, args.timeout)
         BASE.initialize(server)
@@ -242,7 +251,7 @@ def run_case(binary, label, size, workload, pair, args, report, save):
                 case["phase"] = phase
                 case["samples"][phase] = []
                 for _ in range(count):
-                    observation = unchanged_index(server, workspace, size)
+                    observation = unchanged_index(server, workspace, size, index_version)
                     case["samples"][phase].append(observation)
                     save()
                     if not all(observation["checks"].values()):
@@ -253,7 +262,9 @@ def run_case(binary, label, size, workload, pair, args, report, save):
                     save()
                     if case["childrenAfterColdNoop"]:
                         raise RuntimeError("Cold no-op started an analyzer child")
-            case["result"] = {"facts": snapshot_evidence(persisted(workspace))}
+            current_facts = persisted(workspace)
+            case["observedFacts"] = snapshot_evidence(current_facts)
+            case["result"] = {"facts": snapshot_evidence(BASE.comparable_facts(current_facts, index_version))}
             case["phase"] = "analyzerChange"
             case["beforeAnalyzerChangeShutdown"] = BASE.close(server)
             server = None
@@ -312,7 +323,8 @@ def run_case(binary, label, size, workload, pair, args, report, save):
             _, fresh_stats = BASE.call(server, "obsidian_export", {"vaultPath": str(fresh), "mode": "full"})
             case["checks"]["incrementalEqualsFreshFullExport"] = vault_snapshot(fresh, workspace, size + 1) == edited
             case["checks"]["editedExportPreservesDatabase"] = persisted(workspace) == edited_facts
-            case["result"] = {"initialVault": digest(original), "editedVault": digest(edited), "editedFacts": snapshot_evidence(edited_facts), "firstStats": original_stats, "incrementalStats": incremental_stats, "editStats": edited_stats, "freshStats": normalized_export_stats(fresh_stats)}
+            case["observedEditedFacts"] = snapshot_evidence(edited_facts)
+            case["result"] = {"initialVault": digest(original), "editedVault": digest(edited), "editedFacts": snapshot_evidence(BASE.comparable_facts(edited_facts, index_version)), "firstStats": original_stats, "incrementalStats": incremental_stats, "editStats": edited_stats, "freshStats": normalized_export_stats(fresh_stats)}
         case["phase"] = "shutdown"
         case["stderrTail"] = "".join(server.stderr)[-8192:]
         case["shutdown"] = BASE.close(server)
@@ -377,6 +389,8 @@ def main(argv=None):
     parser.add_argument("--candidate", required=True, type=Path)
     parser.add_argument("--baseline-ref", default="50f94c8")
     parser.add_argument("--candidate-ref", default="unspecified")
+    parser.add_argument("--baseline-index-version", type=int, default=BASE.BASELINE_INDEX_VERSION)
+    parser.add_argument("--candidate-index-version", type=int, default=BASE.CANDIDATE_INDEX_VERSION)
     parser.add_argument("--sizes", default="100,1000")
     parser.add_argument("--pairs", type=int, default=3)
     parser.add_argument("--samples", type=int, default=7)
@@ -385,6 +399,8 @@ def main(argv=None):
     parser.add_argument("--temp-dir", type=Path)
     parser.add_argument("--evidence", required=True, type=Path)
     args = parser.parse_args(argv)
+    if args.baseline_index_version < 1 or args.candidate_index_version < 1:
+        parser.error("Extraction versions must be positive integers")
     sizes = [int(value) for value in args.sizes.split(",")]
     workloads = args.workloads.split(",")
     if not sizes or any(size < 2 for size in sizes) or args.pairs < 1 or args.samples < 1 or set(workloads) - {"index", "export"}:
@@ -398,6 +414,9 @@ def main(argv=None):
 
     report["analyzerChangeMethod"] = "Restart with a new explicitly missing TRUST_LSP_PATH, start batch_index(excludePatterns=['*']), then poll at 1 ms until completed. Timer excludes startup and includes batch admission/polling, analyzer invalidation, zero-source scan and existence checks of known files. All index_version values become 0; hashes/clocks/facts remain identical. Only graph_revision is normalized to 'advanced' for artifact comparison, after separately proving strict monotonic increase and preserving both raw values. No analyzer child is permitted."
     report["percentile"] = "Nearest-rank p95 is reported only with at least 20 observations; otherwise null with sample count/min/max. Default warm series has 21 observations per size/runtime; cold/full/edit/analyzer-change have three. These are descriptive synthetic samples, not an industrial tail SLA."
+    report["extractionVersions"] = {"baseline": args.baseline_index_version, "candidate": args.candidate_index_version}
+    report["normalization"] = report["normalization"].replace("only temporary workspace prefixes differ.", "temporary workspace prefixes and independently validated per-runtime extraction versions are normalized only for cross-runtime comparison.")
+    report["normalization"] += " Each seed and no-op must retain that runtime's exact declared extraction version. Only cross-runtime comparable facts map this validated value to a shared current-format marker; raw seed/final facts evidence and within-runtime equality/WAL checks retain the actual value."
     report["seedReferenceArtifacts"] = [artifact(ROOT / path) for path in report["seedReferences"]]
     report["harnessHelperArtifacts"] = [artifact(ROOT / "scripts" / path) for path in ["compare-rust-backend.py", "verify-rust-r1.py", "measure-rust-r1.py", "process-observation.py"]]
 
@@ -417,7 +436,7 @@ def main(argv=None):
                     for label in order:
                         print(f"{workload} size={size} pair={pair + 1}/{args.pairs} runtime={label}", flush=True)
                         observed[label] = run_case(binaries[label], label, size, workload, pair, args, report, save)
-                    equality = observed["baseline"]["result"] == observed["candidate"]["result"] and observed["baseline"]["seedFacts"] == observed["candidate"]["seedFacts"]
+                    equality = observed["baseline"]["result"] == observed["candidate"]["result"] and observed["baseline"]["comparableSeedFacts"] == observed["candidate"]["comparableSeedFacts"]
                     report["comparisons"].append({"size": size, "workload": workload, "pair": pair, "order": list(order), "passed": equality, "baseline": observed["baseline"]["result"], "candidate": observed["candidate"]["result"]})
                     save()
                     if not equality:

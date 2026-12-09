@@ -3,6 +3,7 @@
   "instructions": [
     "AGENTS.md",
     ".opencode/rules/rust-backend.md",
+    ".opencode/rules/performance-allocation.md",
     ".opencode/rules/st-pou-types.md",
     ".opencode/rules/st-indexing-strategy.md"
   ],

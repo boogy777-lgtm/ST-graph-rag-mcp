@@ -457,13 +457,12 @@ impl LspSession {
         cancel: &CancellationToken,
     ) -> Result<PublishedDiagnostics, SessionError> {
         self.validate_document(document)?;
-        let deadline = Instant::now() + self.policy.diagnostics_timeout;
         if self.pull_diagnostics {
             let value = self
                 .request(
                     "textDocument/diagnostic",
                     json!({"textDocument":{"uri":document.uri}}),
-                    deadline,
+                    Instant::now() + self.policy.request_timeout,
                     cancel,
                 )
                 .await?;
@@ -496,6 +495,7 @@ impl LspSession {
                 .diagnostics = Some(published.clone());
             return Ok(published);
         }
+        let deadline = Instant::now() + self.policy.diagnostics_timeout;
         loop {
             check_cancel(cancel)?;
             if let Some(published) = self

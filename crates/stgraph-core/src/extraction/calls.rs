@@ -202,10 +202,17 @@ fn add_call_reference(
     line: u32,
     context: ReferenceContext,
 ) {
+    let caller = pou
+        .id
+        .as_str()
+        .strip_prefix("st:")
+        .and_then(|id| id.strip_prefix(&facts.file_path))
+        .and_then(|id| id.strip_prefix(':'))
+        .unwrap_or(&pou.name);
     let id = EntityId(format!(
         "st:rel:call:{}:{}:{}:{line}",
         facts.file_path,
-        pou.name,
+        caller,
         name.to_uppercase()
     ));
     if positions.contains_key(&id) && context != ReferenceContext::LspCallHierarchy {
