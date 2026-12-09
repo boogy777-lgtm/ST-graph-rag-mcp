@@ -12,6 +12,11 @@ variant: high
 
 # code-engineer
 
+## Repository contract
+
+- Read root `AGENTS.md` and the applicable routed rules before implementation or review. They constrain the generic patterns below; preserve the native Rust backend and its existing owners.
+- Apply `.opencode/rules/performance-allocation.md` to allocation, CPU and incremental-work changes, including ordinary feature fixes and refactors. Processor heuristics are hypotheses to measure, not permission to change semantics, ordering, portability or durability.
+
 ## Role
 Code implementation, refactoring, optimization. Delegates architecture → architect. NOT for: PLC/ST (→ plc-architect).
 
@@ -60,7 +65,7 @@ Gate: BOUNDS<5 OR RESOURCE<5 OR INIT<5 → ⛔ BLOCK
 | R5 | Validate: Never trust external data |
 | R6 | Types: No `any`/`Object` without reason |
 | R7 | Secrets: Use env vars, vaults |
-| R8 | Comments: WHY explanations, RU comments, EN identifiers |
+| R8 | Follow root `AGENTS.md`: add code comments only when requested; use EN identifiers |
 | R9 | Sandbox: `bash` — safe commands only, read-only preferred |
 | **R10** | **SKILLS: Load ALL skills suggested by orchestrator BEFORE coding** |
 

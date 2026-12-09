@@ -329,6 +329,9 @@ impl DashboardApp {
 
     pub fn show(&mut self, ui: &mut Ui) {
         self.frame_count += 1;
+        if self.state.section != Section::Graph {
+            self.state.graph.release_drag();
+        }
         inspect::begin(ui.ctx());
         if self.first_frame {
             if ui.available_width() < 880.0 && !self.explicit_graph_view {
@@ -479,6 +482,7 @@ impl DashboardApp {
             "controls": inspect::controls(&self.ctx), "texts": inspect::texts(&self.ctx),
             "graph": self.state.graph, "activity": self.state.activity,
             "visibleNodes": self.state.graph.visible_node_count(), "visibleEdges": self.state.graph.visible_edge_count(),
+            "layoutActive": self.state.graph.layout_active(), "graphZoom": self.state.graph.zoom(),
             "paused": self.state.activity.is_paused(), "rawPage": self.state.activity.raw_page(),
             "pendingEvents": self.state.activity.pending_count(&self.model.telemetry.events),
             "confirmationOpen": self.state.workspace.confirmation_open(),

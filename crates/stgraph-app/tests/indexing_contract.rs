@@ -12,7 +12,7 @@ use stgraph_app::{
     store::DbOwner,
     workspace::WorkspaceManager,
 };
-use stgraph_core::source::SourceSnapshot;
+use stgraph_core::{planning::INDEX_FORMAT_VERSION, source::SourceSnapshot};
 use tempfile::TempDir;
 use tokio_util::sync::CancellationToken;
 
@@ -120,7 +120,10 @@ async fn symbols_calls_diagnostics_and_hash_publish_once_then_skip_without_analy
             .any(|reference| reference.relationship_type == "CALLS"
                 && reference.metadata.as_deref() == Some("{\"context\":\"lsp_callHierarchy\"}"))
     );
-    assert_eq!(snapshot.files[0].index_version, 1);
+    assert_eq!(
+        snapshot.files[0].index_version,
+        i64::from(INDEX_FORMAT_VERSION)
+    );
     #[cfg(target_os = "linux")]
     let process = engine.lsp_process_id().unwrap();
     engine.shutdown().await.unwrap();
@@ -203,7 +206,12 @@ async fn run_catalog_checks_content_and_dirty_versions_across_repeated_passes() 
     assert_eq!(changed.skipped_files, 38, "{changed:?}");
     assert_eq!(changed.errors, 0, "{changed:?}");
     let after = db.snapshot(CancellationToken::new()).await.unwrap();
-    assert!(after.files.iter().all(|file| file.index_version == 1));
+    assert!(
+        after
+            .files
+            .iter()
+            .all(|file| file.index_version == i64::from(INDEX_FORMAT_VERSION))
+    );
     for previous in &before.files {
         let current = after
             .files
@@ -326,6 +334,168 @@ async fn negotiated_pull_diagnostics_proves_current_semantics_without_accepting_
     );
     engine.shutdown().await.unwrap();
     owner.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn pull_diagnostics_can_outlast_the_passive_publication_budget() {
+    let temporary = tempfile::tempdir().unwrap();
+    let owner = DbOwner::open(temporary.path().join("graph.db"), 8)
+        .await
+        .unwrap();
+    let mut settings = config(temporary.path());
+    settings.lsp_arguments.push("--pull".into());
+    let mut engine = IndexEngine::new(temporary.path().to_path_buf(), owner.handle(), settings);
+    source(temporary.path(), "NO_DIAGNOSTICS SLOW_PULL_DIAGNOSTICS");
+    let stats = engine
+        .index(IndexOptions::default(), CancellationToken::new(), None)
+        .await
+        .unwrap();
+    assert_eq!(stats.indexed_files, 1, "{stats:?}");
+    assert_eq!(stats.errors, 0, "{stats:?}");
+    let snapshot = owner
+        .handle()
+        .snapshot(CancellationToken::new())
+        .await
+        .unwrap();
+    assert_eq!(snapshot.pous.len(), 2);
+    assert_eq!(snapshot.variables.len(), 1);
+    assert_eq!(snapshot.diagnostics.len(), 1);
+    assert_eq!(snapshot.diagnostics[0].message, "owned pull diagnostic");
+    engine.shutdown().await.unwrap();
+    owner.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn pull_diagnostic_timeout_preserves_snapshot_and_allows_retry() {
+    let temporary = tempfile::tempdir().unwrap();
+    let owner = DbOwner::open(temporary.path().join("graph.db"), 8)
+        .await
+        .unwrap();
+    let mut settings = config(temporary.path());
+    settings.lsp_arguments.push("--pull".into());
+    settings.session.request_timeout = Duration::from_millis(500);
+    settings.session.diagnostics_timeout = Duration::from_secs(5);
+    let mut engine = IndexEngine::new(temporary.path().to_path_buf(), owner.handle(), settings);
+    source(temporary.path(), "NO_DIAGNOSTICS");
+    let first = engine
+        .index(IndexOptions::default(), CancellationToken::new(), None)
+        .await
+        .unwrap();
+    assert_eq!(first.indexed_files, 1, "{first:?}");
+    let before = owner
+        .handle()
+        .snapshot(CancellationToken::new())
+        .await
+        .unwrap();
+    source(temporary.path(), "NO_DIAGNOSTICS HANG_PULL_DIAGNOSTICS");
+    let failed = tokio::time::timeout(
+        Duration::from_secs(2),
+        engine.index(IndexOptions::default(), CancellationToken::new(), None),
+    )
+    .await
+    .expect("semantic request must finish before the passive diagnostics deadline")
+    .unwrap();
+    assert_eq!(failed.errors, 1, "{failed:?}");
+    assert_eq!(failed.indexed_files, 0);
+    assert!(
+        failed.failed_files[0]
+            .error
+            .contains("LSP textDocument/diagnostic timed out")
+    );
+    let after = owner
+        .handle()
+        .snapshot(CancellationToken::new())
+        .await
+        .unwrap();
+    assert_eq!(after.files[0].hash, before.files[0].hash);
+    assert_eq!(after.files[0].index_version, 0);
+    assert_eq!(after.pous, before.pous);
+    assert_eq!(after.variables, before.variables);
+    assert_eq!(after.relationships, before.relationships);
+    assert_eq!(after.diagnostics, before.diagnostics);
+    source(temporary.path(), "NO_DIAGNOSTICS EMPTY_DIAGNOSTICS");
+    let retry = engine
+        .index(IndexOptions::default(), CancellationToken::new(), None)
+        .await
+        .unwrap();
+    assert_eq!(retry.indexed_files, 1, "{retry:?}");
+    assert_eq!(retry.errors, 0);
+    assert!(
+        owner
+            .handle()
+            .snapshot(CancellationToken::new())
+            .await
+            .unwrap()
+            .diagnostics
+            .is_empty()
+    );
+    engine.shutdown().await.unwrap();
+    owner.shutdown().await.unwrap();
+    let log = std::fs::read_to_string(temporary.path().join("lsp.log")).unwrap();
+    assert_eq!(log.matches("$/cancelRequest").count(), 1);
+    assert_eq!(log.matches("textDocument/didClose").count(), 3);
+}
+
+#[tokio::test]
+async fn pull_diagnostic_cancellation_removes_pending_and_ignores_late_reply() {
+    let temporary = tempfile::tempdir().unwrap();
+    let mut args = config(temporary.path()).lsp_arguments;
+    args.push("--pull".into());
+    let mut session = LspSession::start(
+        temporary.path(),
+        helper_path(),
+        &args,
+        AnalyzerGeneration(7),
+        policy(),
+        &CancellationToken::new(),
+    )
+    .await
+    .unwrap();
+    let source = SourceSnapshot::from_utf8_bytes(
+        format!("{SOURCE}(* NO_DIAGNOSTICS HANG_PULL_DIAGNOSTICS *)").into_bytes(),
+    );
+    let ticket = session
+        .open_document(
+            &temporary.path().join("main.st"),
+            &source,
+            &CancellationToken::new(),
+        )
+        .await
+        .unwrap();
+    let cancel = CancellationToken::new();
+    let cancel_task = tokio::spawn({
+        let cancel = cancel.clone();
+        async move {
+            tokio::time::sleep(Duration::from_millis(30)).await;
+            cancel.cancel();
+        }
+    });
+    let error = session.diagnostics(&ticket, &cancel).await.unwrap_err();
+    cancel_task.await.unwrap();
+    assert!(error.is_cancelled());
+    assert_eq!(session.pending_count(), 0);
+    session.close_document(&ticket).await.unwrap();
+    let fresh = SourceSnapshot::from_utf8_bytes(SOURCE.as_bytes().to_vec());
+    let ticket = session
+        .open_document(
+            &temporary.path().join("main.st"),
+            &fresh,
+            &CancellationToken::new(),
+        )
+        .await
+        .unwrap();
+    let diagnostics = session
+        .diagnostics(&ticket, &CancellationToken::new())
+        .await
+        .unwrap();
+    assert_eq!(diagnostics.items().len(), 1);
+    assert_eq!(diagnostics.items()[0].message, "owned pull diagnostic");
+    assert_eq!(session.pending_count(), 0);
+    session.close_document(&ticket).await.unwrap();
+    assert!(session.shutdown().await.unwrap().status.success());
+    let log = std::fs::read_to_string(temporary.path().join("lsp.log")).unwrap();
+    assert_eq!(log.matches("$/cancelRequest").count(), 1);
+    assert_eq!(log.matches("textDocument/didClose").count(), 2);
 }
 
 #[tokio::test]

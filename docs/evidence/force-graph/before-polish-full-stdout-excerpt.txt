@@ -1,0 +1,3 @@
+$ playwright test tests/browser/actions.spec.ts tests/browser/activity.spec.ts tests/browser/dashboard.spec.ts "--output=/workspace/scratch/aae72db8320c/browser-full-results"
+Running 19 tests using 2 workers
+  19 passed (47.6s)

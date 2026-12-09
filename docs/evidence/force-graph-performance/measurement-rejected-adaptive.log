@@ -1,0 +1,33 @@
+1/2 graph_steady 1000 timing baseline
+1/2 graph_steady 1000 timing candidate
+1/2 graph_steady 1000 allocations baseline
+1/2 graph_steady 1000 allocations candidate
+1/2 graph_filters 1000 timing baseline
+1/2 graph_filters 1000 timing candidate
+1/2 graph_filters 1000 allocations baseline
+1/2 graph_filters 1000 allocations candidate
+1/2 graph_steady 10000 timing baseline
+1/2 graph_steady 10000 timing candidate
+1/2 graph_steady 10000 allocations baseline
+1/2 graph_steady 10000 allocations candidate
+1/2 graph_filters 10000 timing baseline
+1/2 graph_filters 10000 timing candidate
+1/2 graph_filters 10000 allocations baseline
+1/2 graph_filters 10000 allocations candidate
+2/2 graph_filters 10000 timing candidate
+2/2 graph_filters 10000 timing baseline
+2/2 graph_filters 10000 allocations candidate
+2/2 graph_filters 10000 allocations baseline
+2/2 graph_steady 10000 timing candidate
+2/2 graph_steady 10000 timing baseline
+2/2 graph_steady 10000 allocations candidate
+2/2 graph_steady 10000 allocations baseline
+2/2 graph_filters 1000 timing candidate
+Traceback (most recent call last):
+  File "/workspace/scratch/aae72db8320c/force-perf-work/run_observations.py", line 150, in <module>
+    main()
+  File "/workspace/scratch/aae72db8320c/force-perf-work/run_observations.py", line 97, in main
+    helper.equivalence([previous['observation'] for previous in report['runs'] if previous['runtime'] == runtime and previous['case'] == case and previous['size'] == size and 'observation' in previous])
+  File "/workspace/scratch/aae72db8320c/st-graph-rag-force/scripts/measure-ui-dashboard.py", line 125, in equivalence
+    raise ValueError("Repeated or separately instrumented dashboard outputs differ")
+ValueError: Repeated or separately instrumented dashboard outputs differ

@@ -25,18 +25,18 @@ pub use lexical::{
 };
 
 pub fn extract_file(file_path: String, source: SourceSnapshot, symbols: &[Symbol]) -> FileFacts {
-    let entities = symbols_to_entities(symbols, &file_path);
     let masked = mask_non_code(source.text());
-    let variables = declarations::variables_from_masked(&masked);
+    let entities = entities::scoped_symbols_to_entities(symbols, &file_path, &masked);
+    let variables = declarations::variable_scopes_from_masked(&masked);
     let inheritance = declarations::inheritance_from_masked(&masked);
-    let end_lines = declarations::end_lines_from_masked(&masked);
+    let end_lines = declarations::end_lines_by_declaration_from_masked(&masked);
     let inheritance_by_name: BTreeMap<_, _> = inheritance
         .iter()
         .map(|(name, value)| (name.as_str(), value))
         .collect();
     let end_line_by_name: BTreeMap<_, _> = end_lines
         .iter()
-        .map(|(name, line)| (name.as_str(), *line))
+        .map(|end| ((end.name.as_str(), end.declaration_line), end.end_line))
         .collect();
     let mut facts = FileFacts {
         file_path,
@@ -57,7 +57,7 @@ pub fn extract_file(file_path: String, source: SourceSnapshot, symbols: &[Symbol
             continue;
         }
         let id = if matches!(entity.kind, EntityKind::Type | EntityKind::Enum) {
-            let id = EntityId(format!("st:type:{}:{}", facts.file_path, entity.name));
+            let id = EntityId(format!("st:type:{}", entity.id));
             facts.types.push(TypeDefinition {
                 id: id.clone(),
                 name: entity.name.clone(),
@@ -69,16 +69,21 @@ pub fn extract_file(file_path: String, source: SourceSnapshot, symbols: &[Symbol
             });
             id
         } else {
-            let id = EntityId(format!("st:{}:{}", facts.file_path, entity.name));
+            let id = EntityId(format!("st:{}", entity.id));
             let inherited = inheritance_by_name.get(entity.name.as_str());
-            pou_positions.insert(entity.name.to_uppercase(), facts.pous.len());
+            pou_positions
+                .entry(entity.name.to_uppercase())
+                .or_insert_with(Vec::new)
+                .push(facts.pous.len());
             facts.pous.push(PouDefinition {
                 id: id.clone(),
                 name: entity.name.clone(),
                 pou_type: entity.kind,
                 file_path: facts.file_path.clone(),
                 start_line: entity.line,
-                end_line: end_line_by_name.get(entity.name.as_str()).copied(),
+                end_line: end_line_by_name
+                    .get(&(entity.name.as_str(), entity.line))
+                    .copied(),
                 namespace: entity.parent.clone(),
                 extends: inherited.and_then(|value| value.extends.clone()),
                 implements: inherited.map_or_else(Vec::new, |value| value.implements.clone()),
@@ -88,12 +93,19 @@ pub fn extract_file(file_path: String, source: SourceSnapshot, symbols: &[Symbol
         };
         entity_ids.insert(entity.id.as_str(), id);
     }
-    for (name, groups) in variables {
-        let Some(index) = pou_positions.get(&name.to_uppercase()) else {
+    for scope in variables {
+        let Some(positions) = pou_positions.get(&scope.name.to_uppercase()) else {
+            continue;
+        };
+        let Some(index) = positions
+            .iter()
+            .find(|index| facts.pous[**index].start_line == scope.declaration_line)
+            .or_else(|| (positions.len() == 1).then_some(&positions[0]))
+        else {
             continue;
         };
         let pou = &facts.pous[*index];
-        for group in groups {
+        for group in scope.groups {
             for variable in group.variables {
                 let target_name = named_type(&variable.var_type);
                 facts.variables.push(VariableDeclaration {
@@ -164,7 +176,10 @@ pub fn extract_file(file_path: String, source: SourceSnapshot, symbols: &[Symbol
         }
     }
     for (name, inherited) in inheritance {
-        let Some(index) = pou_positions.get(&name.to_uppercase()) else {
+        let Some(positions) = pou_positions.get(&name.to_uppercase()) else {
+            continue;
+        };
+        let [index] = positions.as_slice() else {
             continue;
         };
         let pou = &facts.pous[*index];

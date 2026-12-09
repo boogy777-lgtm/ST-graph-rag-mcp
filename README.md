@@ -26,7 +26,13 @@ Connect OpenCode or another MCP client to your PLC project. Index `.st` and `.po
 
 ## Web dashboard
 
-The gallery below preserves the former React interface. The shared Rust interface implements the same four functional areas with an egui canvas, as described in the [dashboard guide](src/ui/README.md).
+The shared Rust interface includes an Obsidian-style force-directed graph using the Rust layout engine from [Speed Graph](docs/GRAPH-ENGINE.md). Nodes spread freely in two dimensions; selection highlights neighbours, and the graph supports dragging, pan, zoom, fit and pause/resume.
+
+![Current shared Rust force-directed code graph, 60 entities and 79 relationships](docs/images/dashboard/force-graph-1440-dark.png)
+
+*Actual Chromium capture of the Rust/WASM dashboard at 1440 × 960 using a synthetic PLC workspace. See the [dashboard guide](src/ui/README.md) for interaction details and the light-theme capture.*
+
+The gallery below preserves the former React interface. The shared Rust interface implements the same four functional areas with an egui canvas.
 
 | Activity — MCP calls and events | Code graph — POU relationships |
 | --- | --- |
@@ -67,6 +73,8 @@ Merge this MCP entry into your existing `opencode.json`, adjusting the absolute 
 ```
 
 Open your Structured Text workspace in OpenCode, restart the client after configuration changes, and use the indexing MCP tool to populate the graph. Other MCP clients use their own stdio server configuration schema.
+
+After upgrading to extraction format 2, run a normal workspace `index`: existing format-1 files are reprocessed even when their source has not changed. No database reset is required. Nested enum/type/method IDs now include their owner; refresh graph results after indexing. See [issue #12 migration and regression coverage](docs/ISSUE-12-SCOPED-IDENTITY.md).
 
 ### 3. Open the dashboard
 

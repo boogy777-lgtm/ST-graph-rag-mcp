@@ -1,18 +1,26 @@
-use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
+use std::time::Duration;
 
-use egui::{Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, Vec2};
+use egui::{Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Ui, Vec2};
 use serde::{Deserialize, Serialize};
+use web_time::Instant;
 
+use crate::force_layout::Layout;
 use crate::inspect;
 use crate::model::{GraphSnapshot, Resource};
 
 const PAGE_SIZE: usize = 25;
-const NODE_SIZE: Vec2 = egui::vec2(220.0, 76.0);
+const MIN_ZOOM: f32 = 0.03;
+const MAX_ZOOM: f32 = 5.0;
+const FIT_MAX_ZOOM: f32 = 2.0;
+const LAYOUT_SEED: u32 = 42;
+const FRAME_LAYOUT_BUDGET: Duration = Duration::from_millis(4);
 
 struct NodeDisplay {
     type_name: String,
     tooltip: Option<Arc<egui::RichText>>,
+    radius: f32,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -32,7 +40,25 @@ pub struct GraphViewState {
     #[serde(skip)]
     page: usize,
     #[serde(skip)]
-    positions: HashMap<String, Pos2>,
+    positions: Vec<Pos2>,
+    #[serde(skip)]
+    layout: Option<Layout>,
+    #[serde(skip)]
+    layout_to_node: Vec<usize>,
+    #[serde(skip)]
+    node_to_layout: Vec<u32>,
+    #[serde(skip)]
+    edge_endpoints: Vec<Option<(usize, usize)>>,
+    #[serde(skip)]
+    neighbors: Vec<bool>,
+    #[serde(skip)]
+    paused: bool,
+    #[serde(skip)]
+    auto_fit: bool,
+    #[serde(skip)]
+    dragged_node: Option<usize>,
+    #[serde(skip)]
+    drag_offset: Vec2,
     #[serde(skip)]
     node_indices: HashMap<String, usize>,
     #[serde(skip)]
@@ -49,6 +75,8 @@ pub struct GraphViewState {
     visible_edges: Vec<usize>,
     #[serde(skip)]
     revision: Option<u64>,
+    #[serde(skip)]
+    scope_revision: Option<u64>,
     #[serde(skip)]
     filter_key: Option<(String, String)>,
     #[serde(skip)]
@@ -75,7 +103,16 @@ impl Default for GraphViewState {
             display: GraphDisplay::Graph,
             selected_id: None,
             page: 0,
-            positions: HashMap::new(),
+            positions: Vec::new(),
+            layout: None,
+            layout_to_node: Vec::new(),
+            node_to_layout: Vec::new(),
+            edge_endpoints: Vec::new(),
+            neighbors: Vec::new(),
+            paused: false,
+            auto_fit: true,
+            dragged_node: None,
+            drag_offset: Vec2::ZERO,
             node_indices: HashMap::new(),
             node_display: Vec::new(),
             incoming: Vec::new(),
@@ -84,6 +121,7 @@ impl Default for GraphViewState {
             visible_nodes: Vec::new(),
             visible_edges: Vec::new(),
             revision: None,
+            scope_revision: None,
             filter_key: None,
             pan: Vec2::ZERO,
             zoom: 1.0,
@@ -100,6 +138,16 @@ impl GraphViewState {
     fn clear_snapshot(&mut self) {
         self.selected_id = None;
         self.positions.clear();
+        self.layout = None;
+        self.layout_to_node.clear();
+        self.node_to_layout.clear();
+        self.edge_endpoints.clear();
+        self.neighbors.clear();
+        self.dragged_node = None;
+        self.paused = false;
+        self.auto_fit = true;
+        self.pan = Vec2::ZERO;
+        self.zoom = 1.0;
         self.node_indices.clear();
         self.node_display.clear();
         self.incoming.clear();
@@ -111,56 +159,89 @@ impl GraphViewState {
         self.filter_key = None;
         self.fit_requested = true;
         self.focus_requested = None;
+        self.show_all_incoming = false;
+        self.show_all_outgoing = false;
     }
 
     fn synchronize(&mut self, snapshot: &GraphSnapshot, revision: u64) {
         if self.revision != Some(revision) {
+            self.release_drag();
             let first_snapshot = self.revision.is_none();
-            self.node_indices.clear();
+            let indices: HashMap<_, _> = snapshot
+                .nodes
+                .iter()
+                .enumerate()
+                .map(|(index, node)| (node.id.clone(), index))
+                .collect();
+            let (mut layout, layout_to_node, node_to_layout) = make_layout(snapshot, &indices);
+            let mut initial = Vec::with_capacity(snapshot.nodes.len() * 2);
+            for (engine_index, (x, y)) in layout.positions().enumerate() {
+                let node = &snapshot.nodes[layout_to_node[engine_index]];
+                let previous = self
+                    .node_indices
+                    .get(&node.id)
+                    .and_then(|&index| self.positions.get(index))
+                    .copied();
+                let position = previous.unwrap_or_else(|| egui::pos2(x, y));
+                initial.extend([position.x, position.y]);
+            }
+            layout.set_positions(&initial);
+            self.node_indices = indices;
+            self.layout = Some(layout);
+            self.layout_to_node = layout_to_node;
+            self.node_to_layout = node_to_layout;
+            self.positions.resize(snapshot.nodes.len(), Pos2::ZERO);
+            self.copy_positions();
             self.node_display.clear();
             self.node_display.reserve(snapshot.nodes.len());
             self.type_counts.clear();
             self.incoming = vec![Vec::new(); snapshot.nodes.len()];
             self.outgoing = vec![Vec::new(); snapshot.nodes.len()];
-            for (index, node) in snapshot.nodes.iter().enumerate() {
-                self.node_indices.insert(node.id.clone(), index);
-                self.node_display.push(NodeDisplay {
-                    type_name: type_name(&node.node_type),
-                    tooltip: None,
-                });
-                *self.type_counts.entry(node.node_type.clone()).or_default() += 1;
-            }
+            self.neighbors.resize(snapshot.nodes.len(), false);
+            self.edge_endpoints.clear();
+            self.edge_endpoints.reserve(snapshot.edges.len());
             for (index, edge) in snapshot.edges.iter().enumerate() {
-                if let (Some(&source), Some(&target)) = (
-                    self.node_indices.get(&edge.source),
-                    self.node_indices.get(&edge.target),
-                ) {
+                let endpoints = self
+                    .node_indices
+                    .get(&edge.source)
+                    .zip(self.node_indices.get(&edge.target))
+                    .map(|(&s, &t)| (s, t));
+                if let Some((source, target)) = endpoints {
                     self.outgoing[source].push(index);
                     self.incoming[target].push(index);
                 }
+                self.edge_endpoints.push(endpoints);
             }
-            self.positions
-                .retain(|id, _| self.node_indices.contains_key(id));
-            let layout = layout_positions(snapshot);
-            for (node, position) in snapshot.nodes.iter().zip(layout) {
-                self.positions.entry(node.id.clone()).or_insert(position);
+            for (index, node) in snapshot.nodes.iter().enumerate() {
+                self.node_display.push(NodeDisplay {
+                    type_name: type_name(&node.node_type),
+                    tooltip: None,
+                    radius: (5.0
+                        + ((self.incoming[index].len() + self.outgoing[index].len()) as f32)
+                            .sqrt()
+                            * 1.2)
+                        .min(13.0),
+                });
+                *self.type_counts.entry(node.node_type.clone()).or_default() += 1;
             }
             if self
                 .selected_id
                 .as_ref()
                 .is_some_and(|id| !self.node_indices.contains_key(id))
             {
-                self.selected_id = None;
+                self.select(None, false);
             }
             self.revision = Some(revision);
             self.filter_key = None;
             self.fit_requested |= first_snapshot;
+            self.auto_fit |= first_snapshot;
         }
         let filters_changed = self
             .filter_key
             .as_ref()
             .is_none_or(|(query, node_type)| query != &self.query || node_type != &self.node_type);
         if filters_changed {
+            self.release_drag();
             self.visible_nodes.clear();
             let query = self.query.trim().to_lowercase();
             let mut visible = vec![false; snapshot.nodes.len()];
@@ -181,18 +262,75 @@ impl GraphViewState {
                     .then_with(|| snapshot.nodes[a].id.cmp(&snapshot.nodes[b].id))
             });
             self.visible_edges.clear();
-            for (index, edge) in snapshot.edges.iter().enumerate() {
-                if self
-                    .node_indices
-                    .get(&edge.source)
-                    .zip(self.node_indices.get(&edge.target))
-                    .is_some_and(|(&source, &target)| visible[source] && visible[target])
-                {
+            for (index, endpoints) in self.edge_endpoints.iter().enumerate() {
+                if endpoints.is_some_and(|(source, target)| visible[source] && visible[target]) {
                     self.visible_edges.push(index);
                 }
             }
             self.filter_key = Some((self.query.clone(), self.node_type.clone()));
             self.page = 0;
+        }
+    }
+
+    fn copy_positions(&mut self) {
+        if let Some(layout) = &self.layout {
+            for (&node, (x, y)) in self.layout_to_node.iter().zip(layout.positions()) {
+                self.positions[node] = egui::pos2(x, y);
+            }
+        }
+    }
+
+    fn advance_layout(&mut self) {
+        if !self.layout_active() {
+            return;
+        }
+        let start = Instant::now();
+        if let Some(layout) = &mut self.layout {
+            for _ in 0..8 {
+                layout.tick(1);
+                if layout.is_cooled() || start.elapsed() >= FRAME_LAYOUT_BUDGET {
+                    break;
+                }
+            }
+        }
+        self.copy_positions();
+    }
+
+    pub fn layout_active(&self) -> bool {
+        !self.paused
+            && self
+                .layout
+                .as_ref()
+                .is_some_and(|layout| !layout.is_cooled())
+    }
+
+    pub(crate) fn release_drag(&mut self) {
+        if let Some(index) = self.dragged_node.take()
+            && let Some(layout) = &mut self.layout
+        {
+            layout.release_node(self.node_to_layout[index]);
+            if !self.paused {
+                layout.reheat(0.3);
+            }
+        }
+    }
+
+    fn pin_drag(&mut self, index: usize, position: Pos2) {
+        if !position.is_finite() {
+            return;
+        }
+        self.dragged_node = Some(index);
+        self.positions[index] = position;
+        self.auto_fit = false;
+        if let Some(layout) = &mut self.layout {
+            layout.fix_node(
+                self.node_to_layout[index],
+                f64::from(position.x),
+                f64::from(position.y),
+            );
+            if !self.paused {
+                layout.reheat(0.3);
+            }
         }
     }
 
@@ -211,6 +349,7 @@ impl GraphViewState {
                 self.clear_filters();
             }
             self.focus_requested = Some(id.to_owned());
+            self.auto_fit = false;
         }
     }
 
@@ -221,63 +360,90 @@ impl GraphViewState {
     }
 
     fn reset_layout(&mut self, snapshot: &GraphSnapshot) {
-        for (node, position) in snapshot.nodes.iter().zip(layout_positions(snapshot)) {
-            self.positions.insert(node.id.clone(), position);
-        }
+        self.release_drag();
+        let (layout, layout_to_node, node_to_layout) = make_layout(snapshot, &self.node_indices);
+        self.layout = Some(layout);
+        self.layout_to_node = layout_to_node;
+        self.node_to_layout = node_to_layout;
+        self.copy_positions();
+        self.paused = false;
+        self.auto_fit = true;
         self.fit_requested = true;
     }
 
-    fn fit(&mut self, snapshot: &GraphSnapshot, size: Vec2) {
+    fn fit(&mut self, _snapshot: &GraphSnapshot, size: Vec2) {
         let mut bounds = Rect::NOTHING;
         for &index in &self.visible_nodes {
-            if let Some(position) = self.positions.get(&snapshot.nodes[index].id) {
-                bounds = bounds.union(Rect::from_min_size(*position, NODE_SIZE));
-            }
+            bounds = bounds.union(Rect::from_center_size(
+                self.positions[index],
+                Vec2::splat((self.node_display[index].radius + 18.0) * 2.0),
+            ));
         }
-        for &index in &self.visible_edges {
-            let edge = &snapshot.edges[index];
-            if edge.source == edge.target
-                && let Some(position) = self.positions.get(&edge.source)
-            {
-                bounds = bounds.union(Rect::from_min_size(
-                    *position - egui::vec2(80.0, 110.0),
-                    NODE_SIZE + egui::vec2(160.0, 110.0),
-                ));
-            }
-        }
-        if bounds.is_finite() {
-            let available = (size - Vec2::splat(64.0)).max(Vec2::splat(1.0));
-            self.zoom = (available.x / bounds.width())
-                .min(available.y / bounds.height())
-                .clamp(0.05, 1.2);
+        if bounds.is_finite() && size.is_finite() {
+            let available = (size - Vec2::splat(72.0)).max(Vec2::splat(1.0));
+            self.zoom = (available.x / bounds.width().max(1.0))
+                .min(available.y / bounds.height().max(1.0))
+                .clamp(MIN_ZOOM, FIT_MAX_ZOOM);
             self.pan = size * 0.5 - bounds.center().to_vec2() * self.zoom;
         }
         self.fit_requested = false;
     }
 
     fn zoom_at(&mut self, anchor: Vec2, multiplier: f32) {
+        if !anchor.is_finite() || !multiplier.is_finite() || multiplier <= 0.0 {
+            return;
+        }
+        self.auto_fit = false;
         let previous = self.zoom;
-        self.zoom = (self.zoom * multiplier).clamp(0.05, 2.0);
+        self.zoom = (self.zoom * multiplier).clamp(MIN_ZOOM, MAX_ZOOM);
         self.pan = anchor - (anchor - self.pan) * (self.zoom / previous);
     }
 
     pub fn visible_node_count(&self) -> usize {
         self.visible_nodes.len()
     }
-
     pub fn visible_edge_count(&self) -> usize {
         self.visible_edges.len()
     }
-
     pub fn node_position(&self, id: &str) -> Option<[f32; 2]> {
-        self.positions
+        self.node_indices
             .get(id)
+            .and_then(|&index| self.positions.get(index))
             .map(|position| [position.x, position.y])
     }
-
     pub fn zoom(&self) -> f32 {
         self.zoom
     }
+}
+
+fn make_layout(
+    snapshot: &GraphSnapshot,
+    indices: &HashMap<String, usize>,
+) -> (Layout, Vec<usize>, Vec<u32>) {
+    let mut ordered: Vec<_> = (0..snapshot.nodes.len()).collect();
+    ordered.sort_unstable_by(|&a, &b| snapshot.nodes[a].id.cmp(&snapshot.nodes[b].id));
+    let mut inverse = vec![0u32; ordered.len()];
+    for (engine, &node) in ordered.iter().enumerate() {
+        inverse[node] = engine as u32;
+    }
+    let mut pairs: Vec<_> = snapshot
+        .edges
+        .iter()
+        .filter_map(|edge| {
+            let (&source, &target) = indices.get(&edge.source).zip(indices.get(&edge.target))?;
+            let (source, target) = (inverse[source], inverse[target]);
+            (source != target).then_some((source.min(target), source.max(target)))
+        })
+        .collect();
+    pairs.sort_unstable();
+    pairs.dedup();
+    let edges: Vec<_> = pairs
+        .into_iter()
+        .flat_map(|(source, target)| [source, target])
+        .collect();
+    let mut layout = Layout::new(ordered.len() as u32, &edges, LAYOUT_SEED);
+    layout.set_params(0.06, -180.0, 0.55, 85.0, 0.9, 0.4, 0.035, f64::INFINITY);
+    (layout, ordered, inverse)
 }
 
 pub fn show(
@@ -287,13 +453,25 @@ pub fn show(
     online: bool,
 ) -> bool {
     let mut refresh = false;
+    if state
+        .scope_revision
+        .is_some_and(|scope| scope != resource.scope_revision)
+    {
+        state.clear_snapshot();
+    }
+    state.scope_revision = Some(resource.scope_revision);
     if let Some(snapshot) = resource
         .data
         .as_ref()
         .filter(|graph| !graph.nodes.is_empty())
     {
         state.synchronize(snapshot, resource.revision);
-    } else if resource.no_workspace || resource.data.is_some() {
+    } else if resource.no_workspace
+        || resource.data.is_some()
+        || state
+            .revision
+            .is_some_and(|revision| revision != resource.revision)
+    {
         state.clear_snapshot();
     }
     ui.horizontal_wrapped(|ui| {
@@ -452,7 +630,10 @@ fn graph_content(ui: &mut Ui, state: &mut GraphViewState, snapshot: &GraphSnapsh
     }
     match state.display {
         GraphDisplay::Graph => canvas(ui, state, snapshot),
-        GraphDisplay::List => entity_list(ui, state, snapshot),
+        GraphDisplay::List => {
+            state.release_drag();
+            entity_list(ui, state, snapshot);
+        }
     }
     ui.horizontal_wrapped(|ui| {
         for (node_type, count) in &state.type_counts {
@@ -476,6 +657,7 @@ fn canvas(ui: &mut Ui, state: &mut GraphViewState, snapshot: &GraphSnapshot) {
             state.reset_layout(snapshot);
         }
         if inspect::button(ui, "Fit graph").clicked() {
+            state.auto_fit = false;
             state.fit_requested = true;
         }
         if inspect::button(ui, "Zoom in").clicked() {
@@ -484,9 +666,23 @@ fn canvas(ui: &mut Ui, state: &mut GraphViewState, snapshot: &GraphSnapshot) {
         if inspect::button(ui, "Zoom out").clicked() {
             state.zoom_at(state.viewport_size * 0.5, 1.0 / 1.2);
         }
+        let pause_label = if state.paused {
+            "Resume layout"
+        } else {
+            "Pause layout"
+        };
+        if inspect::button(ui, pause_label).clicked() {
+            state.paused = !state.paused;
+            state.auto_fit = false;
+            if !state.paused
+                && let Some(layout) = &mut state.layout
+            {
+                layout.reheat(0.3);
+            }
+        }
         ui.weak(format!("{:.0}%", state.zoom * 100.0));
     });
-    ui.weak("Drag a node to arrange · drag the background to pan · scroll to zoom");
+    ui.weak("Drag nodes to move them · drag background to pan · scroll to zoom");
     let desired = egui::vec2(
         ui.available_width(),
         (ui.available_height() - 64.0).max(280.0),
@@ -494,16 +690,19 @@ fn canvas(ui: &mut Ui, state: &mut GraphViewState, snapshot: &GraphSnapshot) {
     let (response, painter) = ui.allocate_painter(desired, Sense::click_and_drag());
     inspect::record(ui.ctx(), "Graph canvas", &response);
     let rect = response.rect;
+    if state.viewport_size != rect.size() && state.viewport_size.min_elem() > 0.0 {
+        state.pan += (rect.size() - state.viewport_size) * 0.5;
+    }
     state.viewport_size = rect.size();
     painter.rect_filled(rect, 6, ui.visuals().extreme_bg_color);
-    if state.fit_requested {
-        state.fit(snapshot, rect.size());
+    if !ui.input(|input| input.focused && input.pointer.primary_down()) {
+        state.release_drag();
     }
-    if let Some(id) = state.focus_requested.take()
-        && let Some(position) = state.positions.get(&id)
+    if let Some(index) = state.dragged_node
+        && let Some(pointer) = ui.input(|input| input.pointer.interact_pos())
     {
-        state.zoom = state.zoom.max(0.8);
-        state.pan = rect.size() * 0.5 - (position.to_vec2() + NODE_SIZE * 0.5) * state.zoom;
+        let world = ((pointer - rect.min - state.pan) / state.zoom + state.drag_offset).to_pos2();
+        state.pin_drag(index, world);
     }
     if response.contains_pointer() {
         let (scroll, pinch, pointer) = ui.input_mut(|input| {
@@ -515,7 +714,9 @@ fn canvas(ui: &mut Ui, state: &mut GraphViewState, snapshot: &GraphSnapshot) {
             input.smooth_scroll_delta = Vec2::ZERO;
             values
         });
-        if let Some(pointer) = pointer {
+        if (scroll != 0.0 || pinch != 1.0)
+            && let Some(pointer) = pointer
+        {
             let multiplier = if pinch != 1.0 {
                 pinch
             } else {
@@ -524,118 +725,145 @@ fn canvas(ui: &mut Ui, state: &mut GraphViewState, snapshot: &GraphSnapshot) {
             state.zoom_at(pointer - rect.min, multiplier);
         }
     }
-    if response.dragged() {
+    if response.dragged() && state.dragged_node.is_none() {
+        state.auto_fit = false;
         state.pan += ui.input(|input| input.pointer.delta());
     }
     if response.clicked() {
         state.select(None, false);
     }
-    let spacing = 32.0 * state.zoom;
-    if spacing >= 10.0 {
-        let origin = rect.min
-            + egui::vec2(
-                state.pan.x.rem_euclid(spacing),
-                state.pan.y.rem_euclid(spacing),
-            );
-        let columns = (rect.width() / spacing).ceil() as usize + 1;
-        let rows = (rect.height() / spacing).ceil() as usize + 1;
-        for column in 0..columns {
-            for row in 0..rows {
-                painter.circle_filled(
-                    origin + egui::vec2(column as f32 * spacing, row as f32 * spacing),
-                    0.8,
-                    ui.visuals().widgets.noninteractive.bg_stroke.color,
-                );
+    state.advance_layout();
+    if state.fit_requested || state.auto_fit {
+        state.fit(snapshot, rect.size());
+    }
+    if !state.layout_active() {
+        state.auto_fit = false;
+    }
+    if let Some(id) = state.focus_requested.take()
+        && let Some(&index) = state.node_indices.get(&id)
+    {
+        state.auto_fit = false;
+        state.zoom = state.zoom.max(1.0);
+        state.pan = rect.size() * 0.5 - state.positions[index].to_vec2() * state.zoom;
+    }
+    let pointer = ui
+        .input(|input| input.pointer.hover_pos())
+        .filter(|point| rect.contains(*point));
+    let hovered = pointer.and_then(|pointer| {
+        state
+            .visible_nodes
+            .iter()
+            .filter_map(|&index| {
+                let center = rect.min + state.pan + state.positions[index].to_vec2() * state.zoom;
+                let distance = center.distance_sq(pointer);
+                let hit_radius = (state.node_display[index].radius * state.zoom).max(8.0);
+                (distance <= hit_radius * hit_radius).then_some((index, distance))
+            })
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(index, _)| index)
+    });
+    let highlighted = state.dragged_node.or(hovered).or_else(|| {
+        state
+            .selected_id
+            .as_ref()
+            .and_then(|id| state.node_indices.get(id).copied())
+    });
+    state.neighbors.fill(false);
+    if let Some(index) = highlighted {
+        state.neighbors[index] = true;
+        for &edge in state.incoming[index].iter().chain(&state.outgoing[index]) {
+            if let Some((source, target)) = state.edge_endpoints[edge] {
+                state.neighbors[source] = true;
+                state.neighbors[target] = true;
             }
         }
     }
     let edge_clip = painter.clip_rect();
     let edge_margin = 2.0 + ui.ctx().pixels_per_point().recip();
     for &edge_index in &state.visible_edges {
-        let edge = &snapshot.edges[edge_index];
-        let (Some(source), Some(target)) = (
-            state.positions.get(&edge.source),
-            state.positions.get(&edge.target),
-        ) else {
+        let Some((source_index, target_index)) = state.edge_endpoints[edge_index] else {
             continue;
         };
-        let source = rect.min
-            + state.pan
-            + (source.to_vec2() + egui::vec2(NODE_SIZE.x, NODE_SIZE.y * 0.5)) * state.zoom;
-        let target = rect.min
-            + state.pan
-            + (target.to_vec2() + egui::vec2(0.0, NODE_SIZE.y * 0.5)) * state.zoom;
-        let highlighted = state
-            .selected_id
-            .as_deref()
-            .is_some_and(|id| id == edge.source || id == edge.target);
-        let color = if highlighted {
+        let source = rect.min + state.pan + state.positions[source_index].to_vec2() * state.zoom;
+        let target = rect.min + state.pan + state.positions[target_index].to_vec2() * state.zoom;
+        let active =
+            highlighted.is_some_and(|index| index == source_index || index == target_index);
+        let base_color = ui.visuals().text_color();
+        let color = if active {
             ui.visuals().selection.stroke.color
         } else {
-            ui.visuals().widgets.noninteractive.bg_stroke.color
+            base_color.gamma_multiply(if highlighted.is_some() { 0.07 } else { 0.19 })
         };
-        let control = (target.x - source.x).abs().max(60.0 * state.zoom) * 0.5;
-        let (source_control, target_control) = if edge.source == edge.target {
-            (
-                source + egui::vec2(80.0, -110.0) * state.zoom,
-                target + egui::vec2(-80.0, -110.0) * state.zoom,
-            )
+        let stroke = Stroke::new(if active { 1.8 } else { 1.0 }, color);
+        if source_index == target_index {
+            let radius = (state.node_display[source_index].radius * state.zoom).max(3.0);
+            let lift = (radius * 3.2).max(18.0);
+            let points = [
+                source + egui::vec2(radius * 0.6, -radius * 0.7),
+                source + egui::vec2(lift, -lift),
+                source + egui::vec2(-lift, -lift),
+                source + egui::vec2(-radius * 0.6, -radius * 0.7),
+            ];
+            if edge_intersects_clip(points, edge_clip, edge_margin) {
+                painter.add(egui::epaint::CubicBezierShape::from_points_stroke(
+                    points,
+                    false,
+                    Color32::TRANSPARENT,
+                    stroke,
+                ));
+                if active {
+                    let arrow = (points[3] - points[2]).normalized() * 7.0;
+                    painter.arrow(points[3] - arrow, arrow, stroke);
+                }
+            }
         } else {
-            (
-                source + egui::vec2(control, 0.0),
-                target - egui::vec2(control, 0.0),
-            )
-        };
-        let points = [source, source_control, target_control, target];
-        if !(highlighted && state.zoom >= 0.45)
-            && !edge_intersects_clip(points, edge_clip, edge_margin)
-        {
-            continue;
-        }
-        let curve = egui::epaint::CubicBezierShape::from_points_stroke(
-            points,
-            false,
-            Color32::TRANSPARENT,
-            Stroke::new(if highlighted { 2.0 } else { 1.0 }, color),
-        );
-        painter.add(curve);
-        let arrow = (target - target_control).normalized() * 10.0;
-        painter.arrow(target - arrow, arrow, Stroke::new(1.5, color));
-        if highlighted && state.zoom >= 0.45 {
-            painter.text(
-                source.lerp(target, 0.5)
-                    + if edge.source == edge.target {
-                        egui::vec2(0.0, -82.5) * state.zoom
-                    } else {
-                        Vec2::ZERO
-                    },
-                Align2::CENTER_BOTTOM,
-                &edge.relation,
-                FontId::proportional(11.0),
-                ui.visuals().text_color(),
-            );
+            let delta = target - source;
+            let length = delta.length();
+            if length <= f32::EPSILON || !length.is_finite() {
+                continue;
+            }
+            let direction = delta / length;
+            let source_radius = (state.node_display[source_index].radius * state.zoom).max(2.5);
+            let target_radius = (state.node_display[target_index].radius * state.zoom).max(2.5);
+            if length <= source_radius + target_radius {
+                continue;
+            }
+            let from = source + direction * source_radius;
+            let to = target - direction * target_radius;
+            if !line_intersects_clip(from, to, edge_clip, edge_margin) {
+                continue;
+            }
+            painter.line_segment([from, to], stroke);
+            if active {
+                let arrow = direction * (length - source_radius - target_radius).min(9.0);
+                painter.arrow(to - arrow, arrow, stroke);
+            }
         }
     }
     let mut selected = None;
-    for &index in &state.visible_nodes {
+    for visible_index in 0..state.visible_nodes.len() {
+        let index = state.visible_nodes[visible_index];
         let node = &snapshot.nodes[index];
-        let position = state
-            .positions
-            .get_mut(&node.id)
-            .expect("graph positions are synchronized");
-        let node_rect = Rect::from_min_size(
-            rect.min + state.pan + position.to_vec2() * state.zoom,
-            NODE_SIZE * state.zoom,
-        );
-        if !rect.intersects(node_rect) {
+        let mut center = rect.min + state.pan + state.positions[index].to_vec2() * state.zoom;
+        let radius = (state.node_display[index].radius * state.zoom).max(2.5);
+        let is_selected = state.selected_id.as_deref() == Some(&node.id);
+        let is_hovered = hovered == Some(index);
+        let draw_label = is_selected || is_hovered || state.zoom >= 0.65;
+        let visible_rect =
+            Rect::from_center_size(center, Vec2::splat(radius * 2.0)).expand2(if draw_label {
+                egui::vec2(180.0, 30.0)
+            } else {
+                Vec2::splat(2.0)
+            });
+        if !rect.intersects(visible_rect) && state.dragged_node != Some(index) {
             continue;
         }
+        let hit_rect = Rect::from_center_size(center, Vec2::splat(radius.max(8.0) * 2.0));
         let interaction = ui.interact(
-            node_rect.intersect(rect),
+            hit_rect.intersect(rect),
             ui.scope_id().with(("graph_node", &node.id)),
             Sense::click_and_drag(),
         );
-        let is_selected = state.selected_id.as_deref() == Some(&node.id);
         interaction.widget_info(|| {
             egui::WidgetInfo::selected(
                 egui::Role::Button,
@@ -648,38 +876,40 @@ fn canvas(ui: &mut Ui, state: &mut GraphViewState, snapshot: &GraphSnapshot) {
         if interaction.clicked() || interaction.drag_started() {
             selected = Some(node.id.clone());
         }
-        if interaction.dragged() {
-            *position += ui.input(|input| input.pointer.delta()) / state.zoom;
+        if interaction.drag_started() {
+            let origin = ui
+                .input(|input| input.pointer.press_origin())
+                .unwrap_or(center);
+            state.drag_offset =
+                state.positions[index].to_vec2() - (origin - rect.min - state.pan) / state.zoom;
         }
-        let stroke = if is_selected {
-            ui.visuals().selection.stroke
-        } else {
-            ui.visuals().widgets.noninteractive.bg_stroke
-        };
-        painter.rect_filled(node_rect, 6, ui.visuals().panel_fill);
-        painter.rect_stroke(node_rect, 6, stroke, StrokeKind::Inside);
-        painter.line_segment(
-            [
-                node_rect.left_top() + egui::vec2(3.0, 5.0),
-                node_rect.left_bottom() + egui::vec2(3.0, -5.0),
-            ],
-            Stroke::new(3.0, type_color(&node.node_type)),
-        );
-        if state.zoom >= 0.25 {
-            let text_painter = painter.with_clip_rect(node_rect.shrink(5.0));
-            text_painter.text(
-                node_rect.min + egui::vec2(12.0, 12.0) * state.zoom,
-                Align2::LEFT_TOP,
-                &state.node_display[index].type_name,
-                FontId::proportional((12.0 * state.zoom).max(8.0)),
-                ui.visuals().weak_text_color(),
+        if interaction.dragged()
+            && let Some(pointer) = interaction.interact_pointer_pos()
+        {
+            let world =
+                ((pointer - rect.min - state.pan) / state.zoom + state.drag_offset).to_pos2();
+            state.pin_drag(index, world);
+            center = rect.min + state.pan + world.to_vec2() * state.zoom;
+        }
+        let dimmed = highlighted.is_some() && !state.neighbors[index];
+        let color = type_color(&node.node_type).gamma_multiply(if dimmed { 0.25 } else { 1.0 });
+        painter.circle_filled(center, radius, color);
+        if is_selected || is_hovered {
+            painter.circle_stroke(
+                center,
+                radius + 3.0,
+                Stroke::new(1.5, ui.visuals().selection.stroke.color),
             );
-            text_painter.text(
-                node_rect.min + egui::vec2(12.0, 34.0) * state.zoom,
-                Align2::LEFT_TOP,
+        }
+        if draw_label {
+            painter.text(
+                center + egui::vec2(0.0, radius + 5.0),
+                Align2::CENTER_TOP,
                 &node.label,
-                FontId::monospace((14.0 * state.zoom).max(8.0)),
-                ui.visuals().text_color(),
+                FontId::monospace((12.0 * state.zoom.sqrt()).clamp(10.0, 15.0)),
+                ui.visuals()
+                    .text_color()
+                    .gamma_multiply(if dimmed { 0.3 } else { 0.9 }),
             );
         }
         let display = &mut state.node_display[index];
@@ -693,7 +923,23 @@ fn canvas(ui: &mut Ui, state: &mut GraphViewState, snapshot: &GraphSnapshot) {
     }
     if let Some(selected) = selected {
         state.select(Some(&selected), false);
+        state.auto_fit = false;
+        ui.ctx().request_repaint();
     }
+    if state.dragged_node.is_some() {
+        ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+    } else if hovered.is_some() {
+        ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
+    }
+    if state.layout_active() {
+        ui.ctx().request_repaint_after(Duration::from_millis(16));
+    }
+}
+
+fn line_intersects_clip(source: Pos2, target: Pos2, clip: Rect, margin: f32) -> bool {
+    Rect::from_two_pos(source, target)
+        .expand(margin)
+        .intersects(clip)
 }
 
 fn edge_intersects_clip(points: [Pos2; 4], clip: Rect, margin: f32) -> bool {
@@ -847,67 +1093,6 @@ fn relationship_list(
     selection
 }
 
-fn layout_positions(snapshot: &GraphSnapshot) -> Vec<Pos2> {
-    let mut ordered: Vec<usize> = (0..snapshot.nodes.len()).collect();
-    ordered.sort_unstable_by(|&a, &b| {
-        snapshot.nodes[a]
-            .label
-            .cmp(&snapshot.nodes[b].label)
-            .then_with(|| snapshot.nodes[a].id.cmp(&snapshot.nodes[b].id))
-    });
-    let indices: HashMap<&str, usize> = snapshot
-        .nodes
-        .iter()
-        .enumerate()
-        .map(|(index, node)| (node.id.as_str(), index))
-        .collect();
-    let mut children = vec![Vec::new(); snapshot.nodes.len()];
-    let mut incoming = vec![false; snapshot.nodes.len()];
-    for edge in &snapshot.edges {
-        if let (Some(&source), Some(&target)) = (
-            indices.get(edge.source.as_str()),
-            indices.get(edge.target.as_str()),
-        ) {
-            children[source].push(target);
-            incoming[target] = true;
-        }
-    }
-    for children in &mut children {
-        children.sort_unstable_by(|&a, &b| snapshot.nodes[a].id.cmp(&snapshot.nodes[b].id));
-    }
-    let roots = ordered
-        .iter()
-        .copied()
-        .filter(|&index| !incoming[index])
-        .chain(ordered.iter().copied());
-    let mut depths = vec![None; snapshot.nodes.len()];
-    let mut queue = VecDeque::new();
-    for root in roots {
-        if depths[root].is_some() {
-            continue;
-        }
-        depths[root] = Some(0usize);
-        queue.push_back(root);
-        while let Some(index) = queue.pop_front() {
-            let depth = depths[index].unwrap_or(0);
-            for &child in &children[index] {
-                if depths[child].is_none() {
-                    depths[child] = Some(depth + 1);
-                    queue.push_back(child);
-                }
-            }
-        }
-    }
-    let mut rows = vec![0usize; snapshot.nodes.len().max(1)];
-    let mut positions = vec![Pos2::ZERO; snapshot.nodes.len()];
-    for index in ordered {
-        let column = depths[index].unwrap_or(0);
-        positions[index] = egui::pos2(column as f32 * 310.0, rows[column] as f32 * 120.0);
-        rows[column] += 1;
-    }
-    positions
-}
-
 fn enabled_button(ui: &mut Ui, enabled: bool, label: &str) -> egui::Response {
     let response = ui.add_enabled(enabled, egui::Button::new(label));
     inspect::record(ui.ctx(), label, &response);
@@ -994,6 +1179,177 @@ mod tests {
         }
     }
 
+    fn layout_positions(snapshot: &GraphSnapshot) -> Vec<Pos2> {
+        let indices = snapshot
+            .nodes
+            .iter()
+            .enumerate()
+            .map(|(index, node)| (node.id.clone(), index))
+            .collect();
+        let (mut layout, ordered, _) = make_layout(snapshot, &indices);
+        layout.tick(600);
+        assert!(layout.is_cooled());
+        let mut positions = vec![Pos2::ZERO; snapshot.nodes.len()];
+        for (index, (x, y)) in ordered.into_iter().zip(layout.positions()) {
+            positions[index] = egui::pos2(x, y);
+        }
+        positions
+    }
+
+    #[test]
+    fn disconnected_nodes_spread_in_both_axes_without_hierarchy() {
+        let mut data = snapshot();
+        data.edges.clear();
+        let positions = layout_positions(&data);
+        let bounds = Rect::from_points(&positions);
+        assert!(bounds.width() > 40.0 && bounds.height() > 40.0);
+        assert!((0.35..=2.85).contains(&(bounds.width() / bounds.height())));
+    }
+
+    #[test]
+    fn settled_refresh_keeps_positions_camera_and_cooling() {
+        let data = snapshot();
+        let mut state = GraphViewState::default();
+        state.synchronize(&data, 1);
+        state.layout.as_mut().unwrap().tick(600);
+        state.copy_positions();
+        state.auto_fit = false;
+        state.pan = egui::vec2(300.0, -20.0);
+        state.zoom = 1.7;
+        state.select(Some("pump"), false);
+        let before = state.positions.clone();
+        state.synchronize(&data, 1);
+        state.advance_layout();
+        assert_eq!(state.positions, before);
+        assert_eq!(state.pan, egui::vec2(300.0, -20.0));
+        assert_eq!(state.zoom, 1.7);
+        assert_eq!(state.selected_id.as_deref(), Some("pump"));
+        assert!(!state.layout_active());
+    }
+
+    #[test]
+    fn dragging_pins_through_physics_and_filtering_releases_it() {
+        let data = snapshot();
+        let mut state = GraphViewState::default();
+        state.synchronize(&data, 1);
+        let index = state.node_indices["pump"];
+        let target = egui::pos2(200.0, -115.0);
+        state.pin_drag(index, target);
+        state.layout.as_mut().unwrap().tick(50);
+        state.copy_positions();
+        assert_eq!(state.positions[index], target);
+        assert_eq!(state.pan, Vec2::ZERO);
+        assert!(!state.auto_fit);
+        state.query = "Standalone".to_owned();
+        state.synchronize(&data, 1);
+        assert_eq!(state.dragged_node, None);
+        state.layout.as_mut().unwrap().tick(600);
+        state.copy_positions();
+        assert_ne!(state.positions[index], target);
+        assert!(state.positions.iter().all(|position| position.is_finite()));
+    }
+
+    #[test]
+    fn fit_handles_single_node_loop_and_zero_sized_viewport() {
+        let mut data = snapshot();
+        data.nodes.retain(|node| node.id == "standalone");
+        data.edges.retain(|edge| edge.source == "standalone");
+        let mut state = GraphViewState::default();
+        state.synchronize(&data, 1);
+        state.layout.as_mut().unwrap().tick(600);
+        state.copy_positions();
+        for size in [Vec2::ZERO, egui::vec2(1200.0, 650.0)] {
+            state.fit(&data, size);
+            assert!(state.pan.is_finite() && state.zoom.is_finite());
+            assert!((MIN_ZOOM..=FIT_MAX_ZOOM).contains(&state.zoom));
+        }
+        state.auto_fit = true;
+        state.zoom_at(egui::vec2(25.0, 40.0), 1.2);
+        assert!(!state.auto_fit);
+        let before = (state.pan, state.zoom);
+        state.zoom_at(Vec2::ZERO, f32::NAN);
+        assert_eq!(before, (state.pan, state.zoom));
+    }
+
+    #[test]
+    fn clearing_snapshot_discards_simulation_drag_and_camera() {
+        let mut state = GraphViewState::default();
+        state.synchronize(&snapshot(), 1);
+        state.pin_drag(0, egui::pos2(900.0, -900.0));
+        state.pan = egui::vec2(300.0, -20.0);
+        state.zoom = 3.0;
+        state.select(Some("pump"), false);
+        state.clear_snapshot();
+        assert!(state.layout.is_none() && state.dragged_node.is_none());
+        assert_eq!(state.pan, Vec2::ZERO);
+        assert_eq!(state.zoom, 1.0);
+        assert!(state.selected_id.is_none());
+        assert!(!state.layout_active());
+    }
+
+    #[test]
+    fn new_workspace_resets_same_ids_even_when_loading_happened_on_another_screen() {
+        let context = egui::Context::default();
+        let mut state = GraphViewState::default();
+        let mut resource = Resource::default();
+        resource.loaded(snapshot(), 1.0);
+        let render = |state: &mut GraphViewState, resource: &Resource<GraphSnapshot>| {
+            context
+                .run_ui(
+                    egui::RawInput {
+                        screen_rect: Some(Rect::from_min_size(
+                            Pos2::ZERO,
+                            egui::vec2(1440.0, 900.0),
+                        )),
+                        ..Default::default()
+                    },
+                    |ui| {
+                        show(ui, state, resource, true);
+                    },
+                )
+                .drop_without_applying_deltas();
+        };
+        render(&mut state, &resource);
+        state.paused = true;
+        state.select(Some("pump"), false);
+        state.pin_drag(state.node_indices["pump"], egui::pos2(900.0, -900.0));
+        state.pan = egui::vec2(300.0, -20.0);
+        state.zoom = 3.0;
+        resource.scope_revision += 1;
+        resource.revision += 1;
+        resource.loaded(snapshot(), 2.0);
+        render(&mut state, &resource);
+        assert!(state.selected_id.is_none());
+        assert!(state.dragged_node.is_none());
+        assert!(!state.paused);
+        assert_ne!(state.node_position("pump"), Some([900.0, -900.0]));
+        assert_eq!(state.scope_revision, Some(resource.scope_revision));
+        assert!(state.zoom <= FIT_MAX_ZOOM);
+    }
+
+    #[test]
+    fn straight_edges_crossing_viewport_survive_culling() {
+        let clip = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(100.0, 100.0));
+        assert!(line_intersects_clip(
+            egui::pos2(-80.0, 50.0),
+            egui::pos2(180.0, 50.0),
+            clip,
+            2.0
+        ));
+        assert!(line_intersects_clip(
+            egui::pos2(50.0, -80.0),
+            egui::pos2(50.0, 180.0),
+            clip,
+            2.0
+        ));
+        assert!(!line_intersects_clip(
+            egui::pos2(-80.0, -20.0),
+            egui::pos2(-20.0, -20.0),
+            clip,
+            2.0
+        ));
+    }
+
     #[test]
     fn cyclic_disconnected_layout_is_deterministic_under_input_permutation() {
         let original = snapshot();
@@ -1027,9 +1383,8 @@ mod tests {
         let mut state = GraphViewState::default();
         state.synchronize(&data, 1);
         state.select(Some("pump"), false);
-        state
-            .positions
-            .insert("pump".to_owned(), egui::pos2(915.0, -48.0));
+        state.pin_drag(state.node_indices["pump"], egui::pos2(915.0, -48.0));
+        state.release_drag();
         data.nodes.push(GraphNode {
             id: "added".to_owned(),
             label: "Added".to_owned(),
@@ -1085,7 +1440,7 @@ mod tests {
         assert!((world_before - world_after).length() < 0.001);
         state.fit(&data, egui::vec2(800.0, 500.0));
         assert!(state.pan.is_finite());
-        assert!((0.05..=1.2).contains(&state.zoom));
+        assert!((MIN_ZOOM..=FIT_MAX_ZOOM).contains(&state.zoom));
         state.clear_snapshot();
         assert_eq!(state.visible_node_count(), 0);
         assert_eq!(state.selected_id, None);

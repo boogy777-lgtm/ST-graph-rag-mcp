@@ -197,23 +197,53 @@ fn paint(
         filter.clear();
         filter.push_str(query);
     }
-    let output = ctx.run_ui(
+    let mut output = ctx.run_ui(
         RawInput {
             screen_rect: Some(Rect::from_min_size(
                 egui::Pos2::ZERO,
                 egui::vec2(1440.0, 900.0),
             )),
-            time: Some(sample as f64 / 60.0),
+            time: Some(ctx.cumulative_frame_nr() as f64 / 60.0),
             ..Default::default()
         },
         |ui| app.show(ui),
     );
     let layout_ns = started.elapsed().as_nanos();
     let tessellation_started = Instant::now();
-    let primitives = ctx.tessellate(output.shapes, output.pixels_per_point);
+    let shapes = std::mem::take(&mut output.shapes);
+    let primitives = ctx.tessellate(shapes, output.pixels_per_point);
     let tessellation_ns = tessellation_started.elapsed().as_nanos();
     let frame_ns = started.elapsed().as_nanos();
+    output.drop_without_applying_deltas();
     (primitives, layout_ns, tessellation_ns, frame_ns)
+}
+
+fn settle_graph(ctx: &Context, app: &mut DashboardApp, args: &Arguments) -> usize {
+    if !is_graph(&args.case) {
+        return 0;
+    }
+    for frame in 1..=600 {
+        drop(black_box(paint(ctx, app, args, 0)));
+        if !app.state.graph.layout_active() {
+            return frame;
+        }
+    }
+    panic!("Graph layout did not settle within the 600-frame setup budget");
+}
+
+fn measurement_renderer(
+    ctx: Context,
+    app: DashboardApp,
+    args: &Arguments,
+) -> (Context, DashboardApp) {
+    if !is_graph(&args.case) {
+        return (ctx, app);
+    }
+    let ctx = Context::default();
+    let mut measured =
+        DashboardApp::headless(ctx.clone(), app.state, "http://127.0.0.1:61131".to_owned());
+    measured.model = app.model;
+    (ctx, measured)
 }
 
 fn frame_output(primitives: &[egui::ClippedPrimitive], app: &DashboardApp) -> FrameOutput {
@@ -387,6 +417,8 @@ fn main() {
     let ctx = Context::default();
     let mut app = fixture(&args, &ctx);
     let input_sha256 = digest(&app.model);
+    let settle_frames = settle_graph(&ctx, &mut app, &args);
+    let (ctx, mut app) = measurement_renderer(ctx, app, &args);
     for sample in 0..args.warmup {
         drop(black_box(paint(&ctx, &mut app, &args, sample)));
     }
@@ -407,6 +439,10 @@ fn main() {
         let output = frame_output(&primitives, &app);
         let phase = phase(&args.case, sample);
         if is_graph(&args.case) {
+            assert!(
+                !app.state.graph.layout_active(),
+                "Steady rendering unexpectedly restarted graph physics"
+            );
             assert_eq!(
                 (output.visible_nodes, output.visible_edges),
                 graph_counts(args.size, phase)
@@ -468,9 +504,9 @@ fn main() {
         json!({
             "formatVersion":1,"passed":true,"case":args.case,"size":args.size,
             "mode":if cfg!(feature="allocation-metrics") {"allocations"} else {"timing"},
-            "warmupFrames":args.warmup,"inputSha256":input_sha256,"finalModelSha256":final_model_sha256,
+            "settleFrames":settle_frames,"warmupFrames":args.warmup,"inputSha256":input_sha256,"finalModelSha256":final_model_sha256,
             "screen":{"width":1440,"height":900,"pixelsPerPoint":ctx.pixels_per_point()},
-            "scope":"Shared DashboardApp::show plus CPU tessellation; query updates included; setup, network, GPU, output hashing, output destruction and semantic inspection excluded. Frames are forced, not idle redraws or end-to-end browser FPS.",
+            "scope":"Shared DashboardApp::show plus CPU tessellation after graph physics has settled. Graph state/model move to a fresh egui context before warmup; intermediate settling font-atlas history is excluded. Query updates included; initial physics settling, setup, network, GPU, output hashing, output destruction and semantic inspection excluded. Frames are forced, not idle redraws or end-to-end browser FPS.",
             "fixture":{"nodes":app.model.graph.data.as_ref().map_or(0, |graph|graph.nodes.len()),"edges":app.model.graph.data.as_ref().map_or(0, |graph|graph.edges.len()),"events":app.model.telemetry.events.len()},
             "semanticChecks":semantic_checks,"phaseOutputs":expected,"samples":samples,
         })
@@ -480,6 +516,36 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fresh_measurement_renderer_keeps_settled_model_and_node_positions() {
+        let args = Arguments {
+            case: "graph_filters".to_owned(),
+            size: 40,
+            samples: 4,
+            warmup: 8,
+        };
+        let ctx = Context::default();
+        let mut app = fixture(&args, &ctx);
+        settle_graph(&ctx, &mut app, &args);
+        let before = digest(&app.model);
+        let positions: Vec<_> = (0..args.size)
+            .map(|index| app.state.graph.node_position(&format!("node-{index:06}")))
+            .collect();
+        let (ctx, mut app) = measurement_renderer(ctx, app, &args);
+        assert_eq!(ctx.cumulative_frame_nr(), 0);
+        for phase in 0..4 {
+            drop(paint(&ctx, &mut app, &args, phase));
+            assert!(!app.state.graph.layout_active());
+            for (index, position) in positions.iter().enumerate() {
+                assert_eq!(
+                    app.state.graph.node_position(&format!("node-{index:06}")),
+                    *position
+                );
+            }
+        }
+        assert_eq!(digest(&app.model), before);
+    }
 
     fn geometry(triangles: &[[egui::Pos2; 3]]) -> egui::ClippedPrimitive {
         let mut mesh = egui::epaint::Mesh::default();

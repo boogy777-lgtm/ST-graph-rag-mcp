@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-09",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "rust": "1.100.1",
+  "mergedMain": "327bdddfceb9ec654870f24f691639e3d6e26152",
+  "localContextRevision": "dab84828be80cecdce06db418f6161459114361b",
+  "contextRevisionNote": "Local integration checkpoint. Source-input hashes in ui-build-linux.json identify the measured UI; the published GitHub commit may have a different commit identity with identical file bytes.",
+  "unchangedFromMain": [
+    "crates/stgraph-core",
+    "crates/stgraph-app/src/indexing",
+    "crates/stgraph-app/src/store",
+    "crates/stgraph-app/src/lsp"
+  ],
+  "workspaceTests": {
+    "passed": 288,
+    "failed": 0,
+    "ignored": 5,
+    "ignoredReason": "Five tests require the separately built pinned Trust LSP executable; not run in this local check."
+  },
+  "uiTests": {
+    "passed": 69,
+    "failed": 0,
+    "includedInWorkspaceTotal": true
+  },
+  "harnessTests": {
+    "passed": 2,
+    "failed": 0,
+    "note": "Final benchmark harness: canonical geometry digest and preservation of settled state/model across a fresh rendering context."
+  },
+  "checks": [
+    {
+      "command": "cargo test --workspace --locked -j 4",
+      "result": "passed",
+      "log": "workspace-tests.txt"
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets --locked -j 4 -- -D warnings",
+      "result": "passed",
+      "log": "workspace-clippy.txt"
+    },
+    {
+      "command": "cargo test -p stgraph-ui --lib --locked",
+      "result": "passed",
+      "log": "ui-native-tests.txt"
+    },
+    {
+      "command": "cargo test -p stgraph-ui --example perf_dashboard --locked",
+      "result": "passed",
+      "log": "ui-harness-tests-final.txt"
+    },
+    {
+      "command": "cargo clippy -p stgraph-ui --all-targets --locked -- -D warnings",
+      "result": "passed",
+      "log": "ui-native-clippy-final-harness.txt"
+    },
+    {
+      "command": "cargo clippy -p stgraph-ui --lib --target wasm32-unknown-unknown --locked -- -D warnings",
+      "result": "passed",
+      "log": "ui-wasm-clippy.txt"
+    },
+    {
+      "command": "python3 scripts/build-ui.py --release",
+      "result": "passed",
+      "log": "ui-wasm-build.txt",
+      "provenance": "ui-build-linux.json"
+    },
+    {
+      "command": "cargo fmt --all -- --check",
+      "result": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "scripts/build-ui.py verify_evidence(..., profile=\"release\") after main integration",
+      "result": "passed"
+    }
+  ],
+  "browserEvidence": "browser-validation.json",
+  "limits": [
+    "No native Windows GUI or Windows package was executed locally.",
+    "Five real-Trust integration tests were ignored by their existing gates.",
+    "Browser fixtures test the actual Rust/WASM interface with synthetic HTTP/WebSocket data, not a live indexed Trust workspace."
+  ],
+  "sourceScope": "The workspace tests and workspace Clippy cover the final production sources after main/PR #13 integration. A later benchmark-example-only setup/disposal fix has its own final 2-test and all-target UI Clippy runs; it does not change browser build inputs.",
+  "performanceEvidence": "../force-graph-performance/accepted-observations.json",
+  "performanceScope": "32 independent baseline/candidate timing/allocation processes passed semantic and within-implementation determinism checks. Performance regressions are explicitly recorded in GRAPH-PERFORMANCE.md; this is not a no-regression gate pass."
+}

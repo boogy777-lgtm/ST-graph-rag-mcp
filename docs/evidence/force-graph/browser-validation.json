@@ -1,0 +1,1004 @@
+{
+  "formatVersion": 1,
+  "recordedAtUtc": "2026-12-09T05:54:47.094344+00:00",
+  "scope": "Shared Rust egui dashboard release Wasm exercised through real Playwright pointer and keyboard input against HTTP/WebSocket fixtures",
+  "environment": {
+    "platform": "Linux x86_64",
+    "bun": {
+      "version": "1.4.5",
+      "executablePath": "/workspace/scratch/aae72db8320c/browser-tools/node_modules/.bin/bun"
+    },
+    "playwright": {
+      "version": "1.62.1",
+      "package": "@playwright/test",
+      "lockfileInstallation": "bun install --frozen-lockfile in src/ui"
+    },
+    "browser": {
+      "name": "Chromium",
+      "version": "152.0.7977.0",
+      "executablePath": "/tmp/chromium",
+      "executableSha256": "0144b4a0f456005a8185bb6a4629e909c8dd1f162b557364aaf5f1b12d4c1dc6",
+      "distribution": "@sparticuz/chromium@152.0.0",
+      "webgl2SmokeCheck": true,
+      "launchFlagsFromProject": [
+        "--use-gl=angle",
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader"
+      ],
+      "reasonForExecutableOverride": "Playwright-managed Chromium download returned HTTP 403 from cdn.playwright.dev; the existing /usr/bin/chromium wrapper had no binary. The npm-packaged browser was installed in scratch and passed a WebGL2 smoke check."
+    }
+  },
+  "finalSource": {
+    "headAtEvidenceCapture": "dab84828be80cecdce06db418f6161459114361b",
+    "buildManifest": {
+      "path": "artifacts/ui-build.json",
+      "sha256": "5f612621ea467d26ed87567ceb4f4994ca3c342461e4c479750758c0ccb0cf18",
+      "sourceRevisionRecordedByBuild": "4b32cdf4b23fac5f4607b92d9da5488ccc158291"
+    },
+    "build": {
+      "frontend": "egui-eframe",
+      "target": "wasm32-unknown-unknown",
+      "profile": "release"
+    },
+    "allBuildSourceInputsMatchCurrentTree": true,
+    "buildSourceInputCount": 22,
+    "graphSourceSha256": "0f2533a0546c8f39d1b65e0c86c6d6bd45d8728294b860c384787626f67c407d",
+    "finalGraphTestSha256": "bfa9ed4c34887f470b67879426f63022a4c51829747696c5e855c7bb79b25569",
+    "note": "The current HEAD includes the later main-branch merge. All 22 build input hashes still match the tested final Wasm build; sourceRevision in the original build manifest is retained unchanged."
+  },
+  "summary": {
+    "beforeLabelPolish": {
+      "uniqueCases": 24,
+      "passed": 24,
+      "runs": [
+        "before-polish-graph",
+        "before-polish-full"
+      ],
+      "overlappingExecutions": 4
+    },
+    "afterLabelPolish": {
+      "uniqueGraphCases": 9,
+      "passedAtLatestExecution": 9,
+      "initialRun": {
+        "passed": 8,
+        "failed": 1,
+        "run": "final-graph"
+      },
+      "correctedTestRerun": {
+        "passed": 1,
+        "failed": 0,
+        "run": "final-pan-correction"
+      },
+      "productionSourceChangedForPanAssertionCorrection": false
+    },
+    "noAdditionalTestsExecutedWhileWritingThisEvidence": true
+  },
+  "panAssertionCorrection": {
+    "testFile": "src/ui/tests/browser/graph-force.spec.ts",
+    "testTitle": "desktop graph keeps its camera, selection and cooled layout on unchanged refresh",
+    "observedFailure": {
+      "expectedNodeX": 544.045166015625,
+      "receivedNodeX": 539.045166015625,
+      "differencePixels": 5
+    },
+    "analysis": "The original assertion assumed all 30 px of pointer travel would become background pan. The observed 25 px is consistent with egui consuming the initial movement while recognizing a drag. The failure occurred before the refresh assertions.",
+    "correction": "Require meaningful movement in both requested directions, bounded by the requested travel, and the same camera translation for two independent nodes using toBeCloseTo(..., 3), which requires an absolute difference below 0.0005 px. Preserve exact equality checks for all node rectangles, zoom, selected ID and revision across an unchanged refresh.",
+    "sourceChanges": "Test assertion only; no production code changed for this failure.",
+    "fullFailureReport": "/workspace/scratch/aae72db8320c/browser-final-report/index.html",
+    "fullFailureContext": "/workspace/scratch/aae72db8320c/browser-final-results/graph-force-desktop-graph--b85f7-layout-on-unchanged-refresh-chromium/error-context.md",
+    "fullFailureTracePathNotCopied": "/workspace/scratch/aae72db8320c/browser-final-results/graph-force-desktop-graph--b85f7-layout-on-unchanged-refresh-chromium/trace.zip"
+  },
+  "runs": [
+    {
+      "id": "before-polish-graph",
+      "sourceStage": "Before low-zoom neighbor-label polish",
+      "cwd": "/workspace/scratch/aae72db8320c/st-graph-rag-force/src/ui",
+      "command": "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/tmp/chromium /workspace/scratch/aae72db8320c/browser-tools/node_modules/.bin/bun run test:e2e tests/browser/graph-force.spec.ts tests/browser/dashboard.spec.ts --grep 'graph|force|cooled'",
+      "exitCode": 0,
+      "startedAtUtc": "2026-12-09T05:39:43.607000+00:00",
+      "durationMs": 56745.803,
+      "stats": {
+        "total": 9,
+        "expected": 9,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "fullPlaywrightReport": {
+        "path": "/workspace/scratch/aae72db8320c/st-graph-rag-force/src/ui/playwright-report/index.html",
+        "sha256": "aa7541cddc93351ca8312b78ff60566613c3c4d8c570255bcdc8a11d139a5390",
+        "contents": "Original complete Playwright HTML report with embedded per-test steps, outcomes, errors and attachment references"
+      },
+      "fullResultsDirectory": "/workspace/scratch/aae72db8320c/st-graph-rag-force/src/ui/test-results",
+      "stdoutExcerpt": {
+        "path": "docs/evidence/force-graph/before-polish-graph-stdout-excerpt.txt",
+        "sha256": "89171944a978741a876ca47e32d0e505ffe886c8f6056743a2a1010b0ef01890",
+        "completeRawStdout": false,
+        "origin": "Result excerpts copied from the original executed command output; HTTP request noise, warnings and unrelated passing-test lines omitted"
+      },
+      "tests": [
+        {
+          "testId": "90cda532ab82d274b30b-ed34424df91c25d6de77",
+          "file": "dashboard.spec.ts",
+          "title": "failed refresh retains a visibly stale usable graph",
+          "status": "passed",
+          "durationMs": 6129,
+          "startTimeUtc": "2026-12-09T05:39:58.902Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-168fadad71b7cbf98403",
+          "file": "dashboard.spec.ts",
+          "title": "graph canvas supports actual node drag, zoom and fit",
+          "status": "passed",
+          "durationMs": 14009,
+          "startTimeUtc": "2026-12-09T05:39:45.484Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-40671e789842e55db87e",
+          "file": "dashboard.spec.ts",
+          "title": "graph search, type filtering and inspector preserve selection on refresh",
+          "status": "passed",
+          "durationMs": 10039,
+          "startTimeUtc": "2026-12-09T05:39:45.348Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-12b63f176436c98bcfcc",
+          "file": "dashboard.spec.ts",
+          "title": "no workspace, empty graph and failed refresh are distinct",
+          "status": "passed",
+          "durationMs": 3253,
+          "startTimeUtc": "2026-12-09T05:39:55.601Z",
+          "retry": 0
+        },
+        {
+          "testId": "8995abe21160e71a863b-e9c4cc722e87b6c53831",
+          "file": "graph-force.spec.ts",
+          "title": "cooled graph sleeps and reset resumes bounded layout animation",
+          "status": "passed",
+          "durationMs": 13151,
+          "startTimeUtc": "2026-12-09T05:40:21.266Z",
+          "retry": 0
+        },
+        {
+          "testId": "8995abe21160e71a863b-f207e71cd76df0aba103",
+          "file": "graph-force.spec.ts",
+          "title": "desktop clustered graph renders in dark and light themes",
+          "status": "passed",
+          "durationMs": 14569,
+          "startTimeUtc": "2026-12-09T05:40:25.287Z",
+          "retry": 0
+        },
+        {
+          "testId": "8995abe21160e71a863b-9ab88a198758db3aac6c",
+          "file": "graph-force.spec.ts",
+          "title": "desktop force layout spreads cycle entities across both axes",
+          "status": "passed",
+          "durationMs": 16061,
+          "startTimeUtc": "2026-12-09T05:40:05.147Z",
+          "retry": 0
+        },
+        {
+          "testId": "8995abe21160e71a863b-a3a80e0e0e496a182651",
+          "file": "graph-force.spec.ts",
+          "title": "desktop force layout spreads isolated entities across both axes",
+          "status": "passed",
+          "durationMs": 14673,
+          "startTimeUtc": "2026-12-09T05:39:59.700Z",
+          "retry": 0
+        },
+        {
+          "testId": "8995abe21160e71a863b-84ecd2d98e2337736931",
+          "file": "graph-force.spec.ts",
+          "title": "desktop graph keeps its camera, selection and cooled layout on unchanged refresh",
+          "status": "passed",
+          "durationMs": 10818,
+          "startTimeUtc": "2026-12-09T05:40:14.397Z",
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "id": "before-polish-full",
+      "sourceStage": "Before low-zoom neighbor-label polish",
+      "cwd": "/workspace/scratch/aae72db8320c/st-graph-rag-force/src/ui",
+      "command": "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/tmp/chromium PLAYWRIGHT_HTML_OUTPUT_DIR=/workspace/scratch/aae72db8320c/browser-full-report /workspace/scratch/aae72db8320c/browser-tools/node_modules/.bin/bun run test:e2e tests/browser/actions.spec.ts tests/browser/activity.spec.ts tests/browser/dashboard.spec.ts --output=/workspace/scratch/aae72db8320c/browser-full-results",
+      "exitCode": 0,
+      "startedAtUtc": "2026-12-09T05:41:06.161000+00:00",
+      "durationMs": 47614.407999999996,
+      "stats": {
+        "total": 19,
+        "expected": 19,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "fullPlaywrightReport": {
+        "path": "/workspace/scratch/aae72db8320c/browser-full-report/index.html",
+        "sha256": "14876cf7d652b2697c9083df46283c782d107012577726fabe675872bd582f56",
+        "contents": "Original complete Playwright HTML report with embedded per-test steps, outcomes, errors and attachment references"
+      },
+      "fullResultsDirectory": "/workspace/scratch/aae72db8320c/browser-full-results",
+      "stdoutExcerpt": {
+        "path": "docs/evidence/force-graph/before-polish-full-stdout-excerpt.txt",
+        "sha256": "87519e3c4053fdea03b69f866b7bdfa4a5b171716fb55e90b51d3ea8111b22d6",
+        "completeRawStdout": false,
+        "origin": "Result excerpts copied from the original executed command output; HTTP request noise, warnings and unrelated passing-test lines omitted"
+      },
+      "tests": [
+        {
+          "testId": "54a77c18d7b95f68bfce-66fc476b52cf8d664392",
+          "file": "actions.spec.ts",
+          "title": "Obsidian export reports actual backend file counts",
+          "status": "passed",
+          "durationMs": 3092,
+          "startTimeUtc": "2026-12-09T05:41:12.310Z",
+          "retry": 0
+        },
+        {
+          "testId": "54a77c18d7b95f68bfce-8ee967ad7d861f4c76e6",
+          "file": "actions.spec.ts",
+          "title": "accepted indexing stays locked through file errors until terminal telemetry",
+          "status": "passed",
+          "durationMs": 4840,
+          "startTimeUtc": "2026-12-09T05:41:11.636Z",
+          "retry": 0
+        },
+        {
+          "testId": "54a77c18d7b95f68bfce-999589dc748eabc56ccf",
+          "file": "actions.spec.ts",
+          "title": "index request failure is visible and retry submits the original mode",
+          "status": "passed",
+          "durationMs": 4647,
+          "startTimeUtc": "2026-12-09T05:41:07.479Z",
+          "retry": 0
+        },
+        {
+          "testId": "54a77c18d7b95f68bfce-010bb2f557c32307c120",
+          "file": "actions.spec.ts",
+          "title": "rebuild requires explicit confirmation, cancel focus and Escape work",
+          "status": "passed",
+          "durationMs": 3984,
+          "startTimeUtc": "2026-12-09T05:41:07.483Z",
+          "retry": 0
+        },
+        {
+          "testId": "616be4781cf8c32ae453-2e599529a13209a0c9a1",
+          "file": "activity.spec.ts",
+          "title": "activity search finds tool errors and raw payloads and preserves URL history",
+          "status": "passed",
+          "durationMs": 4072,
+          "startTimeUtc": "2026-12-09T05:41:15.432Z",
+          "retry": 0
+        },
+        {
+          "testId": "616be4781cf8c32ae453-09ed177a324eceae3db5",
+          "file": "activity.spec.ts",
+          "title": "canvas controls retain real keyboard focus and activate with Enter",
+          "status": "passed",
+          "durationMs": 2796,
+          "startTimeUtc": "2026-12-09T05:41:19.638Z",
+          "retry": 0
+        },
+        {
+          "testId": "616be4781cf8c32ae453-f5209be73c0e3322a92a",
+          "file": "activity.spec.ts",
+          "title": "older telemetry pages freeze the snapshot until resume",
+          "status": "passed",
+          "durationMs": 2711,
+          "startTimeUtc": "2026-12-09T05:41:19.550Z",
+          "retry": 0
+        },
+        {
+          "testId": "616be4781cf8c32ae453-08c7630fa73929474d1f",
+          "file": "activity.spec.ts",
+          "title": "paused events stay stable, resume and download exact newest-first JSON",
+          "status": "passed",
+          "durationMs": 3111,
+          "startTimeUtc": "2026-12-09T05:41:16.505Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-87f69e6e85836461921f",
+          "file": "dashboard.spec.ts",
+          "title": "all Rust screens render at 1440px in dark theme",
+          "status": "passed",
+          "durationMs": 8891,
+          "startTimeUtc": "2026-12-09T05:41:41.977Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-6465f8738ccb534928fb",
+          "file": "dashboard.spec.ts",
+          "title": "all Rust screens render at 1440px in light theme",
+          "status": "passed",
+          "durationMs": 8024,
+          "startTimeUtc": "2026-12-09T05:41:45.616Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-48d722c32ad90cfb1c96",
+          "file": "dashboard.spec.ts",
+          "title": "all Rust screens render at 320px in dark theme",
+          "status": "passed",
+          "durationMs": 2366,
+          "startTimeUtc": "2026-12-09T05:41:39.511Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-14edf06ca756b6810693",
+          "file": "dashboard.spec.ts",
+          "title": "all Rust screens render at 768px in dark theme",
+          "status": "passed",
+          "durationMs": 3681,
+          "startTimeUtc": "2026-12-09T05:41:41.906Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-1e9927dbf8c80125a2f5",
+          "file": "dashboard.spec.ts",
+          "title": "empty connectivity is not reported as a perfect score",
+          "status": "passed",
+          "durationMs": 2347,
+          "startTimeUtc": "2026-12-09T05:41:36.404Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-ed34424df91c25d6de77",
+          "file": "dashboard.spec.ts",
+          "title": "failed refresh retains a visibly stale usable graph",
+          "status": "passed",
+          "durationMs": 3669,
+          "startTimeUtc": "2026-12-09T05:41:32.705Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-168fadad71b7cbf98403",
+          "file": "dashboard.spec.ts",
+          "title": "graph canvas supports actual node drag, zoom and fit",
+          "status": "passed",
+          "durationMs": 11268,
+          "startTimeUtc": "2026-12-09T05:41:28.220Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-40671e789842e55db87e",
+          "file": "dashboard.spec.ts",
+          "title": "graph search, type filtering and inspector preserve selection on refresh",
+          "status": "passed",
+          "durationMs": 7240,
+          "startTimeUtc": "2026-12-09T05:41:22.489Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-e04014ec08c911fe8903",
+          "file": "dashboard.spec.ts",
+          "title": "idle dashboard sleeps between network deadlines",
+          "status": "passed",
+          "durationMs": 3182,
+          "startTimeUtc": "2026-12-09T05:41:38.772Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-12b63f176436c98bcfcc",
+          "file": "dashboard.spec.ts",
+          "title": "no workspace, empty graph and failed refresh are distinct",
+          "status": "passed",
+          "durationMs": 2888,
+          "startTimeUtc": "2026-12-09T05:41:29.772Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-4cb274d1a1342c09e017",
+          "file": "dashboard.spec.ts",
+          "title": "shared Rust navigation, persisted theme and server diagnostics",
+          "status": "passed",
+          "durationMs": 5895,
+          "startTimeUtc": "2026-12-09T05:41:22.287Z",
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "id": "before-polish-selected-capture",
+      "sourceStage": "Before low-zoom neighbor-label polish; selected screenshot exposed overlapping neighbor labels",
+      "cwd": "/workspace/scratch/aae72db8320c/st-graph-rag-force/src/ui",
+      "command": "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/tmp/chromium PLAYWRIGHT_HTML_OUTPUT_DIR=/workspace/scratch/aae72db8320c/browser-selected-report /workspace/scratch/aae72db8320c/browser-tools/node_modules/.bin/bun run test:e2e tests/browser/graph-force.spec.ts --grep 'clustered graph' --output=/workspace/scratch/aae72db8320c/browser-selected-results",
+      "exitCode": 0,
+      "startedAtUtc": "2026-12-09T05:42:22.347000+00:00",
+      "durationMs": 8600.478,
+      "stats": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "fullPlaywrightReport": {
+        "path": "/workspace/scratch/aae72db8320c/browser-selected-report/index.html",
+        "sha256": "1fb95e7e43ebd4c110a269cd4d96fa0557a52c8f76765aac0673f982dde4a8dd",
+        "contents": "Original complete Playwright HTML report with embedded per-test steps, outcomes, errors and attachment references"
+      },
+      "fullResultsDirectory": "/workspace/scratch/aae72db8320c/browser-selected-results",
+      "stdoutExcerpt": {
+        "path": "docs/evidence/force-graph/before-polish-selected-capture-stdout-excerpt.txt",
+        "sha256": "97f11d50649b3a329e41041ee5865ba64d63d12c9634ab50676827b381efae42",
+        "completeRawStdout": false,
+        "origin": "Result excerpts copied from the original executed command output; HTTP request noise, warnings and unrelated passing-test lines omitted"
+      },
+      "tests": [
+        {
+          "testId": "8995abe21160e71a863b-f207e71cd76df0aba103",
+          "file": "graph-force.spec.ts",
+          "title": "desktop clustered graph renders in dark and light themes",
+          "status": "passed",
+          "durationMs": 6926,
+          "startTimeUtc": "2026-12-09T05:42:23.593Z",
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "id": "final-graph",
+      "sourceStage": "Final production source after low-zoom neighbor-label polish; original exact-pan assertion",
+      "cwd": "/workspace/scratch/aae72db8320c/st-graph-rag-force/src/ui",
+      "command": "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/tmp/chromium PLAYWRIGHT_HTML_OUTPUT_DIR=/workspace/scratch/aae72db8320c/browser-final-report /workspace/scratch/aae72db8320c/browser-tools/node_modules/.bin/bun run test:e2e tests/browser/graph-force.spec.ts tests/browser/dashboard.spec.ts --grep 'graph|force|cooled' --output=/workspace/scratch/aae72db8320c/browser-final-results",
+      "exitCode": 1,
+      "startedAtUtc": "2026-12-09T05:44:56.469000+00:00",
+      "durationMs": 36908.339,
+      "stats": {
+        "total": 9,
+        "expected": 8,
+        "unexpected": 1,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": false
+      },
+      "fullPlaywrightReport": {
+        "path": "/workspace/scratch/aae72db8320c/browser-final-report/index.html",
+        "sha256": "bfe96cab74a0a67fb371029d59ae33892dd1523d5dffaf61975bcd39aaa60f95",
+        "contents": "Original complete Playwright HTML report with embedded per-test steps, outcomes, errors and attachment references"
+      },
+      "fullResultsDirectory": "/workspace/scratch/aae72db8320c/browser-final-results",
+      "stdoutExcerpt": {
+        "path": "docs/evidence/force-graph/final-graph-stdout-excerpt.txt",
+        "sha256": "1f2112f37447306858d962b5fcea169c1b435303e0a1aecf32d2c89c20aed648",
+        "completeRawStdout": false,
+        "origin": "Result excerpts copied from the original executed command output; HTTP request noise, warnings and unrelated passing-test lines omitted"
+      },
+      "tests": [
+        {
+          "testId": "90cda532ab82d274b30b-ed34424df91c25d6de77",
+          "file": "dashboard.spec.ts",
+          "title": "failed refresh retains a visibly stale usable graph",
+          "status": "passed",
+          "durationMs": 4268,
+          "startTimeUtc": "2026-12-09T05:45:06.090Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-168fadad71b7cbf98403",
+          "file": "dashboard.spec.ts",
+          "title": "graph canvas supports actual node drag, zoom and fit",
+          "status": "passed",
+          "durationMs": 9923,
+          "startTimeUtc": "2026-12-09T05:44:57.453Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-40671e789842e55db87e",
+          "file": "dashboard.spec.ts",
+          "title": "graph search, type filtering and inspector preserve selection on refresh",
+          "status": "passed",
+          "durationMs": 6002,
+          "startTimeUtc": "2026-12-09T05:44:57.495Z",
+          "retry": 0
+        },
+        {
+          "testId": "90cda532ab82d274b30b-12b63f176436c98bcfcc",
+          "file": "dashboard.spec.ts",
+          "title": "no workspace, empty graph and failed refresh are distinct",
+          "status": "passed",
+          "durationMs": 2276,
+          "startTimeUtc": "2026-12-09T05:45:03.784Z",
+          "retry": 0
+        },
+        {
+          "testId": "8995abe21160e71a863b-e9c4cc722e87b6c53831",
+          "file": "graph-force.spec.ts",
+          "title": "cooled graph sleeps and reset resumes bounded layout animation",
+          "status": "passed",
+          "durationMs": 8541,
+          "startTimeUtc": "2026-12-09T05:45:17.623Z",
+          "retry": 0
+        },
+        {
+          "testId": "8995abe21160e71a863b-f207e71cd76df0aba103",
+          "file": "graph-force.spec.ts",
+          "title": "desktop clustered graph renders in dark and light themes",
+          "status": "passed",
+          "durationMs": 7060,
+          "startTimeUtc": "2026-12-09T05:45:26.050Z",
+          "retry": 0
+        },
+        {
+          "testId": "8995abe21160e71a863b-9ab88a198758db3aac6c",
+          "file": "graph-force.spec.ts",
+          "title": "desktop force layout spreads cycle entities across both axes",
+          "status": "passed",
+          "durationMs": 7187,
+          "startTimeUtc": "2026-12-09T05:45:10.412Z",
+          "retry": 0
+        },
+        {
+          "testId": "8995abe21160e71a863b-a3a80e0e0e496a182651",
+          "file": "graph-force.spec.ts",
+          "title": "desktop force layout spreads isolated entities across both axes",
+          "status": "passed",
+          "durationMs": 6820,
+          "startTimeUtc": "2026-12-09T05:45:07.695Z",
+          "retry": 0
+        },
+        {
+          "testId": "8995abe21160e71a863b-84ecd2d98e2337736931",
+          "file": "graph-force.spec.ts",
+          "title": "desktop graph keeps its camera, selection and cooled layout on unchanged refresh",
+          "status": "failed",
+          "durationMs": 9358,
+          "startTimeUtc": "2026-12-09T05:45:14.536Z",
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "id": "final-pan-correction",
+      "sourceStage": "Same final production source; corrected camera-pan test assertion only",
+      "cwd": "/workspace/scratch/aae72db8320c/st-graph-rag-force/src/ui",
+      "command": "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/tmp/chromium PLAYWRIGHT_HTML_OUTPUT_DIR=/workspace/scratch/aae72db8320c/browser-pan-final-report /workspace/scratch/aae72db8320c/browser-tools/node_modules/.bin/bun run test:e2e tests/browser/graph-force.spec.ts --grep 'camera, selection' --output=/workspace/scratch/aae72db8320c/browser-pan-final-results",
+      "exitCode": 0,
+      "startedAtUtc": "2026-12-09T05:46:25.343000+00:00",
+      "durationMs": 5424.255,
+      "stats": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "fullPlaywrightReport": {
+        "path": "/workspace/scratch/aae72db8320c/browser-pan-final-report/index.html",
+        "sha256": "e1e41bd882468ccb71306d6f2f934a319ccd89d235835a8db9d7d6d3cbe8a7d8",
+        "contents": "Original complete Playwright HTML report with embedded per-test steps, outcomes, errors and attachment references"
+      },
+      "fullResultsDirectory": "/workspace/scratch/aae72db8320c/browser-pan-final-results",
+      "stdoutExcerpt": {
+        "path": "docs/evidence/force-graph/final-pan-correction-stdout-excerpt.txt",
+        "sha256": "63e88b87916507ae08c48413264b22566ae101988f6585879b6d47868e310509",
+        "completeRawStdout": false,
+        "origin": "Result excerpts copied from the original executed command output; HTTP request noise, warnings and unrelated passing-test lines omitted"
+      },
+      "tests": [
+        {
+          "testId": "8995abe21160e71a863b-84ecd2d98e2337736931",
+          "file": "graph-force.spec.ts",
+          "title": "desktop graph keeps its camera, selection and cooled layout on unchanged refresh",
+          "status": "passed",
+          "durationMs": 4370,
+          "startTimeUtc": "2026-12-09T05:46:26.194Z",
+          "retry": 0
+        }
+      ]
+    }
+  ],
+  "uniquePassingCasesBeforePolish": [
+    {
+      "testId": "54a77c18d7b95f68bfce-66fc476b52cf8d664392",
+      "file": "actions.spec.ts",
+      "title": "Obsidian export reports actual backend file counts",
+      "status": "passed",
+      "durationMs": 3092,
+      "startTimeUtc": "2026-12-09T05:41:12.310Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "54a77c18d7b95f68bfce-8ee967ad7d861f4c76e6",
+      "file": "actions.spec.ts",
+      "title": "accepted indexing stays locked through file errors until terminal telemetry",
+      "status": "passed",
+      "durationMs": 4840,
+      "startTimeUtc": "2026-12-09T05:41:11.636Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "54a77c18d7b95f68bfce-999589dc748eabc56ccf",
+      "file": "actions.spec.ts",
+      "title": "index request failure is visible and retry submits the original mode",
+      "status": "passed",
+      "durationMs": 4647,
+      "startTimeUtc": "2026-12-09T05:41:07.479Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "54a77c18d7b95f68bfce-010bb2f557c32307c120",
+      "file": "actions.spec.ts",
+      "title": "rebuild requires explicit confirmation, cancel focus and Escape work",
+      "status": "passed",
+      "durationMs": 3984,
+      "startTimeUtc": "2026-12-09T05:41:07.483Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "616be4781cf8c32ae453-2e599529a13209a0c9a1",
+      "file": "activity.spec.ts",
+      "title": "activity search finds tool errors and raw payloads and preserves URL history",
+      "status": "passed",
+      "durationMs": 4072,
+      "startTimeUtc": "2026-12-09T05:41:15.432Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "616be4781cf8c32ae453-09ed177a324eceae3db5",
+      "file": "activity.spec.ts",
+      "title": "canvas controls retain real keyboard focus and activate with Enter",
+      "status": "passed",
+      "durationMs": 2796,
+      "startTimeUtc": "2026-12-09T05:41:19.638Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "616be4781cf8c32ae453-f5209be73c0e3322a92a",
+      "file": "activity.spec.ts",
+      "title": "older telemetry pages freeze the snapshot until resume",
+      "status": "passed",
+      "durationMs": 2711,
+      "startTimeUtc": "2026-12-09T05:41:19.550Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "616be4781cf8c32ae453-08c7630fa73929474d1f",
+      "file": "activity.spec.ts",
+      "title": "paused events stay stable, resume and download exact newest-first JSON",
+      "status": "passed",
+      "durationMs": 3111,
+      "startTimeUtc": "2026-12-09T05:41:16.505Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "90cda532ab82d274b30b-87f69e6e85836461921f",
+      "file": "dashboard.spec.ts",
+      "title": "all Rust screens render at 1440px in dark theme",
+      "status": "passed",
+      "durationMs": 8891,
+      "startTimeUtc": "2026-12-09T05:41:41.977Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "90cda532ab82d274b30b-6465f8738ccb534928fb",
+      "file": "dashboard.spec.ts",
+      "title": "all Rust screens render at 1440px in light theme",
+      "status": "passed",
+      "durationMs": 8024,
+      "startTimeUtc": "2026-12-09T05:41:45.616Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "90cda532ab82d274b30b-48d722c32ad90cfb1c96",
+      "file": "dashboard.spec.ts",
+      "title": "all Rust screens render at 320px in dark theme",
+      "status": "passed",
+      "durationMs": 2366,
+      "startTimeUtc": "2026-12-09T05:41:39.511Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "90cda532ab82d274b30b-14edf06ca756b6810693",
+      "file": "dashboard.spec.ts",
+      "title": "all Rust screens render at 768px in dark theme",
+      "status": "passed",
+      "durationMs": 3681,
+      "startTimeUtc": "2026-12-09T05:41:41.906Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "90cda532ab82d274b30b-1e9927dbf8c80125a2f5",
+      "file": "dashboard.spec.ts",
+      "title": "empty connectivity is not reported as a perfect score",
+      "status": "passed",
+      "durationMs": 2347,
+      "startTimeUtc": "2026-12-09T05:41:36.404Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "90cda532ab82d274b30b-ed34424df91c25d6de77",
+      "file": "dashboard.spec.ts",
+      "title": "failed refresh retains a visibly stale usable graph",
+      "status": "passed",
+      "durationMs": 3669,
+      "startTimeUtc": "2026-12-09T05:41:32.705Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "90cda532ab82d274b30b-168fadad71b7cbf98403",
+      "file": "dashboard.spec.ts",
+      "title": "graph canvas supports actual node drag, zoom and fit",
+      "status": "passed",
+      "durationMs": 11268,
+      "startTimeUtc": "2026-12-09T05:41:28.220Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "90cda532ab82d274b30b-40671e789842e55db87e",
+      "file": "dashboard.spec.ts",
+      "title": "graph search, type filtering and inspector preserve selection on refresh",
+      "status": "passed",
+      "durationMs": 7240,
+      "startTimeUtc": "2026-12-09T05:41:22.489Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "90cda532ab82d274b30b-e04014ec08c911fe8903",
+      "file": "dashboard.spec.ts",
+      "title": "idle dashboard sleeps between network deadlines",
+      "status": "passed",
+      "durationMs": 3182,
+      "startTimeUtc": "2026-12-09T05:41:38.772Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "90cda532ab82d274b30b-12b63f176436c98bcfcc",
+      "file": "dashboard.spec.ts",
+      "title": "no workspace, empty graph and failed refresh are distinct",
+      "status": "passed",
+      "durationMs": 2888,
+      "startTimeUtc": "2026-12-09T05:41:29.772Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "90cda532ab82d274b30b-4cb274d1a1342c09e017",
+      "file": "dashboard.spec.ts",
+      "title": "shared Rust navigation, persisted theme and server diagnostics",
+      "status": "passed",
+      "durationMs": 5895,
+      "startTimeUtc": "2026-12-09T05:41:22.287Z",
+      "retry": 0,
+      "run": "before-polish-full"
+    },
+    {
+      "testId": "8995abe21160e71a863b-e9c4cc722e87b6c53831",
+      "file": "graph-force.spec.ts",
+      "title": "cooled graph sleeps and reset resumes bounded layout animation",
+      "status": "passed",
+      "durationMs": 13151,
+      "startTimeUtc": "2026-12-09T05:40:21.266Z",
+      "retry": 0,
+      "run": "before-polish-graph"
+    },
+    {
+      "testId": "8995abe21160e71a863b-f207e71cd76df0aba103",
+      "file": "graph-force.spec.ts",
+      "title": "desktop clustered graph renders in dark and light themes",
+      "status": "passed",
+      "durationMs": 14569,
+      "startTimeUtc": "2026-12-09T05:40:25.287Z",
+      "retry": 0,
+      "run": "before-polish-graph"
+    },
+    {
+      "testId": "8995abe21160e71a863b-9ab88a198758db3aac6c",
+      "file": "graph-force.spec.ts",
+      "title": "desktop force layout spreads cycle entities across both axes",
+      "status": "passed",
+      "durationMs": 16061,
+      "startTimeUtc": "2026-12-09T05:40:05.147Z",
+      "retry": 0,
+      "run": "before-polish-graph"
+    },
+    {
+      "testId": "8995abe21160e71a863b-a3a80e0e0e496a182651",
+      "file": "graph-force.spec.ts",
+      "title": "desktop force layout spreads isolated entities across both axes",
+      "status": "passed",
+      "durationMs": 14673,
+      "startTimeUtc": "2026-12-09T05:39:59.700Z",
+      "retry": 0,
+      "run": "before-polish-graph"
+    },
+    {
+      "testId": "8995abe21160e71a863b-84ecd2d98e2337736931",
+      "file": "graph-force.spec.ts",
+      "title": "desktop graph keeps its camera, selection and cooled layout on unchanged refresh",
+      "status": "passed",
+      "durationMs": 10818,
+      "startTimeUtc": "2026-12-09T05:40:14.397Z",
+      "retry": 0,
+      "run": "before-polish-graph"
+    }
+  ],
+  "finalGraphCasesAtLatestExecution": [
+    {
+      "testId": "90cda532ab82d274b30b-ed34424df91c25d6de77",
+      "file": "dashboard.spec.ts",
+      "title": "failed refresh retains a visibly stale usable graph",
+      "status": "passed",
+      "durationMs": 4268,
+      "startTimeUtc": "2026-12-09T05:45:06.090Z",
+      "retry": 0,
+      "run": "final-graph"
+    },
+    {
+      "testId": "90cda532ab82d274b30b-168fadad71b7cbf98403",
+      "file": "dashboard.spec.ts",
+      "title": "graph canvas supports actual node drag, zoom and fit",
+      "status": "passed",
+      "durationMs": 9923,
+      "startTimeUtc": "2026-12-09T05:44:57.453Z",
+      "retry": 0,
+      "run": "final-graph"
+    },
+    {
+      "testId": "90cda532ab82d274b30b-40671e789842e55db87e",
+      "file": "dashboard.spec.ts",
+      "title": "graph search, type filtering and inspector preserve selection on refresh",
+      "status": "passed",
+      "durationMs": 6002,
+      "startTimeUtc": "2026-12-09T05:44:57.495Z",
+      "retry": 0,
+      "run": "final-graph"
+    },
+    {
+      "testId": "90cda532ab82d274b30b-12b63f176436c98bcfcc",
+      "file": "dashboard.spec.ts",
+      "title": "no workspace, empty graph and failed refresh are distinct",
+      "status": "passed",
+      "durationMs": 2276,
+      "startTimeUtc": "2026-12-09T05:45:03.784Z",
+      "retry": 0,
+      "run": "final-graph"
+    },
+    {
+      "testId": "8995abe21160e71a863b-e9c4cc722e87b6c53831",
+      "file": "graph-force.spec.ts",
+      "title": "cooled graph sleeps and reset resumes bounded layout animation",
+      "status": "passed",
+      "durationMs": 8541,
+      "startTimeUtc": "2026-12-09T05:45:17.623Z",
+      "retry": 0,
+      "run": "final-graph"
+    },
+    {
+      "testId": "8995abe21160e71a863b-f207e71cd76df0aba103",
+      "file": "graph-force.spec.ts",
+      "title": "desktop clustered graph renders in dark and light themes",
+      "status": "passed",
+      "durationMs": 7060,
+      "startTimeUtc": "2026-12-09T05:45:26.050Z",
+      "retry": 0,
+      "run": "final-graph"
+    },
+    {
+      "testId": "8995abe21160e71a863b-9ab88a198758db3aac6c",
+      "file": "graph-force.spec.ts",
+      "title": "desktop force layout spreads cycle entities across both axes",
+      "status": "passed",
+      "durationMs": 7187,
+      "startTimeUtc": "2026-12-09T05:45:10.412Z",
+      "retry": 0,
+      "run": "final-graph"
+    },
+    {
+      "testId": "8995abe21160e71a863b-a3a80e0e0e496a182651",
+      "file": "graph-force.spec.ts",
+      "title": "desktop force layout spreads isolated entities across both axes",
+      "status": "passed",
+      "durationMs": 6820,
+      "startTimeUtc": "2026-12-09T05:45:07.695Z",
+      "retry": 0,
+      "run": "final-graph"
+    },
+    {
+      "testId": "8995abe21160e71a863b-84ecd2d98e2337736931",
+      "file": "graph-force.spec.ts",
+      "title": "desktop graph keeps its camera, selection and cooled layout on unchanged refresh",
+      "status": "passed",
+      "durationMs": 4370,
+      "startTimeUtc": "2026-12-09T05:46:26.194Z",
+      "retry": 0,
+      "run": "final-pan-correction"
+    }
+  ],
+  "screenshots": [
+    {
+      "view": "dark",
+      "capturedByRun": "final-graph",
+      "sourcePath": "/workspace/scratch/aae72db8320c/browser-final-results/graph-force-desktop-cluste-e3660-rs-in-dark-and-light-themes-chromium/graph-clusters-1440-dark.png",
+      "repositoryPath": "docs/images/dashboard/force-graph-1440-dark.png",
+      "sha256": "e639b929da52e8003fa685e1d73035f025543adf22d18da7e93e56b261dcedb5",
+      "viewportCssPixels": {
+        "width": 1440,
+        "height": 960
+      },
+      "fixture": {
+        "nodes": 60,
+        "edges": 79
+      }
+    },
+    {
+      "view": "light",
+      "capturedByRun": "final-graph",
+      "sourcePath": "/workspace/scratch/aae72db8320c/browser-final-results/graph-force-desktop-cluste-e3660-rs-in-dark-and-light-themes-chromium/graph-clusters-1440-light.png",
+      "repositoryPath": "docs/images/dashboard/force-graph-1440-light.png",
+      "sha256": "9ac844b0e38153f7b2eb49edbee374e4c1dccf5ea9c0f7015871ab8a6cf20d9e",
+      "viewportCssPixels": {
+        "width": 1440,
+        "height": 960
+      },
+      "fixture": {
+        "nodes": 60,
+        "edges": 79
+      }
+    },
+    {
+      "view": "selected-dark",
+      "capturedByRun": "final-graph",
+      "sourcePath": "/workspace/scratch/aae72db8320c/browser-final-results/graph-force-desktop-cluste-e3660-rs-in-dark-and-light-themes-chromium/graph-clusters-1440-selected-dark.png",
+      "repositoryPath": "docs/images/dashboard/force-graph-1440-selected-dark.png",
+      "sha256": "0061d4c7c1858df0d829062252a1f4d9a4ce238e87447b500761e2525a539604",
+      "viewportCssPixels": {
+        "width": 1440,
+        "height": 960
+      },
+      "fixture": {
+        "nodes": 60,
+        "edges": 79
+      }
+    }
+  ],
+  "visualReview": {
+    "finalOverview": "Four freely distributed clusters plus isolated utility nodes; no vertical-only layout in dark or light view.",
+    "finalSelection": "Selected PRG_Line_1, neighboring nodes and relationships are highlighted and inspector remains visible. Overlapping neighbor labels at the 36% overview scale were removed by the final label rule.",
+    "labelPolish": "Draw a node label when selected, hovered or zoom >= 0.65; retain neighbor highlighting at lower zoom."
+  },
+  "supportingChecks": [
+    {
+      "command": "node_modules/.bin/biome check --write src/ui/tests/browser/graph-force.spec.ts",
+      "cwd": "/workspace/scratch/aae72db8320c/st-graph-rag-force",
+      "result": "passed; no fixes applied"
+    },
+    {
+      "command": "/workspace/scratch/aae72db8320c/browser-tools/node_modules/.bin/bun run --cwd src/ui typecheck",
+      "cwd": "/workspace/scratch/aae72db8320c/st-graph-rag-force",
+      "result": "passed"
+    }
+  ],
+  "limits": [
+    "The real backend browser gate src/ui/tests/browser/native-backend.spec.ts was not executed: this evidence uses mocked HTTP/WebSocket fixtures, not the native server or pinned Trust analyzer.",
+    "This is Linux browser/Wasm validation with software WebGL. It does not establish Windows or native desktop GPU/window-system behavior.",
+    "The complete 24-case suite passed before the label-only polish. On final production source, the nine affected graph cases were checked; unrelated action/activity/layout cases were not rerun after that polish.",
+    "Raw shell stdout was not redirected during the original executions. Saved stdout files are explicitly marked excerpts from those original tool outputs. Complete Playwright HTML reports and result directories remain at their recorded scratch paths, with hashes for the reports; their future availability is not guaranteed.",
+    "No trace ZIPs or duplicate screenshot bytes were copied into this evidence directory. Screenshot hashes identify the existing repository copies."
+  ]
+}

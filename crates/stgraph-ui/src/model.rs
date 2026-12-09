@@ -17,6 +17,7 @@ pub struct Resource<T> {
     pub stale: bool,
     pub no_workspace: bool,
     pub revision: u64,
+    pub scope_revision: u64,
 }
 
 impl<T> Default for Resource<T> {
@@ -29,6 +30,7 @@ impl<T> Default for Resource<T> {
             stale: false,
             no_workspace: false,
             revision: 0,
+            scope_revision: 0,
         }
     }
 }
@@ -54,6 +56,9 @@ impl<T> Resource<T> {
     }
 
     pub(crate) fn failed(&mut self, error: String, no_workspace: bool) {
+        if no_workspace && !self.no_workspace {
+            self.scope_revision = self.scope_revision.wrapping_add(1);
+        }
         self.error = Some(error);
         self.loading = false;
         self.stale = self.data.is_some();
@@ -75,8 +80,10 @@ impl<T> Resource<T> {
 
     fn reset(&mut self) {
         let revision = self.revision.wrapping_add(1);
+        let scope_revision = self.scope_revision.wrapping_add(1);
         *self = Self {
             revision,
+            scope_revision,
             ..Self::default()
         };
     }
@@ -113,10 +120,14 @@ impl DashboardModel {
     pub(crate) fn reset_endpoint(&mut self) {
         self.telemetry = TelemetryState::default();
         self.action = ActionState::default();
+        self.reset_workspace();
+        self.probe.reset();
+    }
+
+    pub(crate) fn reset_workspace(&mut self) {
         self.graph.reset();
         self.connectivity.reset();
         self.hotspots.reset();
-        self.probe.reset();
     }
 }
 
@@ -1340,12 +1351,33 @@ mod tests {
         let mut model = DashboardModel::default();
         model.graph.loaded(GraphSnapshot::default(), 10.0);
         let first = model.graph.revision;
+        let scope = model.graph.scope_revision;
         model.graph.loaded(GraphSnapshot::default(), 11.0);
         assert_eq!(model.graph.revision, first);
+        assert_eq!(model.graph.scope_revision, scope);
         model.reset_endpoint();
         assert!(model.graph.revision > first);
+        assert!(model.graph.scope_revision > scope);
+        let endpoint_scope = model.graph.scope_revision;
         model.graph.loaded(GraphSnapshot::default(), 12.0);
         assert!(model.graph.revision > first + 1);
+        assert_eq!(model.graph.scope_revision, endpoint_scope);
+    }
+
+    #[test]
+    fn missing_workspace_changes_scope_once_and_late_success_retains_the_new_scope() {
+        let mut resource = Resource::default();
+        resource.loaded(GraphSnapshot::default(), 10.0);
+        let scope = resource.scope_revision;
+        resource.failed("Offline".to_owned(), false);
+        assert_eq!(resource.scope_revision, scope);
+        resource.failed("No active workspace".to_owned(), true);
+        let missing_scope = resource.scope_revision;
+        assert!(missing_scope > scope);
+        resource.failed("No active workspace".to_owned(), true);
+        assert_eq!(resource.scope_revision, missing_scope);
+        resource.loaded(GraphSnapshot::default(), 11.0);
+        assert_eq!(resource.scope_revision, missing_scope);
     }
 
     #[test]

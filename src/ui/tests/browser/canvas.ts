@@ -16,6 +16,8 @@ export interface Snapshot {
 	texts: string[];
 	visibleNodes: number;
 	visibleEdges: number;
+	layoutActive: boolean;
+	graphZoom: number;
 	graph: {
 		query: string;
 		node_type: string;
@@ -39,6 +41,9 @@ export interface Snapshot {
 		graph: {
 			data: unknown;
 			error: string | null;
+			loading: boolean;
+			updated_at: number | null;
+			revision: number;
 			stale: boolean;
 			no_workspace: boolean;
 		};
@@ -64,6 +69,19 @@ export async function snapshot(page: Page): Promise<Snapshot> {
 			throw new Error("Rust dashboard panicked");
 		return JSON.parse(window.stgraph.inspect());
 	});
+}
+
+export async function waitForLayoutIdle(page: Page) {
+	await expect
+		.poll(async () => (await snapshot(page)).layoutActive, { timeout: 15_000 })
+		.toBe(false);
+}
+
+export async function browserPoint(page: Page, x: number, y: number) {
+	const scale = await page.evaluate(() => window.devicePixelRatio || 1);
+	const state = await snapshot(page);
+	const factor = state.pixelsPerPoint / scale;
+	return { x: x * factor, y: y * factor };
 }
 
 export async function openDashboard(page: Page, path = "/#radar") {
@@ -103,6 +121,27 @@ export async function control(
 			`Visible canvas control not found: ${label}. Available: ${state.controls.map((item) => item.label).join(", ")}`,
 		);
 	return found;
+}
+
+export async function graphNode(page: Page, label: string): Promise<Control> {
+	const state = await snapshot(page);
+	const canvas = state.controls.find((item) => item.label === "Graph canvas");
+	if (!canvas) throw new Error("Visible graph canvas not found");
+	const [left, top, width, height] = canvas.hit_rect;
+	const node = state.controls.find((item) => {
+		const [x, y, w, h] = item.hit_rect;
+		return (
+			item.label === label &&
+			w > 0 &&
+			h > 0 &&
+			x + w / 2 >= left &&
+			x + w / 2 <= left + width &&
+			y + h / 2 >= top &&
+			y + h / 2 <= top + height
+		);
+	});
+	if (!node) throw new Error(`Visible graph node not found: ${label}`);
+	return node;
 }
 
 export async function reveal(page: Page, label: string | RegExp) {
@@ -152,13 +191,12 @@ export async function click(page: Page, label: string | RegExp) {
 		})
 		.toBe(true);
 	const item = await control(page, label);
-	const scale = await page.evaluate(() => window.devicePixelRatio || 1);
-	const state = await snapshot(page);
-	const factor = state.pixelsPerPoint / scale;
-	await page.mouse.click(
-		(item.hit_rect[0] + item.hit_rect[2] / 2) * factor,
-		(item.hit_rect[1] + item.hit_rect[3] / 2) * factor,
+	const point = await browserPoint(
+		page,
+		item.hit_rect[0] + item.hit_rect[2] / 2,
+		item.hit_rect[1] + item.hit_rect[3] / 2,
 	);
+	await page.mouse.click(point.x, point.y);
 }
 
 export async function fill(page: Page, label: string, value: string) {

@@ -1,0 +1,13 @@
+Command: CARGO_BUILD_JOBS=4 /home/agent/.cargo/bin/cargo test -p stgraph-ui --example perf_dashboard --locked
+Working directory: /workspace/scratch/aae72db8320c/st-graph-rag-force
+Captured tool output (session 48480):
+   Compiling stgraph-ui v3.0.0-rc.1 (/workspace/scratch/aae72db8320c/st-graph-rag-force/crates/stgraph-ui)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.74s
+     Running unittests examples/perf_dashboard.rs (target/debug/build/stgraph-ui/20b242382f8f3b92/out/perf_dashboard-20b242382f8f3b92)
+
+running 2 tests
+test tests::canonical_digest_ignores_offscreen_triangles_and_keeps_crossing_triangles ... ok
+test tests::fresh_measurement_renderer_keeps_settled_model_and_node_positions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+Exit code: 0

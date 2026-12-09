@@ -1,0 +1,1087 @@
+{
+  "semanticAndWithinImplementationDeterminismPassed": true,
+  "processes": 32,
+  "timingFrames": 640,
+  "allocationFrames": 128,
+  "universalTimingImprovement": false,
+  "allocationNonRegressionEveryPhase": false,
+  "crossImplementationGeometryEquivalent": false,
+  "intentionalContractDelta": "D-DASHBOARD-FORCE",
+  "rows": [
+    {
+      "case": "graph_steady",
+      "size": 1000,
+      "phase": 0,
+      "query": "",
+      "timing": {
+        "baseline": {
+          "layoutNs": {
+            "sampleCount": 80,
+            "median": 2251860.5,
+            "mean": 2561804.15,
+            "min": 1819221,
+            "max": 17204476,
+            "p95": 2974472
+          },
+          "tessellationNs": {
+            "sampleCount": 80,
+            "median": 7999027.0,
+            "mean": 8697876.6625,
+            "min": 6847586,
+            "max": 30406327,
+            "p95": 10861018
+          },
+          "frameNs": {
+            "sampleCount": 80,
+            "median": 10210609.5,
+            "mean": 11259858.1,
+            "min": 8760996,
+            "max": 47610961,
+            "p95": 13259188
+          }
+        },
+        "candidate": {
+          "layoutNs": {
+            "sampleCount": 80,
+            "median": 1165660.0,
+            "mean": 1221023.05,
+            "min": 999811,
+            "max": 2746738,
+            "p95": 1542713
+          },
+          "tessellationNs": {
+            "sampleCount": 80,
+            "median": 689258.0,
+            "mean": 733391.4375,
+            "min": 560721,
+            "max": 2210352,
+            "p95": 950479
+          },
+          "frameNs": {
+            "sampleCount": 80,
+            "median": 1847633.0,
+            "mean": 1954555.35,
+            "min": 1573960,
+            "max": 4957235,
+            "p95": 2372434
+          }
+        },
+        "frameMedianChangePercent": -81.90477267787001,
+        "pairs": [
+          {
+            "baseline": 9479142.5,
+            "candidate": 1927198.0,
+            "changePercent": -79.66906816729467
+          },
+          {
+            "baseline": 11044820.0,
+            "candidate": 1785483.5,
+            "changePercent": -83.83420010466445
+          }
+        ]
+      },
+      "allocations": {
+        "rustAllocationCalls": {
+          "baseline": 6375.0,
+          "candidate": 322.0,
+          "changePercent": -94.94901960784313
+        },
+        "rustAllocatedBytes": {
+          "baseline": 24237394.0,
+          "candidate": 2744647.0,
+          "changePercent": -88.67598141945459
+        }
+      },
+      "geometry": {
+        "baseline": {
+          "meshes": 9,
+          "vertices": 178426,
+          "indices": 736965,
+          "visibleNodes": 1000,
+          "visibleEdges": 1982,
+          "visibleTriangles": 245275,
+          "visibleOutputSha256": "d7c2ff8c92a643b46ce1b7d88d5380c84e893ab690158654c8f37324f452cdc0",
+          "outputSha256": "96c0db4402cf15eb8bca223a2cfeaa447e6fff0dea915b7f1f0a556843f8dc32"
+        },
+        "candidate": {
+          "meshes": 9,
+          "vertices": 22958,
+          "indices": 72837,
+          "visibleNodes": 1000,
+          "visibleEdges": 1982,
+          "visibleTriangles": 24279,
+          "visibleOutputSha256": "1de555a3863a0bc6bc2ebfed8b3b4025e6c0b2d704a200a6c2460dc6bef2d8b2",
+          "outputSha256": "a523b6189a34ea86290b0700e98d5d425f3724489c746fba9579d8b652cabe11"
+        }
+      }
+    },
+    {
+      "case": "graph_filters",
+      "size": 1000,
+      "phase": 0,
+      "query": "",
+      "timing": {
+        "baseline": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 2450045.5,
+            "mean": 3276587.5,
+            "min": 2146005,
+            "max": 16927157,
+            "p95": 4307926
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 8347707.5,
+            "mean": 8958746.95,
+            "min": 7073412,
+            "max": 22156356,
+            "p95": 10455718
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 10723007.0,
+            "mean": 12235501.75,
+            "min": 9477453,
+            "max": 39083693,
+            "p95": 14763800
+          }
+        },
+        "candidate": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 1336249.5,
+            "mean": 1385337.6,
+            "min": 1106634,
+            "max": 1891700,
+            "p95": 1742068
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 746918.0,
+            "mean": 759628.05,
+            "min": 570128,
+            "max": 1044816,
+            "p95": 1018839
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 2151730.0,
+            "mean": 2145113.8,
+            "min": 1715660,
+            "max": 2936722,
+            "p95": 2485448
+          }
+        },
+        "frameMedianChangePercent": -79.93352051341569,
+        "pairs": [
+          {
+            "baseline": 10538933.5,
+            "candidate": 2271710.5,
+            "changePercent": -78.44458834473147
+          },
+          {
+            "baseline": 11186451.0,
+            "candidate": 2088898.0,
+            "changePercent": -81.32653510930321
+          }
+        ]
+      },
+      "allocations": {
+        "rustAllocationCalls": {
+          "baseline": 6407.0,
+          "candidate": 354.0,
+          "changePercent": -94.47479319494303
+        },
+        "rustAllocatedBytes": {
+          "baseline": 24246637.0,
+          "candidate": 2753890.0,
+          "changePercent": -88.64217746980746
+        }
+      },
+      "geometry": {
+        "baseline": {
+          "meshes": 9,
+          "vertices": 178426,
+          "indices": 736965,
+          "visibleNodes": 1000,
+          "visibleEdges": 1982,
+          "visibleTriangles": 245275,
+          "visibleOutputSha256": "87405a07e1efba4f2cf5ae6cbaad8c757dec659cf42b66039716f6de8a79204e",
+          "outputSha256": "73d31c9327dc215053f8e42ff651d9dbf08fe7cb5f6ae9aff9c504ef80757d68"
+        },
+        "candidate": {
+          "meshes": 9,
+          "vertices": 22958,
+          "indices": 72837,
+          "visibleNodes": 1000,
+          "visibleEdges": 1982,
+          "visibleTriangles": 24279,
+          "visibleOutputSha256": "1de555a3863a0bc6bc2ebfed8b3b4025e6c0b2d704a200a6c2460dc6bef2d8b2",
+          "outputSha256": "a523b6189a34ea86290b0700e98d5d425f3724489c746fba9579d8b652cabe11"
+        }
+      }
+    },
+    {
+      "case": "graph_filters",
+      "size": 1000,
+      "phase": 1,
+      "query": "Valve",
+      "timing": {
+        "baseline": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 574359.5,
+            "mean": 644955.45,
+            "min": 496553,
+            "max": 1007418,
+            "p95": 890197
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 390299.5,
+            "mean": 433619.4,
+            "min": 315605,
+            "max": 632111,
+            "p95": 602290
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 1080010.0,
+            "mean": 1078715.8,
+            "min": 849774,
+            "max": 1435954,
+            "p95": 1380789
+          }
+        },
+        "candidate": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 474508.5,
+            "mean": 469984.2,
+            "min": 361915,
+            "max": 671506,
+            "p95": 592660
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 47042.0,
+            "mean": 59400.25,
+            "min": 44216,
+            "max": 184497,
+            "p95": 116726
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 522394.5,
+            "mean": 529512.95,
+            "min": 406889,
+            "max": 721080,
+            "p95": 704889
+          }
+        },
+        "frameMedianChangePercent": -51.63058675382635,
+        "pairs": [
+          {
+            "baseline": 1069441.5,
+            "candidate": 549211.5,
+            "changePercent": -48.645017048618364
+          },
+          {
+            "baseline": 1089327.5,
+            "candidate": 454409.0,
+            "changePercent": -58.28536413521186
+          }
+        ]
+      },
+      "allocations": {
+        "rustAllocationCalls": {
+          "baseline": 2289.0,
+          "candidate": 2285.0,
+          "changePercent": -0.1747487986020091
+        },
+        "rustAllocatedBytes": {
+          "baseline": 1837082.0,
+          "candidate": 468111.0,
+          "changePercent": -74.51877488321152
+        }
+      },
+      "geometry": {
+        "baseline": {
+          "meshes": 10,
+          "vertices": 12778,
+          "indices": 49281,
+          "visibleNodes": 143,
+          "visibleEdges": 0,
+          "visibleTriangles": 16427,
+          "visibleOutputSha256": "3fab51b88bca3f15c956d6ea01cc84323c856ca1f227a967eb0a08f8886e3a76",
+          "outputSha256": "e0de63f65fdf80c5ed6e9c893df6377b609b8f42d32fe182f4543b8003c7a551"
+        },
+        "candidate": {
+          "meshes": 10,
+          "vertices": 3802,
+          "indices": 8763,
+          "visibleNodes": 143,
+          "visibleEdges": 0,
+          "visibleTriangles": 2921,
+          "visibleOutputSha256": "88882ce3dfb54f962142ee66624a05e5f36e416b319e33fb96666de24d145335",
+          "outputSha256": "ac374d22ff4769e36f04e3afd41b5c41708b26173c5eed3f0efcade1a2d750a0"
+        }
+      }
+    },
+    {
+      "case": "graph_filters",
+      "size": 1000,
+      "phase": 2,
+      "query": "NoSuchNode",
+      "timing": {
+        "baseline": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 378193.5,
+            "mean": 395926.1,
+            "min": 330235,
+            "max": 538222,
+            "p95": 484455
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 32098.0,
+            "mean": 32469.1,
+            "min": 29219,
+            "max": 38801,
+            "p95": 33904
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 410232.5,
+            "mean": 428496.3,
+            "min": 359538,
+            "max": 570740,
+            "p95": 517517
+          }
+        },
+        "candidate": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 240167.5,
+            "mean": 292072.05,
+            "min": 202462,
+            "max": 585352,
+            "p95": 539625
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 29574.0,
+            "mean": 61201.7,
+            "min": 25686,
+            "max": 391675,
+            "p95": 130429
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 283358.5,
+            "mean": 353378.3,
+            "min": 233132,
+            "max": 752695,
+            "p95": 618256
+          }
+        },
+        "frameMedianChangePercent": -30.92733998403344,
+        "pairs": [
+          {
+            "baseline": 437705.0,
+            "candidate": 278583.0,
+            "changePercent": -36.35370854799466
+          },
+          {
+            "baseline": 410232.5,
+            "candidate": 333119.0,
+            "changePercent": -18.797511167447723
+          }
+        ]
+      },
+      "allocations": {
+        "rustAllocationCalls": {
+          "baseline": 2425.0,
+          "candidate": 2425.0,
+          "changePercent": 0.0
+        },
+        "rustAllocatedBytes": {
+          "baseline": 347807.0,
+          "candidate": 347807.0,
+          "changePercent": 0.0
+        }
+      },
+      "geometry": {
+        "baseline": {
+          "meshes": 8,
+          "vertices": 2670,
+          "indices": 6015,
+          "visibleNodes": 0,
+          "visibleEdges": 0,
+          "visibleTriangles": 2005,
+          "visibleOutputSha256": "b182ac71c2a7c2527c16d1d99bc8419360be0e2dd6321fbcb67a8279dbdc3a34",
+          "outputSha256": "93ffb3d98ae74f6e2c79c4bb83c0f3e67f1f2c29eb881e3440873c38ba11bd1d"
+        },
+        "candidate": {
+          "meshes": 8,
+          "vertices": 2670,
+          "indices": 6015,
+          "visibleNodes": 0,
+          "visibleEdges": 0,
+          "visibleTriangles": 2005,
+          "visibleOutputSha256": "f96f84066c0802605a3ebaadca0c87d81042a2e12b77737b2c84082befcad3a7",
+          "outputSha256": "b63291f948f767b6680ef1afee2dc61225455bc88e0c5616ad5b3d574d272c59"
+        }
+      }
+    },
+    {
+      "case": "graph_filters",
+      "size": 1000,
+      "phase": 3,
+      "query": "POU000",
+      "timing": {
+        "baseline": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 2249113.5,
+            "mean": 2336226,
+            "min": 1930183,
+            "max": 2915501,
+            "p95": 2877752
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 8233941.5,
+            "mean": 8423826.55,
+            "min": 7214100,
+            "max": 11773819,
+            "p95": 10161904
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 10461911.5,
+            "mean": 10760183.8,
+            "min": 9316133,
+            "max": 14452933,
+            "p95": 13077570
+          }
+        },
+        "candidate": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 1436339.5,
+            "mean": 1547665.85,
+            "min": 1182185,
+            "max": 2564377,
+            "p95": 2346411
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 702791.0,
+            "mean": 765606.2,
+            "min": 570307,
+            "max": 1052369,
+            "p95": 997944
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 2122925.0,
+            "mean": 2313397.55,
+            "min": 1783426,
+            "max": 3562494,
+            "p95": 3238884
+          }
+        },
+        "frameMedianChangePercent": -79.70805813067717,
+        "pairs": [
+          {
+            "baseline": 9861944.5,
+            "candidate": 2041257.0,
+            "changePercent": -79.30167828464253
+          },
+          {
+            "baseline": 10781821.5,
+            "candidate": 2249146.5,
+            "changePercent": -79.13945709451784
+          }
+        ]
+      },
+      "allocations": {
+        "rustAllocationCalls": {
+          "baseline": 7667.0,
+          "candidate": 1639.0,
+          "changePercent": -78.62266857962697
+        },
+        "rustAllocatedBytes": {
+          "baseline": 24376588.0,
+          "candidate": 2891049.0,
+          "changePercent": -88.14005881380939
+        }
+      },
+      "geometry": {
+        "baseline": {
+          "meshes": 10,
+          "vertices": 178518,
+          "indices": 737313,
+          "visibleNodes": 1000,
+          "visibleEdges": 1982,
+          "visibleTriangles": 245391,
+          "visibleOutputSha256": "b788404de3ccc58cedfa1f54077b3ccf1bd85b3ecd70b5ca683dab0126aa3efc",
+          "outputSha256": "0353f2f595e93c2d71c5a071ec23d939fd58b003ed9fabddec0109643d3c4ce8"
+        },
+        "candidate": {
+          "meshes": 10,
+          "vertices": 23050,
+          "indices": 73185,
+          "visibleNodes": 1000,
+          "visibleEdges": 1982,
+          "visibleTriangles": 24395,
+          "visibleOutputSha256": "eb7aaf3f1c01ef4f6537fd948e182b0c1861109b81e174fdd7f14a3781ac7d78",
+          "outputSha256": "1816d36957c4905f234d3d39965ec431c7a2a0576b5fc95500af0024399ba610"
+        }
+      }
+    },
+    {
+      "case": "graph_steady",
+      "size": 10000,
+      "phase": 0,
+      "query": "",
+      "timing": {
+        "baseline": {
+          "layoutNs": {
+            "sampleCount": 80,
+            "median": 4097075.5,
+            "mean": 4942613.35,
+            "min": 3705770,
+            "max": 24511815,
+            "p95": 8289303
+          },
+          "tessellationNs": {
+            "sampleCount": 80,
+            "median": 9683425.5,
+            "mean": 12054205.6,
+            "min": 8511836,
+            "max": 92930729,
+            "p95": 16654088
+          },
+          "frameNs": {
+            "sampleCount": 80,
+            "median": 13981812.5,
+            "mean": 16996978.5625,
+            "min": 12295585,
+            "max": 117442812,
+            "p95": 25964180
+          }
+        },
+        "candidate": {
+          "layoutNs": {
+            "sampleCount": 80,
+            "median": 11319778.0,
+            "mean": 12383396.75,
+            "min": 9730181,
+            "max": 45888299,
+            "p95": 17138930
+          },
+          "tessellationNs": {
+            "sampleCount": 80,
+            "median": 7321270.0,
+            "mean": 8285887,
+            "min": 6599559,
+            "max": 60364210,
+            "p95": 10047447
+          },
+          "frameNs": {
+            "sampleCount": 80,
+            "median": 18652140.0,
+            "mean": 20669461.225,
+            "min": 16348291,
+            "max": 74971060,
+            "p95": 25854300
+          }
+        },
+        "frameMedianChangePercent": 33.40287605773571,
+        "pairs": [
+          {
+            "baseline": 14314949.5,
+            "candidate": 18495208.0,
+            "changePercent": 29.202048529755565
+          },
+          {
+            "baseline": 13377077.0,
+            "candidate": 18743021.0,
+            "changePercent": 40.11297834347518
+          }
+        ]
+      },
+      "allocations": {
+        "rustAllocationCalls": {
+          "baseline": 7825.0,
+          "candidate": 328.0,
+          "changePercent": -95.80830670926518
+        },
+        "rustAllocatedBytes": {
+          "baseline": 24729778.0,
+          "candidate": 20221759.0,
+          "changePercent": -18.229112287219074
+        }
+      },
+      "geometry": {
+        "baseline": {
+          "meshes": 9,
+          "vertices": 220606,
+          "indices": 913221,
+          "visibleNodes": 10000,
+          "visibleEdges": 19982,
+          "visibleTriangles": 299973,
+          "visibleOutputSha256": "bc120d7a08464fa3e6481a02db3fdc908ef84a15c3467f644d0e70eadb5deb7b",
+          "outputSha256": "3a1d4f9138914c098b9b76f1d7504977af3cae2ae82d6b0729eab43b548510b7"
+        },
+        "candidate": {
+          "meshes": 9,
+          "vertices": 196190,
+          "indices": 643023,
+          "visibleNodes": 10000,
+          "visibleEdges": 19982,
+          "visibleTriangles": 213874,
+          "visibleOutputSha256": "3b79eeb005c11740930da41315dc51b11a9116b4e6091a7e182dbe083fb9df60",
+          "outputSha256": "629f036974fb6b7aac7bc7ef5ca07fc5998557c6dfb239ffed81d01ea6c2a59a"
+        }
+      }
+    },
+    {
+      "case": "graph_filters",
+      "size": 10000,
+      "phase": 0,
+      "query": "",
+      "timing": {
+        "baseline": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 6482558.5,
+            "mean": 6713397.15,
+            "min": 5991199,
+            "max": 8196473,
+            "p95": 8028509
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 9743249.5,
+            "mean": 9820732.85,
+            "min": 8537699,
+            "max": 11254301,
+            "p95": 10764914
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 16262429.5,
+            "mean": 16534280.85,
+            "min": 15022836,
+            "max": 18757452,
+            "p95": 17976826
+          }
+        },
+        "candidate": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 11354440.0,
+            "mean": 11800457.6,
+            "min": 10649796,
+            "max": 15757651,
+            "p95": 13314088
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 7245686.5,
+            "mean": 8978731.75,
+            "min": 6594130,
+            "max": 40442677,
+            "p95": 8549681
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 18911825.0,
+            "mean": 20779346.65,
+            "min": 17495013,
+            "max": 56200505,
+            "p95": 21848659
+          }
+        },
+        "frameMedianChangePercent": 16.291511056204723,
+        "pairs": [
+          {
+            "baseline": 15748962.0,
+            "candidate": 19480705.5,
+            "changePercent": 23.695171148422347
+          },
+          {
+            "baseline": 16775022.5,
+            "candidate": 18129104.0,
+            "changePercent": 8.072010037542432
+          }
+        ]
+      },
+      "allocations": {
+        "rustAllocationCalls": {
+          "baseline": 7911.0,
+          "candidate": 414.0,
+          "changePercent": -94.76678043230945
+        },
+        "rustAllocatedBytes": {
+          "baseline": 24785101.0,
+          "candidate": 20277082.0,
+          "changePercent": -18.18842295619453
+        }
+      },
+      "geometry": {
+        "baseline": {
+          "meshes": 9,
+          "vertices": 220606,
+          "indices": 913221,
+          "visibleNodes": 10000,
+          "visibleEdges": 19982,
+          "visibleTriangles": 299973,
+          "visibleOutputSha256": "2e74dda4bb55fd63f16b406b8a68db8adf74e743f1be09b13c11fcff948428d3",
+          "outputSha256": "9f0c11e29eeff180800fd93c79198b6e9565338b6f43d2ec050a90f4189fcade"
+        },
+        "candidate": {
+          "meshes": 9,
+          "vertices": 196190,
+          "indices": 643023,
+          "visibleNodes": 10000,
+          "visibleEdges": 19982,
+          "visibleTriangles": 213874,
+          "visibleOutputSha256": "3b79eeb005c11740930da41315dc51b11a9116b4e6091a7e182dbe083fb9df60",
+          "outputSha256": "629f036974fb6b7aac7bc7ef5ca07fc5998557c6dfb239ffed81d01ea6c2a59a"
+        }
+      }
+    },
+    {
+      "case": "graph_filters",
+      "size": 10000,
+      "phase": 1,
+      "query": "Valve",
+      "timing": {
+        "baseline": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 2901380.5,
+            "mean": 2943056.05,
+            "min": 2527860,
+            "max": 3356222,
+            "p95": 3354437
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 200830.0,
+            "mean": 220273.2,
+            "min": 194202,
+            "max": 313029,
+            "p95": 285742
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 3153143.5,
+            "mean": 3163475.35,
+            "min": 2796738,
+            "max": 3559924,
+            "p95": 3556426
+          }
+        },
+        "candidate": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 2355047.5,
+            "mean": 3219878.95,
+            "min": 2127446,
+            "max": 16989685,
+            "p95": 4248970
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 96418.5,
+            "mean": 124310.85,
+            "min": 93289,
+            "max": 393944,
+            "p95": 213087
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 2450943.0,
+            "mean": 3344327.25,
+            "min": 2222494,
+            "max": 17383765,
+            "p95": 4345176
+          }
+        },
+        "frameMedianChangePercent": -22.26985546328608,
+        "pairs": [
+          {
+            "baseline": 3092099.0,
+            "candidate": 2567869.5,
+            "changePercent": -16.953839446925855
+          },
+          {
+            "baseline": 3193278.0,
+            "candidate": 2428833.0,
+            "changePercent": -23.93919351838456
+          }
+        ]
+      },
+      "allocations": {
+        "rustAllocationCalls": {
+          "baseline": 19003.0,
+          "candidate": 19005.0,
+          "changePercent": 0.010524654001997646
+        },
+        "rustAllocatedBytes": {
+          "baseline": 2068246.0,
+          "candidate": 1206539.0,
+          "changePercent": -41.66366089913869
+        }
+      },
+      "geometry": {
+        "baseline": {
+          "meshes": 10,
+          "vertices": 15038,
+          "indices": 59007,
+          "visibleNodes": 1429,
+          "visibleEdges": 0,
+          "visibleTriangles": 19499,
+          "visibleOutputSha256": "4c10d77a2c038d76bbdb1db10a7151499033e72be7193165d55e20d917e8eed9",
+          "outputSha256": "e1f62f544200334b8d9a5fbf4e87b67f1a6801103915e1534b422599f7d68fe4"
+        },
+        "candidate": {
+          "meshes": 10,
+          "vertices": 8874,
+          "indices": 16371,
+          "visibleNodes": 1429,
+          "visibleEdges": 0,
+          "visibleTriangles": 5457,
+          "visibleOutputSha256": "5b4d104369eb2686cbf16577629dbdfad29957ee55c4365e962bd11690b86363",
+          "outputSha256": "3bf668965cdb847cc6f15179b52f777df840416ce1452cbbe1f8eebca01b6f36"
+        }
+      }
+    },
+    {
+      "case": "graph_filters",
+      "size": 10000,
+      "phase": 2,
+      "query": "NoSuchNode",
+      "timing": {
+        "baseline": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 2319320.0,
+            "mean": 2373335.4,
+            "min": 2085234,
+            "max": 3269614,
+            "p95": 2881805
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 33474.5,
+            "mean": 42426.2,
+            "min": 31523,
+            "max": 190113,
+            "p95": 54488
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 2353502.0,
+            "mean": 2415881.1,
+            "min": 2121500,
+            "max": 3302257,
+            "p95": 2914609
+          }
+        },
+        "candidate": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 883552.5,
+            "mean": 918936.95,
+            "min": 799664,
+            "max": 1242243,
+            "p95": 1139300
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 32416.0,
+            "mean": 32893.25,
+            "min": 30263,
+            "max": 42804,
+            "p95": 35773
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 916375.5,
+            "mean": 951947.75,
+            "min": 831040,
+            "max": 1274695,
+            "p95": 1172924
+          }
+        },
+        "frameMedianChangePercent": -61.06332180724725,
+        "pairs": [
+          {
+            "baseline": 2329370.5,
+            "candidate": 916375.5,
+            "changePercent": -60.659950832209816
+          },
+          {
+            "baseline": 2418045.5,
+            "candidate": 921664.5,
+            "changePercent": -61.88390582393921
+          }
+        ]
+      },
+      "allocations": {
+        "rustAllocationCalls": {
+          "baseline": 20425.0,
+          "candidate": 20425.0,
+          "changePercent": 0.0
+        },
+        "rustAllocatedBytes": {
+          "baseline": 583197.0,
+          "candidate": 583197.0,
+          "changePercent": 0.0
+        }
+      },
+      "geometry": {
+        "baseline": {
+          "meshes": 8,
+          "vertices": 2674,
+          "indices": 6021,
+          "visibleNodes": 0,
+          "visibleEdges": 0,
+          "visibleTriangles": 2007,
+          "visibleOutputSha256": "208048e9a30192fa8dfeae321e6249ef59b3c5f6b4a71ec18670b93e7222b650",
+          "outputSha256": "fc8d58f00e84f95c7b9f53ef984a7af5a6cc41980850300a63b02ca69b0b7792"
+        },
+        "candidate": {
+          "meshes": 8,
+          "vertices": 2674,
+          "indices": 6021,
+          "visibleNodes": 0,
+          "visibleEdges": 0,
+          "visibleTriangles": 2007,
+          "visibleOutputSha256": "b0166de8075d139f969135cc64fe354a908d5dbf31c8e20075d14ccca07dfd9e",
+          "outputSha256": "97bad23b7ef9295bc35cf16b1fef4d50a2f31074d668ecda93a9c9ac2bfba18d"
+        }
+      }
+    },
+    {
+      "case": "graph_filters",
+      "size": 10000,
+      "phase": 3,
+      "query": "POU000",
+      "timing": {
+        "baseline": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 2738103.0,
+            "mean": 2819332.6,
+            "min": 2406692,
+            "max": 3190114,
+            "p95": 3161462
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 39492.5,
+            "mean": 45391.75,
+            "min": 38031,
+            "max": 121444,
+            "p95": 70467
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 2778897.5,
+            "mean": 2864834.8,
+            "min": 2445057,
+            "max": 3230388,
+            "p95": 3201217
+          }
+        },
+        "candidate": {
+          "layoutNs": {
+            "sampleCount": 20,
+            "median": 2147385.0,
+            "mean": 2332920.25,
+            "min": 1938103,
+            "max": 5008604,
+            "p95": 2628849
+          },
+          "tessellationNs": {
+            "sampleCount": 20,
+            "median": 412316.0,
+            "mean": 510779,
+            "min": 373162,
+            "max": 1431178,
+            "p95": 1061070
+          },
+          "frameNs": {
+            "sampleCount": 20,
+            "median": 2653635.5,
+            "mean": 2843818.1,
+            "min": 2328477,
+            "max": 6439964,
+            "p95": 3169052
+          }
+        },
+        "frameMedianChangePercent": -4.507614980401398,
+        "pairs": [
+          {
+            "baseline": 2773976.0,
+            "candidate": 2768890.0,
+            "changePercent": -0.18334693595042362
+          },
+          {
+            "baseline": 2792037.5,
+            "candidate": 2509757.0,
+            "changePercent": -10.110197302149416
+          }
+        ]
+      },
+      "allocations": {
+        "rustAllocationCalls": {
+          "baseline": 19591.0,
+          "candidate": 19638.0,
+          "changePercent": 0.2399060793221386
+        },
+        "rustAllocatedBytes": {
+          "baseline": 698930.0,
+          "candidate": 2368559.0,
+          "changePercent": 238.88357918532614
+        }
+      },
+      "geometry": {
+        "baseline": {
+          "meshes": 10,
+          "vertices": 3154,
+          "indices": 7581,
+          "visibleNodes": 1000,
+          "visibleEdges": 1982,
+          "visibleTriangles": 2527,
+          "visibleOutputSha256": "c895c483fef40334ddf5672a3e891860743b3001f9f049afb2a75c2c5c3911a5",
+          "outputSha256": "f4c564e918605ea69761c543f2406cd44e00522f9cb544a4e298e249471918c4"
+        },
+        "candidate": {
+          "meshes": 10,
+          "vertices": 21294,
+          "indices": 67167,
+          "visibleNodes": 1000,
+          "visibleEdges": 1982,
+          "visibleTriangles": 22235,
+          "visibleOutputSha256": "dd13fca1a52e9b2f2d804a2a2203deaab11ff4a95b886441e57e86cdf4f769ea",
+          "outputSha256": "81a7e156563c0f43e73385d7e687deff5c7103f4f74575fe7a143f30c81ffdc9"
+        }
+      }
+    }
+  ],
+  "statisticsIndependentlyRecomputedFromSamples": {
+    "passed": true,
+    "phaseMetricAggregations": 100,
+    "method": "Sort raw per-phase samples; independently recompute count, median, mean, extrema and nearest-rank p95 without importing the validator."
+  }
+}

@@ -199,7 +199,7 @@ Read request тоже выполняется целиком в одном job. �
 
 Close закрывает admission, разрешает исход уже начатой Tx, завершает pending jobs определённой ошибкой, освобождает statements/cache и проверяет `Connection::close`. Затем async owner ожидает thread join через ограниченную blocking-задачу; `thread.join()` непосредственно на Tokio worker запрещён. Timeout не является доказательством закрытия: успешный Closed выдаётся только после фактического завершения владельца. Отмена `spawn_blocking` не останавливает уже запущенный blocking код.
 
-Owner выполняет и migrations. Сохраняются schema v5, индексы/constraints, path `.code-graph-rag/st-graph.db`, `INDEX_FORMAT_VERSION=1`, storage IDs и сортировки. SQL schema, extraction format, app version и analyzer identity независимы; переход на Rust не требует искусственного bump всех версий. PRAGMA WAL, foreign keys, busy timeout и synchronous фиксируются явно, а не берутся из меняющихся defaults драйвера.
+Owner выполняет и migrations. Сохраняются schema v5, индексы/constraints, path `.code-graph-rag/st-graph.db`, `INDEX_FORMAT_VERSION=2` после [D-SCOPED-IDENTITY](ISSUE-12-SCOPED-IDENTITY.md), top-level storage IDs и сортировки. Nested IDs квалифицируются владельцем; старые snapshots обновляются обычной индексацией даже при прежнем hash. SQL schema, extraction format, app version и analyzer identity независимы; переход на Rust не требует искусственного bump всех версий. PRAGMA WAL, foreign keys, busy timeout и synchronous фиксируются явно, а не берутся из меняющихся defaults драйвера.
 
 TS и Rust не являются одновременными writers одной БД. Differential harness использует штатный SQLite backup либо полностью остановленный и закрытый согласованный snapshot, а не копию одного живого `.db` без WAL. Windows close/reopen/rename/remove проверяет освобождение DB/WAL/SHM handles. Rollback на исходную версию использует сохранённую согласованную копию. [SQLite backup](https://www.sqlite.org/backup.html), [WAL](https://www.sqlite.org/wal.html).
 
@@ -347,7 +347,7 @@ Bundled SQLite требует C build toolchain; это не предполож�
 | Frontier по именам/ID/ссылкам | Signature edit не гарантирует semantic diagnostics всех неизменённых callers |
 | Analyzer binary по тому же пути без fingerprint | Замена LSP не всегда автоматически инвалидирует прежние facts |
 | Versionless diagnostics | Нет доказательства свежести по одной URI при reopen |
-| Nested bare method IDs | Scoped identity требует отдельной миграции ID/ссылок |
+| Lexical visibility of bare names | D-SCOPED-IDENTITY устраняет коллизии поддерживаемых nested IDs; разрешение уникальных bare names ещё не доказывает полную IEC visibility |
 | `USES_TYPE` из variable declarations | Это не все зависимости return types и struct fields |
 | State-machine/data-flow projections | Кандидаты, шаблоны и связи по объявленным inputs/outputs не являются формальным анализом переходов/присваиваний ST |
 | Stale source cache pinned Trust | Retirement после delete сохраняется до доказанного upstream исправления |

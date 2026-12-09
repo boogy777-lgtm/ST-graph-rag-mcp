@@ -132,7 +132,7 @@ jobs:
         run: python scripts/verify-rust-package.py bin/${{ matrix.dashboard_executable }} --role dashboard --evidence artifacts/dashboard-package.json
 
       - name: Run real Trust indexing and incremental equivalence tests
-        run: cargo test -p stgraph-app --locked --target ${{ matrix.target }} --test indexing_real_trust -- --ignored --nocapture 2>&1 | tee artifacts/real-trust-tests.txt
+        run: cargo test -p stgraph-app --locked --target ${{ matrix.target }} --test indexing_real_trust --test indexing_scoped_identity -- --ignored --nocapture 2>&1 | tee artifacts/real-trust-tests.txt
 
       - name: Install browser and operating-system dependencies
         if: matrix.browser

@@ -16,6 +16,7 @@
 | Change | Read |
 |---|---|
 | Rust code, native build or package | [.opencode/rules/rust-backend.md](.opencode/rules/rust-backend.md) |
+| Allocation, CPU, indexing/export work or performance-sensitive refactor | [.opencode/rules/performance-allocation.md](.opencode/rules/performance-allocation.md); [accepted hotpath mechanisms and measurements](docs/PERFORMANCE-HOTPATHS.md); [incremental work and durability](docs/PARALLEL-INTEGRATION-PERFORMANCE.md) |
 | MCP schemas, descriptions, codecs or result paths | [target contracts](docs/RUST-R1-TARGET-CONTRACT.md), `crates/stgraph-app/src/mcp/`, `test/fixtures/rust-migration/` |
 | SQLite, extraction or indexing | [architecture](docs/RUST-BACKEND-ARCHITECTURE.md), [incremental scope](docs/BACKEND-INCREMENTAL-AUDIT.md) |
 | `.st`, `.pou` | [.opencode/rules/st-pou-types.md](.opencode/rules/st-pou-types.md), [.opencode/rules/st-indexing-strategy.md](.opencode/rules/st-indexing-strategy.md) |
@@ -33,6 +34,8 @@
 - Export: verify source revision; stage bytes and durable intent before replacing owned pages. Recover pending publication before new rendering. Preserve unowned/manual files according to the target contract.
 - Shutdown: reject admission, cancel jobs, resolve commit/rollback, close/join LSP, SQLite, HTTP and WebSocket owners. Timeout is failure, not proof of cleanup.
 - Public semantics: preserve supported facts, IDs, field presence, ordering and error envelopes; register intentional changes in the D-* contract before claiming parity. Keep tool descriptions concise and truthful about analysis limits.
+- Allocation: preserve borrowed scans, ordered results with lookup indexes, dense graph storage, and bounded buffer reuse. Avoid materializing rejected rows, duplicate source copies and per-item owned keys when existing ownership permits borrowing. Additional allocation needs a measured benefit or a necessary contract, a bound and recorded evidence; fewer allocations never justify losing correctness or durability.
+- Performance evidence: retain the immutable CI baselines and compare each changed hotpath against the accepted pre-change implementation too. A historical-baseline pass does not prove that recent optimizations survived. Record actual source/build and binary hashes, exact output equivalence, allocation calls and requested bytes separately from ordinary release timings.
 
 ## Build and verification
 

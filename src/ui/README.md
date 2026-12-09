@@ -18,13 +18,47 @@ On Windows the executable is `stgraph-dashboard.exe`. With no arguments it uses 
 | Screen | Functions |
 | --- | --- |
 | Activity | Correlated tool calls, argument/error search, raw event kinds and payloads, paused snapshots, older pages and newest-first JSON export. |
-| Code graph | Name/ID and POU-type filters, graph/list views, pan, zoom, fit, node dragging, incoming/outgoing relations, selection and ID copy. |
+| Code graph | Obsidian-style force-directed graph, name/ID and POU-type filters, graph/list views, pan, zoom, fit, node dragging, pause/resume, incoming/outgoing relations, selection and ID copy. |
 | Workspace | Statistics, index progress and file errors, incremental sync, full indexing, confirmed clear-and-rebuild, connectivity, incoming-reference ranking and Obsidian export. |
 | Connection | WebSocket state, reconnect, independent HTTP probe, endpoint copy, runtime/build identity and last reported workspace. |
 
 Actions are disabled while disconnected or indexing. Rebuild confirmation initially focuses **Keep current graph**; Escape cancels. An individual file failure does not unlock actions while the run is still active. Data views distinguish loading, no workspace, empty data, failure and retained stale data. An empty graph has no connectivity percentage.
 
 Browser routes retain `#radar`, `#graph`, `#analytics` and `#settings`, plus `graphQuery`, `graphType`, `graphView`, `activityView`, `eventQuery` and `eventKinds`. Browser back/forward restores the route and filters. Narrow initial layouts use the entity list; the graph remains selectable. Light/dark preference persists, including the former `st-graph-theme` setting.
+
+## Code graph
+
+The default graph is a free two-dimensional force layout. Nodes repel each other,
+links act as springs, and disconnected entities stay near the rest of the graph.
+POU type and traversal depth do not assign columns or rows. The layout uses the
+Rust source from the open-source Obsidian plugin **Speed Graph**; the existing
+egui OpenGL/WebGL renderer draws the circles, links and inspector. See
+[engine provenance, licence and adaptation](../../docs/GRAPH-ENGINE.md) and
+[verification results](../../docs/GRAPH-VALIDATION.md).
+
+| Action | Result |
+| --- | --- |
+| Hover a node | Highlight its neighbours and incident links. |
+| Click a node | Select the POU and inspect incoming/outgoing relationships; highlighted arrows show direction. |
+| Drag a node | Hold it at the pointer while the surrounding graph responds; release it to resume the simulation. |
+| Drag the background | Pan the camera. |
+| Mouse wheel / Zoom in / Zoom out | Change magnification; wheel zoom keeps the point under the pointer fixed. |
+| Fit graph | Frame the currently visible nodes. |
+| Pause layout | Freeze the simulation for inspection or manual node arrangement. |
+| Resume layout | Continue settling from the current positions. |
+| Reset layout | Recreate the deterministic initial layout and fit it while it settles. |
+
+Initial framing follows the settling layout until the first manual camera/node
+interaction. Once cooled, physics stops requesting frames. Filters hide entities
+without rebuilding their positions; hidden nodes remain in the physical graph so
+clearing a filter restores a stable view. Refreshing an unchanged snapshot keeps
+the camera, selection and cooled state. Changing workspace or server clears the
+previous graph's physical state even if the new project has the same entity IDs.
+The inspector retains every recorded directed relationship, including reciprocal
+links and self-links; parallel relations share one physical spring.
+
+The desktop graph is the primary interaction surface. Narrow initial layouts
+still offer the entity list, and the graph can be selected explicitly.
 
 ## Build
 
@@ -77,11 +111,29 @@ Browser JSON export uses a download; desktop export uses a native save dialog. B
 | `app.rs` | Shared shell, navigation, preferences, routing and actions. |
 | `model.rs` | Typed wire validation, bounded telemetry, replay, stream reset, tool and indexing reducers, resource status. |
 | `transport.rs` | HTTP/WebSocket lifecycle, limits, deadlines, reconnect, snapshot refresh and action acknowledgement. |
-| `graph.rs` | Cached graph layout/filtering, canvas interaction, entity list and relationship inspector. |
+| `graph.rs` | Graph identity mapping, physics lifecycle, filtering, circle/link rendering, camera, entity list and relationship inspector. |
+| `force_layout/` | Vendored, source-pinned Speed Graph 2D Rust physics and Barnes–Hut quadtree. |
 | `views.rs` | Activity, workspace and connection panels. |
 | `platform.rs`, `web.rs`, `main.rs` | Platform I/O and native/WASM entrypoints. |
 | `inspect.rs` | Opt-in read-only observation of real rendered widgets and text. |
 
 ## Screenshots
+
+### Force-directed code graph
+
+These are actual Chromium captures of the shared Rust/WASM dashboard at
+1440 × 960 using a synthetic PLC fixture with 60 entities and 79 relationships.
+The graph has four linked groups and disconnected utility functions. The images
+show the settled layout; labels appear when zoomed in or when a node is selected.
+
+| Dark theme | Light theme |
+| --- | --- |
+| [![Force-directed graph in dark theme](../../docs/images/dashboard/force-graph-1440-dark.png)](../../docs/images/dashboard/force-graph-1440-dark.png) | [![Force-directed graph in light theme](../../docs/images/dashboard/force-graph-1440-light.png)](../../docs/images/dashboard/force-graph-1440-light.png) |
+
+
+Selecting a program keeps the overview while highlighting its neighbours and
+showing the original directed relationships in the inspector:
+
+![Selected program and relationship inspector](../../docs/images/dashboard/force-graph-1440-selected-dark.png)
 
 The old React screenshots in `docs/images/dashboard/` describe the historical interface. New validation captures are produced by the Rust UI browser suite and identified by the corresponding [CI run](https://github.com/boogy777-lgtm/ST-graph-rag-mcp/actions/workflows/ci.yml). The `dashboard-wasm-browser` artifact contains all four screens in dark/light themes and at 320, 768 and 1440 pixel widths, together with failure traces when a check fails.

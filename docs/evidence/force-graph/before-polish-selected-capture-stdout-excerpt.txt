@@ -1,0 +1,4 @@
+$ playwright test tests/browser/graph-force.spec.ts --grep "clustered graph" "--output=/workspace/scratch/aae72db8320c/browser-selected-results"
+Running 1 test using 1 worker
+  ✓  1 [chromium] › tests/browser/graph-force.spec.ts:128:1 › desktop clustered graph renders in dark and light themes (6.9s)
+  1 passed (8.6s)

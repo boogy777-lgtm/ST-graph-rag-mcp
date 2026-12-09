@@ -1,12 +1,15 @@
 import { expect, test } from "@playwright/test";
 import {
+	browserPoint,
 	click,
 	control,
 	fill,
+	graphNode,
 	openDashboard,
 	reveal,
 	snapshot,
 	text,
+	waitForLayoutIdle,
 } from "./canvas.js";
 import { mockDashboard } from "./fixtures.js";
 
@@ -82,20 +85,72 @@ test("graph canvas supports actual node drag, zoom and fit", async ({
 	await mockDashboard(page);
 	await openDashboard(page, "/?graphView=graph#graph");
 	await expect.poll(async () => (await snapshot(page)).visibleNodes).toBe(12);
-	const before = await control(page, "FB_Conveyor");
+	await waitForLayoutIdle(page);
+	await click(page, "Pause layout");
+	await click(page, "Fit graph");
+	const before = await graphNode(page, "FB_Conveyor");
+	const neighbor = await graphNode(page, "PRG_Main");
+	const canvas = await control(page, "Graph canvas");
 	const [x, y, width, height] = before.rect;
-	await page.mouse.move(x + width / 2, y + height / 2);
+	const center = { x: x + width / 2, y: y + height / 2 };
+	const target = {
+		x: center.x + (center.x < canvas.rect[0] + canvas.rect[2] / 2 ? 60 : -60),
+		y: center.y + (center.y < canvas.rect[1] + canvas.rect[3] / 2 ? 35 : -35),
+	};
+	const start = await browserPoint(page, center.x, center.y);
+	const end = await browserPoint(page, target.x, target.y);
+	await page.mouse.move(start.x, start.y);
 	await page.mouse.down();
-	await page.mouse.move(x + width / 2 + 60, y + height / 2 + 35, { steps: 8 });
+	await page.mouse.move(end.x, end.y, { steps: 8 });
+	await expect
+		.poll(async () => {
+			const held = (await graphNode(page, "FB_Conveyor")).rect;
+			return Math.hypot(
+				held[0] + held[2] / 2 - target.x,
+				held[1] + held[3] / 2 - target.y,
+			);
+		})
+		.toBeLessThan(3);
+	const stationary = await graphNode(page, "PRG_Main");
+	expect(Math.abs(stationary.rect[0] - neighbor.rect[0])).toBeLessThan(1);
+	expect(Math.abs(stationary.rect[1] - neighbor.rect[1])).toBeLessThan(1);
 	await page.mouse.up();
 	await expect
-		.poll(async () => (await control(page, "FB_Conveyor")).rect[0])
-		.toBeGreaterThan(x + 30);
+		.poll(async () => (await snapshot(page)).graph.selected_id)
+		.toBe("FB_Conveyor");
+	await click(page, "Resume layout");
+	await waitForLayoutIdle(page);
+	await click(page, "Pause layout");
+	await click(page, "Fit graph");
+	const fittedZoom = (await snapshot(page)).graphZoom;
+	const zoomAnchor = (await graphNode(page, "FB_Conveyor")).rect;
+	const anchorCenter = {
+		x: zoomAnchor[0] + zoomAnchor[2] / 2,
+		y: zoomAnchor[1] + zoomAnchor[3] / 2,
+	};
+	const wheelPoint = await browserPoint(page, anchorCenter.x, anchorCenter.y);
+	await page.mouse.move(wheelPoint.x, wheelPoint.y);
+	await page.mouse.wheel(0, -180);
+	await expect
+		.poll(async () => (await snapshot(page)).graphZoom)
+		.toBeGreaterThan(fittedZoom);
+	await page.waitForTimeout(300);
+	const anchored = (await graphNode(page, "FB_Conveyor")).rect;
+	expect(
+		Math.hypot(
+			anchored[0] + anchored[2] / 2 - anchorCenter.x,
+			anchored[1] + anchored[3] / 2 - anchorCenter.y,
+		),
+	).toBeLessThan(2);
+	const wheelZoom = (await snapshot(page)).graphZoom;
 	await click(page, "Zoom in");
 	await expect
-		.poll(async () => (await control(page, "FB_Conveyor")).rect[2])
-		.toBeGreaterThan(width);
+		.poll(async () => (await snapshot(page)).graphZoom)
+		.toBeGreaterThan(wheelZoom);
 	await click(page, "Fit graph");
+	await expect
+		.poll(async () => (await snapshot(page)).graphZoom)
+		.toBeCloseTo(fittedZoom, 4);
 	await click(page, "FB_Conveyor");
 	await expect
 		.poll(async () => (await snapshot(page)).graph.selected_id)
@@ -188,6 +243,7 @@ for (const { width, theme } of [
 			).toBeLessThanOrEqual(960);
 			if (hash === "graph" && width < 880)
 				expect((await snapshot(page)).graph.display).toBe("List");
+			if (hash === "graph" && width >= 880) await waitForLayoutIdle(page);
 			if (hash === "analytics") {
 				for (const statistic of [
 					"Indexed entities",

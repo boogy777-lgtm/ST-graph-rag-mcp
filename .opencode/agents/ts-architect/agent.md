@@ -20,6 +20,7 @@ permission:
 
 - Apply this TypeScript role only to `src/ui/` and TypeScript build tooling.
 - The backend is native Rust; follow root `AGENTS.md` for backend work. Runtime adapters below are general references, not permission to reintroduce a Bun/Node server.
+- For backend performance review, use `.opencode/rules/performance-allocation.md` and the accepted repository measurements. V8/JIT heuristics do not establish Rust allocation or CPU behavior.
 
 
 # TS Architect (God Object)

@@ -262,14 +262,22 @@ impl Client {
             return;
         }
         self.poll_socket(model, now_ms);
+        let workspace_changed = model
+            .telemetry
+            .workspace
+            .as_ref()
+            .is_some_and(|workspace| self.observed_workspace.as_ref() != Some(workspace));
+        if workspace_changed {
+            model.reset_workspace();
+            self.observed_workspace
+                .clone_from(&model.telemetry.workspace);
+        }
         if model.telemetry.snapshot_version != self.observed_snapshot
             || model.telemetry.last_index_event_id != self.observed_index
-            || model.telemetry.workspace != self.observed_workspace
+            || workspace_changed
         {
             self.observed_snapshot = model.telemetry.snapshot_version;
             self.observed_index = model.telemetry.last_index_event_id;
-            self.observed_workspace
-                .clone_from(&model.telemetry.workspace);
             self.invalidate_snapshots(model);
         }
         self.poll_requests(model, now_ms);
@@ -1722,6 +1730,79 @@ mod tests {
         client.poll_requests(&mut model, 10.0);
         assert!(model.graph.data.is_none());
         assert!(client.requests[0].pending.is_none());
+    }
+
+    #[test]
+    fn workspace_identity_resets_same_ids_without_losing_same_workspace_refresh() {
+        let mut client = client();
+        client.next_connect = None;
+        let mut model = DashboardModel::default();
+        let graph = GraphSnapshot {
+            nodes: vec![GraphNode {
+                id: "shared-id".to_owned(),
+                label: "Shared POU name".to_owned(),
+                node_type: "PROGRAM".to_owned(),
+            }],
+            ..Default::default()
+        };
+        model.telemetry.workspace = Some("workspace-a".to_owned());
+        client.poll(&mut model, 1.0);
+        model.graph.loaded(graph.clone(), 2.0);
+        let revision = model.graph.revision;
+        let scope = model.graph.scope_revision;
+        model.telemetry.last_index_event_id = 1;
+        client.poll(&mut model, 3.0);
+        assert_eq!(model.graph.data.as_ref(), Some(&graph));
+        assert!(model.graph.stale);
+        assert_eq!(model.graph.scope_revision, scope);
+        model.graph.loaded(graph.clone(), 4.0);
+        assert_eq!(model.graph.revision, revision);
+        assert_eq!(model.graph.scope_revision, scope);
+
+        model.telemetry.workspace = None;
+        model.telemetry.snapshot_version += 1;
+        client.poll(&mut model, 5.0);
+        assert_eq!(model.graph.data.as_ref(), Some(&graph));
+        assert!(model.graph.stale);
+        assert_eq!(model.graph.scope_revision, scope);
+        assert_eq!(client.observed_workspace.as_deref(), Some("workspace-a"));
+        model.telemetry.workspace = Some("workspace-a".to_owned());
+        model.telemetry.snapshot_version += 1;
+        client.poll(&mut model, 6.0);
+        assert_eq!(model.graph.scope_revision, scope);
+        assert_eq!(model.graph.data.as_ref(), Some(&graph));
+
+        let cancelled = Arc::new(AtomicBool::new(false));
+        client.requests[0].pending = Some(PendingRequest {
+            kind: RequestKind::Graph,
+            endpoint_generation: client.endpoint_generation,
+            data_generation: client.data_generation,
+            deadline: 500.0,
+            timed_out: false,
+            result: Arc::new(Mutex::new(Some(Ok(response(
+                200,
+                json!({"nodes": [{"id": "shared-id", "data": {"label": "Shared POU name", "type": "PROGRAM"}}], "edges": []}),
+            ))))),
+            control: HttpControl {
+                cancelled: cancelled.clone(),
+                #[cfg(not(target_arch = "wasm32"))]
+                agent: None,
+                #[cfg(target_arch = "wasm32")]
+                abort: None,
+            },
+            marker: None,
+        });
+        model.telemetry.workspace = Some("workspace-b".to_owned());
+        client.poll(&mut model, 7.0);
+        assert!(model.graph.data.is_none());
+        assert!(model.graph.scope_revision > scope);
+        assert!(cancelled.load(Ordering::Acquire));
+        assert!(client.requests[0].pending.is_none());
+        let next_scope = model.graph.scope_revision;
+        model.graph.loaded(graph.clone(), 8.0);
+        assert_eq!(model.graph.data, Some(graph));
+        assert_eq!(model.graph.scope_revision, next_scope);
+        assert!(model.graph.revision > revision);
     }
 
     #[cfg(not(target_arch = "wasm32"))]
