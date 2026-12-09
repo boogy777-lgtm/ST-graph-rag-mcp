@@ -28,17 +28,15 @@
 		"obsidian",
 		"trust-lsp"
 	],
-	"type": "module",
 	"scripts": {
-		"setup": "bun run scripts/build.ts --init-submodules",
-		"build": "bun run scripts/build.ts",
-		"typecheck": "bun run --cwd src/ui typecheck",
+		"setup": "python scripts/build-rust.py --init-submodules --install-ui-tools",
+		"build": "python scripts/build-rust.py",
 		"lint": "cargo clippy --workspace --all-targets --locked -- -D warnings",
-		"lint:ui": "biome check src/ui/ scripts/build.ts",
-		"lint:fix": "biome check --write src/ui/ scripts/build.ts",
 		"format": "cargo fmt --all",
-		"format:ui": "biome format --write src/ui/ scripts/build.ts",
 		"test": "cargo test --workspace --locked",
+		"test:ui": "cargo test --locked -p stgraph-ui --lib",
+		"test:browser": "npm run test:e2e --prefix src/ui",
+		"typecheck": "npm run typecheck --prefix src/ui",
 		"smoke": "python scripts/smoke-rust.py",
 		"package:native": "python scripts/package-rust.py",
 		"obsidian:export": "python scripts/run-native.py export-obsidian",
@@ -46,17 +44,7 @@
 		"obsidian:export:force": "python scripts/run-native.py export-obsidian --full",
 		"clean": "cargo clean",
 		"package": "python scripts/package-rust.py",
-		"test:ui": "bun run --cwd src/ui test:unit",
-		"test:browser": "bun run --cwd src/ui test:e2e",
 		"check:rust": "cargo fmt --all -- --check && cargo clippy --workspace --all-targets --locked -- -D warnings"
 	},
-	"devDependencies": {
-		"@biomejs/biome": "^2.2.4",
-		"@commitlint/cli": "^20.1.0",
-		"@commitlint/config-conventional": "^20.0.0"
-	},
-	"trustedDependencies": [
-		"@biomejs/biome"
-	],
 	"private": true
 }
