@@ -1,0 +1,51 @@
+{
+  "passed": false,
+  "completedProcesses": 25,
+  "plannedProcesses": 32,
+  "failure": {
+    "type": "ValueError",
+    "message": "Repeated or separately instrumented dashboard outputs differ"
+  },
+  "candidate1000FilterSettleFrames": [
+    72,
+    71,
+    76
+  ],
+  "differentPhaseFields": {
+    "0": {},
+    "1": {
+      "visibleOutputSha256": {
+        "first": "f337c83da03a2e0e08ef83c91d2d50e010c886e9d90d748a4d86885840f756a6",
+        "last": "1689ce4c7253c05471d94797482680194a080246107a35fc12f75db1a8de4946"
+      },
+      "outputSha256": {
+        "first": "c3e136285f8d13160f8a986c78615570b33ce1bd3155b258122b967469b094f9",
+        "last": "c75460daf6835bf3b5fc0fe6e974ea28a873205b082b38a2a8866f63f4beb2c5"
+      }
+    },
+    "2": {
+      "visibleOutputSha256": {
+        "first": "899f7b5e44ca3f9529447629648979b4597acea51bc9569054f93103f60471b2",
+        "last": "3f547d8e49d26d44f95e282d44eb406b6330ff558efa87e095a838dc3a720b97"
+      },
+      "outputSha256": {
+        "first": "d51ab755d63926d56d64ef4e98bd2dba6a1b5eac9dfbcf700988d1c2e35d7e65",
+        "last": "3531873f77e0e688233565174d52644e4bd924096190813cf5ed8f567dc1c6b7"
+      }
+    },
+    "3": {
+      "visibleOutputSha256": {
+        "first": "81653e8c6dc89f9b1700561fce2082fad24623e985da65d0f9e76f2b5b2c612a",
+        "last": "f2c5a55ef2f2f0e6472766b82976b26f83791770ae8d6de3d0f8f820b19ef31f"
+      },
+      "outputSha256": {
+        "first": "c3d209d9373355e6c5751760c4dfa6166fc764300223014fc440a2722522aa07",
+        "last": "10aa4d6ffc6fc9bd3ad450e282f6c1fcadfb3706245d695cf401d158f01e86e3"
+      }
+    }
+  },
+  "observation": "Phases 1-3 differed only in full/visible mesh hashes. Geometry counters, input/final model digests and semantic counts matched; phase 2 has zero graph nodes. The first phase remained byte-identical.",
+  "hypothesis": "Adaptive settling changes the sequence of intermediate zoom label glyphs admitted to the egui font atlas, changing later filter-text UVs. No UV-level trace was collected, so this is not a proven attribution.",
+  "fix": "Move settled graph state and unchanged model to a fresh headless egui Context before ordinary warmup, so intermediate settling renderer history cannot affect the measured renderer.",
+  "validation": "The final corpus retains all strict within-implementation geometry, semantic and model checks; no equality guard is weakened."
+}

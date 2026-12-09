@@ -3,37 +3,17 @@
 	"version": "3.0.0",
 	"private": true,
 	"type": "module",
-	"description": "React + Tailwind dashboard for ST-Graph-RAG-MCP, embedded into the MCP binary as UI_ASSETS.",
+	"description": "Browser acceptance tooling for the shared Rust egui/eframe dashboard.",
 	"scripts": {
-		"dev": "vite",
-		"build": "tsc -p tsconfig.json --noEmit && vite build",
-		"preview": "vite preview",
+		"build": "python ../../scripts/build-ui.py",
+		"preview": "python ../../scripts/serve-ui.py",
 		"typecheck": "tsc -p tsconfig.json --noEmit",
-		"test:unit": "bun test tests/*.test.ts",
+		"test:unit": "cargo test --locked -p stgraph-ui --lib",
 		"test:e2e": "playwright test"
 	},
-	"dependencies": {
-		"@radix-ui/react-alert-dialog": "^1.2.2",
-		"@radix-ui/react-tabs": "^1.2.2",
-		"@xyflow/react": "^12.11.0",
-		"fast-json-patch": "^3.1.1",
-		"lucide-react": "^1.88.0",
-		"react": "^18.3.1",
-		"react-dom": "^18.3.1",
-		"recharts": "^3.8.1",
-		"zustand": "^5.0.14"
-	},
 	"devDependencies": {
-		"@axe-core/playwright": "^4.14.1",
 		"@playwright/test": "1.62.1",
-		"@tailwindcss/postcss": "^4.1.11",
-		"@types/react": "^18.3.12",
-		"@types/react-dom": "^18.3.1",
-		"@vitejs/plugin-react": "^4.3.4",
-		"autoprefixer": "^10.4.20",
-		"postcss": "^8.4.49",
-		"tailwindcss": "^4.1.11",
-		"typescript": "^5.9.2",
-		"vite": "^5.4.11"
+		"@types/node": "^24.10.1",
+		"typescript": "^5.9.2"
 	}
 }

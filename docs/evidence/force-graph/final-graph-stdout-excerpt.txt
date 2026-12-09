@@ -1,0 +1,22 @@
+$ playwright test tests/browser/graph-force.spec.ts tests/browser/dashboard.spec.ts --grep "graph|force|cooled" "--output=/workspace/scratch/aae72db8320c/browser-final-results"
+Running 9 tests using 2 workers
+  ✘  7 [chromium] › tests/browser/graph-force.spec.ts:54:1 › desktop graph keeps its camera, selection and cooled layout on unchanged refresh (9.4s)
+    Error: expect(received).toBeCloseTo(expected, precision)
+    Expected: 544.045166015625
+    Received: 539.045166015625
+    Expected precision:    0
+    Expected difference: < 0.5
+    Received difference:   5
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+      79 | 	await expect
+      80 | 		.poll(async () => (await graphNode(page, "FB_Conveyor")).rect[0])
+    > 81 | 		.toBeCloseTo(beforePan.rect[0] + 30, 0);
+         | 		 ^
+      82 | 	await expect
+      83 | 		.poll(async () => (await graphNode(page, "FB_Conveyor")).rect[1])
+      84 | 		.toBeCloseTo(beforePan.rect[1] + 20, 0);
+  1 failed
+    [chromium] › tests/browser/graph-force.spec.ts:54:1 › desktop graph keeps its camera, selection and cooled layout on unchanged refresh
+  8 passed (36.9s)
+error: script "test:e2e" exited with code 1

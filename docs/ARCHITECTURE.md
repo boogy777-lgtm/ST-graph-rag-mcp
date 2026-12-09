@@ -4,6 +4,8 @@ This document records the former TypeScript/Bun implementation of **ST-Graph-RAG
 
 The current backend is described in the [full Rust implementation report](RUST-COMPLETE-IMPLEMENTATION.md), [Rust architecture](RUST-BACKEND-ARCHITECTURE.md), [dependency catalog](RUST-DEPENDENCIES.md) and [parity matrix](RUST-PARITY-MATRIX.md). This historical document preserves the comparison context and does not authorize restoring a Bun runtime fallback.
 
+The current native/WASM frontend is described in the [shared Rust dashboard report](UI-RUST-MIGRATION.md). The React frontend and screenshots below belong to the historical comparison implementation.
+
 ## System Context
 
 The server builds a local graph of IEC 61131-3 Structured Text definitions and relationships. Trust LSP supplies document symbols and call targets; source extraction adds declaration facts and unresolved reference candidates. MCP tools, the dashboard and the Obsidian exporter query the persisted SQLite graph.

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -18,7 +19,6 @@ import tomllib
 ROOT = Path(__file__).resolve().parent.parent
 TRUST = ROOT / "trust-platform"
 TARGETS = ("x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc")
-BUN_VERSION = "1.4.5"
 
 
 def command(arguments: list[str], *, cwd: Path = ROOT, environment: dict[str, str] | None = None) -> str:
@@ -63,6 +63,15 @@ def artifact(path: Path) -> dict:
     return {"path": str(path.resolve()), "name": path.name, "bytes": path.stat().st_size, "sha256": sha256(path)}
 
 
+def ui_provenance(evidence: Path, profile: str) -> dict:
+    specification = importlib.util.spec_from_file_location("stgraph_ui_builder", ROOT / "scripts/build-ui.py")
+    if specification is None or specification.loader is None:
+        raise RuntimeError("The Rust dashboard builder is unavailable")
+    builder = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(builder)
+    return builder.verify_evidence(ROOT, evidence, profile=profile)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -71,9 +80,10 @@ def main() -> int:
     parser.set_defaults(profile="release")
     parser.add_argument("--target", choices=TARGETS)
     parser.add_argument("--cargo", default=os.environ.get("CARGO", "cargo"))
-    parser.add_argument("--bun", default=os.environ.get("BUN", "bun"))
+    parser.add_argument("--install-ui-tools", action="store_true", help="Install the pinned Wasm target and locked wasm-bindgen CLI when needed")
     parser.add_argument("--init-submodules", action="store_true", help="Initialize pinned nested submodules after verifying the existing Trust checkout")
     parser.add_argument("--skip-ui", action="store_true", help="Reuse an already built src/ui/dist; never build a product without embedded assets")
+    parser.add_argument("--ui-evidence", type=Path, default=ROOT / "artifacts/ui-build.json")
     parser.add_argument("--require-clean", action="store_true", help="Reject tracked application changes; Trust must always be clean")
     parser.add_argument("--evidence", type=Path, default=ROOT / "artifacts/build-artifacts.json")
     args = parser.parse_args()
@@ -111,35 +121,33 @@ def main() -> int:
     if args.init_submodules:
         run(["git", "submodule", "update", "--init", "--recursive", "--", "trust-platform"])
         verify_trust(trust_revision)
-    ui = ROOT / "src/ui"
-    bun_version = None
     if not args.skip_ui:
-        bun = shutil.which(args.bun)
-        if bun is None:
-            raise RuntimeError(f"UI build requires Bun {BUN_VERSION}; it is not a product runtime dependency")
-        bun_version = command([bun, "--version"], environment=environment)
-        if bun_version != BUN_VERSION:
-            raise RuntimeError(f"UI build requires Bun {BUN_VERSION}; selected {bun_version}")
-        run([bun, "install", "--frozen-lockfile"], cwd=ui, environment=environment)
-        run([bun, "run", "build"], cwd=ui, environment=environment)
-    if not (ui / "dist/index.html").is_file() or not (ui / "dist/assets").is_dir():
-        raise RuntimeError("Embedded dashboard assets are missing; run the UI build before --skip-ui")
+        tools_flags = ["--install-tools"] if args.install_ui_tools else []
+        run([sys.executable, str(ROOT / "scripts/build-ui.py"), f"--{args.profile}", "--cargo", cargo, "--evidence", str(args.ui_evidence.resolve()), *tools_flags], environment=environment)
+    ui_build = ui_provenance(args.ui_evidence, args.profile)
     profile_flags = ["--release"] if args.profile == "release" else []
     target_flags = ["--target", target]
     target_subdirectory = Path(target)
     run([cargo, "build", "--locked", *profile_flags, *target_flags, "--target-dir", str(ROOT / "target"), "-p", "stgraph-app", "--bin", "st-graph-rag-mcp"], environment=environment)
+    run([cargo, "build", "--locked", *profile_flags, *target_flags, "--target-dir", str(ROOT / "target"), "-p", "stgraph-ui", "--bin", "stgraph-dashboard"], environment=environment)
     run([cargo, "build", "--locked", *profile_flags, *target_flags, "--target-dir", str(TRUST / "target"), "-p", "trust-lsp"], cwd=TRUST, environment=environment)
     verify_trust(trust_revision)
     extension = ".exe" if target.endswith("windows-msvc") else ""
     stage = ROOT / "bin"
     stage.mkdir(exist_ok=True)
     application = stage / f"st-graph-rag-mcp{extension}"
+    dashboard = stage / f"stgraph-dashboard{extension}"
     trust_lsp = stage / f"trust-lsp{extension}"
     shutil.copy2(ROOT / "target" / target_subdirectory / args.profile / application.name, application)
+    shutil.copy2(ROOT / "target" / target_subdirectory / args.profile / dashboard.name, dashboard)
     shutil.copy2(TRUST / "target" / target_subdirectory / args.profile / trust_lsp.name, trust_lsp)
     observed_version = command([str(application), "--version"], environment=environment)
     if observed_version != version:
         raise RuntimeError(f"Staged native executable reports {observed_version!r}, expected {version!r}")
+    dashboard_version = command([str(dashboard), "--version"], environment=environment)
+    if dashboard_version != version:
+        raise RuntimeError(f"Staged dashboard reports {dashboard_version!r}, expected {version!r}")
+    ui_provenance(args.ui_evidence, args.profile)
     report = {
         "formatVersion": 1,
         "version": version,
@@ -147,14 +155,15 @@ def main() -> int:
         "profile": args.profile,
         "source": {"revision": revision, "dirty": dirty, "cargoLockSha256": sha256(ROOT / "Cargo.lock")},
         "trust": {"revision": trust_revision, "gitlink": trust_revision, "dirty": False, "cargoLockSha256": sha256(TRUST / "Cargo.lock")},
-        "toolchain": {"rustc": rustc, "cargo": cargo_version, "bunBuildOnly": bun_version, "rustToolchainSha256": sha256(ROOT / "rust-toolchain.toml")},
+        "toolchain": {"rustc": rustc, "cargo": cargo_version, "wasmBindgen": ui_build["toolchain"]["wasmBindgen"], "rustToolchainSha256": sha256(ROOT / "rust-toolchain.toml")},
         "application": artifact(application),
+        "dashboard": artifact(dashboard),
         "trustLsp": artifact(trust_lsp),
-        "ui": {"lockSha256": sha256(ui / "bun.lock"), "assets": [{"path": path.relative_to(ui / "dist").as_posix(), "bytes": path.stat().st_size, "sha256": sha256(path)} for path in sorted((ui / "dist").rglob("*")) if path.is_file()]},
+        "ui": ui_build,
     }
     args.evidence.parent.mkdir(parents=True, exist_ok=True)
     args.evidence.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"version": version, "target": target, "profile": args.profile, "trustRevision": trust_revision, "application": str(application), "trustLsp": str(trust_lsp), "evidence": str(args.evidence)}, ensure_ascii=False))
+    print(json.dumps({"version": version, "target": target, "profile": args.profile, "trustRevision": trust_revision, "application": str(application), "dashboard": str(dashboard), "trustLsp": str(trust_lsp), "evidence": str(args.evidence)}, ensure_ascii=False))
     return 0
 
 

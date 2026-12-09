@@ -1,0 +1,4 @@
+$ playwright test tests/browser/graph-force.spec.ts --grep "camera, selection" "--output=/workspace/scratch/aae72db8320c/browser-pan-final-results"
+Running 1 test using 1 worker
+  ✓  1 [chromium] › tests/browser/graph-force.spec.ts:54:1 › desktop graph keeps its camera, selection and cooled layout on unchanged refresh (4.4s)
+  1 passed (5.4s)

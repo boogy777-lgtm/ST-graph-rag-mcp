@@ -1,0 +1,2 @@
+    Checking stgraph-ui v3.0.0-rc.1 (/workspace/scratch/aae72db8320c/st-graph-rag-force/crates/stgraph-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.66s

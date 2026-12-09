@@ -52,6 +52,8 @@ jobs:
               assert "v" + build["version"] == os.environ["STGRAPH_RELEASE_TAG"], "Tag and product version differ"
               assert build["source"]["revision"] == os.environ["STGRAPH_RELEASE_REVISION"], "Artifact was built from another revision"
               assert not build["source"]["dirty"] and not build["trust"]["dirty"], "Release requires clean sources"
+              assert build["dashboard"]["name"].startswith("stgraph-dashboard"), "Missing native dashboard"
+              assert build["ui"]["frontend"] == "egui-eframe" and build["ui"]["target"] == "wasm32-unknown-unknown", "Missing Rust browser dashboard"
               archive = directory / (path.name.removesuffix(".build.json") + ".zip")
               checksum = archive.with_suffix(".sha256").read_text(encoding="utf-8").split()
               assert len(checksum) == 2 and checksum[1] == archive.name, "Checksum names another archive"

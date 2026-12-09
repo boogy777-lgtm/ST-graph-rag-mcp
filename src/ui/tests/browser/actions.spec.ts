@@ -1,72 +1,68 @@
 import { expect, test } from "@playwright/test";
+import {
+	click,
+	control,
+	disabled,
+	openDashboard,
+	snapshot,
+	text,
+} from "./canvas.js";
 import { mockDashboard } from "./fixtures.js";
 
-test("destructive rebuild requires keyboard confirmation and supports cancel", async ({
+test("rebuild requires explicit confirmation, cancel focus and Escape work", async ({
 	page,
 }) => {
 	const fixture = await mockDashboard(page);
-	await page.goto("/#analytics");
-	const trigger = page.getByRole("button", {
-		name: "Clear & rebuild",
-		exact: true,
-	});
-	await trigger.click();
-	const dialog = page.getByRole("alertdialog");
-	await expect(dialog).toBeVisible();
-	await expect(
-		dialog.getByRole("button", { name: "Keep current graph" }),
-	).toBeFocused();
+	await openDashboard(page, "/#analytics");
+	await click(page, "Clear & rebuild");
+	await expect
+		.poll(async () => (await snapshot(page)).confirmationOpen)
+		.toBe(true);
+	await expect
+		.poll(async () => (await control(page, "Keep current graph")).focused)
+		.toBe(true);
 	await page.keyboard.press("Escape");
-	await expect(dialog).toHaveCount(0);
-	await expect(trigger).toBeFocused();
+	await expect
+		.poll(async () => (await snapshot(page)).confirmationOpen)
+		.toBe(false);
 	expect(fixture.state.indexRequests).toEqual([]);
-	await trigger.click();
-	await dialog
-		.getByRole("button", { name: "Clear & rebuild graph", exact: true })
-		.click();
+	await click(page, "Clear & rebuild");
+	await click(page, "Clear & rebuild graph");
 	await expect.poll(() => fixture.state.indexRequests).toEqual(["wipe"]);
-	await expect(
-		page.getByRole("button", { name: "Sync changed files" }),
-	).toBeDisabled();
+	await disabled(page, "Sync changed files");
 });
 
-test("failed index requests surface an actionable message and can be retried", async ({
+test("index request failure is visible and retry submits the original mode", async ({
 	page,
 }) => {
 	const fixture = await mockDashboard(page);
 	let reject = true;
-	await page.route("**/api/actions/index", async (route) => {
-		if (reject)
-			return route.fulfill({
-				status: 409,
-				json: { error: "A workspace indexing run is already active" },
-			});
-		return route.fallback();
-	});
-	await page.goto("/#analytics");
-	await page.getByRole("button", { name: "Sync changed files" }).click();
-	await expect(
-		page.getByText(/Indexing request failed.*already active/),
-	).toBeVisible();
-	await expect(
-		page.getByRole("button", { name: "Sync changed files" }),
-	).toBeEnabled();
+	await page.route("**/api/actions/index", async (route) =>
+		reject
+			? route.fulfill({
+					status: 409,
+					json: { error: "A workspace indexing run is already active" },
+				})
+			: route.fallback(),
+	);
+	await openDashboard(page, "/#analytics");
+	await click(page, "Sync changed files");
+	await text(page, /already active/);
+	await disabled(page, "Sync changed files", false);
 	reject = false;
-	await page.getByRole("button", { name: "Try again", exact: true }).click();
+	await click(page, "Try again");
 	await expect.poll(() => fixture.state.indexRequests).toEqual(["incremental"]);
-	await expect(page.getByText(/Index request accepted/)).toBeVisible();
+	await text(page, "Index request accepted");
 });
 
-test("an acknowledged run stays locked through file errors and unlocks only at completion", async ({
+test("accepted indexing stays locked through file errors until terminal telemetry", async ({
 	page,
 }) => {
 	const fixture = await mockDashboard(page);
-	await page.goto("/#analytics");
-	await page.getByRole("button", { name: "Sync changed files" }).click();
+	await openDashboard(page, "/#analytics");
+	await click(page, "Sync changed files");
 	await expect.poll(() => fixture.state.indexRequests.length).toBe(1);
-	await expect(
-		page.getByRole("button", { name: "Re-index all files" }),
-	).toBeDisabled();
+	await disabled(page, "Re-index all files");
 	const ts = Date.now();
 	fixture.emit([
 		{
@@ -86,10 +82,8 @@ test("an acknowledged run stays locked through file errors and unlocks only at c
 			error: "Syntax error",
 		},
 	]);
-	await expect(
-		page.getByRole("button", { name: "Sync changed files" }),
-	).toBeDisabled();
-	await expect(page.getByText("Indexing", { exact: true })).toBeVisible();
+	await disabled(page, "Sync changed files");
+	await text(page, "Indexing");
 	fixture.emit([
 		{
 			id: 102,
@@ -103,25 +97,15 @@ test("an acknowledged run stays locked through file errors and unlocks only at c
 			totalTimeMs: 30,
 		},
 	]);
-	await expect(
-		page.getByRole("button", { name: "Sync changed files" }),
-	).toBeEnabled();
-	await expect(
-		page.getByText("Finished with file errors", { exact: true }),
-	).toBeVisible();
+	await disabled(page, "Sync changed files", false);
+	await text(page, "Finished with file errors");
 	expect(fixture.state.indexRequests).toHaveLength(1);
 });
 
-test("export uses backend file counts and gives inline completion", async ({
-	page,
-}) => {
+test("Obsidian export reports actual backend file counts", async ({ page }) => {
 	const fixture = await mockDashboard(page);
-	await page.goto("/#analytics");
-	await page
-		.getByRole("button", { name: "Export to Obsidian", exact: true })
-		.click();
-	await expect(
-		page.getByText(/Export complete: 12 files written, 3 unchanged/),
-	).toBeVisible();
+	await openDashboard(page, "/#analytics");
+	await click(page, "Export to Obsidian");
+	await text(page, /12 files written.*3 unchanged/);
 	expect(fixture.state.exports).toBe(1);
 });

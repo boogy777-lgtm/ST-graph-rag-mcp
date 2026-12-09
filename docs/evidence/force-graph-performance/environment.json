@@ -1,0 +1,27 @@
+{
+  "recordedUtc": "2026-12-09T06:03:30Z",
+  "osRelease": "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\nNAME=\"Debian GNU/Linux\"\nVERSION_ID=\"13\"\nVERSION=\"13 (trixie)\"\nVERSION_CODENAME=trixie\nDEBIAN_VERSION_FULL=13.7\nID=debian\nHOME_URL=\"https://www.debian.org/\"\nSUPPORT_URL=\"https://www.debian.org/support\"\nBUG_REPORT_URL=\"https://bugs.debian.org/\"\n",
+  "uname": {
+    "system": "Linux",
+    "node": "7e06711cc7f3",
+    "release": "6.18.64",
+    "version": "#1 SMP Fri Nov 20 00:21:14 UTC 2026",
+    "machine": "x86_64",
+    "processor": ""
+  },
+  "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "logicalCpuCount": 9,
+  "processCpuAffinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "filesystem": "Filesystem     Type 1K-blocks     Used Available Use% Mounted on\n/dev/vdb       ext4  20466256 18360468   1040828  95% /workspace\n",
+  "isolation": "Shared Linux host; CPU affinity/frequency and co-tenant load not controlled. Root build/test/lint processes completed before paired measurements."
+}

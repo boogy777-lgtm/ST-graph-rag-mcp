@@ -17,10 +17,15 @@ export default defineConfig({
 		baseURL,
 		launchOptions: {
 			executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+			args: [
+				"--use-gl=angle",
+				"--use-angle=swiftshader",
+				"--enable-unsafe-swiftshader",
+			],
 		},
 		viewport: { width: 1440, height: 960 },
 		colorScheme: "dark",
-		reducedMotion: "reduce",
+		contextOptions: { reducedMotion: "reduce" },
 		trace: "retain-on-failure",
 		screenshot: "only-on-failure",
 	},
@@ -28,7 +33,7 @@ export default defineConfig({
 	webServer: {
 		command: nativeBackend
 			? "python ../../scripts/run-rust-ui-server.py"
-			: "bun run preview --host 127.0.0.1 --port 4173 --strictPort",
+			: "python ../../scripts/serve-ui.py --port 4173",
 		url: `${baseURL}/healthz`,
 		reuseExistingServer: !nativeBackend && !process.env.CI,
 		gracefulShutdown: nativeBackend

@@ -1,5 +1,6 @@
 [workspace]
-members = ["crates/stgraph-core", "crates/stgraph-app"]
+members = ["crates/stgraph-core", "crates/stgraph-app", "crates/stgraph-ui"]
+default-members = ["crates/stgraph-core", "crates/stgraph-app"]
 exclude = ["trust-platform"]
 resolver = "3"
 

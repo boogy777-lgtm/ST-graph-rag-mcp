@@ -395,7 +395,7 @@ def http(url: str, method: str = "GET", body: Any = None) -> tuple[int, str, byt
 def verify_assets(base: str, checks: Any) -> dict[str, Any]:
     status, mime, body = http(base + "/")
     checks.equal("http/root-status", status, 200)
-    checks.require("http/root-real-ui", mime.startswith("text/html") and b'<div id="root"' in body and b"/assets/" in body)
+    checks.require("http/root-real-ui", mime.startswith("text/html") and b'<canvas id="stgraph_canvas"' in body and b"/assets/stgraph_ui.js" in body)
     local_index = ROOT / "src/ui/dist/index.html"
     if not local_index.is_file():
         raise FileNotFoundError("Build the genuine UI before product acceptance")
@@ -406,15 +406,18 @@ def verify_assets(base: str, checks: Any) -> dict[str, Any]:
     references = re.findall(r'''(?:src|href)=["']([^"']+)["']''', body.decode("utf-8"))
     assets = list(dict.fromkeys(urllib.parse.urlsplit(urllib.parse.urljoin(base + "/", reference)).path for reference in references if "/assets/" in reference))
     checks.require("http/embedded-assets-present", bool(assets))
+    checks.require("http/embedded-wasm-present", "/assets/stgraph_ui_bg.wasm" in assets)
     hashes = []
     for route in assets:
         status, mime, content = http(base + route)
         checks.equal("http/asset-status" + route, status, 200)
         local = ROOT / "src/ui/dist" / route.lstrip("/")
         checks.equal("http/asset-build-bytes" + route, content, local.read_bytes())
-        expected_mime = {".js": {"application/javascript", "text/javascript"}, ".css": {"text/css"}}.get(local.suffix)
+        expected_mime = {".js": {"application/javascript", "text/javascript"}, ".css": {"text/css"}, ".wasm": {"application/wasm"}}.get(local.suffix)
         if expected_mime:
             checks.require("http/asset-mime" + route, mime.split(";")[0] in expected_mime, mime)
+        if local.suffix == ".wasm":
+            checks.require("http/wasm-module-header", content[:8] == b"\x00asm\x01\x00\x00\x00")
         hashes.append({"path": route, "bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()})
     for route in ("/api/does-not-exist", "/assets/does-not-exist.js"):
         status, mime, content = http(base + route)

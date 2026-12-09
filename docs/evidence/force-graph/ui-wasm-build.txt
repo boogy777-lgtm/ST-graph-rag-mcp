@@ -1,0 +1,5 @@
++ /home/agent/.cargo/bin/cargo build --locked --release --config profile.release.strip=\"debuginfo\" --target wasm32-unknown-unknown --target-dir /workspace/scratch/aae72db8320c/st-graph-rag-force/target -p stgraph-ui --lib
+   Compiling stgraph-ui v3.0.0-rc.1 (/workspace/scratch/aae72db8320c/st-graph-rag-force/crates/stgraph-ui)
+    Finished `release` profile [optimized] target(s) in 19.10s
++ /home/agent/.cargo/bin/wasm-bindgen --target web --no-typescript --out-name stgraph_ui --out-dir /workspace/scratch/aae72db8320c/st-graph-rag-force/src/ui/.stgraph-ui-6do6zs9l/dist/assets /workspace/scratch/aae72db8320c/st-graph-rag-force/target/wasm32-unknown-unknown/release/stgraph_ui.wasm
+{"frontend": "egui-eframe", "target": "wasm32-unknown-unknown", "profile": "release", "assets": 3, "evidence": "/workspace/scratch/aae72db8320c/st-graph-rag-force/artifacts/ui-build.json"}

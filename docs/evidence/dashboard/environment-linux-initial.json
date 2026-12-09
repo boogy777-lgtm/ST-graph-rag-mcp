@@ -1,0 +1,28 @@
+{
+  "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+  "logicalCpus": 9,
+  "affinityCpuCount": 9,
+  "workingRevisionContext": "6f6f2fe314df81d82469d13019f10022840223a9",
+  "sourceIdentity": "Measurement preceded the commit; every recorded native benchmark input was subsequently verified byte-for-byte against the immutable measuredCommit.",
+  "sourceSnapshotSha256": "67651c2608ebaf651e4a109acefebbeba6f627e69df5a14a5cb24fdc7e2dc139",
+  "scope": "Benchmarks ran sequentially after this task's builds finished. The shared host and scheduler were not isolated.",
+  "measuredCommit": "28383d44bb703edd482757b97b353026c08628de",
+  "measuredTree": "fad5955c692a6e2f0c1de2ad022912e49c6f7f95",
+  "measuredInputsMatchCommit": {
+    ".cargo/config.toml": true,
+    "Cargo.lock": true,
+    "Cargo.toml": true,
+    "crates/stgraph-ui/Cargo.toml": true,
+    "crates/stgraph-ui/examples/perf_dashboard.rs": true,
+    "crates/stgraph-ui/src/app.rs": true,
+    "crates/stgraph-ui/src/graph.rs": true,
+    "crates/stgraph-ui/src/inspect.rs": true,
+    "crates/stgraph-ui/src/lib.rs": true,
+    "crates/stgraph-ui/src/model.rs": true,
+    "crates/stgraph-ui/src/platform.rs": true,
+    "crates/stgraph-ui/src/transport.rs": true,
+    "crates/stgraph-ui/src/views.rs": true,
+    "rust-toolchain.toml": true
+  }
+}

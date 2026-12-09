@@ -1,0 +1,77 @@
+   Compiling stgraph-ui v3.0.0-rc.1 (/workspace/scratch/aae72db8320c/st-graph-rag-force/crates/stgraph-ui)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.02s
+     Running unittests src/lib.rs (target/debug/build/stgraph-ui/26337a33887ef566/out/stgraph_ui-26337a33887ef566)
+
+running 69 tests
+test force_layout::barnes_hut::tests::coincident_points_do_not_loop_forever ... ok
+test force_layout::barnes_hut::tests::root_mass_equals_point_count ... ok
+test app::tests::shared_routes_roundtrip_filters_and_preserve_unowned_parameters ... ok
+test force_layout::tests::invalid_coordinates_are_ignored_per_pair ... ok
+test force_layout::tests::linked_pair_converges_to_requested_distance_without_repulsion ... ok
+test force_layout::tests::dragged_node_is_pinned_through_cooling_and_moves_after_release ... ok
+test force_layout::tests::invalid_self_and_incomplete_edges_do_not_change_layout ... ok
+test force_layout::tests::paused_drag_commits_position_before_release_without_a_physics_tick ... ok
+test graph::tests::clearing_snapshot_discards_simulation_drag_and_camera ... ok
+test force_layout::barnes_hut::tests::exact_mode_matches_brute_force ... ok
+test graph::tests::cyclic_disconnected_layout_is_deterministic_under_input_permutation ... ok
+test graph::tests::disconnected_nodes_spread_in_both_axes_without_hierarchy ... ok
+test graph::tests::dragging_pins_through_physics_and_filtering_releases_it ... ok
+test graph::tests::edge_clip_keeps_bowing_curves_self_loops_and_arrow_only_intersections ... ok
+test graph::tests::filters_hide_incident_edges_and_relationship_navigation_reveals_target ... ok
+test graph::tests::fit_handles_single_node_loop_and_zero_sized_viewport ... ok
+test force_layout::barnes_hut::tests::approximation_error_is_small ... ok
+test graph::tests::refresh_preserves_dragged_positions_and_clears_removed_selection ... ok
+test force_layout::tests::invalid_parameters_preserve_previous_settings_and_reheat_is_bounded ... ok
+test graph::tests::straight_edges_crossing_viewport_survive_culling ... ok
+test graph::tests::settled_refresh_keeps_positions_camera_and_cooling ... ok
+test graph::tests::zoom_keeps_pointer_world_position_and_fit_remains_bounded ... ok
+test inspect::tests::recorded_hit_rect_preserves_clipping_and_empty_intersections ... ok
+test model::tests::endpoint_reset_never_reuses_previous_snapshot_revision ... ok
+test graph::tests::cached_tooltip_preserves_text_mesh_and_updates_on_snapshot_revision ... ok
+test model::tests::file_failure_keeps_run_running_and_terminal_totals_are_authoritative ... ok
+test model::tests::gap_requests_snapshot_refresh_without_clearing_current_events ... ok
+test model::tests::graph_snapshot_deduplicates_and_omits_dangling_relationships ... ok
+test model::tests::malformed_and_oversized_messages_do_not_mutate_state ... ok
+test force_layout::tests::seed_is_reproducible_and_changes_the_layout ... ok
+test model::tests::missing_workspace_changes_scope_once_and_late_success_retains_the_new_scope ... ok
+test model::tests::new_empty_incremental_run_clears_previous_failure_and_finishes ... ok
+test model::tests::partial_replay_keeps_reported_errors_and_abort_is_not_success ... ok
+test model::tests::reconnect_preserves_current_stream_but_restart_resets_derived_state ... ok
+test model::tests::repeated_stream_announcement_does_not_destroy_replay_history ... ok
+test model::tests::replay_deduplicates_sorts_and_replaces_event_payloads ... ok
+test model::tests::reported_duration_does_not_replace_authoritative_tool_start ... ok
+test model::tests::resource_distinguishes_stale_failure_empty_and_missing_workspace ... ok
+test force_layout::tests::all_coincident_nodes_separate_without_nan ... ok
+test model::tests::tools_join_by_call_id_and_survive_terminal_only_replay ... ok
+test transport::tests::action_waits_for_new_progress_and_reports_delay ... ok
+test transport::native_io::tests::partial_write_retries_only_unsent_bytes_and_honors_cancellation ... ok
+test transport::tests::endpoints_preserve_https_and_ipv6_and_reject_credentials ... ok
+test transport::tests::export_requires_authoritative_file_counts ... ok
+test transport::tests::invalid_snapshot_preserves_data_and_marks_it_stale ... ok
+test transport::tests::cancelling_native_http_interrupts_a_pending_header_read ... ok
+test force_layout::tests::empty_single_and_isolated_graphs_are_finite_and_cool ... ok
+test force_layout::tests::chain_escapes_a_vertical_warm_start_and_cools ... ok
+test transport::tests::cancelling_native_http_interrupts_a_partial_response_body ... ok
+test transport::tests::reconnect_delay_is_jittered_and_capped ... ok
+test graph::tests::conservative_edge_culling_preserves_unculled_tessellated_meshes ... ok
+test transport::tests::response_errors_are_not_presented_as_success ... ok
+test transport::tests::socket_poll_budget_leaves_remaining_messages_queued ... ok
+test transport::tests::stale_http_completion_cannot_replace_new_workspace_data ... ok
+test transport::tests::workspace_identity_resets_same_ids_without_losing_same_workspace_refresh ... ok
+test graph::tests::new_workspace_resets_same_ids_even_when_loading_happened_on_another_screen ... ok
+test transport::tests::socket_queue_has_byte_count_and_frame_bounds ... ok
+test views::tests::json_export_honors_kind_and_unicode_search_and_orders_newest_first ... ok
+test transport::tests::native_http_still_enforces_the_response_byte_limit ... ok
+test views::tests::persisted_filters_do_not_restore_transient_pause_or_destructive_confirmation ... ok
+test views::tests::timestamps_are_explicit_utc_and_support_epoch_and_leap_day ... ok
+test inspect::tests::pointer_focus_continues_to_keyboard_pause_and_resume_without_inspection ... ok
+test views::tests::destructive_confirmation_focuses_cancel_escape_cancels_and_offline_cannot_confirm ... ok
+test transport::tests::native_http_waits_for_delayed_headers_and_body_without_restarting_the_request ... ok
+test model::tests::event_storage_is_bounded_by_count_and_serialized_bytes ... ok
+test views::tests::expanded_payload_replaces_same_event_and_cache_stays_bounded ... ok
+test views::tests::older_raw_page_freezes_the_display_and_exports_that_snapshot ... ok
+test transport::tests::native_http_deadline_includes_waiting_for_response_headers ... ok
+test transport::tests::partial_response_headers_do_not_extend_the_global_deadline ... ok
+
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+

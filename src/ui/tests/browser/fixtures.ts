@@ -1,5 +1,10 @@
 import type { Page, WebSocketRoute } from "@playwright/test";
-import type { TelemetryEvent } from "../../src/types.js";
+export interface TelemetryEvent {
+	id: number;
+	ts: number;
+	kind: string;
+	[key: string]: unknown;
+}
 
 const workspace = "D:\\PLC\\PackagingLine";
 const start = Date.UTC(2026, 11, 6, 12, 30);
@@ -9,7 +14,16 @@ export const sampleEvents: TelemetryEvent[] = [
 		ts: start,
 		kind: "server_started",
 		pid: 1280,
-		bunVersion: "1.4.5",
+		schemaVersion: 2,
+		runtime: {
+			kind: "rust",
+			version: "rustc 1.100.1",
+			build: {
+				applicationVersion: "3.0.0-rc.1",
+				revision: "test-fixture",
+				target: "fixture",
+			},
+		},
 		uiPort: 61131,
 	},
 	{ id: 2, ts: start + 100, kind: "index_started", workspace, totalFiles: 8 },
@@ -217,9 +231,12 @@ export async function mockDashboard(
 				],
 		indexRequests: [] as string[],
 		exports: 0,
+		connections: 0,
+		probes: 0,
 	};
 	const sockets = new Set<WebSocketRoute>();
 	await page.routeWebSocket("**/ws", (socket) => {
+		state.connections++;
 		sockets.add(socket);
 		socket.send(JSON.stringify({ type: "events", events: state.events }));
 		socket.onMessage((message) => {
@@ -228,9 +245,10 @@ export async function mockDashboard(
 		});
 		socket.onClose(() => sockets.delete(socket));
 	});
-	await page.route("**/healthz", (route) =>
-		route.fulfill({ json: { ok: true, clients: 1 } }),
-	);
+	await page.route("**/healthz", (route) => {
+		state.probes++;
+		return route.fulfill({ json: { ok: true, clients: 1 } });
+	});
 	await page.route("**/api/**", async (route) => {
 		const path = new URL(route.request().url()).pathname;
 		if (path === "/api/graph/snapshot")

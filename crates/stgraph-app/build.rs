@@ -9,7 +9,7 @@ fn main() {
     let ui = root.join("src/ui/dist");
     assert!(
         ui.join("index.html").is_file(),
-        "Dashboard assets are required. Run `bun install --frozen-lockfile` and `bun run build` in src/ui before Cargo."
+        "Dashboard assets are required. Run `python scripts/build-ui.py` before building the server."
     );
     println!("cargo:rerun-if-changed={}", ui.display());
     println!(

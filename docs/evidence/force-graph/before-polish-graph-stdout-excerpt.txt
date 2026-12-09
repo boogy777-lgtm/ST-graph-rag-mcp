@@ -1,0 +1,3 @@
+$ playwright test tests/browser/graph-force.spec.ts tests/browser/dashboard.spec.ts --grep "graph|force|cooled"
+Running 9 tests using 2 workers
+  9 passed (56.7s)

@@ -1,0 +1,2 @@
+   Compiling stgraph-ui v3.0.0-rc.1 (/workspace/scratch/96795b5b182d/ST-graph-rag-mcp/crates/stgraph-ui)
+    Finished `release` profile [optimized] target(s) in 25.34s

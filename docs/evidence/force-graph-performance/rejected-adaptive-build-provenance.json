@@ -1,0 +1,135 @@
+{
+  "snapshotUtc": "2026-12-09T05:42:14.559146+00:00",
+  "baselineRef": "4b32cdf4b23fac5f4607b92d9da5488ccc158291",
+  "baselineUnmodified": true,
+  "candidateParentRef": "4b32cdf4b23fac5f4607b92d9da5488ccc158291",
+  "candidateSourceManifest": {
+    ".cargo/config.toml": "53329a3ce3b81a3bcb1c083a46a8d47a09a459b457c8f2f5441fd13d9445d8b3",
+    "Cargo.lock": "41cf93822ad8f3062940b08ea675a5c7f79c4375550fc4eafd3ac88f95eb257a",
+    "Cargo.toml": "a5afd6b738dad68a6160361438a9de3a6317bedd6286f94476e0d0a2730636c2",
+    "crates/stgraph-ui/Cargo.toml": "aadc00db676b38092e8d93b905fbe07677f76ced5b17119b035622660a703a7c",
+    "crates/stgraph-ui/examples/perf_dashboard.rs": "1484fba6071543f118e8e266b0b3c0783491b8376a256314b1daddce7b708c49",
+    "crates/stgraph-ui/src/app.rs": "3fe6a166c8f0c3626c8976aed7d19e43fde231c7c241449aedd27817e87953bc",
+    "crates/stgraph-ui/src/force_layout/barnes_hut.rs": "60d19145939ec4b0f58f65229100af1e85fc63b6af7a6f9c81e24f2541b54f53",
+    "crates/stgraph-ui/src/force_layout/mod.rs": "99c9cc93e279381a6de79e1b381741eb99765d3b8cb46426164081e71b437b9d",
+    "crates/stgraph-ui/src/force_layout/rng.rs": "398778b8b8c16bedbd4599e9e22d71767fb28f087356d55b54759c7aab79719d",
+    "crates/stgraph-ui/src/force_layout/tests.rs": "0f0fb324d8dca2f9b89581ed1d804cf66d87e4bc80c706f3a76a1d16d4f4b11b",
+    "crates/stgraph-ui/src/graph.rs": "0f2533a0546c8f39d1b65e0c86c6d6bd45d8728294b860c384787626f67c407d",
+    "crates/stgraph-ui/src/inspect.rs": "74e4b0b8f2622c5072c58871a1c60b93a9fcb7a1432080dd991af85a346c2593",
+    "crates/stgraph-ui/src/lib.rs": "ca71824ae418b9115d74c1e15669f676296204872ad19403c7b8049fab63f87d",
+    "crates/stgraph-ui/src/model.rs": "bc06ccb43cabd43137ededb1cf6363380010ec331ad62f4384346f012fc1c66b",
+    "crates/stgraph-ui/src/platform.rs": "6125c1650aa16a95191b8535684724c1a984742e70bdb38cce6ac7fcf93bb85e",
+    "crates/stgraph-ui/src/transport.rs": "2a2d2807c7ffb7e41ebacb974fc9e9bfca79d1e6701095260a16031b9b7b9cd2",
+    "crates/stgraph-ui/src/views.rs": "5e45ff3b82e2624e7183005142bfefca059ef9f33a827cf7f0acb9b979dcbfb4",
+    "rust-toolchain.toml": "a28f5dcc5cbeb3fe45425efaf10a4bb1a46cd22b50af04328f394b39a3fd1636"
+  },
+  "candidateSourceManifestSha256": "1fd6592557e2d9a6117b4be948cc374ae34125ed9e35a9dcc36204826bc50d14",
+  "candidateSnapshotMatchedLiveAtCapture": true,
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "profile": "release; workspace lto=thin, codegen-units=1, strip=symbols",
+  "buildJobs": 4,
+  "targetDirectory": "/workspace/scratch/aae72db8320c/force-perf-target",
+  "snapshotUpdatedUtc": "2026-12-09T05:43:30.013358+00:00",
+  "snapshotUpdateReason": "Final candidate hides neighbor labels below zoom 0.65; selected/hovered label remains visible.",
+  "integratedMainMergeRef": "dab84828be80cecdce06db418f6161459114361b",
+  "integratedMainRef": "327bddd",
+  "postMainMergeCompiledInputsUnchanged": true,
+  "binaries": {
+    "baseline-timing": {
+      "path": "/workspace/scratch/aae72db8320c/force-perf-work/bin/baseline-timing",
+      "bytes": 8835144,
+      "sha256": "c3dc66cc63da8828ba5c1f77cec95b39ca742930314b8dce77c732ba5836876d"
+    },
+    "baseline-allocations": {
+      "path": "/workspace/scratch/aae72db8320c/force-perf-work/bin/baseline-allocations",
+      "bytes": 9271728,
+      "sha256": "41c8ef6060ae29f8f0ecf8e5f2ddc4eb4e3277e5716d7da824f23319b827bcc5"
+    },
+    "candidate-timing": {
+      "path": "/workspace/scratch/aae72db8320c/force-perf-work/bin/candidate-timing",
+      "bytes": 8855232,
+      "sha256": "adb104d507f502876b276a095c73a0fd19fbea2500cc35d110f9e0d409d952a6"
+    },
+    "candidate-allocations": {
+      "path": "/workspace/scratch/aae72db8320c/force-perf-work/bin/candidate-allocations",
+      "bytes": 9296424,
+      "sha256": "e1feb09389b4b8edd5fa0f412f4c6f6f2d5664c0f4f60a155615909647f428b7"
+    }
+  },
+  "buildCommands": {
+    "baseline-timing": {
+      "cwd": "/workspace/scratch/aae72db8320c/stgraph-perf-baseline",
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "--example",
+        "perf_dashboard",
+        "-p",
+        "stgraph-ui",
+        "--locked",
+        "--target-dir",
+        "/workspace/scratch/aae72db8320c/force-perf-target"
+      ],
+      "exitCode": 0,
+      "stdoutStderrFile": "baseline-build-timing.log"
+    },
+    "baseline-allocations": {
+      "cwd": "/workspace/scratch/aae72db8320c/stgraph-perf-baseline",
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "--example",
+        "perf_dashboard",
+        "-p",
+        "stgraph-ui",
+        "--locked",
+        "--features",
+        "allocation-metrics",
+        "--target-dir",
+        "/workspace/scratch/aae72db8320c/force-perf-target"
+      ],
+      "exitCode": 0,
+      "stdoutStderrFile": "baseline-build-allocations.log"
+    },
+    "candidate-timing": {
+      "cwd": "/workspace/scratch/aae72db8320c/stgraph-perf-candidate",
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "--example",
+        "perf_dashboard",
+        "-p",
+        "stgraph-ui",
+        "--locked",
+        "--target-dir",
+        "/workspace/scratch/aae72db8320c/force-perf-target"
+      ],
+      "exitCode": 0,
+      "stdoutStderrFile": "candidate-build-timing.log"
+    },
+    "candidate-allocations": {
+      "cwd": "/workspace/scratch/aae72db8320c/stgraph-perf-candidate",
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "--example",
+        "perf_dashboard",
+        "-p",
+        "stgraph-ui",
+        "--locked",
+        "--features",
+        "allocation-metrics",
+        "--target-dir",
+        "/workspace/scratch/aae72db8320c/force-perf-target"
+      ],
+      "exitCode": 0,
+      "stdoutStderrFile": "candidate-build-allocations.log"
+    }
+  },
+  "dependencyReuse": "One isolated release target; copied each finished executable before the next build. cargo clean -p stgraph-ui --release removed package artifacts before candidate compilation; third-party dependencies reused."
+}

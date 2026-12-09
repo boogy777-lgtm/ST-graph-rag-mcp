@@ -1,0 +1,42 @@
+{
+  "baselineRevision": "28383d44bb703edd482757b97b353026c08628de",
+  "baselineDirectory": "/workspace/scratch/96795b5b182d/ui-perf-baseline",
+  "candidateDirectory": "/workspace/scratch/96795b5b182d/ui-perf-candidate",
+  "method": "Independent checkouts of the immutable initial UI; identical updated benchmark example overlaid on both; candidate differs only in graph.rs. Concurrent browser fixes in the main checkout are outside this isolated experiment.",
+  "exampleSha256": "d649b0c12bace55329b6477b2213bfcb5784d72a2bbfedbf2c9944eb27294eb3",
+  "sourceInputs": {
+    "baseline": {
+      ".cargo/config.toml": "53329a3ce3b81a3bcb1c083a46a8d47a09a459b457c8f2f5441fd13d9445d8b3",
+      "Cargo.lock": "41cf93822ad8f3062940b08ea675a5c7f79c4375550fc4eafd3ac88f95eb257a",
+      "Cargo.toml": "a5afd6b738dad68a6160361438a9de3a6317bedd6286f94476e0d0a2730636c2",
+      "crates/stgraph-ui/Cargo.toml": "aadc00db676b38092e8d93b905fbe07677f76ced5b17119b035622660a703a7c",
+      "crates/stgraph-ui/examples/perf_dashboard.rs": "d649b0c12bace55329b6477b2213bfcb5784d72a2bbfedbf2c9944eb27294eb3",
+      "crates/stgraph-ui/src/app.rs": "d53941127b42cb6863deb9699df811053e7b76c1cb75c72372d14ad137ba5f8b",
+      "crates/stgraph-ui/src/graph.rs": "8eb34025f500f88914bec42497d35e29fb6e81d89aa4b8b35515670d2deabe19",
+      "crates/stgraph-ui/src/inspect.rs": "a5ee2be0020045c9309418bd1865ce8ac101ffefa3582a5009b8078213cf06b2",
+      "crates/stgraph-ui/src/lib.rs": "963b624abc9aed8c97804dd7867499c15831e208a71ba6b7c6a0cab6e1d2a459",
+      "crates/stgraph-ui/src/model.rs": "f7e5f8a9b0becef1035d4f69598c2fd0614e584a544ccc44ead61889f0b48ea1",
+      "crates/stgraph-ui/src/platform.rs": "6125c1650aa16a95191b8535684724c1a984742e70bdb38cce6ac7fcf93bb85e",
+      "crates/stgraph-ui/src/transport.rs": "c2c77b1c10a3e8348e5a93d1867dee657cc3878c675505c81ab5ad8d294207c4",
+      "crates/stgraph-ui/src/views.rs": "7cf537d74950103c62aab161ec619425303e560d80a77fa6b5988a37bc6510dc",
+      "rust-toolchain.toml": "a28f5dcc5cbeb3fe45425efaf10a4bb1a46cd22b50af04328f394b39a3fd1636"
+    },
+    "candidate": {
+      ".cargo/config.toml": "53329a3ce3b81a3bcb1c083a46a8d47a09a459b457c8f2f5441fd13d9445d8b3",
+      "Cargo.lock": "41cf93822ad8f3062940b08ea675a5c7f79c4375550fc4eafd3ac88f95eb257a",
+      "Cargo.toml": "a5afd6b738dad68a6160361438a9de3a6317bedd6286f94476e0d0a2730636c2",
+      "crates/stgraph-ui/Cargo.toml": "aadc00db676b38092e8d93b905fbe07677f76ced5b17119b035622660a703a7c",
+      "crates/stgraph-ui/examples/perf_dashboard.rs": "d649b0c12bace55329b6477b2213bfcb5784d72a2bbfedbf2c9944eb27294eb3",
+      "crates/stgraph-ui/src/app.rs": "d53941127b42cb6863deb9699df811053e7b76c1cb75c72372d14ad137ba5f8b",
+      "crates/stgraph-ui/src/graph.rs": "8890ba8fc9c2dd6c54de0a0abc456a36faa6881fe77a10f7808ba95ce8e83e41",
+      "crates/stgraph-ui/src/inspect.rs": "a5ee2be0020045c9309418bd1865ce8ac101ffefa3582a5009b8078213cf06b2",
+      "crates/stgraph-ui/src/lib.rs": "963b624abc9aed8c97804dd7867499c15831e208a71ba6b7c6a0cab6e1d2a459",
+      "crates/stgraph-ui/src/model.rs": "f7e5f8a9b0becef1035d4f69598c2fd0614e584a544ccc44ead61889f0b48ea1",
+      "crates/stgraph-ui/src/platform.rs": "6125c1650aa16a95191b8535684724c1a984742e70bdb38cce6ac7fcf93bb85e",
+      "crates/stgraph-ui/src/transport.rs": "c2c77b1c10a3e8348e5a93d1867dee657cc3878c675505c81ab5ad8d294207c4",
+      "crates/stgraph-ui/src/views.rs": "7cf537d74950103c62aab161ec619425303e560d80a77fa6b5988a37bc6510dc",
+      "rust-toolchain.toml": "a28f5dcc5cbeb3fe45425efaf10a4bb1a46cd22b50af04328f394b39a3fd1636"
+    }
+  },
+  "passed": true
+}

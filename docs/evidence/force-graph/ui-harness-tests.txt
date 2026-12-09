@@ -1,0 +1,9 @@
+   Compiling stgraph-ui v3.0.0-rc.1 (/workspace/scratch/aae72db8320c/st-graph-rag-force/crates/stgraph-ui)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.84s
+     Running unittests examples/perf_dashboard.rs (target/debug/build/stgraph-ui/20b242382f8f3b92/out/perf_dashboard-20b242382f8f3b92)
+
+running 1 test
+test tests::canonical_digest_ignores_offscreen_triangles_and_keeps_crossing_triangles ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
