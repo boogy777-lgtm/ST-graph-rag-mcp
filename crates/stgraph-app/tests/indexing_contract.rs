@@ -242,6 +242,8 @@ async fn missing_or_stale_diagnostics_preserve_previous_snapshot_and_empty_clear
         .await
         .unwrap();
     for marker in ["NO_DIAGNOSTICS", "STALE_DIAGNOSTICS", "SEMANTIC_FAILURE"] {
+        #[cfg(target_os = "linux")]
+        let previous_process = engine.lsp_process_id();
         source(temporary.path(), marker);
         let stats = engine
             .index(IndexOptions::default(), CancellationToken::new(), None)
@@ -249,6 +251,18 @@ async fn missing_or_stale_diagnostics_preserve_previous_snapshot_and_empty_clear
             .unwrap();
         assert_eq!(stats.errors, 1, "{marker}: {stats:?}");
         assert_eq!(stats.indexed_files, 0);
+        if marker != "SEMANTIC_FAILURE" {
+            assert!(
+                stats.failed_files[0]
+                    .error
+                    .contains("diagnostics were not published")
+            );
+            assert!(engine.lsp_process_id().is_none());
+            #[cfg(target_os = "linux")]
+            if let Some(process) = previous_process {
+                assert!(!Path::new(&format!("/proc/{process}")).exists());
+            }
+        }
         let after = owner
             .handle()
             .snapshot(CancellationToken::new())
@@ -277,6 +291,8 @@ async fn missing_or_stale_diagnostics_preserve_previous_snapshot_and_empty_clear
     );
     engine.shutdown().await.unwrap();
     owner.shutdown().await.unwrap();
+    let log = std::fs::read_to_string(temporary.path().join("lsp.log")).unwrap();
+    assert_eq!(log.matches("spawn ").count(), 3);
 }
 
 #[tokio::test]
@@ -363,6 +379,62 @@ async fn pull_diagnostics_can_outlast_the_passive_publication_budget() {
     assert_eq!(snapshot.diagnostics[0].message, "owned pull diagnostic");
     engine.shutdown().await.unwrap();
     owner.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn empty_symbols_pull_diagnostics_share_the_readiness_deadline() {
+    let temporary = tempfile::tempdir().unwrap();
+    let owner = DbOwner::open(temporary.path().join("graph.db"), 8)
+        .await
+        .unwrap();
+    let mut settings = config(temporary.path());
+    settings.lsp_arguments.push("--pull".into());
+    settings.session.readiness_timeout = Duration::from_millis(250);
+    settings.session.request_timeout = Duration::from_secs(4);
+    let mut engine = IndexEngine::new(temporary.path().to_path_buf(), owner.handle(), settings);
+    source(
+        temporary.path(),
+        "EMPTY_SYMBOLS NO_DIAGNOSTICS HANG_PULL_DIAGNOSTICS",
+    );
+    let stats = tokio::time::timeout(
+        Duration::from_secs(2),
+        engine.index(IndexOptions::default(), CancellationToken::new(), None),
+    )
+    .await
+    .expect("pull diagnostics must not extend the enclosing symbol readiness deadline")
+    .unwrap();
+    assert_eq!(stats.errors, 1, "{stats:?}");
+    assert_eq!(stats.indexed_files, 0);
+    assert!(
+        stats.failed_files[0]
+            .error
+            .contains("textDocument/diagnostic timed out")
+    );
+    assert!(engine.lsp_process_id().is_none());
+    assert!(
+        owner
+            .handle()
+            .files(CancellationToken::new())
+            .await
+            .unwrap()
+            .is_empty()
+    );
+    source(
+        temporary.path(),
+        "EMPTY_SYMBOLS EMPTY_DIAGNOSTICS NO_DIAGNOSTICS",
+    );
+    let retry = engine
+        .index(IndexOptions::default(), CancellationToken::new(), None)
+        .await
+        .unwrap();
+    assert_eq!(retry.indexed_files, 1, "{retry:?}");
+    assert_eq!(retry.total_entities, 0);
+    assert_eq!(retry.errors, 0);
+    engine.shutdown().await.unwrap();
+    owner.shutdown().await.unwrap();
+    let log = std::fs::read_to_string(temporary.path().join("lsp.log")).unwrap();
+    assert_eq!(log.matches("spawn ").count(), 2);
+    assert_eq!(log.matches("$/cancelRequest").count(), 1);
 }
 
 #[tokio::test]
@@ -617,6 +689,97 @@ async fn unconfirmed_empty_symbols_are_not_a_successful_empty_file() {
     assert_eq!(stats.total_entities, 0);
     engine.shutdown().await.unwrap();
     owner.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn unconfirmed_empty_symbols_retire_the_session_before_the_next_file() {
+    let temporary = tempfile::tempdir().unwrap();
+    let owner = DbOwner::open(temporary.path().join("graph.db"), 8)
+        .await
+        .unwrap();
+    let mut settings = config(temporary.path());
+    settings.session.readiness_timeout = Duration::from_millis(500);
+    settings.session.initial_poll_delay = Duration::from_millis(200);
+    settings.session.max_poll_delay = Duration::from_millis(200);
+    let mut engine = IndexEngine::new(temporary.path().to_path_buf(), owner.handle(), settings);
+    let main = source(temporary.path(), "");
+    let first = engine
+        .index(IndexOptions::default(), CancellationToken::new(), None)
+        .await
+        .unwrap();
+    assert_eq!(first.indexed_files, 1, "{first:?}");
+    let first_process = engine.lsp_process_id().unwrap();
+    let before = owner
+        .handle()
+        .snapshot(CancellationToken::new())
+        .await
+        .unwrap();
+    source(temporary.path(), "EMPTY_SYMBOLS NO_DIAGNOSTICS");
+    let next = temporary.path().join("next.st");
+    std::fs::write(&next, SOURCE).unwrap();
+    let stats = tokio::time::timeout(
+        Duration::from_secs(3),
+        engine.index(
+            IndexOptions {
+                file_paths: Some(vec![main.clone(), next.clone()]),
+                ..IndexOptions::default()
+            },
+            CancellationToken::new(),
+            None,
+        ),
+    )
+    .await
+    .expect("an unconfirmed snapshot must retire the child after readiness expires")
+    .unwrap();
+    assert_eq!(stats.errors, 1, "{stats:?}");
+    assert_eq!(stats.indexed_files, 1, "{stats:?}");
+    assert!(stats.failed_files[0].error.contains("did not stabilize"));
+    assert!(
+        stats.failed_files[0]
+            .error
+            .contains("no confirmed symbol snapshot")
+    );
+    assert_ne!(engine.lsp_process_id(), Some(first_process));
+    #[cfg(target_os = "linux")]
+    assert!(!Path::new(&format!("/proc/{first_process}")).exists());
+    let after = owner
+        .handle()
+        .snapshot(CancellationToken::new())
+        .await
+        .unwrap();
+    let retained = after
+        .files
+        .iter()
+        .find(|file| file.path == main.to_string_lossy())
+        .unwrap();
+    assert_eq!(retained.hash, before.files[0].hash);
+    assert_eq!(retained.index_version, 0);
+    assert!(before.pous.iter().all(|pou| after.pous.contains(pou)));
+    assert!(
+        before
+            .variables
+            .iter()
+            .all(|variable| after.variables.contains(variable))
+    );
+    assert!(
+        before
+            .diagnostics
+            .iter()
+            .all(|diagnostic| after.diagnostics.contains(diagnostic))
+    );
+    assert!(
+        after
+            .files
+            .iter()
+            .any(|file| file.path == next.to_string_lossy()
+                && file.index_version == i64::from(INDEX_FORMAT_VERSION))
+    );
+    engine.shutdown().await.unwrap();
+    owner.shutdown().await.unwrap();
+    let log = std::fs::read_to_string(temporary.path().join("lsp.log")).unwrap();
+    assert_eq!(log.matches("spawn ").count(), 2);
+    assert_eq!(log.matches("$/cancelRequest").count(), 0);
+    assert_eq!(log.matches("textDocument/didClose").count(), 3);
 }
 
 #[tokio::test]

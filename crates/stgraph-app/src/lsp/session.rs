@@ -364,7 +364,8 @@ impl LspSession {
                             .as_ref()
                             .is_some_and(|open| open.diagnostics.is_none())
                     {
-                        self.diagnostics(document, cancel).await?;
+                        self.diagnostics_with_deadline(document, cancel, Some(deadline))
+                            .await?;
                     }
                     let ready = !symbols.is_empty()
                         || self
@@ -393,6 +394,7 @@ impl LspSession {
             }
             delay = delay.mul_f64(1.5).min(self.policy.max_poll_delay);
         }
+        self.usable = false;
         Err(SessionError::NotReady {
             uri: document.uri.clone(),
             reason,
@@ -456,13 +458,29 @@ impl LspSession {
         document: &DocumentTicket,
         cancel: &CancellationToken,
     ) -> Result<PublishedDiagnostics, SessionError> {
+        self.diagnostics_with_deadline(document, cancel, None).await
+    }
+
+    async fn diagnostics_with_deadline(
+        &mut self,
+        document: &DocumentTicket,
+        cancel: &CancellationToken,
+        enclosing_deadline: Option<Instant>,
+    ) -> Result<PublishedDiagnostics, SessionError> {
         self.validate_document(document)?;
+        let budget = if self.pull_diagnostics {
+            self.policy.request_timeout
+        } else {
+            self.policy.diagnostics_timeout
+        };
+        let deadline = Instant::now() + budget;
+        let deadline = enclosing_deadline.map_or(deadline, |enclosing| deadline.min(enclosing));
         if self.pull_diagnostics {
             let value = self
                 .request(
                     "textDocument/diagnostic",
                     json!({"textDocument":{"uri":document.uri}}),
-                    Instant::now() + self.policy.request_timeout,
+                    deadline,
                     cancel,
                 )
                 .await?;
@@ -495,7 +513,6 @@ impl LspSession {
                 .diagnostics = Some(published.clone());
             return Ok(published);
         }
-        let deadline = Instant::now() + self.policy.diagnostics_timeout;
         loop {
             check_cancel(cancel)?;
             if let Some(published) = self
@@ -515,6 +532,7 @@ impl LspSession {
                     self.handle_message(message).await?;
                 }
                 Err(ProcessError::Deadline) => {
+                    self.usable = false;
                     return Err(SessionError::DiagnosticsMissing(document.uri.clone()));
                 }
                 Ok(None) => {
