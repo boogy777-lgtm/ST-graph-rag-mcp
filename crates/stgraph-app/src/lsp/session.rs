@@ -626,15 +626,19 @@ impl LspSession {
                                 code: error.code,
                                 message: error.message,
                             }),
-                            RequestOutcome::TimedOut => Err(SessionError::RequestTimeout {
-                                method: method.to_owned(),
-                            }),
+                            RequestOutcome::TimedOut => {
+                                self.usable = false;
+                                Err(SessionError::RequestTimeout {
+                                    method: method.to_owned(),
+                                })
+                            }
                             RequestOutcome::Cancelled => Err(SessionError::Cancelled),
                             RequestOutcome::Closed => Err(ProcessError::Closed.into()),
                         };
                     }
                 }
                 Err(ProcessError::Deadline) => {
+                    self.usable = false;
                     for completed in self.book.expire(std::time::Instant::now()) {
                         if let Some(notification) = completed.cancellation_notification() {
                             self.send_control(Message::Notification(notification))

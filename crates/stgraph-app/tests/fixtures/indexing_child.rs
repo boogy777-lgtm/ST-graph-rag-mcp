@@ -208,6 +208,11 @@ fn main() {
             "\"textDocument/documentSymbol\"" => {
                 assert!(!uri.is_empty());
                 count += 1;
+                if text.contains("UNRESPONSIVE_SYMBOLS") {
+                    loop {
+                        std::thread::park();
+                    }
+                }
                 if text.contains("HANG_SYMBOLS") {
                     hanging = Some(field(&message, "id").to_owned());
                     continue;

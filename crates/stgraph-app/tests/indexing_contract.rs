@@ -382,6 +382,7 @@ async fn pull_diagnostic_timeout_preserves_snapshot_and_allows_retry() {
         .await
         .unwrap();
     assert_eq!(first.indexed_files, 1, "{first:?}");
+    let first_process = engine.lsp_process_id().unwrap();
     let before = owner
         .handle()
         .snapshot(CancellationToken::new())
@@ -397,6 +398,9 @@ async fn pull_diagnostic_timeout_preserves_snapshot_and_allows_retry() {
     .unwrap();
     assert_eq!(failed.errors, 1, "{failed:?}");
     assert_eq!(failed.indexed_files, 0);
+    assert!(engine.lsp_process_id().is_none());
+    #[cfg(target_os = "linux")]
+    assert!(!Path::new(&format!("/proc/{first_process}")).exists());
     assert!(
         failed.failed_files[0]
             .error
@@ -420,6 +424,7 @@ async fn pull_diagnostic_timeout_preserves_snapshot_and_allows_retry() {
         .unwrap();
     assert_eq!(retry.indexed_files, 1, "{retry:?}");
     assert_eq!(retry.errors, 0);
+    assert_ne!(engine.lsp_process_id(), Some(first_process));
     assert!(
         owner
             .handle()
@@ -434,6 +439,93 @@ async fn pull_diagnostic_timeout_preserves_snapshot_and_allows_retry() {
     let log = std::fs::read_to_string(temporary.path().join("lsp.log")).unwrap();
     assert_eq!(log.matches("$/cancelRequest").count(), 1);
     assert_eq!(log.matches("textDocument/didClose").count(), 3);
+    assert_eq!(log.matches("spawn ").count(), 2);
+}
+
+#[tokio::test]
+async fn unresponsive_symbols_are_killed_before_indexing_the_next_file() {
+    let (temporary, owner, mut engine) = setup().await;
+    let main = source(temporary.path(), "");
+    let first = engine
+        .index(IndexOptions::default(), CancellationToken::new(), None)
+        .await
+        .unwrap();
+    assert_eq!(first.indexed_files, 1, "{first:?}");
+    let first_process = engine.lsp_process_id().unwrap();
+    let before = owner
+        .handle()
+        .snapshot(CancellationToken::new())
+        .await
+        .unwrap();
+    source(temporary.path(), "UNRESPONSIVE_SYMBOLS");
+    let next = temporary.path().join("next.st");
+    std::fs::write(&next, SOURCE).unwrap();
+    let stats = tokio::time::timeout(
+        Duration::from_secs(5),
+        engine.index(
+            IndexOptions {
+                file_paths: Some(vec![main.clone(), next.clone()]),
+                ..IndexOptions::default()
+            },
+            CancellationToken::new(),
+            None,
+        ),
+    )
+    .await
+    .expect("timeout must retire the child before continuing the batch")
+    .unwrap();
+    assert_eq!(stats.errors, 1, "{stats:?}");
+    assert_eq!(stats.indexed_files, 1, "{stats:?}");
+    assert!(
+        stats.failed_files[0]
+            .error
+            .contains("documentSymbol timed out")
+    );
+    assert_ne!(engine.lsp_process_id(), Some(first_process));
+    #[cfg(target_os = "linux")]
+    assert!(!Path::new(&format!("/proc/{first_process}")).exists());
+    let after = owner
+        .handle()
+        .snapshot(CancellationToken::new())
+        .await
+        .unwrap();
+    let main_path = main.to_string_lossy();
+    let retained = after
+        .files
+        .iter()
+        .find(|file| file.path == main_path)
+        .unwrap();
+    assert_eq!(retained.hash, before.files[0].hash);
+    assert_eq!(retained.index_version, 0);
+    for pou in &before.pous {
+        assert!(after.pous.contains(pou));
+    }
+    for variable in &before.variables {
+        assert!(after.variables.contains(variable));
+    }
+    for diagnostic in &before.diagnostics {
+        assert!(after.diagnostics.contains(diagnostic));
+    }
+    assert!(
+        after
+            .files
+            .iter()
+            .any(|file| file.path == next.to_string_lossy()
+                && file.index_version == i64::from(INDEX_FORMAT_VERSION))
+    );
+    engine.shutdown().await.unwrap();
+    owner.shutdown().await.unwrap();
+    let log = std::fs::read_to_string(temporary.path().join("lsp.log")).unwrap();
+    assert_eq!(log.matches("spawn ").count(), 2);
+    let second_spawn = log.rfind("spawn ").unwrap();
+    assert_eq!(
+        log[..second_spawn].matches("textDocument/didOpen").count(),
+        2
+    );
+    assert_eq!(
+        log[second_spawn..].matches("textDocument/didOpen").count(),
+        1
+    );
 }
 
 #[tokio::test]

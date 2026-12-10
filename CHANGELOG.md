@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Pin the Trust parser fix for ACTION boundaries in unterminated POU sections; preserve source text and scoped members in CODESYS-style fragments without synthetic END tokens.
+- Retire Trust after a request timeout, force-stop and reap an unresponsive child before continuing the batch, and preserve the failed file's previous committed snapshot for retry.
 - Keep workspace selection and multi-query database snapshots consistent across concurrent requests; await owned SQLite, Trust and WebSocket shutdown.
 - Bound telemetry queues, replay and slow-client delivery with observable gaps and cleanup.
 - Protect exported pages with source checks, ownership, staged publication and process-crash recovery. Existing vaults require the documented [cutover procedure](docs/RUST-CUTOVER.md).
