@@ -55,6 +55,119 @@ fn graph(snapshot: &GraphSnapshot) -> Vec<(String, String, String, String)> {
 
 #[tokio::test]
 #[ignore = "requires the separately built pinned Trust LSP executable"]
+async fn real_trust_indexes_codesys_fragments_without_pou_terminators() {
+    let temporary = tempfile::tempdir().unwrap();
+    let files = [
+        (
+            "codesys_program.pou",
+            "(* Насос 😀 *)\r\nPROGRAM Pump\r\nVAR\r\n enabled : BOOL;\r\nEND_VAR\r\nenabled := TRUE;\r\nACTION Start\r\n enabled := TRUE;\r\nACTION Stop\r\n enabled := FALSE;\r\n",
+        ),
+        (
+            "codesys_fb.st",
+            "FUNCTION_BLOCK FB_Counter\nVAR\n count : INT;\nEND_VAR\nMETHOD Run\n count := count + 1;\nACTION Reset\n count := 0;\n",
+        ),
+        (
+            "codesys_function.st",
+            "FUNCTION DoubleValue : INT\nVAR_INPUT\n value : INT;\nEND_VAR\nDoubleValue := value * 2;\n",
+        ),
+    ];
+    for (name, source) in files {
+        std::fs::write(temporary.path().join(name), source).unwrap();
+    }
+    let owner = DbOwner::open(temporary.path().join("graph.db"), 8)
+        .await
+        .unwrap();
+    let db = owner.handle();
+    let mut engine = IndexEngine::new(temporary.path().to_path_buf(), db.clone(), config());
+    let first = engine
+        .index(IndexOptions::default(), CancellationToken::new(), None)
+        .await
+        .unwrap();
+    assert_eq!(first.indexed_files, 3, "{first:?}");
+    assert_eq!(first.errors, 0, "{first:?}");
+    let process = engine.lsp_process_id().unwrap();
+    let snapshot = db.snapshot(CancellationToken::new()).await.unwrap();
+    assert_eq!(snapshot.pous.len(), 7, "{:?}", snapshot.pous);
+    assert_eq!(snapshot.variables.len(), 3, "{:?}", snapshot.variables);
+    for (name, line, id_suffix) in [
+        ("Pump", 2, ":Pump"),
+        ("Start", 7, ":Pump.Start"),
+        ("Stop", 9, ":Pump.Stop"),
+        ("FB_Counter", 1, ":FB_Counter"),
+        ("Run", 5, ":FB_Counter.Run"),
+        ("Reset", 7, ":FB_Counter.Reset"),
+        ("DoubleValue", 1, ":DoubleValue"),
+    ] {
+        assert!(
+            snapshot.pous.iter().any(|pou| pou.name == name
+                && pou.start_line == line
+                && pou.id.ends_with(id_suffix)),
+            "missing original scoped declaration {name}: {:?}",
+            snapshot.pous
+        );
+    }
+    for expected in [
+        "expected END_PROGRAM",
+        "expected END_FUNCTION_BLOCK",
+        "expected END_FUNCTION",
+        "expected END_ACTION",
+    ] {
+        assert!(
+            snapshot
+                .diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains(expected)),
+            "missing diagnostic {expected}: {:?}",
+            snapshot.diagnostics
+        );
+    }
+    for (name, source) in files {
+        assert_eq!(
+            std::fs::read(temporary.path().join(name)).unwrap(),
+            source.as_bytes()
+        );
+    }
+    let unchanged = engine
+        .index(IndexOptions::default(), CancellationToken::new(), None)
+        .await
+        .unwrap();
+    assert_eq!(unchanged.indexed_files, 0, "{unchanged:?}");
+    assert_eq!(unchanged.skipped_files, 3, "{unchanged:?}");
+    assert_eq!(unchanged.errors, 0, "{unchanged:?}");
+    assert_eq!(engine.lsp_process_id(), Some(process));
+    assert_eq!(
+        db.snapshot(CancellationToken::new()).await.unwrap(),
+        snapshot
+    );
+    std::fs::write(
+        temporary.path().join(files[1].0),
+        files[1].1.replace("count + 1", "count + 2"),
+    )
+    .unwrap();
+    let edited = engine
+        .index(IndexOptions::default(), CancellationToken::new(), None)
+        .await
+        .unwrap();
+    assert_eq!(edited.indexed_files, 1, "{edited:?}");
+    assert_eq!(edited.skipped_files, 2, "{edited:?}");
+    assert_eq!(edited.errors, 0, "{edited:?}");
+    assert_eq!(engine.lsp_process_id(), Some(process));
+    assert_eq!(
+        db.snapshot(CancellationToken::new())
+            .await
+            .unwrap()
+            .pous
+            .len(),
+        7
+    );
+    engine.shutdown().await.unwrap();
+    #[cfg(target_os = "linux")]
+    assert!(!Path::new(&format!("/proc/{process}")).exists());
+    owner.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+#[ignore = "requires the separately built pinned Trust LSP executable"]
 async fn real_trust_indexes_utf16_incremental_edits_rename_delete_and_relinks() {
     let temporary = tempfile::tempdir().unwrap();
     let root = temporary.path().join("проект😀");
