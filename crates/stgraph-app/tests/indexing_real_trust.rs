@@ -8,6 +8,7 @@ use stgraph_app::{
     lsp::SessionPolicy,
     store::{DbOwner, GraphSnapshot},
 };
+use stgraph_core::{planning::INDEX_FORMAT_VERSION, source::SourceSnapshot};
 use tokio_util::sync::CancellationToken;
 
 fn pinned_trust() -> PathBuf {
@@ -51,6 +52,135 @@ fn graph(snapshot: &GraphSnapshot) -> Vec<(String, String, String, String)> {
         .collect::<Vec<_>>();
     edges.sort();
     edges
+}
+
+#[tokio::test]
+#[ignore = "requires the separately built pinned Trust LSP executable"]
+async fn real_trust_reuses_a_healthy_session_across_headerless_body_fragments() {
+    let temporary = tempfile::tempdir().unwrap();
+    let root = temporary.path();
+    let fixture = root.join("fixture.pou");
+    let body = root.join("body.st");
+    let consumer = root.join("consumer.st");
+    let body_source = "(* Сигнал 😀 *)\r\nIF input > 10 THEN\r\n output := TRUE;\r\nEND_IF;\r\n";
+    let sources = [
+        (
+            &fixture,
+            "FUNCTION_BLOCK Fixture\nVAR\n value : INT;\nEND_VAR\nMETHOD Write\n value := 1;\nMETHOD Read : INT\n Read := value;\n",
+        ),
+        (&body, body_source),
+        (
+            &consumer,
+            "PROGRAM Consumer\nVAR\n controller : Fixture;\nEND_VAR\ncontroller();\nEND_PROGRAM\n",
+        ),
+    ];
+    for (path, source) in sources {
+        std::fs::write(path, source).unwrap();
+    }
+    let owner = DbOwner::open(root.join("graph.db"), 8).await.unwrap();
+    let db = owner.handle();
+    let mut engine = IndexEngine::new(root.to_path_buf(), db.clone(), config());
+    let first = engine
+        .index(
+            IndexOptions {
+                file_paths: Some(vec![fixture.clone()]),
+                ..IndexOptions::default()
+            },
+            CancellationToken::new(),
+            None,
+        )
+        .await
+        .unwrap();
+    assert_eq!(first.indexed_files, 1, "{first:?}");
+    assert_eq!(first.errors, 0, "{first:?}");
+    let process = engine.lsp_process_id().unwrap();
+    let subsequent = engine
+        .index(
+            IndexOptions {
+                file_paths: Some(vec![body.clone(), consumer.clone()]),
+                ..IndexOptions::default()
+            },
+            CancellationToken::new(),
+            None,
+        )
+        .await
+        .unwrap();
+    assert_eq!(subsequent.indexed_files, 2, "{subsequent:?}");
+    assert_eq!(subsequent.errors, 0, "{subsequent:?}");
+    assert_eq!(engine.lsp_process_id(), Some(process));
+    let snapshot = db.snapshot(CancellationToken::new()).await.unwrap();
+    let body_path = body.to_string_lossy();
+    let stored_body = snapshot
+        .files
+        .iter()
+        .find(|file| file.path == body_path)
+        .unwrap();
+    assert_eq!(
+        stored_body.hash,
+        SourceSnapshot::from_utf8_bytes(body_source.as_bytes().to_vec())
+            .revision()
+            .to_string()
+    );
+    assert_eq!(stored_body.index_version, i64::from(INDEX_FORMAT_VERSION));
+    assert_eq!((stored_body.pou_count, stored_body.var_count), (0, 0));
+    assert!(snapshot.pous.iter().all(|pou| pou.file_path != body_path));
+    assert!(snapshot.types.iter().all(|ty| ty.file_path != body_path));
+    assert!(
+        snapshot
+            .relationships
+            .iter()
+            .all(|edge| edge.file_path != body_path)
+    );
+    assert!(
+        snapshot
+            .diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.file_path == body_path)
+    );
+    for suffix in [":Fixture", ":Fixture.Write", ":Fixture.Read", ":Consumer"] {
+        assert!(
+            snapshot.pous.iter().any(|pou| pou.id.ends_with(suffix)),
+            "{:?}",
+            snapshot.pous
+        );
+    }
+    assert!(
+        snapshot
+            .relationships
+            .iter()
+            .any(|edge| edge.relationship_type == "CALLS"
+                && edge.from_id.ends_with(":Consumer")
+                && edge.file_path == consumer.to_string_lossy()
+                && edge.to_id.ends_with(":Fixture")),
+        "{:?}",
+        snapshot.relationships
+    );
+    let repeated = engine
+        .index(
+            IndexOptions {
+                force_reindex: true,
+                file_paths: Some(vec![consumer.clone(), body.clone(), fixture.clone()]),
+                ..IndexOptions::default()
+            },
+            CancellationToken::new(),
+            None,
+        )
+        .await
+        .unwrap();
+    assert_eq!(repeated.indexed_files, 3, "{repeated:?}");
+    assert_eq!(repeated.errors, 0, "{repeated:?}");
+    assert_eq!(engine.lsp_process_id(), Some(process));
+    assert_eq!(
+        graph(&snapshot),
+        graph(&db.snapshot(CancellationToken::new()).await.unwrap())
+    );
+    for (path, source) in sources {
+        assert_eq!(std::fs::read(path).unwrap(), source.as_bytes());
+    }
+    engine.shutdown().await.unwrap();
+    #[cfg(target_os = "linux")]
+    assert!(!Path::new(&format!("/proc/{process}")).exists());
+    owner.shutdown().await.unwrap();
 }
 
 #[tokio::test]
